@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/style.css?v=20261128d">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/intel.css?v=20261129a">
+    <link rel="stylesheet" href="../css/intel.css?v=20261129c">
     <script src="../js/navbar.js?v=20261128d" defer></script>
 </head>
 <body>
@@ -107,49 +107,98 @@
         </div>
     </div>
 
-    <!-- 下半：好友列表 + 私信 -->
+    <!-- 下半：好友列表 / 私信箱 + 私信线程 -->
     <div class="memo-bottom">
         <div class="friends">
             <div class="friends-head">
-                <div class="fh-top">
-                    <span class="fh-title">信源</span>
-                    <span class="fh-count">{{ friends.length }} 人 · {{ onlineCount }} 在线</span>
+                <div class="dm-tabs">
+                    <span class="dm-tab" :class="{on:tab==='friends'}" @click="tab='friends'">
+                        <i class="fa-solid fa-user-group"></i> 好友列表
+                    </span>
+                    <span class="dm-tab" :class="{on:tab==='inbox'}" @click="tab='inbox'">
+                        <i class="fa-solid fa-envelope-open-text"></i> 私信箱
+                        <span class="n" v-if="inbox.length">{{ inbox.length }}</span>
+                    </span>
                 </div>
                 <div class="fh-tools">
-                    <span class="fchip" :class="{on:filter==='all'}" @click="filter='all'">全部</span>
-                    <span class="fchip" :class="{on:filter==='online'}" @click="filter='online'">在线</span>
-                    <span class="fchip" :class="{on:filter==='off'}" @click="filter='off'">已断线</span>
-                    <span class="fswitch" :class="{on:showAvatar}" @click="toggleAvatar"><span class="sw"></span>头像</span>
+                    <span class="fh-count" v-if="tab==='friends'">{{ onlineCount }} 在线 · 共 {{ friends.length }} 人</span>
+                    <span class="fh-count" v-else>{{ inbox.length }} 条 · 按日期倒序</span>
+                    <span class="fswitch" :class="{on:showAvatar}" @click="toggleAvatar" style="margin-left:auto"><span class="sw"></span>头像</span>
                 </div>
             </div>
-            <div class="friend-list">
-                <div class="friend" v-for="f in shownFriends" :key="f.id" :class="{on:selectedId===f.id, off:!f.online}" @click="selectedId=f.id">
-                    <div class="av" :style="showAvatar ? {} : {background: IntelUtil.tint(f.name)}">
-                        <img v-if="showAvatar && f.avatarUrl" :src="f.avatarUrl" :alt="f.name" loading="lazy" decoding="async">
-                        <span v-else>{{ IntelUtil.initial(f.name) }}</span>
-                        <span class="presence" :class="{live:f.online}"></span>
+
+            <!-- 好友列表：在线 + 热度火花 -->
+            <div class="friend-list" v-if="tab==='friends'">
+                <div class="fl-sec" v-if="onlineFriends.length">在线 · 火花亮着</div>
+                <div class="friend" v-for="f in onlineFriends" :key="f.id" :class="{on:selectedId===f.id}" @click="selectedId=f.id">
+                    <div class="av" :style="{background: IntelUtil.tint(f.name)}">
+                        <span>{{ IntelUtil.initial(f.name) }}</span>
+                        <img v-if="showAvatar && f.avatarUrl" :src="f.avatarUrl" :alt="f.name" loading="lazy" decoding="async" @error="$event.target.remove()">
+                        <span class="presence live"></span>
                     </div>
                     <div class="fi">
                         <div class="fn">{{ f.name }} <span class="mute" v-if="f.muted">免打扰</span></div>
-                        <div class="fm">{{ f.online ? (f.diff===0 ? '今天刚交过手' : f.diff+' 天前交过手') : ('断线 '+(f.diff-6)+' 天') }} · {{ f.level }}/3 条</div>
+                        <div class="fm">{{ f.diff===0 ? '今天刚交过手' : f.diff+' 天前交过手' }} · 还能听 {{ f.remaining }} 天</div>
                     </div>
-                    <div class="fd"><i v-for="n in 3" :key="n" :class="{f:n<=f.level}"></i></div>
+                    <span class="spark" :title="'累计对战 ' + f.spark + ' 次'"><i class="fa-solid fa-fire"></i>{{ f.spark }}</span>
                 </div>
-                <div class="friend" v-if="!shownFriends.length" style="cursor:default;opacity:.7">
-                    <div class="fi"><div class="fm">这个筛选下没有人。</div></div>
+
+                <div class="fl-sec" v-if="offlineFriends.length">已断线 · 火苗灭了，数字还在</div>
+                <div class="friend off" v-for="f in offlineFriends" :key="f.id" :class="{on:selectedId===f.id}" @click="selectedId=f.id">
+                    <div class="av" :style="{background: IntelUtil.tint(f.name)}">
+                        <span>{{ IntelUtil.initial(f.name) }}</span>
+                        <img v-if="showAvatar && f.avatarUrl" :src="f.avatarUrl" :alt="f.name" loading="lazy" decoding="async" @error="$event.target.remove()">
+                        <span class="presence"></span>
+                    </div>
+                    <div class="fi">
+                        <div class="fn">{{ f.name }} <span class="mute" v-if="f.muted">免打扰</span></div>
+                        <div class="fm">断线 {{ f.diff - 6 }} 天 · 最后一次 {{ f.last }}</div>
+                    </div>
+                    <span class="spark cold" :title="'累计对战 ' + f.spark + ' 次，断线不清零'">{{ f.spark }}</span>
+                </div>
+
+                <div class="friend" v-if="!friends.length" style="cursor:default;opacity:.7">
+                    <div class="fi"><div class="fm">还没有人。和谁正经打上一场，他就会出现在这里。</div></div>
                 </div>
             </div>
-            <div class="friends-foot">对战一次就算结上这条线。七天不再交手，线就淡下去；旧消息还留在上面。</div>
+
+            <!-- 私信箱：所有人发来的消息 -->
+            <div class="inbox-list" v-else>
+                <div class="thread-empty" v-if="!inboxGroups.length">
+                    <span class="big"><i class="fa-solid fa-inbox"></i></span>
+                    信箱是空的。<br>打过的对手才会往这里放话。
+                </div>
+                <div v-for="g in inboxGroups" :key="g.date">
+                    <div class="msg-day"><span>{{ g.date }} · {{ dayLabel(g.date) }}</span></div>
+                    <div class="inbox-item" v-for="(m,i) in g.items" :key="i" :class="{on:selectedId===m.from}" @click="openInbox(m)">
+                        <div class="av sm" :style="{background: IntelUtil.tint(m.name)}">
+                            <span>{{ IntelUtil.initial(m.name) }}</span>
+                            <img v-if="showAvatar && m.avatarUrl" :src="m.avatarUrl" :alt="m.name" loading="lazy" decoding="async" @error="$event.target.remove()">
+                        </div>
+                        <div class="ii">
+                            <div class="ii-top"><span class="nm">{{ m.name }}</span><span class="dt">{{ m.date }}</span></div>
+                            <div class="tx">{{ m.text }}</div>
+                        </div>
+                        <span class="pdot" :class="{live:m.online}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="friends-foot">对战一次加一格火花，永久累加；七天不交手，火苗熄灭，数字留着。</div>
         </div>
 
         <div class="thread">
             <div class="thread-head" v-if="sel">
-                <div class="av" style="width:34px;height:34px;border-radius:10px">
-                    <img v-if="showAvatar && sel.avatarUrl" :src="sel.avatarUrl" :alt="sel.name" loading="lazy" decoding="async">
-                    <span v-else :style="{background:'transparent'}">{{ IntelUtil.initial(sel.name) }}</span>
+                <div class="av" style="width:34px;height:34px;border-radius:10px" :style="{background: IntelUtil.tint(sel.name)}">
+                    <span>{{ IntelUtil.initial(sel.name) }}</span>
+                    <img v-if="showAvatar && sel.avatarUrl" :src="sel.avatarUrl" :alt="sel.name" loading="lazy" decoding="async" @error="$event.target.remove()">
                 </div>
                 <div>
-                    <div class="th-name">{{ sel.name }} <span class="intel-badge" :class="sel.online?'ok':'warn'">{{ sel.online ? '在线' : '已断线' }}</span></div>
+                    <div class="th-name">
+                        {{ sel.name }}
+                        <span class="intel-badge" :class="sel.online?'ok':'warn'">{{ sel.online ? '在线' : '已断线' }}</span>
+                        <span class="spark lg" :class="{cold:!sel.online}" :title="'累计对战 ' + sel.spark + ' 次'"><i class="fa-solid fa-fire" v-if="sel.online"></i>{{ sel.spark }}</span>
+                    </div>
                     <div class="th-sub">{{ sel.title || (sel.kind==='vow' ? '御兽精灵' : '御兽人物') }} · 最近交手 {{ sel.last }}</div>
                 </div>
                 <div class="th-right">
@@ -169,7 +218,7 @@
                 </div>
                 <div v-else>
                     <div v-for="g in threadGroups" :key="g.date">
-                        <div class="msg-day"><span>{{ dayLabel(g.date) }} · {{ g.date }}</span></div>
+                        <div class="msg-day"><span>{{ g.date }} · {{ dayLabel(g.date) }}</span></div>
                         <div class="msg-line" v-for="(m,i) in g.items" :key="i">
                             <div class="bubble">{{ m.text }}<span class="slot" v-if="m.slot">{{ m.slot }}</span></div>
                         </div>
@@ -188,9 +237,9 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script src="../js/site-config.js?v=20261126h"></script>
-<script src="../js/data-loader.js?v=20261128"></script>
-<script src="../js/intel-core.js?v=20261129a"></script>
-<script src="../js/intel-data.js?v=20261129a"></script>
+<script src="../js/data-loader.js?v=20261129c"></script>
+<script src="../js/intel-core.js?v=20261129c"></script>
+<script src="../js/intel-data.js?v=20261129c"></script>
 <link rel="stylesheet" href="../css/responsive.css?v=20261126u">
 <script>
 const { createApp, ref, computed, watch, onMounted } = Vue;
@@ -253,7 +302,7 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
             const jump = ref('');
             const packs = ref({});
             const tick = ref(0);
-            const filter = ref('all');
+            const tab = ref('friends');
             const selectedId = ref('');
             const motion = ref(true);
             let ui = {};
@@ -277,6 +326,12 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                 const list = [IntelCal.monthKey(d)];
                 const back = IntelCal.addDays(d, -IntelState.WEEK);
                 if (IntelCal.monthKey(back) && IntelCal.monthKey(back) !== list[0]) list.push(IntelCal.monthKey(back));
+                /* 每个信源最近一次交手所在的月份也要拉，否则私信箱里看不到他们的旧话 */
+                (sources.value || []).forEach(function (s) {
+                    const last = (s.battle || []).slice().sort()[((s.battle || []).length - 1)];
+                    const mk = last ? IntelCal.monthKey(last) : '';
+                    if (mk && list.indexOf(mk) === -1) list.push(mk);
+                });
                 return Promise.all(list.map(function (m) {
                     if (packs.value[m]) return null;
                     return IntelData.monthData(m).then(function (v) { packs.value[m] = v; });
@@ -367,7 +422,7 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                     const st = statusOf(s);
                     return {
                         id: s.id, name: s.name || s.id, kind: s.kind || 'person', title: s.title || '',
-                        muted: !!s.muted, battle: s.battle || [],
+                        muted: !!s.muted, battle: s.battle || [], spark: (s.battle || []).length,
                         last: st.last, diff: st.diff, online: st.online, remaining: st.remaining, level: st.level,
                         avatarUrl: avatarFor(s)
                     };
@@ -380,20 +435,45 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                 return out;
             });
             const onlineCount = computed(() => friends.value.filter(f => f.online).length);
-            const shownFriends = computed(function () {
-                if (filter.value === 'online') return friends.value.filter(f => f.online);
-                if (filter.value === 'off') return friends.value.filter(f => !f.online);
-                return friends.value;
-            });
+            const onlineFriends = computed(() => friends.value.filter(f => f.online));
+            const offlineFriends = computed(() => friends.value.filter(f => !f.online));
 
             watch(friends, function (list) {
                 if (list.length && !list.some(function (f) { return f.id === selectedId.value; })) selectedId.value = list[0].id;
             }, { immediate: true });
-            watch(shownFriends, function (list) {
-                if (list.length && !list.some(function (f) { return f.id === selectedId.value; })) selectedId.value = list[0].id;
-            });
 
             const sel = computed(() => friends.value.find(f => f.id === selectedId.value) || null);
+
+            /* 私信箱：所有人发来的消息，按日期倒序 */
+            const inbox = computed(function () {
+                tick.value;
+                const byId = IntelData.messagesBySource(packsArr.value, friends.value, date.value);
+                const out = [];
+                friends.value.forEach(function (f) {
+                    (byId[f.id] || []).forEach(function (m) {
+                        out.push({
+                            from: f.id, name: f.name, date: m.date, text: m.text, slot: m.slot,
+                            online: f.online, avatarUrl: f.avatarUrl
+                        });
+                    });
+                });
+                out.sort(function (a, b) {
+                    const d = (IntelCal.index(b.date) || 0) - (IntelCal.index(a.date) || 0);
+                    if (d) return d;
+                    return 0;
+                });
+                return out;
+            });
+            const inboxGroups = computed(function () {
+                const groups = {};
+                inbox.value.forEach(function (m) {
+                    if (!groups[m.date]) groups[m.date] = [];
+                    groups[m.date].push(m);
+                });
+                return Object.keys(groups).sort(function (a, b) { return IntelCal.index(b) - IntelCal.index(a); })
+                    .map(function (d) { return { date: d, items: groups[d] }; });
+            });
+            function openInbox(m) { selectedId.value = m.from; }
 
             const threadGroups = computed(function () {
                 tick.value;
@@ -435,7 +515,8 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
             return {
                 story, sources, date, jump, preview, start, storyCurrent, contracted,
                 dateLabel, dayNo, canNext, hasDay, tiers, boardCards, dayBoards,
-                friends, shownFriends, onlineCount, filter, selectedId, sel, threadGroups, dayLabel,
+                friends, onlineFriends, offlineFriends, onlineCount, tab, selectedId, sel, threadGroups, dayLabel,
+                inbox, inboxGroups, openInbox,
                 motion, showAvatar, toggleAvatar, toggleMotion, goDay, goLatest, doJump,
                 channelCols, IntelUtil
             };

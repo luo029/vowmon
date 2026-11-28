@@ -167,7 +167,7 @@ vowmon/
 │               realm-dex.html（天地图鉴：权柄/遥世/伙伴/晚熟四类定位）
 │               compare.html（对比器）  region-forms.html（地区形态对照）
 ├── records/    individuals.html（御兽精灵个体）  characters.html（御兽人物）  timeline.html（故事时间线）
-│               memo.html（每日备忘录：世界频道 + 四板块 + 私信）  memo-archive.html（世界大事年表）
+│               memo.html（每日备忘录：世界频道 + 四板块 + 好友列表/私信箱）  memo-archive.html（世界大事年表）
 ├── reference/  skills.html  skill-detail.html  traits.html  natures.html
 │               items.html  calculator.html（克制计算器）  coverage.html（打击面）
 │               bloodlines.html（血脉图鉴）  bloodline-sim.html（血脉共鸣模拟器）
@@ -252,7 +252,7 @@ vowmon/
 | 血脉共鸣模拟器 | `reference/bloodline-sim.html` | **选书内个体**（默认读档案已记录的血脉）+ 血脉之石→形态/技能/克制不变演示 | `bloodline-config.js` |
 | 地区形态对照 | `dex/region-forms.html` | 按进化链/物种聚合，按地区筛选并排对照形态 | `region` / `form` 字段 |
 | 故事时间线 | `records/timeline.html` | 按章节串联契约/进化/权柄事件，支持分类筛选 | 个体+人物 `milestones` |
-| **每日备忘录** | `records/memo.html` | **情报系统前台（小说金手指具象化）**：左侧世界频道故意糊字（主角精神力不够，读不清全量心声）；右侧四个固定板块（今日吃瓜/每日大赛/宝藏资源/调教手册）× 三档（榜首·全图 / 大爆·地区 / 热门·身边），每天 23:50 换一轮；下半是信源好友列表 + 私信线程（对战过才通线、七天不交手断线、上限 3 条、输入框灰着）；调教手册契约前锁；日期跟故事日走，支持 `?date=` / `?preview=1`（读本机草稿） | `intel-core.js` `intel-data.js` `intel.css` |
+| **每日备忘录** | `records/memo.html` | **情报系统前台（小说金手指具象化）**：左侧世界频道故意糊字（主角精神力不够，读不清全量心声）；右侧四个固定板块（今日吃瓜/每日大赛/宝藏资源/调教手册）× 三档（榜首·全图 / 大爆·地区 / 热门·身边），每天 23:50 换一轮；下半是「好友列表 / 私信箱」双页签（列表只显示在线好友 + 热度火花：对战一次 +1 永久累加、断线火苗灭但数字保留；私信箱按日期倒序汇总所有人的消息，点条目跳线程；对战过才通线、七天不交手断线、上限 3 条、输入框灰着）；调教手册契约前锁；日期跟故事日走，支持 `?date=` / `?preview=1`（读本机草稿） | `intel-core.js` `intel-data.js` `intel.css` |
 | **世界大事年表** | `records/memo-archive.html` | 把每天的四板块 × 三档钉住：逐日翻页 / 板块·档位·关键词筛选 / 只看榜首 / 兑现台账（未用·已用·作废 + 备注）/ 总览按月折叠 / 跨日重复句标「重」 | 同左 |
 | 精灵对比器 | `dex/compare.html` | 并排六维雷达图、总和、属性、身高体重对比 | 页内 SVG |
 | 设定一致性检查 | `tools/consistency.html` | 只读扫描等级↔阶元、进化链 taxonomy、引用、图片、region 冲突、血脉技能 | `consistency-check.js` |
@@ -285,7 +285,7 @@ vowmon/
 - 精灵历 **12 月 × 30 天 = 360 天**，起点 **2333-03-01**（主角穿越日）；`IntelCal` 负责 parse / index / addDays / diffDays / label，**所有日期运算都过它，别写 `new Date()`**（故事日与真实时间无关）。
 - 世界频道 = 全图生灵言语 + 心声的全文流，**主角永远看不清**（用户明确否决了「碎片闪回 / 指名亮起 / 情感强度决定清晰度 / 声音」等方案，别再加）。频道糊字只是观感：固定约 40 条 × 3 列文本 + 纯 CSS `translateY` 循环，不新增 DOM；`html.intel-motion-off` 下静止。
 - 四板块**长期就这四个**，不新增；每板块三条，三档按**范围**分：榜首=世界级、大爆=地区级、热门=主角身边；三条必须是**三件不同的事**（不是一件事三档）。板块每天 **23:50** 更新，23:50 后才算「今天」；消息是**总结句**，不带说话人、不带情绪。调教手册在 `story.contracted=false` 时灰着。
-- 私信：与主角**正经对战过就算**（不论输赢、不看等级），只有主角能看见；**7 天没交手即断线**，7 天内连续对战日的个数 = 每天条数（1→3 封顶），断线重连要重新一天一档刷；条数上限 3/天。旧消息保留（按日期分组显示年-月-日，不显示时）。不搞死者回声、不做距离延迟、不做「在线人数与精神力挂钩」。
+- 私信：与主角**正经对战过就算**（不论输赢、不看等级），只有主角能看见；**7 天没交手即断线**，7 天内连续对战日的个数 = 每天条数（1→3 封顶），断线重连要重新一天一档刷；条数上限 3/天。旧消息保留（按日期分组显示年-月-日，不显示时；私信箱与线程同）。火花/热度 = 该信源已记录的对战日期条数，后台增删对战日即时改变。不搞死者回声、不做距离延迟、不做「在线人数与精神力挂钩」。
 - 数据只存**事实**：`battle[]` 日期数组、消息文本、兑现状态；在线/剩余/档位全部 `IntelState.status(source, 当前故事日)` 现算。后台改「对战日期」即按新日期重算，不要另存 state。
 - 文件布局：`intel-story.json` / `intel-sources.json` 走 data-loader（key `intelStory` / `intelSources`）；`intel-boards-年-月.json` / `intel-dm-年-月.json` **不进 loader**，`js/intel-data.js` 按需 fetch（`functions/data` 只放行根目录 `*.json`，所以**平铺命名，不要建子目录**）。草稿在 `localStorage['vowmon_intel_draft']`，前台 `?preview=1` 读它预览；已读/UI 开关在 `vowmon_intel_ui`。
 
