@@ -48,6 +48,8 @@
                     title: '剧情索引',
                     links: [
                         { label: '故事时间线', href: 'records/timeline.html', icon: 'fa-solid fa-timeline' },
+                        { label: '每日备忘录', href: 'records/memo.html', icon: 'fa-solid fa-satellite-dish' },
+                        { label: '世界大事年表', href: 'records/memo-archive.html', icon: 'fa-solid fa-clock-rotate-left' },
                         { label: '权柄纪事', href: 'world/authority.html', icon: 'fa-solid fa-crown' }
                     ]
                 }
@@ -140,6 +142,8 @@
         'ranks-path.html': 'dex',
         'bloodline-sim.html': 'dex',
         'timeline.html': 'records',
+        'memo.html': 'records',
+        'memo-archive.html': 'records',
         'region-forms.html': 'dex',
         'compare.html': 'dex',
         'consistency.html': 'tools',

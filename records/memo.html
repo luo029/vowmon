@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>每日备忘录 · Vowmon Wiki</title>
+    <meta name="description" content="李德的世界频道：看不清的全量心声，和固定下来的四个板块。">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css?v=20261128d">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
+    <link rel="stylesheet" href="../css/intel.css?v=20261129a">
+    <script src="../js/navbar.js?v=20261128d" defer></script>
+</head>
+<body>
+<div id="site-navbar"></div>
+<div id="app" v-cloak>
+<div class="intel-page">
+<div class="intel-shell">
+
+    <div class="intel-head">
+        <div>
+            <h1><span class="dot"></span>每日备忘录</h1>
+            <div class="sub">
+                李德的世界频道。全图生灵的言语与心声被截成文字，在左栏滚动；<b>他的精神力撑不住这个流速</b>，什么都读不清。
+                右边四个板块是他固定下来的，一天三条；下面是他打过的对手——只有这些人，还会每天「说」几句。
+            </div>
+        </div>
+        <div class="intel-tools">
+            <span class="intel-badge warn" v-if="preview"><i class="fa-solid fa-flask"></i> 预览草稿</span>
+            <button class="intel-btn sm" @click="toggleMotion" :title="motion?'停止滚动（省电 / 护眼）':'恢复滚动'">
+                <i class="fa-solid" :class="motion?'fa-pause':'fa-play'"></i> {{ motion ? '停滚动' : '开滚动' }}
+            </button>
+            <a class="intel-btn sm" href="memo-archive.html"><i class="fa-solid fa-clock-rotate-left"></i> 世界大事年表</a>
+        </div>
+    </div>
+
+    <div class="intel-datebar">
+        <button class="intel-btn sm" @click="goDay(-1)"><i class="fa-solid fa-chevron-left"></i> 前一天</button>
+        <span class="cur">{{ dateLabel }}</span>
+        <span class="meta">第 {{ dayNo }} 天</span>
+        <button class="intel-btn sm" @click="goDay(1)" :disabled="!canNext">后一天 <i class="fa-solid fa-chevron-right"></i></button>
+        <button class="intel-btn sm" @click="goLatest" :disabled="date===storyCurrent">回到最新</button>
+        <span class="spacer"></span>
+        <div style="display:flex;align-items:center;gap:6px">
+            <input class="arc-jump" type="text" v-model.trim="jump" placeholder="2333-03-04" @keyup.enter="doJump"
+                   style="border:1px solid #eef2f6;border-radius:8px;padding:6px 9px;font-size:12px;width:112px;font-family:inherit;color:#475569;outline:none">
+            <button class="intel-btn sm" @click="doJump">跳转</button>
+        </div>
+        <span class="intel-badge" v-if="!hasDay"><i class="fa-solid fa-circle-minus"></i> 这一天没有记录</span>
+    </div>
+
+    <!-- 上半：世界频道 + 四板块 -->
+    <div class="memo-top">
+        <div class="channel">
+            <div class="channel-head">
+                <div class="tabs">
+                    <span class="tab on">世界</span>
+                    <span class="tab">全量</span>
+                </div>
+                <span class="chan-status"><span class="live"></span> 心声截流中 · 流速过快</span>
+            </div>
+            <div class="channel-body" :class="{'motion-off':!motion}">
+                <div class="channel-col" v-for="(col,ci) in channelCols" :key="ci">
+                    <div class="channel-track" :class="{rev:ci===1}" :style="{animationDuration: col.dur, animationPlayState: motion?'running':'paused'}">
+                        <span v-for="(line,li) in col.lines" :key="li"><i class="who">{{ line.who }}</i>：{{ line.txt }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="channel-foot">
+                <div class="input">说点什么……</div>
+                <span class="hint"><b>输入框是灰的</b> · 他只能听</span>
+            </div>
+        </div>
+
+        <div class="board-rail">
+            <div class="board-card" v-for="b in boardCards" :key="b.key" :data-board="b.key" :class="{locked:b.locked}">
+                <div class="b-head">
+                    <span class="b-icon"><i class="fa-solid" :class="b.icon"></i></span>
+                    <span class="b-title">{{ b.name }}</span>
+                    <span class="b-state" :class="b.locked?'grey':(b.data?'live':'')">
+                        <i></i>{{ b.locked ? '未解锁' : (b.data ? '已更新 23:50' : '未更新') }}
+                    </span>
+                </div>
+                <div class="b-body" v-if="b.locked">
+                    <div class="board-lock">
+                        <span class="lk"><i class="fa-solid fa-lock"></i></span>
+                        契约第一只精灵后解锁。<br>这里讲的是培育、凝练与禁忌——没有精灵，读了也没用。
+                    </div>
+                </div>
+                <div class="b-body" v-else-if="b.data">
+                    <div class="board-row" v-for="t in tiers" :key="t.key">
+                        <div class="tier" :class="t.key">{{ t.name }}</div>
+                        <span class="txt clamp" :title="b.data[t.key] ? b.data[t.key].text : ''">{{ b.data[t.key] ? b.data[t.key].text : '——' }}</span>
+                    </div>
+                </div>
+                <div class="b-body" v-else>
+                    <div class="board-empty">这一天还没听说什么。</div>
+                </div>
+                <div class="board-note" v-if="!b.locked">
+                    <span>{{ b.hint }}</span>
+                    <span>{{ b.data ? '三件不同的事' : '—' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下半：好友列表 + 私信 -->
+    <div class="memo-bottom">
+        <div class="friends">
+            <div class="friends-head">
+                <div class="fh-top">
+                    <span class="fh-title">信源</span>
+                    <span class="fh-count">{{ friends.length }} 人 · {{ onlineCount }} 在线</span>
+                </div>
+                <div class="fh-tools">
+                    <span class="fchip" :class="{on:filter==='all'}" @click="filter='all'">全部</span>
+                    <span class="fchip" :class="{on:filter==='online'}" @click="filter='online'">在线</span>
+                    <span class="fchip" :class="{on:filter==='off'}" @click="filter='off'">已断线</span>
+                    <span class="fswitch" :class="{on:showAvatar}" @click="toggleAvatar"><span class="sw"></span>头像</span>
+                </div>
+            </div>
+            <div class="friend-list">
+                <div class="friend" v-for="f in shownFriends" :key="f.id" :class="{on:selectedId===f.id, off:!f.online}" @click="selectedId=f.id">
+                    <div class="av" :style="showAvatar ? {} : {background: IntelUtil.tint(f.name)}">
+                        <img v-if="showAvatar && f.avatarUrl" :src="f.avatarUrl" :alt="f.name" loading="lazy" decoding="async">
+                        <span v-else>{{ IntelUtil.initial(f.name) }}</span>
+                        <span class="presence" :class="{live:f.online}"></span>
+                    </div>
+                    <div class="fi">
+                        <div class="fn">{{ f.name }} <span class="mute" v-if="f.muted">免打扰</span></div>
+                        <div class="fm">{{ f.online ? (f.diff===0 ? '今天刚交过手' : f.diff+' 天前交过手') : ('断线 '+(f.diff-6)+' 天') }} · {{ f.level }}/3 条</div>
+                    </div>
+                    <div class="fd"><i v-for="n in 3" :key="n" :class="{f:n<=f.level}"></i></div>
+                </div>
+                <div class="friend" v-if="!shownFriends.length" style="cursor:default;opacity:.7">
+                    <div class="fi"><div class="fm">这个筛选下没有人。</div></div>
+                </div>
+            </div>
+            <div class="friends-foot">对战一次就算结上这条线。七天不再交手，线就淡下去；旧消息还留在上面。</div>
+        </div>
+
+        <div class="thread">
+            <div class="thread-head" v-if="sel">
+                <div class="av" style="width:34px;height:34px;border-radius:10px">
+                    <img v-if="showAvatar && sel.avatarUrl" :src="sel.avatarUrl" :alt="sel.name" loading="lazy" decoding="async">
+                    <span v-else :style="{background:'transparent'}">{{ IntelUtil.initial(sel.name) }}</span>
+                </div>
+                <div>
+                    <div class="th-name">{{ sel.name }} <span class="intel-badge" :class="sel.online?'ok':'warn'">{{ sel.online ? '在线' : '已断线' }}</span></div>
+                    <div class="th-sub">{{ sel.title || (sel.kind==='vow' ? '御兽精灵' : '御兽人物') }} · 最近交手 {{ sel.last }}</div>
+                </div>
+                <div class="th-right">
+                    <b v-if="sel.online">还能听 {{ sel.remaining }} 天</b>
+                    <b v-else style="color:#94a3b8">听不见了</b>
+                    <span>{{ sel.online ? '每天最多 '+sel.level+' 条' : '再打一场才能续上' }}</span>
+                </div>
+            </div>
+            <div class="thread-body">
+                <div class="thread-empty" v-if="!sel">
+                    <span class="big"><i class="fa-solid fa-satellite-dish"></i></span>
+                    左侧还没有信源。<br>和谁正经打上一场，那个人就会出现在这里。
+                </div>
+                <div class="thread-empty" v-else-if="!threadGroups.length">
+                    <span class="big"><i class="fa-solid fa-volume-xmark"></i></span>
+                    {{ sel.online ? '这条线还亮着，但今天他什么都没说。' : '这条线已经断了。旧消息一条也没有留下。' }}
+                </div>
+                <div v-else>
+                    <div v-for="g in threadGroups" :key="g.date">
+                        <div class="msg-day"><span>{{ dayLabel(g.date) }} · {{ g.date }}</span></div>
+                        <div class="msg-line" v-for="(m,i) in g.items" :key="i">
+                            <div class="bubble">{{ m.text }}<span class="slot" v-if="m.slot">{{ m.slot }}</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="thread-foot">
+                <div class="input">你的话，他听不见。</div>
+                <span class="lock"><b>输入框灰着</b> · 只有他在听</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="../js/site-config.js?v=20261126h"></script>
+<script src="../js/data-loader.js?v=20261128"></script>
+<script src="../js/intel-core.js?v=20261129a"></script>
+<script src="../js/intel-data.js?v=20261129a"></script>
+<link rel="stylesheet" href="../css/responsive.css?v=20261126u">
+<script>
+const { createApp, ref, computed, watch, onMounted } = Vue;
+
+/* 世界频道的糊字：固定文本池，只做 CSS 位移，不新增 DOM */
+const CHATTER = [
+    { who: '水脉弟子', txt: '断流峡那边还没完，别凑近' },
+    { who: '火脉学徒', txt: '听说族里要迁，谁信谁傻' },
+    { who: '荒野猎人', txt: '北边矿上封了，三天进不去' },
+    { who: '斗场看客', txt: '今晚押谁？我押那只水鸟' },
+    { who: '某族长老', txt: '这话我可没说过' },
+    { who: '商会伙计', txt: '三块灵材换一车粮，谁要' },
+    { who: '学院新生', txt: '手册上写的，能信一半' },
+    { who: '巡逻骑队', txt: '裂谷外围又逮了两个私采的' },
+    { who: '无名散修', txt: '今年的秋赛怕是要黄' },
+    { who: '城南摊主', txt: '青芽泉的事别提，晦气' },
+    { who: '隔壁系弟子', txt: '他们又打起来了，这回动了真火' },
+    { who: '看门老头', txt: '别问我，我什么都不知道' },
+    { who: '斗场账房', txt: '这个盘口不对，肯定有鬼' },
+    { who: '运货的车夫', txt: '荒野东口有猎团拦路' },
+    { who: '某家崽子', txt: '我要去登记矿工，一天两块灵材' },
+    { who: '水脉老仆', txt: '新主第一天议事，三族来了一个' },
+    { who: '火脉厨子', txt: '族长之女还没回来' },
+    { who: '斗场杂役', txt: '七连跪赢了，改叫八连胜' },
+    { who: '路过的人', txt: '谁在打听一个新人？' },
+    { who: '某系执事', txt: '这事儿已经传到族里了' }
+];
+
+VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(function () {
+    createApp({
+        setup() {
+            const story = ref((typeof allIntelStoryData !== 'undefined' && allIntelStoryData) || {});
+            const sources = ref((typeof allIntelSourcesData !== 'undefined' && allIntelSourcesData) || []);
+            const vows = ref((typeof allVowsData !== 'undefined' && allVowsData) || []);
+            const characters = ref((typeof allCharactersData !== 'undefined' && allCharactersData) || []);
+
+            /* 预览草稿：只在本机，?preview=1 时生效 */
+            const preview = IntelData.previewOn();
+            if (preview) {
+                const d = IntelData.draft();
+                if (d && d.story) story.value = d.story;
+                if (d && d.sources) sources.value = d.sources;
+            }
+
+            const start = computed(() => (story.value && story.value.start) || '2333-03-01');
+            const storyCurrent = computed(() => (story.value && story.value.current) || start.value);
+            const contracted = computed(() => !!(story.value && story.value.contracted));
+
+            const qs = (function () {
+                const o = {};
+                location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+                    if (!kv) return;
+                    const p = kv.split('=');
+                    o[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || '');
+                });
+                return o;
+            })();
+
+            const date = ref(IntelCal.valid(qs.date) ? qs.date : storyCurrent.value);
+            const jump = ref('');
+            const packs = ref({});
+            const tick = ref(0);
+            const filter = ref('all');
+            const selectedId = ref('');
+            const motion = ref(true);
+            let ui = {};
+            try { ui = JSON.parse(localStorage.getItem('vowmon_intel_ui') || '{}') || {}; } catch (e) { ui = {}; }
+            const showAvatar = ref(ui.avatar !== false);
+            if (ui.motion === false || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) motion.value = false;
+            if (!motion.value) document.documentElement.classList.add('intel-motion-off');
+
+            function saveUi() {
+                try { localStorage.setItem('vowmon_intel_ui', JSON.stringify({ avatar: showAvatar.value, motion: motion.value })); } catch (e) { /* ignore */ }
+            }
+            function toggleAvatar() { showAvatar.value = !showAvatar.value; saveUi(); }
+            function toggleMotion() {
+                motion.value = !motion.value;
+                document.documentElement.classList.toggle('intel-motion-off', !motion.value);
+                saveUi();
+            }
+
+            /* 按月取数：当前日所在月 + 七天前所在月 */
+            function loadMonths(d) {
+                const list = [IntelCal.monthKey(d)];
+                const back = IntelCal.addDays(d, -IntelState.WEEK);
+                if (IntelCal.monthKey(back) && IntelCal.monthKey(back) !== list[0]) list.push(IntelCal.monthKey(back));
+                return Promise.all(list.map(function (m) {
+                    if (packs.value[m]) return null;
+                    return IntelData.monthData(m).then(function (v) { packs.value[m] = v; });
+                }));
+            }
+
+            const packsArr = computed(function () {
+                tick.value;
+                const out = [];
+                Object.keys(packs.value).forEach(function (k) { out.push(packs.value[k]); });
+                return out;
+            });
+
+            /* 当天所属月份的数据包（板块只在自己月份的文件里） */
+            const monthPack = computed(function () {
+                tick.value;
+                return packs.value[IntelCal.monthKey(date.value)] || null;
+            });
+
+            const dateLabel = computed(() => IntelCal.label(date.value));
+            const dayNo = computed(() => {
+                const n = IntelCal.diffDays(start.value, date.value);
+                return (n === null ? 0 : n) + 1;
+            });
+            const canNext = computed(() => IntelCal.diffDays(date.value, storyCurrent.value) > 0);
+            const hasDay = computed(function () {
+                tick.value;
+                return !!IntelData.boardsOf(monthPack.value, date.value);
+            });
+
+            watch(date, function (d) {
+                loadMonths(d).then(function () { tick.value++; });
+            }, { immediate: false });
+
+            function goDay(n) {
+                const d = IntelCal.addDays(date.value, n);
+                if (!d) return;
+                if (IntelCal.diffDays(start.value, d) < 0) return;
+                if (IntelCal.diffDays(storyCurrent.value, d) > 0) return;
+                date.value = d;
+            }
+            function goLatest() { date.value = storyCurrent.value; }
+            function doJump() {
+                if (!IntelCal.valid(jump.value)) {
+                    alert('日期格式应为 2333-03-04（精灵历：年-月-日）');
+                    return;
+                }
+                const d = jump.value;
+                if (IntelCal.diffDays(start.value, d) < 0 || IntelCal.diffDays(storyCurrent.value, d) > 0) {
+                    alert('这一天不在故事范围内：' + IntelCal.label(start.value) + ' 至 ' + IntelCal.label(storyCurrent.value));
+                    return;
+                }
+                date.value = d;
+                jump.value = '';
+            }
+
+            const dayBoards = computed(function () {
+                tick.value;
+                return IntelData.boardsOf(monthPack.value, date.value);
+            });
+
+            const tiers = IntelMeta.TIERS;
+            const boardCards = computed(function () {
+                return IntelMeta.BOARDS.map(function (b) {
+                    return {
+                        key: b.key, name: b.name, icon: b.icon, hint: b.hint,
+                        locked: b.key === 'manual' && !contracted.value,
+                        data: dayBoards.value ? dayBoards.value[b.key] : null
+                    };
+                });
+            });
+
+            function avatarFor(src) {
+                const direct = IntelUtil.avatarOf(src, vows.value);
+                if (direct) return direct;
+                if (src.kind === 'person') {
+                    const c = characters.value.find(function (x) { return String(x.id) === String(src.id); });
+                    if (c && c.avatar) return IntelUtil.imageUrl(c.avatar);
+                }
+                return '';
+            }
+
+            function statusOf(src) { return IntelState.status(src, date.value); }
+
+            const friends = computed(function () {
+                tick.value;
+                const out = (sources.value || []).map(function (s) {
+                    const st = statusOf(s);
+                    return {
+                        id: s.id, name: s.name || s.id, kind: s.kind || 'person', title: s.title || '',
+                        muted: !!s.muted, battle: s.battle || [],
+                        last: st.last, diff: st.diff, online: st.online, remaining: st.remaining, level: st.level,
+                        avatarUrl: avatarFor(s)
+                    };
+                });
+                out.sort(function (a, b) {
+                    if (a.online !== b.online) return a.online ? -1 : 1;
+                    if (a.level !== b.level) return b.level - a.level;
+                    return (IntelCal.index(b.last) || 0) - (IntelCal.index(a.last) || 0);
+                });
+                return out;
+            });
+            const onlineCount = computed(() => friends.value.filter(f => f.online).length);
+            const shownFriends = computed(function () {
+                if (filter.value === 'online') return friends.value.filter(f => f.online);
+                if (filter.value === 'off') return friends.value.filter(f => !f.online);
+                return friends.value;
+            });
+
+            watch(friends, function (list) {
+                if (list.length && !list.some(function (f) { return f.id === selectedId.value; })) selectedId.value = list[0].id;
+            }, { immediate: true });
+            watch(shownFriends, function (list) {
+                if (list.length && !list.some(function (f) { return f.id === selectedId.value; })) selectedId.value = list[0].id;
+            });
+
+            const sel = computed(() => friends.value.find(f => f.id === selectedId.value) || null);
+
+            const threadGroups = computed(function () {
+                tick.value;
+                if (!sel.value) return [];
+                const all = IntelData.messagesBySource(packsArr.value, [sel.value], date.value)[sel.value.id] || [];
+                const groups = {};
+                all.forEach(function (m) {
+                    if (!groups[m.date]) groups[m.date] = [];
+                    groups[m.date].push(m);
+                });
+                return Object.keys(groups).sort(function (a, b) { return IntelCal.index(a) - IntelCal.index(b); })
+                    .map(function (d) { return { date: d, items: groups[d] }; });
+            });
+
+            function dayLabel(d) {
+                const diff = IntelCal.diffDays(d, date.value);
+                if (diff === 0) return '今天';
+                if (diff === -1) return '前一天';
+                return Math.abs(diff) + ' 天前';
+            }
+
+            /* 频道三列：各 40 条，复制一倍做无缝循环 */
+            const channelCols = computed(function () {
+                const cols = [{ dur: '34s' }, { dur: '42s' }, { dur: '38s' }];
+                return cols.map(function (c, ci) {
+                    const base = [];
+                    for (let i = 0; i < 40; i++) {
+                        const item = CHATTER[(i * 7 + ci * 13) % CHATTER.length];
+                        base.push(item);
+                    }
+                    return { dur: c.dur, lines: base.concat(base) };
+                });
+            });
+
+            onMounted(function () {
+                loadMonths(date.value).then(function () { tick.value++; });
+            });
+
+            return {
+                story, sources, date, jump, preview, start, storyCurrent, contracted,
+                dateLabel, dayNo, canNext, hasDay, tiers, boardCards, dayBoards,
+                friends, shownFriends, onlineCount, filter, selectedId, sel, threadGroups, dayLabel,
+                motion, showAvatar, toggleAvatar, toggleMotion, goDay, goLatest, doJump,
+                channelCols, IntelUtil
+            };
+        }
+    }).mount('#app');
+});
+</script>
+</body>
+</html>

@@ -18,7 +18,7 @@ Vowmon（契约精灵）的非官方设定 Wiki 与数据工具站。
 - **10 个新页面**：权柄看板、阶元路径、血脉共鸣模拟器、地区形态对照、故事时间线、设定一致性检查、全局搜索（Ctrl/⌘+K）、精灵对比器、数据源诊断、后台操作审计。
 - **性能**：异色图空闲预载（点「异色」从等 15 秒下载变成 5ms 秒切）；图片上传自动生成 WebP，反代优先返回；PWA Service Worker 离线缓存。
 - **视觉**：导航两级下拉（档案改名、工具 FA 图标统一）、首页三组卡片 + 统计条 + 快速搜索、系别筛选折叠、后台侧栏三组、后台审计日志。
-- **移动端**：全站 42 页 × 390/360px 审计，零横向溢出；安全区适配、触控目标 ≥ 20px。
+- **移动端**：全站 45 页 × 390/360px 审计，零横向溢出；安全区适配、触控目标 ≥ 20px。
 - **每日精灵灵感**（`tools/daily-pokemon.html`）：**四源合一卡 + 每日特性卡 + 每日技能卡**——宝可梦 1025 只 / 洛克王国世界 644 只 / 奥奇传说 1606 只 / 赛尔号 4978 只，卡片顶部有数据源开关（决定三个随机池），卡片下方标注「出自」来源。各源自适配独有内容：宝可梦特性（含隐藏标记）、奥奇普通技/超杀技/成长故事、赛尔号**专属魂印/专属刻印**（图标直链 + 效果文本）+ 六维种族值/外号/简介，共同项含中文名/属性（洛克用源站官方色）/地区/种族值/进化链可视化/最新世代图鉴介绍；**特性库** 3000+ 条、**技能库** 5000+ 条，每条带「哪些精灵拥有/能学会」名单，点名字可跳精灵卡。配随机灵感提示（特性改编、专属印记等按源自适应）帮助原创誓约精灵；可开「盲盒模式」隐藏参考只看提示；「排除已参照」读取图鉴 vow 的【原型】字段自动剔除已写过的精灵。数据由 `_tools/gen-{pokemon,rock,aoqi,seer}-data.mjs` + `_tools/gen-inspire-extra.mjs` 一次性抓取（不接 AI、不实时调外部站点，图片全部引用源站 URL 不落盘），纯静态可复现。
 - **同步安全**：push/pull 差异预览弹窗（每条可勾选）+ 三方合并防回滚；审计快照可恢复。
 - **全站体检**（同日晚）：逐页渲染 / 手机审计 / 交互 E2E 跑完后修了 5 个真 bug（未编译模板闪现、Vue 版本漂移、审计页缺侧栏、lore iframe 路径靠 301 兜底、lore 死块），另补 1 处漏版本号、修了 5 个测试脚本自身的误报，见下表 16–21。
@@ -55,7 +55,7 @@ Vowmon（契约精灵）的非官方设定 Wiki 与数据工具站。
 node _tools/test-site-e2e.mjs          21 项真实交互
 node _tools/assert-render.mjs <url> local   41 项渲染断言（除 404 外每页都查）
 node _tools/test-admin-modal.mjs <url> local 后台弹窗
-node _tools/audit-mobile.mjs           42 页 × 2 视口审计
+node _tools/audit-mobile.mjs           45 页 × 2 视口审计
 node _tools/test-diff-modal.mjs        差异弹窗 E2E
 ```
 
@@ -100,7 +100,9 @@ vowmon/
 ├── records/                    # 书内档案（小说里的个体与人物）
 │   ├── individuals.html        # 御兽精灵（书中个体：习性/技能熟练度/血脉/主人/经历，?id=直达）
 │   ├── characters.html         # 御兽人物（书中角色：势力/头衔/联盟币/物品栏/持有精灵，?id=直达）
-│   └── timeline.html           # 故事时间线（按章节串联契约/进化/权柄事件）
+│   ├── timeline.html           # 故事时间线（按章节串联契约/进化/权柄事件）
+│   ├── memo.html               # 每日备忘录（李德的世界频道：糊字聊天框 + 四板块 + 私信好友列表）
+│   └── memo-archive.html       # 世界大事年表（按精灵历翻页，四板块 × 三档，含兑现台账）
 │
 ├── reference/                  # 资料与计算工具
 │   ├── skills.html             # 技能图鉴（四组筛选，组内 OR 组间 AND）
@@ -141,6 +143,7 @@ vowmon/
 │   ├── admin-stages.html       # 阶段境界（自定义八阶名字/区间/颜色）
 │   ├── admin-images.html       # 图片管理（仓库图片 + 精灵图片双标签）
 │   ├── admin-lore.html         # 页面内容管理（可视化就地编辑 + 列表逐块编辑）
+│   ├── admin-intel.html        # 情报台（故事日 / 四板块 / 信源对战日期 / 私信 / 草稿与同步）
 │   ├── admin-audit.html        # 操作审计（保存/同步/拉取日志 + 快照恢复）
 │   └── sidebar.js              # 后台侧栏内容唯一来源
 │
@@ -150,6 +153,7 @@ vowmon/
 │   ├── common-ui.css           # 通用组件样式（弹窗、表单、选择器）
 │   ├── dialog.css              # 自定义弹窗 / 轻提示样式（配套 js/dialog.js）
 │   ├── diff-modal.css          # 同步差异预览弹窗样式（配套 js/diff-modal.js）
+│   ├── intel.css               # 情报系统样式（世界频道糊字 / 板块卡 / 私信线程 / 年表）
 │   ├── type-filter.css         # 折叠式系别筛选（图鉴 / 列表 / 技能 / 特性四页共用）
 │   ├── global-search.css       # Ctrl/⌘+K 全站搜索面板样式
 │   ├── admin.css               # 后台布局样式
@@ -182,7 +186,9 @@ vowmon/
 │   ├── vow-select.js           # 自绘下拉组件（选项多/要搜索时用它；简单筛选可用原生 select 但必须有样式）
 │   ├── vow-textarea.js         # 长文本编辑器组件
 │   ├── vow-tip.js              # 即时 tooltip（替代原生 title）
-│   └── admin*.js               # 各后台页逻辑（admin / admin-skills / … 共 11 个）
+│   ├── intel-core.js           # 情报系统纯逻辑（精灵历换算 / 在线与档位推导 / 板块口径 / 头像回退）
+│   ├── intel-data.js           # 情报系统取数（按月文件、草稿预览、最近有记录的一天）
+│   └── admin*.js               # 各后台页逻辑（admin / admin-skills / … 共 12 个）
 │
 ├── functions/                  # Cloudflare Pages Functions
 │   ├── data/[[path]].js        # /data/* 反代 vowmon_data 的 JSON（缓存 60s）
@@ -289,6 +295,8 @@ vowmon/
 - **设定一致性检查 tools/consistency.html**：只读扫描等级↔阶元、进化链 taxonomy、引用完整性、图片缺失、region 冲突、血脉技能、重复 ID，结果分 error / warn / info 三档。
 - **数据源诊断 tools/diagnostics.html**：CF 反代 / jsDelivr / raw 三线路测速，外加本机镜像、脏标记、动画开关、SW 注册状态。
 - **每日精灵灵感 tools/daily-pokemon.html**：全站最重的一页——每日精灵卡 / 每日特性卡 / 每日技能卡三卡，四源（宝可梦 1025 / 洛克 644 / 奥奇 1606 / 赛尔 4978）合一随机池，另配特性库 2460 条、技能库 10263 条。不走 data-loader，直接 fetch 六个参考 JSON，细节见 §10 与 AI-GUIDE §10。
+- **每日备忘录 records/memo.html**：小说《御兽：只有我能看到世界频道？》的情报系统前台。左侧「世界频道」是全图生灵的言语/心声流，**故意糊成一片**（主角李德精神力不够，读不清）；右侧钉死四个板块（今日吃瓜 / 每日大赛 / 宝藏资源 / 调教手册），每板块三条【榜首】（全图）/【大爆】（地区）/【热门】（身边），每天 23:50 更新；下半是「信源」好友列表 + 私信线程——正经对战过的人才会出现，**七天不交手就断线**，旧消息仍可翻；输入框永远是灰的。契约第一只精灵前，调教手册灰着。日期按故事日走（默认最新，可前后翻 / 跳转），支持 `?date=` 与 `?preview=1`（读本机草稿）。
+- **世界大事年表 records/memo-archive.html**：把每天的四板块 × 三档钉成台账。逐日视图可翻页、按板块 / 档位 / 关键词筛选，可开「只看榜首」「兑现台账」（未用 / 已用 / 作废 + 备注）；总览按月折叠，一天一张小卡，可点回逐日。跨日重复句会标「重」。
 
 
 ### 1.05.2 后台页面（维护数据用的）
@@ -325,6 +333,12 @@ vowmon/
   - **可编辑范围**：五页正文里带 `data-lore="页.序"` 键的元素——段落、表格单元格、列表、**各级标题（h1-h4）**、机制卡 / 提示框 / 血脉行、banner 标语、数值等基本全覆盖；图标、装饰序号（壹贰 / 英文饰条）不可编辑；`js/lore-apply.js` 用 JSON 里的 html 覆盖其内容，数据加载失败时保留 HTML 内置文本兜底，页面永远不会白屏；
   - **改页面结构必须重跑 `_tools/lore_gen.py`**（需要 `pip install beautifulsoup4`）：默认 **extend 合并模式**——已有 `data-lore` 的元素保持旧键不动（内容以现有 JSON 为准），只给新出现的元素续号新键，**不会错位**；`--fresh` 才全量重编号（慎用）。脚本会自动清理嵌套标记（内层块会被外层块整体覆盖导致编辑丢失）。
   - 实现要点：可视化模式由 `js/admin-lore.js` 给 iframe 文档注入样式 + 捕获阶段拦截点击（链接 / 按钮不跳转；`.vw-edit-bar` 浮条内部和 lore 页「触摸石板」按钮放行）。
+- **admin/admin-intel.html**：情报台（情报系统唯一录入入口，前台只读）。五段：
+  - **故事日**：故事起点（默认精灵历 2333-03-01）、当前故事日、是否已契约精灵（直接控制调教手册的灰/亮）；可「推进 / 退回一天」。前台所有倒计时、在线状态都按这个日期现算，与浏览器真实时间无关；
+  - **四板块**：按日期编辑四板块 × 三档（榜首 / 大爆 / 热门），每条带兑现状态（未用 / 已用 / 作废）与台账备注；支持「复制前一天」「清空当天」，重复句当场提示；
+  - **信源**：打过的人 / 精灵，填名字、ID、头衔、立绘、对战日期（可增删多个日期）、免打扰。在线 / 剩余天数 / 档位由 `IntelState` 从日期现算，本页只显示结果；
+  - **私信**：选人 + 日期 + 时段 + 一句话，一天最多三条；列出该人全部消息（跨月合并），可逐条删除；
+  - **数据与备份**：编辑自动存草稿（`localStorage['vowmon_intel_draft']`，不进仓库），可保存 / 丢弃 / 导出 / 导入 JSON；「一键同步」把 `intel-story.json`、`intel-sources.json` 与当月 `intel-boards-年-月.json` / `intel-dm-年-月.json` 逐文件走差异预览后推到 `vowmon_data`；「从仓库拉取」反向。改完点右上「预览」会新开前台并带 `?preview=1` 读本机草稿，**不等同步就能看效果**。
 - **admin/admin-audit.html**：操作审计。保存 / 同步 / 拉取自动埋点（`js/audit-log.js`，挂在 `VowmonStore`），可导出 JSON、恢复镜像快照、清空；排查"改了又变回去"时先看这里的快照。
 
 ### 1.05.3 数据里的分类口径
@@ -501,11 +515,17 @@ VowmonData.ready(['vows']).then(function () { createApp({...}).mount('#app'); })
 | `bloodline-skills-data.json` | `skills` → `allBloodlineSkillsData`、`families` → `allBloodlineFamiliesData`（血脉技能 + 族群技能包）                                                     |
 | `lore-data.json`        | `pages` → `allLorePages`、`blocks` → `allLoreBlocks`（页面内容文本块，键为 `页.序`）                                                                        |
 | `realm-data.json`       | `labels` → `allRealmLabels`、`descs` → `allRealmDescs`（天地图鉴四类定位的中文名与说明）                                                                  |
+| `intel-story.json`      | `story` → `allIntelStoryData`（`{start,current,contracted}`：故事起点 / 当前故事日 / 是否已契约精灵）                                                     |
+| `intel-sources.json`    | `sources` → `allIntelSourcesData`（信源名单，`battle[]` 存对战日期，在线与档位由 `js/intel-core.js` 现算）                                                 |
+| `intel-boards-年-月.json` | 不进 data-loader：`{month, days:{'精灵历日期': 四板块三档}}`。每月一份，`js/intel-data.js` 按需 fetch（前台只取当月，年表按需加载）                              |
+| `intel-dm-年-月.json`   | 不进 data-loader：`{month, days:{'精灵历日期': [{from,text,slot}]}}`。私信按月存，同上按需取                                                                 |
 | `pokemon-data.json`     | 宝可梦参考数据（1025 只，由 PokéAPI 一次性抓取生成，含进化链 + 284 个特性中文名/隐藏标记）。**不走 data-loader**：仅供 `tools/daily-pokemon.html` 每日灵感页直接 fetch，更新用 `node _tools/gen-pokemon-data.mjs` 重新生成 |
 | `rock-data.json`        | 洛克王国世界参考数据（644 只，rocokingdomworld.org 抓取，含属性官方色/六维种族值 生命·物攻·魔攻·物防·魔防·速度/图鉴描述/进化链）。`node _tools/gen-rock-data.mjs` 重新生成                            |
 | `aoqi-data.json`        | 奥奇传说参考数据（1606 只本体，aoqi.100bt.com 抓取：立绘 `dsrc` 直链 + 详情页图鉴大表三种版式自适应解析 → 属性/特长/普通技/超杀技/身高体重/爱好/成长故事/进化阶段名，技能 1574 只、成长故事 904 只、属性 253 只——新版页面属性由 JS 动态渲染抓不到）。`node _tools/gen-aoqi-data.mjs` 重新生成                                 |
 | `seer-data.json`        | 赛尔号参考数据（wiki.biligame.com/seer 的 SMW 结构化属性批量查询 → 属性/六维种族值+总能力值/身高体重/简介/外号/进化链 + **专属魂印**（`分类:魂印` 批量 ask，`?相关精灵` 关联精灵序号，2171 条）+ **专属刻印**（`分类:刻印` 且 `专属精灵::+` 批量 ask，2539 条），魂印/刻印图标引用 `文件:魂印-{图标}.png`/`文件:刻印-{ID}.png` 的 Special:FilePath 直链）。`node _tools/gen-seer-data.mjs` 重新生成（biligame 有 WAF，脚本自带 4.5s 限速与 3 分钟退避；ask 参数必须写在 `{{#ask:…}}` 花括号内，写在外面 limit 失效只剩 50 条）                                 |
 | `inspiration-abilities.json` / `inspiration-skills.json` | **每日灵感**特性库/技能库（四源：宝可梦特性/技能来自 PokeAPI 缓存+`/move`；洛克 224 特性+586 技能来自 `/abilities/` `/skills/` 内嵌 JSON；赛尔号魂印/技能来自 SMW；奥奇特长/技能来自 aoqi-data）。每条含名称、详细描述、属性/威力等参数、**可学/拥有精灵名单**（可点名跳精灵卡）。`node _tools/gen-inspire-extra.mjs` 重新生成（赛尔号 WAF 被拦时自动降级跳过，缓存续抓） |
+
+**情报系统口径（改数据前先看这段）**：精灵历 **12 个月 × 30 天 = 360 天**，主角穿越日为 **2333-03-01**；板块每天 **23:50** 更新一次，23:50 之后写的才算「今天」，每条是一句总结、不写说话人，三档必须是三件不同的事。私信只截「当下」：和主角正经对战过就通一条线（输赢都算），一天一条、**上限 3 条**，**7 天不交手即断线**，重连后要从 1 条重新刷；旧的私信仍保留在历史日期里。在线 / 剩余天数 / 档位都是前端按「对战日期 + 当前故事日」现算，不要在数据里手写状态。
 
 **缓存**：`/data/*` 代理缓存 60 秒，后台同步完一分钟内前台可见；jsDelivr 兜底源约 12 小时。
 

@@ -92,6 +92,16 @@
         realm: {
             file: 'realm-data.json', label: '天地图鉴',
             keys: { labels: 'allRealmLabels', descs: 'allRealmDescs' }
+        },
+        // 情报系统：故事日（起点/当前/是否已契约）+ 信源名单（对战日期决定在线与档位）
+        // 板块与私信按月分文件，体积小、按需取，不进这里（见 js/intel-data.js）
+        intelStory: {
+            file: 'intel-story.json', label: '情报日历',
+            keys: { story: 'allIntelStoryData' }
+        },
+        intelSources: {
+            file: 'intel-sources.json', label: '情报信源',
+            keys: { sources: 'allIntelSourcesData' }
         }
     };
 

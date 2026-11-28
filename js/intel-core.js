@@ -1,0 +1,295 @@
+/* ==========================================================================
+   Vowmon Wiki —— 情报系统 · 纯逻辑层（无 DOM、无网络）
+   --------------------------------------------------------------------------
+   给「每日备忘录」前台页、年表页、后台情报台共用：
+     1. IntelCal   精灵历日期换算（12 个月 × 30 天 = 一年 360 天，开局 2333-03-01）
+     2. IntelState 由「对战日期」推导 在线 / 剩余天数 / 档位（只存事实，状态现算）
+     3. IntelMeta  板块、档位、兑现状态的展示口径（唯一来源）
+     4. IntelUtil  头像回退链、首字母、档位圆点
+   规则（2026-11-29 定稿）：
+     · 一次正经对战建立一条私信线；只要对战过就算，不论输赢。
+     · 七天没再交手 → 断线（diff >= 7），不再有新消息。
+     · 档位（每天能收几条）= 断线前连续对战日的个数，封顶 3；断线后归零重刷。
+     · 每天一条，上限 3 条；只截当下，只有主角能看。
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var MONTHS = 12;
+    var MONTH_DAYS = 30;
+
+    /* ---------------------------------------------------------------- 日期 */
+    function pad(n, w) {
+        n = String(Math.abs(Math.floor(Number(n) || 0)));
+        while (n.length < (w || 2)) n = '0' + n;
+        return n;
+    }
+
+    function parse(str) {
+        var m = /^(-?\d{1,6})-(\d{1,2})-(\d{1,2})$/.exec(String(str || '').trim());
+        if (!m) return null;
+        var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        if (mo < 1 || mo > MONTHS || d < 1 || d > MONTH_DAYS) return null;
+        return { y: y, m: mo, d: d };
+    }
+
+    function key(o) {
+        if (!o) return '';
+        return o.y + '-' + pad(o.m) + '-' + pad(o.d);
+    }
+
+    /* 转成从 0 开始的绝对日序，用来做加减与比较 */
+    function index(str) {
+        var o = typeof str === 'string' ? parse(str) : str;
+        if (!o) return null;
+        return ((o.y * MONTHS) + (o.m - 1)) * MONTH_DAYS + (o.d - 1);
+    }
+
+    function fromIndex(n) {
+        n = Math.floor(Number(n) || 0);
+        var y = Math.floor(n / (MONTHS * MONTH_DAYS));
+        var rest = n - y * MONTHS * MONTH_DAYS;
+        var m = Math.floor(rest / MONTH_DAYS) + 1;
+        var d = rest - (m - 1) * MONTH_DAYS + 1;
+        return key({ y: y, m: m, d: d });
+    }
+
+    function addDays(str, n) {
+        var i = index(str);
+        if (i === null) return '';
+        return fromIndex(i + Number(n || 0));
+    }
+
+    /* b - a：差几天（同一天 0） */
+    function diffDays(a, b) {
+        var ia = index(a), ib = index(b);
+        if (ia === null || ib === null) return null;
+        return ib - ia;
+    }
+
+    function valid(str) {
+        return !!parse(str);
+    }
+
+    /* 2333-03-01 -> 「精灵历 2333 年 3 月 1 日」 */
+    function label(str, withEra) {
+        var o = parse(str);
+        if (!o) return String(str || '');
+        var body = o.y + ' 年 ' + o.m + ' 月 ' + o.d + ' 日';
+        return (withEra === false ? '' : '精灵历 ') + body;
+    }
+
+    /* 2333-03-01 / 2333-03-30 -> 「2333年3月」标题 */
+    function monthLabel(monthKey) {
+        var m = /^(-?\d{1,6})-(\d{1,2})$/.exec(String(monthKey || ''));
+        if (!m) return String(monthKey || '');
+        return m[1] + ' 年 ' + Number(m[2]) + ' 月';
+    }
+
+    /* 2333-03-01 -> 「2333-03」，数据按月分文件用 */
+    function monthKey(str) {
+        var o = parse(str);
+        if (!o) return '';
+        return o.y + '-' + pad(o.m);
+    }
+
+    /* 月末最后一天 */
+    function monthLast(monthKeyStr) {
+        var m = /^(-?\d{1,6})-(\d{1,2})$/.exec(String(monthKeyStr || ''));
+        if (!m) return '';
+        return m[1] + '-' + pad(Number(m[2])) + '-' + pad(MONTH_DAYS);
+    }
+
+    /* 该月的 30 个日期 */
+    function monthDays(monthKeyStr) {
+        var list = [];
+        var first = monthKeyStr + '-01';
+        for (var i = 0; i < MONTH_DAYS; i++) list.push(addDays(first, i));
+        return list;
+    }
+
+    var IntelCal = {
+        MONTHS: MONTHS,
+        MONTH_DAYS: MONTH_DAYS,
+        parse: parse,
+        key: key,
+        index: index,
+        fromIndex: fromIndex,
+        addDays: addDays,
+        diffDays: diffDays,
+        valid: valid,
+        label: label,
+        monthLabel: monthLabel,
+        monthKey: monthKey,
+        monthLast: monthLast,
+        monthDays: monthDays
+    };
+
+    /* ---------------------------------------------------------------- 状态 */
+    var WEEK = 7;
+
+    function sortedBattle(list) {
+        if (!Array.isArray(list)) return [];
+        var seen = {}, out = [];
+        list.forEach(function (d) {
+            if (!valid(d)) return;
+            var k = String(d);
+            if (seen[k]) return;
+            seen[k] = 1;
+            out.push(k);
+        });
+        out.sort(function (a, b) { return index(a) - index(b); });
+        return out;
+    }
+
+    /* 最近一次对战日期（字符串） */
+    function lastBattle(source) {
+        var arr = sortedBattle(source && source.battle);
+        return arr.length ? arr[arr.length - 1] : '';
+    }
+
+    /*
+     * 档位 = 从最近一次往前数、彼此间隔都小于 7 天的连续对战日个数（封顶 3）。
+     * 中间断了 7 天以上，之前的次数就不算 —— 断线后要重新慢刷。
+     */
+    function levelOf(source) {
+        var arr = sortedBattle(source && source.battle);
+        if (!arr.length) return 0;
+        var n = 1;
+        for (var i = arr.length - 1; i > 0 && n < 3; i--) {
+            if (diffDays(arr[i - 1], arr[i]) < WEEK) n++;
+            else break;
+        }
+        return n;
+    }
+
+    /*
+     * status(source, 当前故事日) -> {
+     *   last, diff, online, remaining, level, ever
+     * }
+     */
+    function status(source, current) {
+        var last = lastBattle(source);
+        var level = levelOf(source);
+        if (!last) return { last: '', diff: null, online: false, remaining: 0, level: 0, ever: false };
+        var diff = diffDays(last, current);
+        if (diff === null) diff = 0;
+        var online = diff >= 0 && diff < WEEK;
+        var remaining = online ? WEEK - diff : 0;
+        return {
+            last: last,
+            diff: diff,
+            online: online,
+            remaining: remaining,
+            level: level,
+            ever: true
+        };
+    }
+
+    var IntelState = {
+        WEEK: WEEK,
+        sortedBattle: sortedBattle,
+        lastBattle: lastBattle,
+        levelOf: levelOf,
+        status: status
+    };
+
+    /* ----------------------------------------------------------------- 口径 */
+    var BOARDS = [
+        { key: 'gossip', name: '今日吃瓜', icon: 'fa-comments', hint: '关系、私斗、丑闻' },
+        { key: 'contest', name: '每日大赛', icon: 'fa-trophy', hint: '赛制、擂主、黑马' },
+        { key: 'resource', name: '宝藏资源', icon: 'fa-gem', hint: '秘境、矿脉、悬赏' },
+        { key: 'manual', name: '调教手册', icon: 'fa-book-open', hint: '培育、凝练、禁忌' }
+    ];
+
+    var TIERS = [
+        { key: 'top', name: '榜首', scope: '全图', note: '世界级' },
+        { key: 'blast', name: '大爆', scope: '地区', note: '圈层内' },
+        { key: 'hot', name: '热门', scope: '身边', note: '刚起势' }
+    ];
+
+    var USED = {
+        open: '未用',
+        done: '已用',
+        void: '已作废'
+    };
+
+    var IntelMeta = {
+        BOARDS: BOARDS,
+        TIERS: TIERS,
+        USED: USED,
+        board: function (k) {
+            for (var i = 0; i < BOARDS.length; i++) if (BOARDS[i].key === k) return BOARDS[i];
+            return { key: k, name: k, icon: 'fa-circle' };
+        },
+        tier: function (k) {
+            for (var i = 0; i < TIERS.length; i++) if (TIERS[i].key === k) return TIERS[i];
+            return { key: k, name: k, scope: '', note: '' };
+        },
+        usedLabel: function (v) { return USED[v] || USED.open; }
+    };
+
+    /* ------------------------------------------------------------------ 头像 */
+    function imgBase() {
+        var cfg = window.VOWMON_SITE_CONFIG || {};
+        var base = String(cfg.imgCdnBase || '').replace(/\/+$/, '');
+        var ver = cfg.imgVer ? ('?v=' + encodeURIComponent(cfg.imgVer)) : '';
+        return { base: base, ver: ver };
+    }
+
+    function imageUrl(path) {
+        if (!path) return '';
+        if (/^https?:\/\//.test(path) || path.indexOf('data:') === 0) return path;
+        var b = imgBase();
+        if (!b.base) return '';
+        return b.base + '/' + String(path).replace(/^\/+/, '') + b.ver;
+    }
+
+    /*
+     * 头像回退链：人物立绘（characters/xxx.png）→ 精灵种族图（vow.image）→ ''
+     * vows 传图鉴数组（allVowsData），sources 里精灵用 speciesId 关联。
+     */
+    function avatarOf(source, vows) {
+        if (!source) return '';
+        if (source.avatar) return imageUrl(source.avatar);
+        if (source.kind === 'vow' && source.speciesId) {
+            var list = Array.isArray(vows) ? vows : [];
+            for (var i = 0; i < list.length; i++) {
+                if (String(list[i].id) === String(source.speciesId)) return imageUrl(list[i].image);
+            }
+        }
+        return '';
+    }
+
+    function initial(name) {
+        var s = String(name || '').trim();
+        if (!s) return '?';
+        return s.slice(0, 1);
+    }
+
+    /* 名称稳定色（首字母色块的底色） */
+    function tint(name) {
+        var s = String(name || ''), h = 0;
+        for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+        return 'hsl(' + h + ', 46%, 62%)';
+    }
+
+    function dots(level) {
+        var out = [];
+        for (var i = 0; i < 3; i++) out.push(i < level);
+        return out;
+    }
+
+    var IntelUtil = {
+        imageUrl: imageUrl,
+        avatarOf: avatarOf,
+        initial: initial,
+        tint: tint,
+        dots: dots
+    };
+
+    window.IntelCal = IntelCal;
+    window.IntelState = IntelState;
+    window.IntelMeta = IntelMeta;
+    window.IntelUtil = IntelUtil;
+})();

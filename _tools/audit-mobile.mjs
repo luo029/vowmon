@@ -9,6 +9,7 @@ const PAGES = [
     'index.html', '404.html',
     'dex/vowdex.html', 'dex/list.html', 'dex/vow-detail.html?id=068', 'dex/realm-dex.html', 'dex/compare.html', 'dex/region-forms.html',
     'records/individuals.html', 'records/characters.html', 'records/timeline.html',
+    'records/memo.html', 'records/memo-archive.html',
     'reference/skills.html', 'reference/skill-detail.html', 'reference/traits.html', 'reference/natures.html',
     'reference/items.html', 'reference/bloodlines.html', 'reference/bloodline-sim.html',
     'reference/calculator.html', 'reference/coverage.html',
@@ -16,7 +17,7 @@ const PAGES = [
     'battle/index.html', 'battle/rules.html', 'tools/consistency.html', 'tools/diagnostics.html', 'tools/daily-pokemon.html',
     'admin/index.html', 'admin/admin-skills.html', 'admin/admin-traits.html', 'admin/admin-items.html',
     'admin/admin-images.html', 'admin/admin-lore.html', 'admin/admin-individuals.html', 'admin/admin-characters.html',
-    'admin/admin-stages.html', 'admin/admin-bloodline-skills.html', 'admin/admin-audit.html'
+    'admin/admin-stages.html', 'admin/admin-bloodline-skills.html', 'admin/admin-audit.html', 'admin/admin-intel.html'
 ];
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, '--disable-gpu', '--no-first-run',
     '--window-size=390,844', '--user-data-dir=' + fs.mkdtempSync('C:/Windows/Temp/cdpmob-'), 'about:blank'], { stdio: 'ignore' });

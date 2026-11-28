@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>世界大事年表 · Vowmon Wiki</title>
+    <meta name="description" content="按精灵历翻页的世界大事年表：四大板块 × 三档，附兑现台账。">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css?v=20261128d">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
+    <link rel="stylesheet" href="../css/intel.css?v=20261129a">
+    <script src="../js/navbar.js?v=20261128d" defer></script>
+</head>
+<body>
+<div id="site-navbar"></div>
+<div id="app" v-cloak>
+<div class="intel-page">
+<div class="intel-shell">
+
+    <div class="intel-head">
+        <div>
+            <h1><span class="dot"></span>世界大事年表</h1>
+            <div class="sub">
+                他有记笔记的习惯。每天 23:50，四个板块各换三条；这里按精灵历把每一天钉住，<b>榜首看全图、大爆看地区、热门看身边</b>。
+            </div>
+        </div>
+        <div class="intel-tools">
+            <span class="intel-badge warn" v-if="preview"><i class="fa-solid fa-flask"></i> 预览草稿</span>
+            <span class="intel-badge" :class="mode==='day'?'ok':''">{{ dataDays.length }} 天有记录</span>
+            <a class="intel-btn sm" href="memo.html"><i class="fa-solid fa-book-open"></i> 每日备忘录</a>
+        </div>
+    </div>
+
+    <div class="arc-filters">
+        <span class="lab">板块</span>
+        <span class="fchip" :class="{on:board==='all'}" @click="board='all'">全部</span>
+        <span class="fchip" v-for="b in boards" :key="b.key" :class="{on:board===b.key}" @click="board=b.key">{{ b.name }}</span>
+        <span class="lab" style="margin-left:6px">档位</span>
+        <span class="fchip" :class="{on:tier==='all'}" @click="tier='all'">全部</span>
+        <span class="fchip" v-for="t in tiers" :key="t.key" :class="{on:tier===t.key}" @click="tier=t.key">{{ t.name }}</span>
+        <span class="spacer"></span>
+        <span class="fswitch" :class="{on:onlyTop}" @click="onlyTop=!onlyTop"><span class="sw"></span>只看榜首</span>
+        <span class="fswitch" :class="{on:ledger}" @click="ledger=!ledger"><span class="sw"></span>兑现台账</span>
+        <input type="text" v-model.trim="kw" placeholder="搜一句话…">
+        <span class="fchip" :class="{on:mode==='day'}" @click="mode='day'">逐日</span>
+        <span class="fchip" :class="{on:mode==='all'}" @click="mode='all'">总览</span>
+    </div>
+
+    <!-- 逐日 -->
+    <div v-if="mode==='day'">
+        <div class="arc-day-nav">
+            <button class="intel-btn sm" @click="stepDay(1)" :disabled="!canPrev"><i class="fa-solid fa-chevron-left"></i> 前一天</button>
+            <span class="cur" style="font-weight:900;color:#2c3e50;font-size:15px">{{ dateLabel }}</span>
+            <span class="intel-badge" v-if="curDay">第 {{ dayNo }} 天</span>
+            <span class="intel-badge warn" v-else>这一天没有记录</span>
+            <button class="intel-btn sm" @click="stepDay(-1)" :disabled="!canNext">后一天 <i class="fa-solid fa-chevron-right"></i></button>
+            <button class="intel-btn sm" @click="goLatest" :disabled="!dataDays.length">回到最新</button>
+            <span class="spacer"></span>
+            <div class="jump">
+                <input type="text" v-model.trim="jump" placeholder="2333-03-04" @keyup.enter="doJump"
+                       style="border:1px solid #eef2f6;border-radius:8px;padding:6px 9px;font-size:12px;width:112px;font-family:inherit;color:#475569">
+                <button class="intel-btn sm" @click="doJump">跳转</button>
+            </div>
+        </div>
+
+        <div class="arc-stat" v-if="ledger && curDay">
+            <span class="s-done">已用 <b>{{ stat.done }}</b></span>
+            <span class="s-open">未用 <b>{{ stat.open }}</b></span>
+            <span class="s-void">作废 <b>{{ stat.void }}</b></span>
+            <span>本日共 <b>{{ stat.total }}</b> 条</span>
+            <span class="spacer"></span>
+            <span class="tip">台账只在这里显示，前台备忘录是干净的</span>
+        </div>
+
+        <div class="arc-grid" v-if="curGroups.length">
+            <div class="arc-board" v-for="g in curGroups" :key="g.key">
+                <div class="ab-head">
+                    <span class="b-icon" :style="{background:'#f7f9fc',width:'22px',height:'22px',borderRadius:'7px',display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:'12px',color:'#64748b'}">
+                        <i class="fa-solid" :class="g.icon"></i>
+                    </span>
+                    <span class="t">{{ g.name }}</span>
+                    <span class="c">{{ g.rows.length }} 条</span>
+                </div>
+                <div class="ab-body">
+                    <div class="arc-row" v-for="r in g.rows" :key="r.tier + r.text">
+                        <span class="tier" :class="r.tier">{{ r.tierName }}</span>
+                        <div class="rt">
+                            <p :style="r.used==='void' ? 'text-decoration:line-through;color:#a0aec0' : ''">{{ r.text }}</p>
+                            <template v-if="ledger">
+                                <span class="used" :class="r.used">{{ usedLabel(r.used) }}</span>
+                                <span class="note" v-if="r.note"> · {{ r.note }}</span>
+                            </template>
+                            <span class="dup" v-if="r.dup" title="这句话在前面的日期也出现过">重</span>
+                        </div>
+                    </div>
+                    <div class="board-empty" v-if="!g.rows.length">当前筛选下这个板块没有内容。</div>
+                </div>
+            </div>
+        </div>
+        <div class="arc-empty" v-else>
+            <i class="fa-solid fa-box-open" style="font-size:22px;display:block;margin-bottom:8px"></i>
+            {{ curDay ? '当前筛选下没有匹配的消息。' : '这一天没留下记录。未录入的日子，他什么也听不到。' }}
+        </div>
+    </div>
+
+    <!-- 总览 -->
+    <div v-else>
+        <div class="arc-stat">
+            <span>{{ dataDays.length }} 天 · {{ totalRows }} 条消息</span>
+            <span class="spacer"></span>
+            <span class="tip">按月折叠，点月份展开；点某一天跳到逐日</span>
+        </div>
+        <div class="arc-months">
+            <div class="arc-month" v-for="m in monthGroups" :key="m.month" :class="{open:openMonths.indexOf(m.month)>-1}">
+                <div class="am-head" @click="toggleMonth(m.month)">
+                    <span class="m">{{ m.label }}</span>
+                    <span class="n">{{ m.days.length }} 天 · {{ m.count }} 条</span>
+                    <span class="caret"><i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+                <div class="am-body" v-if="openMonths.indexOf(m.month)>-1">
+                    <div class="arc-mini" v-for="d in m.days" :key="d.date">
+                        <div class="mm-head">
+                            <span class="d">{{ d.date }}</span>
+                            <span class="badge">{{ d.rows.length }} 条</span>
+                            <span class="badge" v-if="ledger && d.stat.done">已用 {{ d.stat.done }}</span>
+                            <span class="go"><a href="#" @click.prevent="openDay(d.date)" style="color:#94a3b8;text-decoration:none">去这一天 →</a></span>
+                        </div>
+                        <div class="mm-row" v-for="r in d.rows" :key="r.boardKey + r.tier + r.text">
+                            <span class="bd">{{ r.boardShort }}·{{ r.tierName }}</span>
+                            <span class="tt" :style="r.used==='void' ? 'color:#a0aec0' : ''">
+                                <s v-if="r.used==='void'">{{ r.text }}</s>
+                                <template v-else>{{ r.text }}</template>
+                                <span class="dup" v-if="r.dup" style="margin-left:5px">重</span>
+                            </span>
+                        </div>
+                        <div class="more" v-if="!d.rows.length">当前筛选下没有内容。</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="arc-empty" v-if="!monthGroups.length">还没有任何一天的消息。后台「情报台」录入后，这里会自己长出来。</div>
+    </div>
+
+</div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="../js/site-config.js?v=20261126h"></script>
+<script src="../js/data-loader.js?v=20261128"></script>
+<script src="../js/intel-core.js?v=20261129a"></script>
+<script src="../js/intel-data.js?v=20261129a"></script>
+<link rel="stylesheet" href="../css/responsive.css?v=20261126u">
+<script>
+const { createApp, ref, computed, watch, onMounted } = Vue;
+
+VowmonData.ready(['intelStory']).then(function () {
+    createApp({
+        setup() {
+            const story = ref((typeof allIntelStoryData !== 'undefined' && allIntelStoryData) || {});
+            const preview = IntelData.previewOn();
+            if (preview) {
+                const d = IntelData.draft();
+                if (d && d.story) story.value = d.story;
+            }
+
+            const start = computed(() => (story.value && story.value.start) || '2333-03-01');
+            const storyCurrent = computed(() => (story.value && story.value.current) || start.value);
+
+            const qs = (function () {
+                const o = {};
+                location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+                    if (!kv) return;
+                    const p = kv.split('=');
+                    o[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || '');
+                });
+                return o;
+            })();
+
+            const mode = ref(qs.mode === 'all' ? 'all' : 'day');
+            const board = ref('all');
+            const tier = ref('all');
+            const kw = ref('');
+            const onlyTop = ref(false);
+            const ledger = ref(false);
+            const jump = ref('');
+            const packs = ref({});
+            const tick = ref(0);
+            const picked = ref(IntelCal.valid(qs.date) ? qs.date : '');
+            const openMonths = ref([]);
+
+            const boards = IntelMeta.BOARDS;
+            const tiers = IntelMeta.TIERS;
+            const usedLabel = IntelMeta.usedLabel;
+
+            function monthList(a, b) {
+                const out = [];
+                let cur = IntelCal.monthKey(a);
+                const endIdx = IntelCal.index(IntelCal.monthKey(b) + '-01');
+                let guard = 0;
+                while (cur && guard++ < 240) {
+                    if (IntelCal.index(cur + '-01') > endIdx) break;
+                    out.push(cur);
+                    const last = IntelCal.monthLast(cur);
+                    if (IntelCal.index(last) >= endIdx) break;
+                    cur = IntelCal.monthKey(IntelCal.addDays(last, 1));
+                }
+                return out;
+            }
+
+            function loadAll() {
+                const list = monthList(start.value, storyCurrent.value);
+                const tail = list.slice(-24);
+                return Promise.all(tail.map(function (m) {
+                    if (packs.value[m]) return null;
+                    return IntelData.monthData(m).then(function (v) { packs.value[m] = v; });
+                })).then(function () { tick.value++; });
+            }
+
+            /* 所有有板块记录的日期（新→旧） */
+            const dataDays = computed(function () {
+                tick.value;
+                const out = [];
+                Object.keys(packs.value).forEach(function (mk) {
+                    const days = (packs.value[mk].boards && packs.value[mk].boards.days) || {};
+                    Object.keys(days).forEach(function (d) {
+                        if (days[d]) out.push({ date: d, boards: days[d] });
+                    });
+                });
+                out.sort(function (a, b) { return IntelCal.index(b.date) - IntelCal.index(a.date); });
+                return out;
+            });
+
+            /* 重复检测：同一句话出现在两天及以上 */
+            const dupIndex = computed(function () {
+                tick.value;
+                const map = {};
+                dataDays.value.forEach(function (d) {
+                    IntelMeta.BOARDS.forEach(function (b) {
+                        IntelMeta.TIERS.forEach(function (t) {
+                            const cell = d.boards[b.key] && d.boards[b.key][t.key];
+                            if (!cell || !cell.text) return;
+                            const k = String(cell.text).replace(/[\s，。、；：！？“”‘’「」（）()·—…]/g, '').slice(0, 16);
+                            if (!k) return;
+                            (map[k] = map[k] || []).push(d.date);
+                        });
+                    });
+                });
+                return map;
+            });
+
+            function isDup(text) {
+                const k = String(text || '').replace(/[\s，。、；：！？“”‘’「」（）()·—…]/g, '').slice(0, 16);
+                const list = dupIndex.value[k] || [];
+                return list.length > 1;
+            }
+
+            function rowsOf(day) {
+                if (!day) return [];
+                const out = [];
+                IntelMeta.BOARDS.forEach(function (b) {
+                    IntelMeta.TIERS.forEach(function (t) {
+                        const cell = day[b.key] && day[b.key][t.key];
+                        if (!cell || !cell.text) return;
+                        out.push({
+                            boardKey: b.key, boardName: b.name, boardShort: b.name.slice(0, 2),
+                            tier: t.key, tierName: t.name,
+                            text: cell.text, used: cell.used || 'open', note: cell.note || '',
+                            dup: isDup(cell.text)
+                        });
+                    });
+                });
+                return out;
+            }
+
+            function pass(r) {
+                if (board.value !== 'all' && r.boardKey !== board.value) return false;
+                if (tier.value !== 'all' && r.tier !== tier.value) return false;
+                if (onlyTop.value && r.tier !== 'top') return false;
+                if (kw.value && String(r.text).indexOf(kw.value) === -1) return false;
+                return true;
+            }
+
+            function statOf(rows) {
+                const s = { total: rows.length, done: 0, open: 0, void: 0 };
+                rows.forEach(function (r) {
+                    if (s[r.used] !== undefined) s[r.used]++;
+                    else s.open++;
+                });
+                return s;
+            }
+
+            const curDate = computed(function () {
+                if (picked.value && IntelCal.valid(picked.value)) return picked.value;
+                return dataDays.value.length ? dataDays.value[0].date : storyCurrent.value;
+            });
+            const curDay = computed(function () {
+                const hit = dataDays.value.find(function (d) { return d.date === curDate.value; });
+                return hit ? hit.boards : null;
+            });
+            const dateLabel = computed(() => IntelCal.label(curDate.value));
+            const dayNo = computed(function () {
+                const n = IntelCal.diffDays(start.value, curDate.value);
+                return (n === null ? 0 : n) + 1;
+            });
+
+            const curIndex = computed(function () {
+                return dataDays.value.findIndex(function (d) { return d.date === curDate.value; });
+            });
+            const canPrev = computed(() => curIndex.value >= 0 && curIndex.value < dataDays.value.length - 1);
+            const canNext = computed(() => curIndex.value > 0);
+
+            const curGroups = computed(function () {
+                const rows = rowsOf(curDay.value).filter(pass);
+                return IntelMeta.BOARDS.map(function (b) {
+                    return {
+                        key: b.key, name: b.name, icon: b.icon,
+                        rows: rows.filter(function (r) { return r.boardKey === b.key; })
+                    };
+                }).filter(function (g) { return g.rows.length; });
+            });
+            const stat = computed(() => statOf(rowsOf(curDay.value)));
+
+            const totalRows = computed(function () { return dataDays.value.reduce(function (n, d) { return n + rowsOf(d.boards).filter(pass).length; }, 0); });
+
+            const monthGroups = computed(function () {
+                tick.value;
+                const groups = {};
+                dataDays.value.forEach(function (d) {
+                    const mk = IntelCal.monthKey(d.date);
+                    if (!groups[mk]) groups[mk] = [];
+                    groups[mk].push(d);
+                });
+                const out = [];
+                Object.keys(groups).forEach(function (mk) {
+                    out.push({
+                        month: mk,
+                        label: IntelCal.monthLabel(mk),
+                        days: groups[mk].map(function (d) {
+                            const rows = rowsOf(d.boards).filter(pass);
+                            return { date: d.date, rows: rows, stat: statOf(rowsOf(d.boards)) };
+                        }),
+                        count: groups[mk].reduce(function (n, d) { return n + rowsOf(d.boards).filter(pass).length; }, 0)
+                    });
+                });
+                out.sort(function (a, b) {
+                    return (IntelCal.index(b.month + '-01') || 0) - (IntelCal.index(a.month + '-01') || 0);
+                });
+                return out;
+            });
+
+            function toggleMonth(mk) {
+                const i = openMonths.value.indexOf(mk);
+                if (i > -1) openMonths.value.splice(i, 1);
+                else openMonths.value.push(mk);
+            }
+            function openDay(d) {
+                picked.value = d;
+                mode.value = 'day';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            function stepDay(n) {
+                if (!dataDays.value.length) return;
+                let i = curIndex.value;
+                if (i < 0) i = 0;
+                const t = i + n;
+                if (t < 0 || t >= dataDays.value.length) return;
+                picked.value = dataDays.value[t].date;
+            }
+            function goLatest() {
+                if (dataDays.value.length) picked.value = dataDays.value[0].date;
+                else picked.value = storyCurrent.value;
+            }
+            function doJump() {
+                if (!IntelCal.valid(jump.value)) { alert('日期格式应为 2333-03-04（精灵历：年-月-日）'); return; }
+                const d = jump.value;
+                if (IntelCal.diffDays(start.value, d) < 0 || IntelCal.diffDays(storyCurrent.value, d) > 0) {
+                    alert('这一天不在故事范围内：' + IntelCal.label(start.value) + ' 至 ' + IntelCal.label(storyCurrent.value));
+                    return;
+                }
+                picked.value = d;
+                jump.value = '';
+            }
+
+            onMounted(function () {
+                loadAll().then(function () {
+                    if (mode.value === 'all') {
+                        const top = monthGroups.value[0];
+                        if (top) openMonths.value = [top.month];
+                    }
+                });
+            });
+
+            return {
+                story, preview, boards, tiers, usedLabel, mode, board, tier, kw, onlyTop, ledger, jump,
+                dataDays, curDate, curDay, dateLabel, dayNo, curGroups, stat, totalRows, monthGroups,
+                canPrev, canNext, openMonths, toggleMonth, openDay, stepDay, goLatest, doJump, isDup
+            };
+        }
+    }).mount('#app');
+});
+</script>
+</body>
+</html>

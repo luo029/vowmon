@@ -22,6 +22,7 @@
         { href: 'admin-characters.html', icon: 'fa-solid fa-users', label: '御兽人物' },
         { href: 'admin-stages.html', icon: 'fa-solid fa-layer-group', label: '阶段境界' },
         { group: '内容与系统' },
+        { href: 'admin-intel.html', icon: 'fa-solid fa-satellite-dish', label: '情报台' },
         { href: 'admin-images.html', icon: 'fa-solid fa-images', label: '图片管理' },
         { href: 'admin-lore.html', icon: 'fa-solid fa-file-pen', label: '页面内容' },
         { href: 'index.html?tab=settings', icon: 'fa-solid fa-gear', label: '同步配置', tab: 'settings' },

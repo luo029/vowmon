@@ -123,10 +123,10 @@
 | 仓库 | 本地路径 | 内容 | 谁读 |
 |---|---|---|---|
 | `vowmon` | D:/novels/vowmon | HTML/CSS/JS + `functions/` + `_tools/` 生成器，**禁止放数据**（`data/` 目录已删除） | CF Pages / GH Pages |
-| `vowmon_data` | D:/novels/vowmon_data | 仓库根目录 17 个 JSON（唯一数据源） | 前台运行时拉取、后台读写 |
+| `vowmon_data` | D:/novels/vowmon_data | 仓库根目录 22 个 JSON（唯一数据源；含情报系统 5 个） | 前台运行时拉取、后台读写 |
 | `vowmon_imgs` | — | `sprites/{编号}.png`、`sprites/{编号}_s.png`（异色）、`items/{id}.png` | 前台经 `/img/*` 反代 |
 
-数据仓库文件清单（**新增文件必须同步进本清单**，前 11 个走 `data-loader.js`，后 6 个是外部参考数据仅供 `tools/daily-pokemon.html` 直接 fetch、**不走 data-loader**）：
+数据仓库文件清单（**新增文件必须同步进本清单**）：前 13 个走 `data-loader.js`（含情报的 story / sources），后 6 个是外部参考数据仅供 `tools/daily-pokemon.html` 直接 fetch、**不走 data-loader**；另有一对「每月一换」的情报文件（boards / dm），由 `js/intel-data.js` 按需 fetch，**也不进 loader**。
 
 | 文件 | 结构 | 全局变量 | 内容 |
 |---|---|---|---|
@@ -141,6 +141,10 @@
 | `bloodline-skills-data.json` | `{skills[],families{}}` | — | 血脉技能（如「本心一击」）+ 族群技能包 |
 | `lore-data.json` | `{pages[],blocks{}}` | `allLoreBlocks` | 世界观五页正文文本块（键 `页.c序`，362 块） |
 | `realm-data.json` | `{labels{},descs{}}` | — | 天地图鉴四类精灵定位的名称与描述 |
+| `intel-story.json` | `{story{start,current,contracted}}` | `allIntelStoryData` | 情报系统故事日（当前日决定前台一切状态） |
+| `intel-sources.json` | `{sources[]}` | `allIntelSourcesData` | 信源名单（`battle[]` 对战日期、avatar、speciesId、muted） |
+| `intel-boards-2333-03.json` | `{month,days{日期:{板块{档位{text,used,note}}}}}` | — | 每月板块（**不走 loader**，`intel-data.js` 按需取） |
+| `intel-dm-2333-03.json` | `{month,days{日期:[{from,text,slot}]}}` | — | 每月私信（同上；2333-02 也有一份旧消息示例） |
 | `pokemon-data.json` | `{pokemon[],count}` | — | 宝可梦参考（1025 只，PokeAPI；特性/进化链/**tags 分类标签**） |
 | `rock-data.json` | `{pets[],count}` | — | 洛克王国世界（644 只，rocokingdomworld.org；六维种族值 hp/atk/mag/def/res/spe） |
 | `aoqi-data.json` | `{pets[],count}` | — | 奥奇传说（1606 只，100bt；普通技/超杀技+特效/特长/成长故事） |
@@ -163,6 +167,7 @@ vowmon/
 │               realm-dex.html（天地图鉴：权柄/遥世/伙伴/晚熟四类定位）
 │               compare.html（对比器）  region-forms.html（地区形态对照）
 ├── records/    individuals.html（御兽精灵个体）  characters.html（御兽人物）  timeline.html（故事时间线）
+│               memo.html（每日备忘录：世界频道 + 四板块 + 私信）  memo-archive.html（世界大事年表）
 ├── reference/  skills.html  skill-detail.html  traits.html  natures.html
 │               items.html  calculator.html（克制计算器）  coverage.html（打击面）
 │               bloodlines.html（血脉图鉴）  bloodline-sim.html（血脉共鸣模拟器）
@@ -174,9 +179,10 @@ vowmon/
 ├── admin/      index.html（精灵管理+天地图鉴+同步配置，3 个 Tab）
 │               admin-skills / admin-traits / admin-items / admin-images
 │               admin-lore / admin-individuals / admin-characters
-│               admin-stages / admin-bloodline-skills / admin-audit   sidebar.js（后台侧栏唯一来源）
+│               admin-stages / admin-bloodline-skills / admin-audit / admin-intel   sidebar.js（后台侧栏唯一来源）
 ├── css/        style.css  navbar.css  admin.css  common-ui.css  dialog.css
 │               diff-modal.css  type-filter.css（折叠系别筛选）  global-search.css（Ctrl+K）
+│               intel.css（情报系统：糊字频道/板块卡/私信线程/年表）
 │               responsive.css（必须最后引入）
 ├── js/         （见 §6 全清单）
 ├── functions/  img/[[path]].js（图片反代，优先 WebP，缓存 7 天）  data/[[path]].js（数据反代，缓存 60s）
@@ -208,6 +214,7 @@ vowmon/
 后台页面（分两种，取决于页面有没有传 fresh）：
   A. 强制回源（传了 {fresh:true}）：admin.js 精灵(vows+traits) / admin-skills(skills+vows)
      / admin-items / admin-images(vows) / admin-individuals(8 个 key) / admin-characters / admin-stages
+     / admin-intel(intelStory+intelSources+vows+characters)
      → 打开就等网络、显示「正在加载数据…」遮罩，好处是打开即最新
   B. 镜像优先（没传 fresh）：admin-traits(vows+traits) / admin-bloodline-skills(bloodlineSkills+individuals+vows)
      → 有镜像就秒开（不发遮罩）+ 后台静默对账
@@ -223,7 +230,7 @@ vowmon/
 
 **铁律**：localStorage 草稿**永远优先于远端**（改回远端优先会丢用户未同步的修改）。
 `fresh` 两种都合法：要秒开就别传（需要最新数据点顶栏「从仓库拉取」），要打开即最新就传。
-**现状是 7 个后台页传、2 个不传**——改页面时按上面的清单同步更新，别写「一律不要传 fresh」这种与代码相反的话（README 曾在这一点上写反，2026-11-28 已修正）。
+**现状是 8 个后台页传、2 个不传**——改页面时按上面的清单同步更新，别写「一律不要传 fresh」这种与代码相反的话（README 曾在这一点上写反，2026-11-28 已修正）。
 
 相关 localStorage 键（部分）：`vowmon_vows_data`、`vowmon_mirror_*`、`vowmon_dirty_keys`、
 `vowmon_anim_on`（'false'=关动画）、`vowmon_sync_config`（Token/仓库名，仅本机）、
@@ -245,6 +252,8 @@ vowmon/
 | 血脉共鸣模拟器 | `reference/bloodline-sim.html` | **选书内个体**（默认读档案已记录的血脉）+ 血脉之石→形态/技能/克制不变演示 | `bloodline-config.js` |
 | 地区形态对照 | `dex/region-forms.html` | 按进化链/物种聚合，按地区筛选并排对照形态 | `region` / `form` 字段 |
 | 故事时间线 | `records/timeline.html` | 按章节串联契约/进化/权柄事件，支持分类筛选 | 个体+人物 `milestones` |
+| **每日备忘录** | `records/memo.html` | **情报系统前台（小说金手指具象化）**：左侧世界频道故意糊字（主角精神力不够，读不清全量心声）；右侧四个固定板块（今日吃瓜/每日大赛/宝藏资源/调教手册）× 三档（榜首·全图 / 大爆·地区 / 热门·身边），每天 23:50 换一轮；下半是信源好友列表 + 私信线程（对战过才通线、七天不交手断线、上限 3 条、输入框灰着）；调教手册契约前锁；日期跟故事日走，支持 `?date=` / `?preview=1`（读本机草稿） | `intel-core.js` `intel-data.js` `intel.css` |
+| **世界大事年表** | `records/memo-archive.html` | 把每天的四板块 × 三档钉住：逐日翻页 / 板块·档位·关键词筛选 / 只看榜首 / 兑现台账（未用·已用·作废 + 备注）/ 总览按月折叠 / 跨日重复句标「重」 | 同左 |
 | 精灵对比器 | `dex/compare.html` | 并排六维雷达图、总和、属性、身高体重对比 | 页内 SVG |
 | 设定一致性检查 | `tools/consistency.html` | 只读扫描等级↔阶元、进化链 taxonomy、引用、图片、region 冲突、血脉技能 | `consistency-check.js` |
 | 数据源诊断 | `tools/diagnostics.html` | CF/jsDelivr/raw 三线路测速 + 本机镜像/脏标记/动画/SW 状态 | 页内 Vue |
@@ -271,6 +280,15 @@ vowmon/
 `lore-data.json` 的 html 覆盖（失败兜底用 HTML 内置文本，永不白屏）。**改文案不需要改代码**——
 去后台「页面内容」编辑；**改页面结构**才需要重跑 `_tools/lore_gen.py`（extend 合并模式，勿用 --fresh）。
 
+**情报系统口径（2026-11-29 定稿，改代码前先对齐）**：
+
+- 精灵历 **12 月 × 30 天 = 360 天**，起点 **2333-03-01**（主角穿越日）；`IntelCal` 负责 parse / index / addDays / diffDays / label，**所有日期运算都过它，别写 `new Date()`**（故事日与真实时间无关）。
+- 世界频道 = 全图生灵言语 + 心声的全文流，**主角永远看不清**（用户明确否决了「碎片闪回 / 指名亮起 / 情感强度决定清晰度 / 声音」等方案，别再加）。频道糊字只是观感：固定约 40 条 × 3 列文本 + 纯 CSS `translateY` 循环，不新增 DOM；`html.intel-motion-off` 下静止。
+- 四板块**长期就这四个**，不新增；每板块三条，三档按**范围**分：榜首=世界级、大爆=地区级、热门=主角身边；三条必须是**三件不同的事**（不是一件事三档）。板块每天 **23:50** 更新，23:50 后才算「今天」；消息是**总结句**，不带说话人、不带情绪。调教手册在 `story.contracted=false` 时灰着。
+- 私信：与主角**正经对战过就算**（不论输赢、不看等级），只有主角能看见；**7 天没交手即断线**，7 天内连续对战日的个数 = 每天条数（1→3 封顶），断线重连要重新一天一档刷；条数上限 3/天。旧消息保留（按日期分组显示年-月-日，不显示时）。不搞死者回声、不做距离延迟、不做「在线人数与精神力挂钩」。
+- 数据只存**事实**：`battle[]` 日期数组、消息文本、兑现状态；在线/剩余/档位全部 `IntelState.status(source, 当前故事日)` 现算。后台改「对战日期」即按新日期重算，不要另存 state。
+- 文件布局：`intel-story.json` / `intel-sources.json` 走 data-loader（key `intelStory` / `intelSources`）；`intel-boards-年-月.json` / `intel-dm-年-月.json` **不进 loader**，`js/intel-data.js` 按需 fetch（`functions/data` 只放行根目录 `*.json`，所以**平铺命名，不要建子目录**）。草稿在 `localStorage['vowmon_intel_draft']`，前台 `?preview=1` 读它预览；已读/UI 开关在 `vowmon_intel_ui`。
+
 **导航**：唯一来源 `js/navbar.js` 的 `NAV` 数组（ROOT 前缀按 pathname 自动判断子目录）；
 后台侧栏唯一来源 `admin/sidebar.js`。当前导航里共有 **3 个 `soon: true` 占位**：**精灵果实页**（挂在物品图鉴下）、**十八生态界页**（挂在元域演化史下）、**地图**（一级菜单 `key: 'map'`）。
 
@@ -292,6 +310,7 @@ vowmon/
 | `admin-items.html` | 物品管理 | 5 段数据（kinds/groups/categories/currencies/items）一起 diff/同步；图标上传 `items/{id}.png`；获取方式一行一条 |
 | `admin-images.html` | 图片管理 | 「仓库图片」扫描 + 「精灵图片」核对双标签；缩略图走 raw.githubusercontent.com（**jsDelivr 忽略 ?v= 且缓存 12h，别改回去**）；分页 60/页；1000 条上限已用 Git Trees API 兜底 |
 | `admin-lore.html` | 页面内容管理 | **双模式**：可视化（iframe 渲染前台页点 `[data-lore]` 就地编辑，点外部/点其他块=自动保存，Esc 才还原）+ 列表（textarea 逐块）；region 类字段为多选标签控件 |
+| `admin-intel.html` | **情报台**（情报系统唯一录入入口） | 五段：故事日（起点/当前/契约开关，推进退回一天）→ 四板块 × 三档（兑现状态 + 备注、复制前一天、清空当天、当天重复句提示）→ 信源（名字/ID/头衔/立绘/多个对战日期/免打扰，状态现算只读）→ 私信（选人+日期+时段+文本，一天≤3 条，跨月列出可删）→ 数据与备份（自动存草稿、导入导出、逐文件 diff 同步）。**前台只读，编辑全在这**；顶栏「预览」带 `?preview=1` 直接看本机草稿 |
 | `admin-individuals.html` | 御兽精灵个体 | 自定义属性 fieldTemplates（默认模板/同步全部）；技能只存 name+level（**不存皆传模式**）；熟练度四档彩色（入门灰/熟练蓝/专精紫/完美金）；血脉=图鉴属性+血脉技能；阶段由等级经 `StageConfig.stageName()` 推导；昵称选填，空则回退种族名 |
 | `admin-characters.html` | 御兽人物 | 势力/头衔/联盟币存款/物品栏/持有精灵（vowIds 引用个体）/简介等扩展字段 |
 | `admin-stages.html` | 阶段境界 | 自定义八阶的个数/名字/区间/颜色（max=null 不封顶）；重叠/空洞校验；上下移；恢复默认 |
@@ -311,7 +330,7 @@ return 清单；`v-for` 与 `v-if` 不能同元素（用 `<template>` 包裹）�
 | `data-loader.js` | **唯一取数入口**。FILES 键表、三源回退、镜像/reconcile、onChange、markDirty/markSynced/replace |
 | `site-config.js` | `imgCdnBase` / `dataCdnBase` / 全局 `imgVer`（图片 URL 版本号，注意必须透传到 out 对象） |
 | `navbar.js` | 全站导航唯一来源（NAV 数组 + ROOT 前缀 + 动效开关 + 搜索跳转 + isActive 补 .html——CF 会 308 去扩展名） |
-| `admin/sidebar.js` | 后台侧栏唯一来源（13 个页面入口 / 15 行含 3 个分组标题；`.html` 补齐；data-tab 仅 index 页拦截；**每个后台页都要挂 `.side-nav` + 引这个脚本**） |
+| `admin/sidebar.js` | 后台侧栏唯一来源（14 个页面入口 / 16 行含 3 个分组标题；`.html` 补齐；data-tab 仅 index 页拦截；**每个后台页都要挂 `.side-nav` + 引这个脚本**） |
 | `type-config.js` | 18 属性图标/颜色唯一来源 |
 | `css/type-filter.css` + `css/global-search.css` | 折叠式系别筛选（vowdex/list/skills/traits 四页共用，18 系别默认收起可搜索）+ Ctrl/⌘+K 搜索面板样式 |
 | `type-chart.js` | 18×18 克制表 + `getTypeMultiplier` / `getComboMultiplier` |
@@ -332,6 +351,8 @@ return 清单；`v-for` 与 `v-if` 不能同元素（用 `<template>` 包裹）�
 | `consistency-check.js` | 设定一致性检查纯逻辑（可在 Node 跑单测） |
 | `global-search.js` | Ctrl/⌘+K 全站搜索面板（由 navbar.js 按需注入） |
 | `audit-log.js` | 后台操作审计（保存/同步/拉取自动埋点于 VowmonStore，快照恢复） |
+| `intel-core.js` | 情报系统纯逻辑（无 DOM/网络）：`IntelCal` 精灵历换算、`IntelState` 在线/剩余/档位（只吃 `battle[]` + 当前故事日）、`IntelMeta` 板块/三档/兑现口径、`IntelUtil` 头像回退链（avatar → characters → 图鉴 image → 首字母色块） |
+| `intel-data.js` | 情报取数：`monthData('2333-03')` 取板块+私信月文件（草稿预览优先→/data→jsDelivr→raw）、`messagesBySource` 按人聚合、`nearestDay` 回退最近有记录的一天 |
 | `sw.js` + `manifest.webmanifest` | PWA 离线缓存（图片 cache-first / 数据 network-first / 静态 SWR；后台不注册） |
 | `card-export.js` | 把精灵/个体/人物/物品渲染成 TCG 收藏卡 PNG（霞鹜文楷+思源宋体） |
 | `vow-select.js` | 自绘下拉组件（捕获阶段 pointerdown 关菜单——修过"点外面不关"的 bug） |
@@ -359,7 +380,7 @@ return 清单；`v-for` 与 `v-if` 不能同元素（用 `<template>` 包裹）�
   镜像没动而云端被外部改/删 → 采云端；镜像改过 → 采镜像；云端新增并入。合并结果 vs 云端再出 diff。
   （这条治好了「页面内容改了同步了又变回去」三轮排查出的终局根因：stale dirty mirror 整包同步回滚云端修复。）
 - 数组值（如技能包的技能列表）在 diff 里显示为一行「内容：a、b → c」，不按索引拆 0/1。
-- 已接入 9 个后台页全部同步/拉取入口。移动端 390/360px 已实测无溢出、触摸正常。
+- 已接入 10 个后台页全部同步/拉取入口。移动端 390/360px 已实测无溢出、触摸正常。
 
 ---
 
@@ -392,7 +413,7 @@ CF Pages 会把 `*.html` 308 到无扩展名路径——**所有 isActive 判断
 语法检查   node --check js/xxx.js
 绑定审计   抽 HTML 内 <script> 用 new Function 验语法 + 三向核对（模板绑定 vs return 清单 vs 定义），
            $event 是 Vue 内置、v-for 局部变量是合法缺失——脚本模板见 .doubao/memory/agents/doubao-main/2026-11-28.md
-渲染断言   node _tools/assert-render.mjs http://127.0.0.1:8765 local   （41 项断言，42 页里除 404 全在内）
+渲染断言   node _tools/assert-render.mjs http://127.0.0.1:8765 local   （44 项断言，45 页里除 404 全在内）
 后台弹窗   node _tools/test-admin-modal.mjs http://127.0.0.1:8765 local （6 项）
 侧栏       node _tools/test-sidebar.mjs （11 项，含操作审计页）
 diff 弹窗  node _tools/test-diff-logic.js（合并单测 15 项）
@@ -400,7 +421,7 @@ diff 弹窗  node _tools/test-diff-logic.js（合并单测 15 项）
            node _tools/test-diff-modal-mobile.mjs（390/360px 移动端 6 项）
 对战引擎   node _tools/test-battle.mjs
 异色预载   node _tools/test-shiny-preload.mjs（图片基址指本地 1×1 fixture，测"点击前已预载/秒切/只预载1张"）
-手机审计   node _tools/audit-mobile.mjs（42 页 × 390/360px，检查横溢/未编译模板，结果写 _tools/mobile-audit.json）
+手机审计   node _tools/audit-mobile.mjs（45 页 × 390/360px，检查横溢/未编译模板，结果写 _tools/mobile-audit.json）
            新增页面要手动补进 audit-mobile.mjs 的 PAGES（清单是手写的，不会自动发现）
 功能 E2E   node _tools/test-site-e2e.mjs（21 项：筛选/排序/异色/Ctrl+K/个体源/血脉默认/审计等）
 lore 结构  python _tools/lore_gen.py（extend 合并模式重编号；--fresh 全量重编号慎用）
@@ -548,7 +569,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 | 文档说"后台别传 fresh"，打开后台却每次转圈 | 7 个后台脚本实际传了 `{fresh:true}` | 文档已按现状重写（要秒开就不传，要最新就传） |
 | 文档里的后台路径 `admin-reference/xxx` 打不开 | 目录树是重组前的旧结构 | 已全部改为平铺的 `admin/admin-xxx.html` |
 | 按文档算境界（升灵 16-36）与站内推导不符 | README 写 16-36/37-50，`stages-data.json` 是 16-35/36-50 | 以数据文件为准；文档已修正 |
-| 新页跑不进手机审计 | `audit-mobile.mjs` 的 PAGES 是手写清单，新增页不会自动加入 | 新增页面当天补进 PAGES（42 页现已齐全）；审计读 `innerText` 判「未编译模板」时要排除 `#vowmon-boot` 加载遮罩，否则数据没回来时会误报 |
+| 新页跑不进手机审计 | `audit-mobile.mjs` 的 PAGES 是手写清单，新增页不会自动加入 | 新增页面当天补进 PAGES（45 页现已齐全，含 memo / memo-archive / admin-intel）；审计读 `innerText` 判「未编译模板」时要排除 `#vowmon-boot` 加载遮罩，否则数据没回来时会误报 |
 | 数据回来前闪一下 `{{ }}` 未编译模板 | `[v-cloak]{display:none}` 原先只写在 `css/admin.css`，前台只引 `style.css` 的页面没有这条规则 | `css/style.css` 已补全局 `[v-cloak]{display:none!important}`；新页 `#app` 建议直接加 `v-cloak`（Vue 挂载后会自动摘掉，不会把页面藏死） |
 | 同款组件在不同页行为不一致 | 10 个页面引的是 `vue@3` 裸版本（会随 CDN 漂移），其余页锁 `3.5.13` | 全站统一锁 `vue@3.5.13/dist/vue.global.prod.js`，新增页照抄这条 |
 
