@@ -462,7 +462,7 @@
                 <div class="warn" v-if="issues.length"><i class="fa-solid fa-triangle-exclamation"></i> {{ issues.join('；') }}</div>
             </section>
 
-            <div class="footbar">
+            <div class="footbar" v-if="dirty">
                 <span :class="dirty ? 'dirty' : 'ok'">
                     <i class="fa-solid" :class="dirty ? 'fa-circle-exclamation' : 'fa-circle-check'"></i>
                     {{ dirty ? '草稿未同步' : '已保存' }}
