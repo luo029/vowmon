@@ -10,8 +10,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/mythology.css?v=20261130h">
+    <link rel="stylesheet" href="../css/mythology.css?v=20261130i">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <script src="../js/data-loader.js?v=20261130a"></script>
+    <script src="../js/myth-usage.js?v=20261130a"></script>
     <script src="../js/vow-select.js?v=20261130b"></script>
     <script src="../js/navbar.js?v=20261130a" defer></script>
     <script src="../js/myth-data.js?v=20261130a"></script>
@@ -47,6 +49,7 @@
         <div class="hero-stats">
             <div class="hero-stat"><b>{{ pantheons.length }}</b><span>神系</span></div>
             <div class="hero-stat"><b>{{ deities.length }}</b><span>神话原型</span></div>
+            <div class="hero-stat hero-stat-used"><b>{{ usedCount }}</b><span>已用原型</span></div>
             <div class="hero-stat"><b>{{ regions.length }}</b><span>文化区域</span></div>
             <div class="hero-stat"><b>{{ sources.length }}</b><span>资料源</span></div>
         </div>
@@ -94,6 +97,16 @@
                 <vow-select v-model="pFilter" :options="pantheonOptions" placeholder="全部神系" searchable></vow-select>
             </div>
         </div>
+
+        <div class="filter-block usage-block">
+            <span class="filter-label">使用状态</span>
+            <div class="chip-row">
+                <button class="chip" :class="{ on: usageFilter === '' }" type="button" @click="usageFilter = ''">全部 <span class="n">{{ deities.length }}</span></button>
+                <button class="chip" :class="{ on: usageFilter === 'unused' }" type="button" @click="usageFilter = 'unused'">未用 <span class="n">{{ unusedCount }}</span></button>
+                <button class="chip" :class="{ on: usageFilter === 'used' }" type="button" @click="usageFilter = 'used'">已用 <span class="n">{{ usedCount }}</span></button>
+            </div>
+            <div class="usage-hint"><i class="fa-solid fa-link"></i> 读取精灵 / 人物【原型】里的「神话-名字」自动标记</div>
+        </div>
     </section>
 
     <section v-if="currentPantheon" class="pantheon-banner" :style="{ '--accent': regionAccent(currentPantheon.region) }">
@@ -106,14 +119,17 @@
     </section>
 
     <div v-if="filtered.length" class="myth-grid">
-        <article v-for="d in shown" :key="d.id" class="d-card" :style="{ '--accent': regionAccent(d.region) }" @click="openDeity(d)">
+        <article v-for="d in shown" :key="d.id" class="d-card" :class="{ 'is-used': isUsed(d) }" :style="{ '--accent': regionAccent(d.region) }" @click="openDeity(d)">
             <div class="d-top">
                 <div class="d-glyph">{{ d.glyph }}</div>
                 <div class="d-title">
                     <h3>{{ d.name }}</h3>
                     <span class="en">{{ d.en }}</span>
                 </div>
-                <span class="d-pantheon" :title="d.pantheon">{{ d.pantheon }}</span>
+                <div class="d-badges">
+                    <span v-if="isUsed(d)" class="d-used-badge" :title="'已用于：' + usedNames(d)">已用</span>
+                    <span class="d-pantheon" :title="d.pantheon">{{ d.pantheon }}</span>
+                </div>
             </div>
             <div class="d-domains">
                 <span v-for="x in d.domains" :key="x">{{ x }}</span>
@@ -175,6 +191,21 @@
                 <div><span>神职 / 领域</span><b>{{ active.domains.join('、') }}</b></div>
                 <div><span>象征物</span><b>{{ active.symbol }}</b></div>
                 <div><span>建议属性</span><b>{{ active.types.join(' / ') }}</b></div>
+            </div>
+
+            <div v-if="usageReady" class="usage-panel" :class="{ 'is-empty': !usageFor(active).length }">
+                <div class="usage-head">
+                    <i class="fa-solid" :class="usageFor(active).length ? 'fa-circle-check' : 'fa-circle-dot'"></i>
+                    <b>{{ usageFor(active).length ? '已用于 ' + usageFor(active).length + ' 个条目' : '这个原型还没用过' }}</b>
+                </div>
+                <div v-if="usageFor(active).length" class="usage-list">
+                    <div v-for="u in usageFor(active)" :key="u.kind + u.id + u.origin" class="usage-item">
+                        <span class="usage-kind">{{ u.kind }}</span>
+                        <b>{{ u.name }}</b>
+                        <small>{{ u.origin }}</small>
+                    </div>
+                </div>
+                <div v-else class="usage-empty">在精灵 / 人物的【原型】里写「神话-{{ active.name }}」，这里就会自动亮起来。</div>
             </div>
 
             <div class="sheet-block">
@@ -258,6 +289,10 @@
                 region: '',
                 pFilter: '',
                 pFilterExpanded: false,
+                usageFilter: '',
+                usageReady: false,
+                usedMap: {},
+                pantheonUsedMap: {},
                 limit: 24,
                 active: null,
                 activePhoto: '',
@@ -281,11 +316,15 @@
                 return this.deities.filter(function (d) {
                     if (self.region && d.region !== self.region) return false;
                     if (self.pFilter && d.p !== self.pFilter) return false;
+                    if (self.usageFilter === 'used' && !self.usedMap[d.id]) return false;
+                    if (self.usageFilter === 'unused' && self.usedMap[d.id]) return false;
                     if (!q) return true;
                     var hay = [d.name, d.en, d.pantheon, d.note, d.seed, d.symbol, d.domains.join(' '), d.types.join(' ')].join(' ').toLowerCase();
                     return hay.indexOf(q) !== -1;
                 });
             },
+            usedCount: function () { return Object.keys(this.usedMap).length; },
+            unusedCount: function () { return this.deities.length - this.usedCount; },
             shown: function () { return this.filtered.slice(0, this.limit); },
             pantheonCounts: function () {
                 var m = {};
@@ -339,7 +378,8 @@
         watch: {
             q: function () { this.limit = 24; },
             region: function () { this.limit = 24; this.pFilterExpanded = false; },
-            pFilter: function () { this.limit = 24; }
+            pFilter: function () { this.limit = 24; },
+            usageFilter: function () { this.limit = 24; }
         },
         methods: {
             setRegion: function (id) {
@@ -350,7 +390,29 @@
                 this.q = '';
                 this.region = '';
                 this.pFilter = '';
+                this.usageFilter = '';
                 this.limit = 24;
+            },
+            scanUsage: function () {
+                var empty = { byDeity: {}, byPantheon: {} };
+                var r = window.MythUsage && this.deities.length
+                    ? window.MythUsage.scan(this.deities, window.allVowsData || [], window.allCharactersData || [])
+                    : empty;
+                this.usedMap = r.byDeity || {};
+                this.pantheonUsedMap = r.byPantheon || {};
+                this.usageReady = true;
+            },
+            usageFor: function (d) {
+                return (d && this.usedMap[d.id]) || [];
+            },
+            isUsed: function (d) {
+                return !!(d && this.usedMap[d.id] && this.usedMap[d.id].length);
+            },
+            usedNames: function (d) {
+                return this.usageFor(d).map(function (u) { return u.kind + '「' + u.name + '」'; }).join('、');
+            },
+            pantheonUsedCount: function (id) {
+                return (this.pantheonUsedMap[id] || []).length;
             },
             regionName: function (id) {
                 var r = this.regions.find(function (x) { return x.id === id; });
@@ -479,6 +541,15 @@
         },
         mounted: function () {
             var self = this;
+            if (window.VowmonData) {
+                VowmonData.softReady(['vows', 'characters']).then(function () {
+                    self.scanUsage();
+                }).catch(function () { self.scanUsage(); });
+                VowmonData.onChange('vows', function () { self.scanUsage(); });
+                VowmonData.onChange('characters', function () { self.scanUsage(); });
+            } else {
+                this.scanUsage();
+            }
             window.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') {
                     self.active = null;

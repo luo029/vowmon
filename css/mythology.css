@@ -1249,3 +1249,80 @@ body.myth-body { font-size: 16.5px; }
 .vsel-enter-from, .vsel-leave-to { opacity: 0; transform: translateY(-5px); }
 
 .pantheon-mobile .vsel { position: relative; }
+
+/* 使用状态：已用原型 */
+.usage-block .usage-hint {
+    margin-top: 10px;
+    color: var(--my-muted);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .02em;
+}
+.usage-block .usage-hint i { margin-right: 5px; color: #4f9d7a; }
+.d-badges {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+}
+.d-used-badge {
+    padding: 4px 8px;
+    border: 1px solid rgba(63, 143, 106, .58);
+    border-radius: 999px;
+    background: rgba(63, 143, 106, .14);
+    color: #3f8f6a;
+    font-size: 10px;
+    font-weight: 850;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.d-card.is-used {
+    border-color: rgba(63, 143, 106, .52);
+    box-shadow: inset 0 0 0 1px rgba(63, 143, 106, .16);
+}
+.hero-stat-used b { color: #4f9d7a; }
+.usage-panel {
+    margin-top: 16px;
+    padding: 13px 15px;
+    border: 1px solid rgba(63, 143, 106, .4);
+    border-radius: 12px;
+    background: rgba(63, 143, 106, .08);
+}
+.usage-panel.is-empty {
+    border-color: var(--my-line);
+    background: transparent;
+}
+.usage-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--my-ink);
+    font-size: 12.5px;
+    font-weight: 800;
+}
+.usage-head i { color: #4f9d7a; }
+.usage-panel.is-empty .usage-head i { color: var(--my-muted); }
+.usage-list { margin-top: 10px; display: grid; gap: 8px; }
+.usage-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .035);
+}
+.usage-kind {
+    flex: none;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(63, 143, 106, .35);
+    color: #3f8f6a;
+    font-size: 10px;
+    font-weight: 800;
+}
+.usage-item b { color: var(--my-ink); font-size: 12px; font-weight: 800; }
+.usage-item small { flex: 1 1 100%; color: var(--my-muted); font-size: 11px; line-height: 1.5; word-break: break-word; }
+.usage-empty { margin-top: 8px; color: var(--my-muted); font-size: 11.5px; line-height: 1.6; }
+

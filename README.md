@@ -206,6 +206,7 @@ vowmon/
 │   ├── myth-data-in2.js        # 印度神系补全：吠陀、往世书、史诗、密教、佛教、耆那教
 │   ├── myth-data-cn4.js        # 中国神系补全 2：五帝辅神、二十八宿、六丁六甲
 │   ├── myth-data-in3.js        # 印度神系补全 2：耆那教二十四祖师收尾
+│   ├── myth-usage.js          # 神话原型使用记录：读取精灵 / 人物「神话-名字」origin，标记已用
 │   ├── myth-tree-meta.js       # 神话神谱七层定义、主神校订与创世档案
 │   ├── myth-tree.js            # 神话神谱页逻辑
 │   └── admin*.js               # 各后台页逻辑（admin / admin-skills / … 共 12 个）
