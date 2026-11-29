@@ -271,7 +271,7 @@ vowmon/
 | 物品图鉴 | `reference/items.html?id=` | 列表+详情同页；大类 Tab 自动显隐；图标有图用图，无图用 FA 图标+色 | `item-config.js` |
 | 克制计算器 | `reference/calculator.html` | 防守面/进攻面 + 18×18 全表 | `type-chart.js` |
 | 打击面计算器 | `reference/coverage.html` | 最多 5 属性组合覆盖 171 种属性组合的分档报告 | `type-chart.js` |
-| 神话原型库 | `reference/mythology.html` | 306 个神系 / 2937 个神祇与传说原型，含山海经分卷、聊斋、子不语、搜神记、志怪母题与少数民族创世；按区域、神系、关键词筛选；随机三张、详情弹窗、复制精灵草案。**只存索引，不存典籍原文** | `js/myth-data.js` + `myth-data-cn.js` + `myth-data-in.js` + `myth-data-world.js` + `myth-data-cn2.js` + `myth-data-classic.js` + `myth-data-more.js` + `myth-data-world2.js` + `myth-data-world3.js` + `myth-data-shanhai.js` + `myth-data-world4.js` + `myth-data-world5.js` + `myth-data-cn3.js` + `myth-data-in2.js` + `myth-data-cn4.js` + `myth-data-in3.js` |
+| 神话原型库 | `reference/mythology.html` | 306 个神系 / 2937 个神祇与传说原型，含山海经分卷、聊斋、子不语、搜神记、志怪母题与少数民族创世；按区域、神系、关键词、**使用状态（全部 / 未用 / 已用）**筛选；已用徽标与详情「已用于」面板读精灵 `origin`、人物 `origin` / `原型` / `customFields`；详情实时调中文维基（精确词条优先，英文兜底，1200 字摘录 + 原文链接）。**只存索引，不存典籍原文；网页摘录只缓存在当前页面** | `js/data-loader.js` + `myth-usage.js` + `js/myth-data.js` + `myth-data-cn.js` + `myth-data-in.js` + `myth-data-world.js` + `myth-data-cn2.js` + `myth-data-classic.js` + `myth-data-more.js` + `myth-data-world2.js` + `myth-data-world3.js` + `myth-data-shanhai.js` + `myth-data-world4.js` + `myth-data-world5.js` + `myth-data-cn3.js` + `myth-data-in2.js` + `myth-data-cn4.js` + `myth-data-in3.js` |
 | 神话神谱 | `reference/mythology-tree.html` | 按「原初 / 至高 / 自然 / 文明 / 冥界 / 英雄 / 精怪」七层查看单个神系；含创世档案、至高神、谱系结构、神系切换与搜索 | `js/myth-tree-meta.js` + `myth-tree.js` |
 | 血脉图鉴 | `reference/bloodlines.html` | 世界观页：先天/后天血脉、四大血脉之石（lore CMS 管理） | `lore-data.json` |
 | 等级体系 | `world/ranks.html` | 世界观页：力位权三律、八阶对照表、权柄循环（lore CMS，120 块） | 同上 |
@@ -280,6 +280,13 @@ vowmon/
 | 元域演化史 | `world/lore.html` | 全站唯一深色页（有意为之）：传世石板四章+终章；`【X】`自动渲染成属性/神秘胶囊；隐藏石板 blur 解锁（lore CMS，45 块） | `lore-apply.js` |
 | 对战模拟器 | `battle/index.html` | 双精灵对战，引擎纯逻辑可测（`battle-engine.js`，745 行）：宝可梦官方伤害公式 + ±6 能力阶 + 6 种异常 + 天气/场地/先制/追加效果（**由技能效果文案关键词解析**，改文案即生效） | `battle-engine.js` |
 | 对战规则 | `battle/rules.html` | 上述机制的图文说明 | 静态 |
+
+**神话原型库口径（2026-11-30）**：
+
+- **使用记录**：`js/myth-usage.js` 只认带「神话 / 神話 / myth」标记的 origin；兼容精灵 `origin`、人物 `origin` / `prototype` / `原型`，以及人物 `customFields` 里标签含「原型 / 取材 / origin」的字段。具体神名优先，只写神系名时只记到 `byPantheon`，不会把整系神祇标成已用。
+- **页面**：`reference/mythology.html` 通过 `data-loader.js` 的 `softReady(['vows', 'characters'])` 读 `allVowsData` / `allCharactersData`；保存后 `onChange` 自动重扫。已用筛选按条目 id 计，同名跨神系的重复条目会同时标记。
+- **网页资料**：详情打开时按 `d.name` 先查中文维基精确词条（`action=query&titles=…&redirects=1`），失败再走搜索；中文无结果才用 `d.en` 查英文维基。API 用 `exchars=1200`、`explaintext=1`，前端去章节标题、按句分段、保留原文链接；结果只写 `webCache`（按神祇 id 缓存），不写仓库、不增加神话数据体积。
+- **交互约束**：神系下拉仍用 `js/vow-select.js` 的 `vow-select`，不要改回原生 `<select>`；手机端点外部收起必须在 390px 下复测。
 
 **世界观五页是数据驱动的**：正文里带 `data-lore="页.c序"` 的元素被 `js/lore-apply.js` 用
 `lore-data.json` 的 html 覆盖（失败兜底用 HTML 内置文本，永不白屏）。**改文案不需要改代码**——
