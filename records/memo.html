@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../css/style.css?v=20261128d">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
     <link rel="stylesheet" href="../css/intel.css?v=20261129g">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261129k">
     <script src="../js/navbar.js?v=20261128d" defer></script>
 </head>
 <body>
@@ -234,6 +235,7 @@
 <script src="../js/data-loader.js?v=20261129c"></script>
 <script src="../js/intel-core.js?v=20261129c"></script>
 <script src="../js/intel-data.js?v=20261129c"></script>
+<script src="../js/dialog.js?v=20261129k"></script>
 <link rel="stylesheet" href="../css/responsive.css?v=20261126u">
 <script>
 const { createApp, ref, computed, watch, onMounted } = Vue;
@@ -380,12 +382,12 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
             function goLatest() { date.value = storyCurrent.value; }
             function doJump() {
                 if (!IntelCal.valid(jump.value)) {
-                    alert('日期格式应为 2333-03-04（精灵历：年-月-日）');
+                    VowmonDialog.alert('日期格式应为 2333-03-04（精灵历：年-月-日）', { type: 'warning', title: '格式不对' });
                     return;
                 }
                 const d = jump.value;
                 if (IntelCal.diffDays(start.value, d) < 0 || IntelCal.diffDays(storyCurrent.value, d) > 0) {
-                    alert('这一天不在故事范围内：' + IntelCal.label(start.value) + ' 至 ' + IntelCal.label(storyCurrent.value));
+                    VowmonDialog.alert('这一天不在故事范围内：' + IntelCal.label(start.value) + ' 至 ' + IntelCal.label(storyCurrent.value), { type: 'warning', title: '超出故事范围' });
                     return;
                 }
                 date.value = d;

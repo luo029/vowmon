@@ -466,7 +466,7 @@ vowmon/
 | 仓库            | 放什么                              | 谁读它                           |
 | ------------- | -------------------------------- | ----------------------------- |
 | `vowmon`      | 站点本体（HTML / CSS / JS），**不含任何数据** | GitHub Pages、Cloudflare Pages |
-| `vowmon_data` | 唯一数据源，**17 个 JSON**（11 个走 data-loader + 6 个外部参考） | 前台运行时拉取、后台读写                  |
+| `vowmon_data` | 唯一数据源，**22 个 JSON**（13 个走 data-loader + 6 个外部参考 + 3 个按月的情报文件） | 前台运行时拉取、后台读写                  |
 | `vowmon_imgs` | 按编号命名的 PNG                       | 前台通过 `/img/*` 反代读取            |
 
 **前台怎么读**：页面里没有 `<script src="data/xxx.js">` 了，统一走 `js/data-loader.js`：
