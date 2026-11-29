@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Vowmon Wiki 神话原型库：124 个神系、1291 条神祇、山海经异兽、聊斋子不语志怪与少数民族创世原型，用于生成原创御兽精灵。">
+    <meta name="description" content="Vowmon Wiki 神话原型库：124 个神系、1301 条神祇、山海经异兽、聊斋子不语志怪与少数民族创世原型，用于生成原创御兽精灵。">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>神话原型库 · Vowmon Wiki</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/mythology.css?v=20261130f">
+    <link rel="stylesheet" href="../css/mythology.css?v=20261130g">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <script src="../js/navbar.js?v=20261130a" defer></script>
     <script src="../js/myth-data.js?v=20261130a"></script>
@@ -18,7 +18,7 @@
     <script src="../js/myth-data-in.js?v=20261130c"></script>
     <script src="../js/myth-data-world.js?v=20261130c"></script>
     <script src="../js/myth-data-cn2.js?v=20261130d"></script>
-    <script src="../js/myth-data-classic.js?v=20261130d"></script>
+    <script src="../js/myth-data-classic.js?v=20261130f"></script>
     <script src="../js/myth-data-more.js?v=20261130e"></script>
 </head>
 <body class="myth-body">
@@ -157,6 +157,7 @@
             </div>
 
             <div class="sheet-photo" v-if="photoLoading || activePhoto">
+                <div class="photo-bg" v-if="activePhoto" :style="{ backgroundImage: 'url(' + activePhoto + ')' }"></div>
                 <img v-if="activePhoto" :src="activePhoto" :alt="active.name" referrerpolicy="no-referrer" @error="activePhoto = ''; photoError = true">
                 <div v-else class="photo-loading"><i class="fa-solid fa-spinner"></i> 正在找同一套图源…</div>
             </div>

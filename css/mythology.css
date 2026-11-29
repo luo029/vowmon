@@ -1144,7 +1144,18 @@ body.myth-body { font-size: 16.5px; }
     border-radius: 14px;
     background: linear-gradient(145deg, #f7efdf, #eee1c9);
 }
+.photo-bg {
+    position: absolute;
+    inset: -12px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(16px) saturate(.8) brightness(.96);
+    opacity: .38;
+    transform: scale(1.04);
+}
 .sheet-photo img {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: contain;

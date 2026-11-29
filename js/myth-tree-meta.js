@@ -14,6 +14,8 @@
 
     /* 只校订辨识度最高的主神；其余按神职关键词自动落层。 */
     window.MYTH_TREE_RANKS = {
+        'greek-chaos': 1, 'greek-gaia': 1, 'greek-uranus': 1, 'greek-pontus': 1, 'greek-erebus': 1,
+        'greek-nyx': 1, 'greek-tartarus': 1, 'greek-eros': 1, 'greek-aether': 1, 'greek-hemera': 1,
         'greek-cronus': 1, 'greek-rhea': 1, 'greek-oceanus': 1, 'greek-tethys': 1, 'greek-hyperion': 1, 'greek-atlas': 1,
         'greek-zeus': 2, 'greek-hera': 2, 'greek-poseidon': 2, 'greek-hades': 2,
         'greek-apollo': 3, 'greek-artemis': 3, 'greek-demeter': 3, 'greek-athena': 4, 'greek-ares': 4,
