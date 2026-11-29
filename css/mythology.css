@@ -187,9 +187,8 @@ body.myth-body {
     border: 1px solid var(--my-line);
     border-radius: var(--my-radius);
     background: rgba(13, 16, 25, .92);
-    position: sticky;
-    top: 70px;
-    z-index: 50;
+    position: relative;
+    z-index: 1;
 }
 .tool-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .myth-search {
@@ -288,6 +287,12 @@ body.myth-body {
 }
 .chip.on .n { color: rgba(255,255,255,.65); }
 .chip-row.pantheon-row { max-height: none; overflow: visible; padding: 2px 0 0; }
+.chip.pantheon-toggle {
+    border-style: dashed;
+    color: var(--my-gold-2);
+    background: rgba(216,180,90,.06);
+}
+.chip.pantheon-toggle:hover { background: rgba(216,180,90,.12); }
 .pantheon-mobile { display: none; position: relative; margin-top: 2px; }
 .pantheon-mobile::after {
     content: '▾';

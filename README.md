@@ -114,7 +114,7 @@ vowmon/
 │   ├── coverage.html           # 打击面计算器（最多 5 属性覆盖 171 种组合）
 │   ├── bloodlines.html         # 血脉图鉴（先天 / 后天四类血脉 + 四大血脉之石）
 │   ├── bloodline-sim.html      # 血脉共鸣模拟器（选书内个体，读档案已记录的血脉）
-│   └── mythology.html          # 神话原型库（40 神系 / 295 个原型，索引 + 精灵草案生成）
+│   └── mythology.html          # 神话原型库（80 神系 / 760 个原型，索引 + 精灵草案生成）
 │
 ├── world/                      # 世界观页（正文全部走 lore CMS，改文案不用改代码）
 │   ├── ranks.html              # 等级体系（力位权三律 + 八阶对照表）
@@ -189,6 +189,10 @@ vowmon/
 │   ├── vow-tip.js              # 即时 tooltip（替代原生 title）
 │   ├── intel-core.js           # 情报系统纯逻辑（精灵历换算 / 在线与档位推导 / 板块口径 / 头像回退）
 │   ├── intel-data.js           # 情报系统取数（按月文件、草稿预览、最近有记录的一天）
+│   ├── myth-data.js            # 神话原型库基础索引（40 神系 / 295 条）
+│   ├── myth-data-cn.js         # 中国上古 / 山海经 / 道教 / 民间 / 冥界扩展
+│   ├── myth-data-in.js         # 佛教 / 印度 / 耆那 / 锡克 / 日本妖怪扩展
+│   ├── myth-data-world.js      # 欧洲 / 非洲 / 美洲 / 大洋洲扩展
 │   └── admin*.js               # 各后台页逻辑（admin / admin-skills / … 共 12 个）
 │
 ├── functions/                  # Cloudflare Pages Functions

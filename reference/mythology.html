@@ -3,17 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Vowmon Wiki 神话原型库：40 个神系、250+ 神祇与传说原型，索引级神话数据，用于生成原创御兽精灵。">
+    <meta name="description" content="Vowmon Wiki 神话原型库：80+ 神系、700+ 神祇与传说原型，索引级神话数据，用于生成原创御兽精灵。">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>神话原型库 · Vowmon Wiki</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/mythology.css?v=20261130b">
+    <link rel="stylesheet" href="../css/mythology.css?v=20261130c">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <script src="../js/navbar.js?v=20261130a" defer></script>
     <script src="../js/myth-data.js?v=20261130a"></script>
+    <script src="../js/myth-data-cn.js?v=20261130c"></script>
+    <script src="../js/myth-data-in.js?v=20261130c"></script>
+    <script src="../js/myth-data-world.js?v=20261130c"></script>
 </head>
 <body class="myth-body">
 <div class="myth-bg" aria-hidden="true"></div>
@@ -65,8 +68,12 @@
             <span class="filter-label">神系</span>
             <div class="chip-row pantheon-row">
                 <button class="chip" :class="{ on: pFilter === '' }" type="button" @click="pFilter=''">全部神系</button>
-                <button v-for="p in visiblePantheons" :key="p.id" class="chip" :class="{ on: pFilter === p.id }" :style="{ '--accent': regionAccent(p.region) }" type="button" @click="pFilter = pFilter === p.id ? '' : p.id">
+                <button v-for="p in pantheonChips" :key="p.id" class="chip" :class="{ on: pFilter === p.id }" :style="{ '--accent': regionAccent(p.region) }" type="button" @click="pFilter = pFilter === p.id ? '' : p.id">
                     {{ p.name }} <span class="n">{{ pantheonCounts[p.id] || 0 }}</span>
+                </button>
+                <button v-if="visiblePantheons.length > 12" class="chip pantheon-toggle" type="button" @click="pFilterExpanded = !pFilterExpanded">
+                    <i class="fa-solid" :class="pFilterExpanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                    {{ pFilterExpanded ? '收起神系' : '展开全部 ' + visiblePantheons.length + ' 个神系' }}
                 </button>
             </div>
             <div class="pantheon-mobile">
@@ -224,6 +231,7 @@
                 q: '',
                 region: '',
                 pFilter: '',
+                pFilterExpanded: false,
                 limit: 24,
                 active: null,
                 picks: [],
@@ -263,6 +271,27 @@
                 var self = this;
                 return this.pantheons.filter(function (p) { return !self.region || p.region === self.region; });
             },
+            pantheonChips: function () {
+                var list = this.visiblePantheons;
+                if (this.pFilterExpanded || list.length <= 12) return list;
+                var head;
+                if (!this.region) {
+                    head = [];
+                    var seen = {};
+                    for (var i = 0; i < list.length && head.length < 20; i++) {
+                        var p = list[i];
+                        seen[p.region] = (seen[p.region] || 0) + 1;
+                        if (seen[p.region] <= 2) head.push(p);
+                    }
+                } else {
+                    head = list.slice(0, 12);
+                }
+                if (this.pFilter && !head.some(function (x) { return x.id === this.pFilter; }, this)) {
+                    var sel = list.find(function (x) { return x.id === this.pFilter; });
+                    if (sel) head.push(sel);
+                }
+                return head;
+            },
             currentPantheon: function () {
                 var id = this.pFilter;
                 if (!id) return null;
@@ -271,7 +300,7 @@
         },
         watch: {
             q: function () { this.limit = 24; },
-            region: function () { this.limit = 24; },
+            region: function () { this.limit = 24; this.pFilterExpanded = false; },
             pFilter: function () { this.limit = 24; }
         },
         methods: {
