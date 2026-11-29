@@ -1326,3 +1326,60 @@ body.myth-body { font-size: 16.5px; }
 .usage-item small { flex: 1 1 100%; color: var(--my-muted); font-size: 11px; line-height: 1.5; word-break: break-word; }
 .usage-empty { margin-top: 8px; color: var(--my-muted); font-size: 11.5px; line-height: 1.6; }
 
+/* 详情弹窗：实时网页资料 */
+.web-ref {
+    margin-top: 22px;
+    padding: 15px 17px 13px;
+    border: 1px solid var(--my-line);
+    border-left: 3px solid var(--accent, var(--my-gold));
+    border-radius: 12px;
+    background: rgba(176, 122, 34, .055);
+}
+.web-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--my-ink);
+    font-size: 13px;
+    font-weight: 800;
+}
+.web-head i { color: var(--accent, var(--my-gold)); }
+.web-site {
+    margin-left: auto;
+    padding: 3px 8px;
+    border: 1px solid var(--my-line);
+    border-radius: 999px;
+    color: var(--my-muted);
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.web-body { margin-top: 10px; }
+.web-body p {
+    margin-top: 9px;
+    color: var(--my-ink-2);
+    font-size: 13px;
+    line-height: 1.95;
+    word-break: break-word;
+}
+.web-body p:first-child { margin-top: 0; }
+.web-foot {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--my-line);
+    color: var(--my-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+.web-foot a { color: var(--accent, var(--my-gold)); font-weight: 750; text-decoration: none; }
+.web-foot a:hover { text-decoration: underline; }
+.web-loading, .web-empty {
+    margin-top: 11px;
+    color: var(--my-muted);
+    font-size: 12.5px;
+    line-height: 1.7;
+}
+.web-loading i { margin-right: 6px; color: var(--accent, var(--my-gold)); }
+.web-empty a { color: var(--accent, var(--my-gold)); font-weight: 750; text-decoration: none; }
+
+

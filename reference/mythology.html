@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/mythology.css?v=20261130i">
+    <link rel="stylesheet" href="../css/mythology.css?v=20261130j">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <script src="../js/data-loader.js?v=20261130a"></script>
     <script src="../js/myth-usage.js?v=20261130a"></script>
@@ -212,6 +212,21 @@
                 <h4>神话内核</h4>
                 <p>{{ active.note }}</p>
             </div>
+
+            <div class="web-ref" v-if="webLoading || webRef || webError">
+                <div class="web-head">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                    <b>网页资料</b>
+                    <span v-if="webRef" class="web-site">{{ webRef.site }}</span>
+                </div>
+                <div v-if="webLoading" class="web-loading"><i class="fa-solid fa-spinner"></i> 正在调取相关网页…</div>
+                <div v-else-if="webRef" class="web-body">
+                    <p v-for="(para, i) in webRef.paragraphs" :key="i">{{ para }}</p>
+                    <div class="web-foot">引用自 <a :href="webRef.url" target="_blank" rel="noopener">{{ webRef.site }} · {{ webRef.title }} <i class="fa-solid fa-arrow-up-right-from-square"></i></a> <span v-if="webRef.truncated">（网页摘录）</span></div>
+                </div>
+                <div v-else class="web-empty">没有找到公开百科条目。可以查原典：<a :href="active.source" target="_blank" rel="noopener">神系资料页 <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+            </div>
+
             <div class="sheet-block">
                 <h4>精灵化方向</h4>
                 <p>{{ active.seed }}</p>
@@ -299,6 +314,11 @@
                 photoLoading: false,
                 photoError: false,
                 photoCache: {},
+                webRef: null,
+                webLoading: false,
+                webError: false,
+                webCache: {},
+                webSeq: 0,
                 picks: [],
                 showPicks: false,
                 toast: '',
@@ -425,11 +445,13 @@
             openDeity: function (d) {
                 this.active = d;
                 this.loadPhoto(d);
+                this.loadWeb(d);
             },
             openPick: function (d) {
                 this.showPicks = false;
                 this.active = d;
                 this.loadPhoto(d);
+                this.loadWeb(d);
             },
             loadPhoto: function (d) {
                 var self = this;
@@ -471,6 +493,91 @@
                         self.photoError = true;
                     }
                 });
+            },
+            wikiFromJson: function (j, lang) {
+                var pages = j && j.query && j.query.pages ? Object.keys(j.query.pages).map(function (k) { return j.query.pages[k]; }) : [];
+                pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+                var page = pages.find(function (x) { return x.extract && x.extract.trim().length >= 40; });
+                if (!page) return null;
+                var raw = page.extract.trim()
+                    .replace(/^==+[^\n]*==+\s*$/gm, ' ')
+                    .replace(/[ \t]+\n/g, '\n')
+                    .replace(/\n{3,}/g, '\n\n')
+                    .replace(/([，。；！？、])\s+/g, '$1')
+                    .trim();
+                var paras = [];
+                raw.split(/\n+/).forEach(function (block) {
+                    block = block.trim();
+                    if (!block) return;
+                    if (block.length <= 260) { paras.push(block); return; }
+                    var sentences = block.match(/[^。！？!?]+[。！？!?]?/g) || [block];
+                    var buf = '';
+                    sentences.forEach(function (s) {
+                        buf += s;
+                        if (buf.length >= 220) { paras.push(buf.trim()); buf = ''; }
+                    });
+                    if (buf.trim()) paras.push(buf.trim());
+                });
+                paras = paras.slice(0, 8);
+                return {
+                    title: page.title,
+                    url: page.fullurl || ('https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(page.title)),
+                    site: lang === 'zh' ? '中文维基百科' : 'Wikipedia（英文）',
+                    paragraphs: paras,
+                    truncated: raw.length >= 1150,
+                    lang: lang
+                };
+            },
+            fetchWiki: function (query, lang) {
+                if (!query) return Promise.resolve(null);
+                var self = this;
+                var base = 'https://' + lang + '.wikipedia.org/w/api.php?action=query';
+                var common = '&prop=extracts%7Cinfo&inprop=url&exchars=1200&explaintext=1&format=json&origin=*';
+                var exact = base + '&titles=' + encodeURIComponent(query) + '&redirects=1' + common;
+                var search = base + '&generator=search&gsrsearch=' + encodeURIComponent(query) + '&gsrlimit=1' + common;
+                function get(url) {
+                    return fetch(url).then(function (r) {
+                        if (!r.ok) throw new Error('wiki ' + r.status);
+                        return r.json();
+                    }).then(function (j) {
+                        return self.wikiFromJson(j, lang);
+                    }).catch(function () { return null; });
+                }
+                return get(exact).then(function (ref) { return ref || get(search); });
+            },
+            loadWeb: function (d) {
+                var self = this;
+                var id = d.id;
+                this.webRef = null;
+                this.webLoading = false;
+                this.webError = false;
+                this.webSeq += 1;
+                var seq = this.webSeq;
+                var cached = this.webCache[id];
+                if (cached) {
+                    if (cached === 'none') this.webError = true;
+                    else this.webRef = cached;
+                    return;
+                }
+                var zhQuery = d.name || d.en;
+                if (!zhQuery) { this.webError = true; return; }
+                this.webLoading = true;
+                function apply(ref) {
+                    if (seq !== self.webSeq || !self.active || self.active.id !== id) return;
+                    self.webLoading = false;
+                    if (ref) {
+                        self.webCache[id] = ref;
+                        self.webRef = ref;
+                    } else {
+                        self.webCache[id] = 'none';
+                        self.webError = true;
+                    }
+                }
+                this.fetchWiki(zhQuery, 'zh').then(function (ref) {
+                    if (ref) return ref;
+                    if (d.en && d.en !== zhQuery) return self.fetchWiki(d.en, 'en');
+                    return null;
+                }).then(apply).catch(function () { apply(null); });
             },
             randomPick: function () {
                 var pool = this.filtered.length >= 3 ? this.filtered.slice() : this.deities.slice();
