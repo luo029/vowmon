@@ -1,0 +1,327 @@
+/* Vowmon Wiki · 神话神谱 · 纸本谱系 */
+:root {
+    --tree-paper: #f5eedf;
+    --tree-paper-2: #fffaf0;
+    --tree-ink: #2f261c;
+    --tree-ink-2: #5b4c39;
+    --tree-ink-3: #8c7b63;
+    --tree-red: #b4482f;
+    --tree-red-2: #8f3320;
+    --tree-gold: #b07a22;
+    --tree-line: rgba(96, 72, 42, .18);
+    --tree-shadow: 0 12px 30px rgba(72, 51, 28, .09);
+}
+
+* { box-sizing: border-box; }
+[v-cloak] { display: none !important; }
+html { scroll-behavior: smooth; }
+body.tree-body {
+    margin: 0;
+    color: var(--tree-ink);
+    background:
+        radial-gradient(900px 520px at 8% -10%, rgba(190, 113, 58, .14), transparent 62%),
+        radial-gradient(800px 500px at 96% 8%, rgba(173, 139, 64, .12), transparent 60%),
+        linear-gradient(180deg, #f8f1e3 0%, #f3ead9 100%);
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+}
+.tree-wrap { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 34px 0 72px; }
+.tree-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 34px 36px 30px;
+    border: 1px solid var(--tree-line);
+    border-radius: 24px;
+    background: linear-gradient(135deg, rgba(255, 252, 244, .96), rgba(250, 240, 220, .88));
+    box-shadow: var(--tree-shadow);
+}
+.tree-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 7px;
+    background: linear-gradient(180deg, var(--tree-red), var(--tree-gold));
+}
+.tree-hero::after {
+    content: "谱";
+    position: absolute;
+    right: 28px;
+    top: 6px;
+    font-family: "STSong", "Songti SC", serif;
+    font-size: 118px;
+    line-height: 1;
+    color: rgba(180, 72, 47, .07);
+    pointer-events: none;
+}
+.tree-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px;
+    border: 1px solid rgba(180, 72, 47, .28);
+    border-radius: 999px;
+    background: rgba(180, 72, 47, .06);
+    color: var(--tree-red);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .16em;
+}
+.tree-hero h1 {
+    margin: 14px 0 2px;
+    font-family: "STSong", "Songti SC", "Noto Serif SC", serif;
+    font-size: clamp(38px, 5vw, 58px);
+    line-height: 1.12;
+    letter-spacing: .07em;
+    color: #2b2117;
+}
+.tree-sub {
+    margin: 6px 0 0;
+    color: var(--tree-ink-3);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .26em;
+}
+.tree-desc {
+    max-width: 760px;
+    margin: 16px 0 0;
+    color: var(--tree-ink-2);
+    font-size: 16px;
+    line-height: 1.85;
+}
+.tree-desc b { color: var(--tree-red-2); }
+.tree-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.tree-stat {
+    min-width: 104px;
+    padding: 9px 14px 8px;
+    border: 1px solid var(--tree-line);
+    border-radius: 12px;
+    background: rgba(255, 253, 247, .82);
+}
+.tree-stat b { display: block; color: var(--tree-red-2); font-size: 24px; font-weight: 950; line-height: 1.1; }
+.tree-stat span { color: var(--tree-ink-3); font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+
+.tree-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding: 14px 16px;
+    border: 1px solid var(--tree-line);
+    border-radius: 16px;
+    background: rgba(255, 252, 245, .9);
+    box-shadow: 0 8px 22px rgba(91, 66, 35, .05);
+}
+.tree-select-wrap { display: flex; align-items: center; gap: 8px; }
+.tree-select-wrap label { flex: 0 0 auto; white-space: nowrap; color: var(--tree-ink-3); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+.tree-select {
+    min-width: 220px;
+    max-width: 100%;
+    padding: 10px 34px 10px 12px;
+    border: 1px solid rgba(120, 85, 42, .24);
+    border-radius: 10px;
+    background: #fffdf8;
+    color: var(--tree-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 750;
+    outline: none;
+}
+.tree-select:focus { border-color: rgba(180, 72, 47, .5); box-shadow: 0 0 0 3px rgba(180, 72, 47, .1); }
+.tree-arrow {
+    width: 38px; height: 38px;
+    border: 1px solid var(--tree-line);
+    border-radius: 999px;
+    background: #fffdf8;
+    color: var(--tree-ink-2);
+    cursor: pointer;
+    transition: .15s;
+}
+.tree-arrow:hover { color: var(--tree-red); border-color: rgba(180, 72, 47, .4); }
+.tree-search { position: relative; flex: 1; min-width: 210px; }
+.tree-search i {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--tree-ink-3); font-size: 13px;
+}
+.tree-search input {
+    width: 100%;
+    padding: 10px 38px 10px 34px;
+    border: 1px solid rgba(120, 85, 42, .22);
+    border-radius: 10px;
+    background: #fffdf8;
+    color: var(--tree-ink);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+}
+.tree-search input:focus { border-color: rgba(180, 72, 47, .5); box-shadow: 0 0 0 3px rgba(180, 72, 47, .1); }
+.tree-search button {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; color: var(--tree-ink-3);
+    width: 28px; height: 28px; border-radius: 999px; cursor: pointer;
+}
+.tree-search button:hover { color: var(--tree-red); background: rgba(180, 72, 47, .07); }
+
+.tree-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; margin-top: 24px; align-items: start; }
+.tree-aside { display: flex; flex-direction: column; gap: 14px; }
+.lore-card {
+    position: relative;
+    overflow: hidden;
+    padding: 22px 22px 20px;
+    border: 1px solid var(--tree-line);
+    border-radius: 18px;
+    background: linear-gradient(165deg, #fffdf7, #fbf3e4);
+    box-shadow: var(--tree-shadow);
+}
+.lore-card::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(240px 140px at 100% 0%, rgba(180, 122, 34, .12), transparent 70%);
+    pointer-events: none;
+}
+.lore-label { color: var(--tree-red); font-size: 10px; font-weight: 900; letter-spacing: .2em; }
+.lore-card h2 {
+    position: relative;
+    margin: 7px 0 4px;
+    font-family: "STSong", "Songti SC", serif;
+    font-size: 25px;
+    line-height: 1.25;
+    color: #2a2016;
+}
+.lore-en { color: var(--tree-ink-3); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.lore-text { margin: 12px 0 14px; color: var(--tree-ink-2); font-size: 14px; line-height: 1.85; }
+.lore-row { padding-top: 11px; margin-top: 11px; border-top: 1px dashed rgba(120, 85, 42, .2); }
+.lore-row b { display: block; margin-bottom: 3px; color: var(--tree-gold); font-size: 10px; font-weight: 900; letter-spacing: .16em; }
+.lore-row span { color: var(--tree-ink-2); font-size: 13.5px; }
+.tier-jump {
+    padding: 16px;
+    border: 1px solid var(--tree-line);
+    border-radius: 16px;
+    background: rgba(255, 252, 245, .84);
+}
+.tier-jump h3 { margin: 0 0 9px; color: var(--tree-ink-3); font-size: 10px; font-weight: 900; letter-spacing: .2em; }
+.tier-jump button {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%;
+    padding: 7px 8px;
+    border: 0; border-radius: 8px;
+    background: transparent;
+    color: var(--tree-ink-2);
+    font: inherit; font-size: 12.5px; text-align: left; cursor: pointer;
+}
+.tier-jump button:hover { background: rgba(180, 72, 47, .07); color: var(--tree-red-2); }
+.tier-jump .n {
+    display: inline-grid; place-items: center;
+    width: 20px; height: 20px; margin-right: 8px;
+    border: 1px solid rgba(180, 72, 47, .28); border-radius: 999px;
+    color: var(--tree-red); font-size: 10px; font-weight: 900;
+}
+.tier-jump .c { color: var(--tree-ink-3); font-size: 11px; font-weight: 700; }
+
+.tree-main { min-width: 0; }
+.tree-result { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 2px 4px 0; color: var(--tree-ink-3); font-size: 12px; }
+.tree-result b { color: var(--tree-red-2); font-size: 18px; }
+.tier-sec { margin-top: 22px; scroll-margin-top: 20px; }
+.tier-head { display: flex; align-items: flex-start; gap: 12px; padding: 0 4px 10px; border-bottom: 1px solid var(--tree-line); }
+.tier-no {
+    flex: 0 0 auto;
+    display: grid; place-items: center;
+    width: 34px; height: 34px;
+    border: 1px solid rgba(180, 72, 47, .35); border-radius: 999px;
+    background: rgba(180, 72, 47, .08);
+    color: var(--tree-red-2); font-family: "STSong", serif; font-size: 17px; font-weight: 900;
+}
+.tier-title h2 { margin: 0; color: #2a2016; font-family: "STSong", "Songti SC", serif; font-size: 23px; letter-spacing: .05em; }
+.tier-title p { margin: 3px 0 0; color: var(--tree-ink-3); font-size: 12px; }
+.tier-count { margin-left: auto; color: var(--tree-gold); font-size: 11px; font-weight: 900; white-space: nowrap; }
+.tier-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 13px; }
+.t-card {
+    position: relative;
+    min-width: 0;
+    padding: 15px 15px 13px;
+    border: 1px solid var(--tree-line);
+    border-radius: 14px;
+    background: rgba(255, 253, 247, .9);
+    box-shadow: 0 5px 16px rgba(91, 66, 35, .04);
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.t-card:hover { transform: translateY(-2px); border-color: rgba(180, 72, 47, .3); box-shadow: 0 10px 24px rgba(91, 66, 35, .09); }
+.t-top { display: flex; align-items: center; gap: 10px; }
+.t-glyph {
+    flex: 0 0 auto;
+    display: grid; place-items: center;
+    width: 42px; height: 42px;
+    border: 1px solid rgba(176, 122, 34, .3);
+    border-radius: 11px;
+    background: linear-gradient(145deg, #fff8e8, #f2e2c6);
+    color: #8f5a11;
+    font-family: "STSong", "Songti SC", serif;
+    font-size: 22px;
+    font-weight: 900;
+}
+.t-name-wrap { min-width: 0; }
+.t-name { margin: 0; color: #2b2117; font-family: "STSong", "Songti SC", serif; font-size: 19px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-en { margin: 2px 0 0; color: var(--tree-ink-3); font-size: 9.5px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-domains { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.t-domains span {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(176, 122, 34, .1);
+    color: #76501a;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.t-note { margin: 9px 0 0; color: var(--tree-ink-2); font-size: 13px; line-height: 1.65; }
+.t-symbol { margin-top: 9px; padding-top: 8px; border-top: 1px dashed rgba(120, 85, 42, .17); color: var(--tree-ink-3); font-size: 11px; }
+.t-symbol b { color: var(--tree-gold); font-weight: 900; }
+.tier-empty {
+    margin-top: 12px;
+    padding: 18px;
+    border: 1px dashed rgba(120, 85, 42, .22);
+    border-radius: 12px;
+    color: var(--tree-ink-3);
+    font-size: 13px;
+    text-align: center;
+}
+.tree-empty { padding: 80px 24px; text-align: center; color: var(--tree-ink-2); }
+.tree-empty i { display: block; margin-bottom: 12px; color: var(--tree-red); font-size: 30px; }
+
+.tree-foot {
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-top: 34px; padding: 16px 4px 0;
+    border-top: 1px solid var(--tree-line);
+    color: var(--tree-ink-3); font-size: 11.5px;
+}
+.tree-foot a { color: var(--tree-red-2); text-decoration: none; font-weight: 800; }
+.tree-foot a:hover { text-decoration: underline; }
+
+@media (max-width: 980px) {
+    .tree-layout { grid-template-columns: 1fr; }
+    .tree-aside { display: grid; grid-template-columns: 1fr 1fr; }
+    .tier-jump { display: none; }
+    .tier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+    body.tree-body { font-size: 15.5px; }
+    .tree-wrap { width: calc(100% - 28px); padding-top: 20px; }
+    .tree-hero { padding: 24px 20px 22px; border-radius: 18px; }
+    .tree-hero h1 { font-size: clamp(34px, 12vw, 44px); }
+    .tree-desc { font-size: 15px; }
+    .tree-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tree-stat { min-width: 0; }
+    .tree-toolbar { padding: 11px; gap: 9px; }
+    .tree-select { min-width: 0; width: 100%; }
+    .tree-select-wrap { width: 100%; }
+    .tree-select { flex: 1; }
+    .tree-arrow { display: none; }
+    .tree-search { flex-basis: 100%; }
+    .tree-aside { grid-template-columns: 1fr; }
+    .lore-card { padding: 18px; }
+    .tier-grid { grid-template-columns: 1fr; }
+    .tier-head { gap: 9px; }
+    .tier-title h2 { font-size: 20px; }
+    .t-name { font-size: 18px; }
+    .tree-foot { font-size: 11px; }
+}

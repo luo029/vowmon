@@ -1098,3 +1098,82 @@ body.myth-body {
     .hero-stats { width: 100%; }
     .hero-stat { padding: 12px 14px; }
 }
+
+/* ==========================================================================
+   2026-11-30 · 阅读字号整体上调
+   纸本底色下小字容易发虚，正文、筛选、卡片统一加半级到一级。
+   ========================================================================== */
+body.myth-body { font-size: 16.5px; }
+.myth-hero .hero-desc { font-size: 17px; line-height: 1.9; }
+.myth-hero .hero-sub { font-size: 12.5px; }
+.tool-count { font-size: 14px; }
+.tool-count b { font-size: 17px; }
+.myth-search input { font-size: 15.5px; }
+.myth-search > i { font-size: 15px; }
+.chip { font-size: 13px; }
+.chip .n { font-size: 12px; }
+.p-card .p-name { font-size: 18px; }
+.p-card .p-name small { font-size: 11px; }
+.p-card .p-meta { font-size: 12.5px; }
+.d-title h3 { font-size: 21px; }
+.d-title .en { font-size: 11.5px; }
+.d-pantheon { font-size: 11px; }
+.d-domains span { font-size: 11.5px; }
+.d-note { font-size: 14px; line-height: 1.85; -webkit-line-clamp: 4; }
+.d-seed { font-size: 13.5px; line-height: 1.75; }
+.d-seed b { font-size: 10px; }
+.d-types, .d-more { font-size: 11.5px; }
+.pantheon-banner p { font-size: 13.5px; }
+.source-card b { font-size: 15px; }
+.source-card p { font-size: 12.5px; line-height: 1.75; }
+.source-sec > p, .source-note { font-size: 13px; }
+.sheet-head .en-name { font-size: 12px; }
+.sheet-meta span { font-size: 10px; }
+.sheet-meta b { font-size: 13.5px; }
+.sheet-sec h4 { font-size: 14px; }
+.sheet-note, .prompt-box { font-size: 13.5px; line-height: 1.8; }
+
+/* 详情图：统一 Wikimedia Commons 缩略图，纸本框裁切 */
+.sheet-photo {
+    position: relative;
+    width: 100%;
+    height: 238px;
+    margin-top: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(120, 85, 42, .22);
+    border-radius: 14px;
+    background: linear-gradient(145deg, #f7efdf, #eee1c9);
+}
+.sheet-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: sepia(.16) saturate(.92) contrast(.98);
+}
+.sheet-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 6px rgba(255, 250, 240, .38);
+    pointer-events: none;
+}
+.photo-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 100%;
+    color: #8c7b63;
+    font-size: 12.5px;
+}
+.photo-loading i { color: #b4482f; }
+.photo-cap {
+    margin: 7px 2px 0;
+    color: #9a8a74;
+    font-size: 10.5px;
+    line-height: 1.55;
+}
+@media (max-width: 680px) {
+    .sheet-photo { height: 190px; }
+}

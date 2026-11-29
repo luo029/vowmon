@@ -114,7 +114,8 @@ vowmon/
 │   ├── coverage.html           # 打击面计算器（最多 5 属性覆盖 171 种组合）
 │   ├── bloodlines.html         # 血脉图鉴（先天 / 后天四类血脉 + 四大血脉之石）
 │   ├── bloodline-sim.html      # 血脉共鸣模拟器（选书内个体，读档案已记录的血脉）
-│   └── mythology.html          # 神话原型库（92 神系 / 1067 个原型，索引 + 精灵草案生成）
+│   ├── mythology.html          # 神话原型库（124 神系 / 1291 个原型，索引 + 精灵草案生成）
+│   └── mythology-tree.html     # 神话神谱（按原初 / 至高 / 自然 / 文明 / 冥界 / 英雄 / 精怪七层排序）
 │
 ├── world/                      # 世界观页（正文全部走 lore CMS，改文案不用改代码）
 │   ├── ranks.html              # 等级体系（力位权三律 + 八阶对照表）
@@ -195,6 +196,9 @@ vowmon/
 │   ├── myth-data-world.js      # 欧洲 / 非洲 / 美洲 / 大洋洲扩展
 │   ├── myth-data-cn2.js        # 山海经分卷 / 聊斋 / 子不语 / 搜神记 / 志怪 / 少数民族
 │   ├── myth-data-classic.js    # 希腊 / 罗马 / 北欧 / 埃及 / 日本 / 两河 / 凯尔特 / 印度补全
+│   ├── myth-data-more.js       # 埃兰 / 乌拉尔图 / 克里特 / 秘教 / 南亚 / 美洲 / 非洲 / 苯教等 32 神系
+│   ├── myth-tree-meta.js       # 神话神谱七层定义、主神校订与创世档案
+│   ├── myth-tree.js            # 神话神谱页逻辑
 │   └── admin*.js               # 各后台页逻辑（admin / admin-skills / … 共 12 个）
 │
 ├── functions/                  # Cloudflare Pages Functions

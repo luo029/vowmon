@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Vowmon Wiki 神话神谱：按原初、至高、自然、文明、冥界、英雄、精怪七层，查看每个神系的创世传说与神祇排序。">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>神话神谱 · Vowmon Wiki</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
+    <link rel="stylesheet" href="../css/myth-tree.css?v=20261130a">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <script src="../js/navbar.js?v=20261130a" defer></script>
+    <script src="../js/myth-data.js?v=20261130a"></script>
+    <script src="../js/myth-data-cn.js?v=20261130c"></script>
+    <script src="../js/myth-data-in.js?v=20261130c"></script>
+    <script src="../js/myth-data-world.js?v=20261130c"></script>
+    <script src="../js/myth-data-cn2.js?v=20261130d"></script>
+    <script src="../js/myth-data-classic.js?v=20261130d"></script>
+    <script src="../js/myth-data-more.js?v=20261130e"></script>
+    <script src="../js/myth-tree-meta.js?v=20261130a"></script>
+    <script src="../js/myth-tree.js?v=20261130a" defer></script>
+</head>
+<body class="tree-body">
+<div id="site-navbar"></div>
+
+<main id="treeApp" class="tree-wrap" v-cloak>
+    <section class="tree-hero">
+        <div class="tree-eyebrow"><i class="fa-solid fa-sitemap"></i> MYTHOS TREE · 万神谱系</div>
+        <h1>神话神谱</h1>
+        <p class="tree-sub">World Mythology · Ranked by Creation</p>
+        <p class="tree-desc">
+            同一个神系里，谁先出现、谁坐神座、谁掌雷电、谁守冥门，不该混在一起看。
+            这一页把 <b>原初、至高、自然、文明、冥界、英雄、精怪</b> 七层拆开，按创世顺序往下排。
+        </p>
+        <div class="tree-stats">
+            <div class="tree-stat"><b>{{ pantheons.length }}</b><span>神系</span></div>
+            <div class="tree-stat"><b>{{ totalDeities }}</b><span>神祇与精怪</span></div>
+            <div class="tree-stat"><b>7</b><span>神谱阶层</span></div>
+            <div class="tree-stat"><b>{{ allRanked.length }}</b><span>当前神系</span></div>
+        </div>
+
+        <div class="tree-toolbar">
+            <div class="tree-select-wrap">
+                <label for="treeSelect">神系</label>
+                <select id="treeSelect" class="tree-select" v-model="pantheonId" @change="onSelect">
+                    <option v-for="p in pantheons" :key="p.id" :value="p.id">{{ p.name }}</option>
+                </select>
+                <button class="tree-arrow" type="button" title="上一个神系" @click="go(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                <button class="tree-arrow" type="button" title="下一个神系" @click="go(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="tree-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input v-model.trim="q" type="search" placeholder="搜神名 / 神职 / 象征 / 关键词">
+                <button v-if="q" type="button" title="清空" @click="q=''"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <section class="tree-layout" v-if="current">
+        <aside class="tree-aside">
+            <div class="lore-card">
+                <div class="lore-label">CREATION · 创世档案</div>
+                <h2>{{ current.name }}</h2>
+                <div class="lore-en">{{ current.en }}</div>
+                <p class="lore-text">{{ lore.creation }}</p>
+                <div class="lore-row"><b>至高 / 核心</b><span>{{ lore.supreme }}</span></div>
+                <div class="lore-row"><b>谱系结构</b><span>{{ lore.structure }}</span></div>
+                <div class="lore-row"><b>本系收录</b><span>{{ allRanked.length }} 条 · 已按七层归档</span></div>
+            </div>
+            <div class="tier-jump">
+                <h3>跳到某一层</h3>
+                <button v-for="t in groups" :key="t.n" type="button" @click="scrollTo(t.n)">
+                    <span><span class="n">{{ t.n }}</span>{{ t.name }}</span>
+                    <span class="c">{{ t.items.length }}</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="tree-main">
+            <div class="tree-result">
+                当前神系 <b>{{ filtered.length }}</b> 条
+                <span v-if="q">· 搜索「{{ q }}」</span>
+                <span>· 同层内按原始编号排序</span>
+            </div>
+
+            <section class="tier-sec" v-for="t in groups" :key="t.n" :id="'tier-' + t.n">
+                <div class="tier-head">
+                    <div class="tier-no">{{ t.n }}</div>
+                    <div class="tier-title">
+                        <h2>{{ t.name }}</h2>
+                        <p>{{ t.hint }}</p>
+                    </div>
+                    <div class="tier-count">{{ t.items.length }} 条</div>
+                </div>
+                <div class="tier-grid" v-if="t.items.length">
+                    <article class="t-card" v-for="d in t.items" :key="d.id">
+                        <div class="t-top">
+                            <div class="t-glyph">{{ d.glyph }}</div>
+                            <div class="t-name-wrap">
+                                <h3 class="t-name">{{ d.name }}</h3>
+                                <p class="t-en">{{ d.en }}</p>
+                            </div>
+                        </div>
+                        <div class="t-domains"><span v-for="x in d.domains" :key="x">{{ x }}</span></div>
+                        <p class="t-note">{{ d.note }}</p>
+                        <p class="t-symbol"><b>象征</b> · {{ d.symbol }}</p>
+                    </article>
+                </div>
+                <div class="tier-empty" v-else>这一层暂时没有收录，换一个神系或清空搜索。</div>
+            </section>
+        </div>
+    </section>
+
+    <div class="tree-empty" v-else><i class="fa-solid fa-book-skull"></i>神话数据没有加载成功，请刷新页面。</div>
+
+    <footer class="tree-foot">
+        <span>七层排序是阅读辅助，不是唯一正典；同一神在不同城邦可能互换位置。</span>
+        <span><a href="mythology.html">回神话原型库</a> · <a href="../tools/daily-pokemon.html">去每日精灵灵感</a></span>
+    </footer>
+</main>
+</body>
+</html>

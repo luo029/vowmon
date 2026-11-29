@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Vowmon Wiki 神话原型库：92 个神系、1067 条神祇、山海经异兽、聊斋子不语志怪与少数民族创世原型，用于生成原创御兽精灵。">
+    <meta name="description" content="Vowmon Wiki 神话原型库：124 个神系、1291 条神祇、山海经异兽、聊斋子不语志怪与少数民族创世原型，用于生成原创御兽精灵。">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>神话原型库 · Vowmon Wiki</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/mythology.css?v=20261130e">
+    <link rel="stylesheet" href="../css/mythology.css?v=20261130f">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <script src="../js/navbar.js?v=20261130a" defer></script>
     <script src="../js/myth-data.js?v=20261130a"></script>
@@ -19,6 +19,7 @@
     <script src="../js/myth-data-world.js?v=20261130c"></script>
     <script src="../js/myth-data-cn2.js?v=20261130d"></script>
     <script src="../js/myth-data-classic.js?v=20261130d"></script>
+    <script src="../js/myth-data-more.js?v=20261130e"></script>
 </head>
 <body class="myth-body">
 <div class="myth-bg" aria-hidden="true"></div>
@@ -42,6 +43,7 @@
         <div class="hero-actions">
             <button class="btn-gold" type="button" @click="randomPick"><i class="fa-solid fa-dice"></i> 随机抽三张</button>
             <button class="btn-ghost" type="button" @click="clearFilters"><i class="fa-solid fa-rotate-left"></i> 清空筛选</button>
+            <a class="btn-ghost" href="mythology-tree.html"><i class="fa-solid fa-sitemap"></i> 神谱视图</a>
             <a class="btn-ghost" href="#sources"><i class="fa-solid fa-book-open"></i> 资料来源</a>
         </div>
     </section>
@@ -154,6 +156,13 @@
                 </div>
             </div>
 
+            <div class="sheet-photo" v-if="photoLoading || activePhoto">
+                <img v-if="activePhoto" :src="activePhoto" :alt="active.name" referrerpolicy="no-referrer" @error="activePhoto = ''; photoError = true">
+                <div v-else class="photo-loading"><i class="fa-solid fa-spinner"></i> 正在找同一套图源…</div>
+            </div>
+            <div class="photo-cap" v-if="activePhoto">图源：Wikipedia / Wikimedia Commons · 统一 480px 纸本框</div>
+            <div class="photo-cap" v-else-if="photoError">这条暂时没有合适的公共图片，先用神徽。</div>
+
             <div class="sheet-meta">
                 <div><span>神职 / 领域</span><b>{{ active.domains.join('、') }}</b></div>
                 <div><span>象征物</span><b>{{ active.symbol }}</b></div>
@@ -224,6 +233,7 @@
         { name: 'Celtic Literature Collective', url: 'https://www.maryjones.us/ctexts/index.html', desc: '凯尔特与亚瑟王文本库：爱尔兰、威尔士、苏格兰、布列塔尼与大陆亚瑟王文献。' },
         { name: 'Internet Sacred Text Archive', url: 'https://sacred-texts.com/', desc: '168 类圣典与神话原典的开放档案馆，覆盖两河、埃及、印度、北欧等。' },
         { name: 'Chinese Text Project', url: 'https://ctext.org/shan-hai-jing/zh', desc: '《山海经》等先秦文献的开放全文库，本页山海经分卷的核对入口。' },
+        { name: 'Wikimedia Commons', url: 'https://commons.wikimedia.org/', desc: '详情弹窗的公共图片统一取自维基百科页图，480px 缩略；加载失败自动回退神徽。' },
         { name: '维基文库', url: 'https://zh.wikisource.org/wiki/%E8%81%8A%E9%BD%8B%E5%BF%97%E7%95%B0', desc: '《聊斋志异》《子不语》《搜神记》等公版古籍全文，适合回查原篇。' },
         { name: '知乎：神话网站推荐', url: 'https://www.zhihu.com/question/7282661551', desc: '用户提供的推荐清单原帖；站内无法自动抓取，保留原链接供人工翻阅。' }
     ];
@@ -242,6 +252,10 @@
                 pFilterExpanded: false,
                 limit: 24,
                 active: null,
+                activePhoto: '',
+                photoLoading: false,
+                photoError: false,
+                photoCache: {},
                 picks: [],
                 showPicks: false,
                 toast: '',
@@ -332,10 +346,53 @@
             },
             openDeity: function (d) {
                 this.active = d;
+                this.loadPhoto(d);
             },
             openPick: function (d) {
                 this.showPicks = false;
                 this.active = d;
+                this.loadPhoto(d);
+            },
+            loadPhoto: function (d) {
+                var self = this;
+                var id = d.id;
+                this.activePhoto = '';
+                this.photoError = false;
+                this.photoLoading = false;
+                if (!d.en) { this.photoError = true; return; }
+                var cached = this.photoCache[id];
+                if (cached) {
+                    if (cached !== 'none') this.activePhoto = cached;
+                    else this.photoError = true;
+                    return;
+                }
+                this.photoLoading = true;
+                var api = 'https://en.wikipedia.org/w/api.php?action=query&generator=search'
+                    + '&gsrsearch=' + encodeURIComponent(d.en)
+                    + '&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*';
+                fetch(api).then(function (r) { return r.json(); }).then(function (j) {
+                    var pages = j && j.query && j.query.pages ? Object.keys(j.query.pages).map(function (k) { return j.query.pages[k]; }) : [];
+                    var page = pages.find(function (x) { return x.thumbnail && x.thumbnail.source; });
+                    if (page) {
+                        self.photoCache[id] = page.thumbnail.source;
+                        if (self.active && self.active.id === id) {
+                            self.activePhoto = page.thumbnail.source;
+                            self.photoLoading = false;
+                        }
+                    } else {
+                        self.photoCache[id] = 'none';
+                        if (self.active && self.active.id === id) {
+                            self.photoLoading = false;
+                            self.photoError = true;
+                        }
+                    }
+                }).catch(function () {
+                    self.photoCache[id] = 'none';
+                    if (self.active && self.active.id === id) {
+                        self.photoLoading = false;
+                        self.photoError = true;
+                    }
+                });
             },
             randomPick: function () {
                 var pool = this.filtered.length >= 3 ? this.filtered.slice() : this.deities.slice();
