@@ -45,6 +45,8 @@ const app = createApp({
         const savedSnapshot = ref('');
         const syncedSnapshot = ref('');
         const hasDraft = ref(false);
+        const editNotice = ref(false);
+        const hydrated = ref(false);
 
         const dmFrom = ref('');
         const dmDate = ref('');
@@ -182,6 +184,7 @@ const app = createApp({
             };
         }
         const dirty = computed(function () { return coreSnapshot() !== savedSnapshot.value; });
+        const remind = computed(function () { return dirty.value || editNotice.value; });
         const stateText = computed(function () {
             if (dirty.value) return '有改动还没保存';
             if (coreSnapshot() !== syncedSnapshot.value) return '草稿已保存，未同步到仓库';
@@ -193,12 +196,16 @@ const app = createApp({
             if (autoTimer) clearTimeout(autoTimer);
             autoTimer = setTimeout(function () { saveLocal(true); }, 900);
         }
-        watch([story, sources, months], function () { scheduleAutoSave(); }, { deep: true });
+        watch([story, sources, months], function () {
+            if (hydrated.value) editNotice.value = true;
+            scheduleAutoSave();
+        }, { deep: true });
 
         function saveLocal(silent) {
             try { localStorage.setItem(DRAFT_KEY, JSON.stringify(buildDraft())); } catch (e) { /* ignore */ }
             savedSnapshot.value = coreSnapshot();
             hasDraft.value = true;
+            if (!silent) editNotice.value = false;
             if (window.VowmonStore) {
                 VowmonStore.save('intelStory', { story: { start: story.value.start, current: story.value.current } });
                 VowmonStore.save('intelSources', { sources: sources.value.map(normalizeSource) });
@@ -609,6 +616,7 @@ const app = createApp({
                 }
                 syncedSnapshot.value = coreSnapshot();
                 saveLocal(true);
+                editNotice.value = false;
                 const n = Object.keys(touched).length;
                 VowmonDialog.toast('已同步 ' + n + ' 个文件（共 ' + res.count + ' 处改动），前台一两分钟后更新', 'success', { duration: 3600 });
             } catch (err) {
@@ -671,6 +679,7 @@ const app = createApp({
                 }
                 saveLocal(true);
                 syncedSnapshot.value = coreSnapshot();
+                editNotice.value = false;
                 VowmonDialog.toast('已拉取 ' + res.count + ' 处修改', 'success', { duration: 3200 });
             } catch (err) {
                 VowmonDialog.alert('拉取失败，请检查 Token 权限和仓库名。', {
@@ -755,6 +764,7 @@ const app = createApp({
             if (!boardDate.value) boardDate.value = story.value.current;
             if (!dmFrom.value && sources.value.length) dmFrom.value = sources.value[0].id;
             if (!dmDate.value) dmDate.value = story.value.current;
+            hydrated.value = true;
         });
 
         function bumpDay(n) {
@@ -782,7 +792,7 @@ const app = createApp({
             individuals, pickOpen, pickTab, pickQ, pickPeople, pickVows, pickRows, openPicker, closePicker, applyPick,
             sparkOf, onlineCount, dmGroups, srcQ, srcMatch, srcShown, dmQ, dmPeople,
             stepBoardDate, copyPrevDay, clearDay, addDm, removeDm,
-            storyIssue, sourceIssue, issues, dupList, dirty, stateText,
+            storyIssue, sourceIssue, issues, dupList, dirty, remind, stateText,
             saveLocal, discardDraft, exportDraft, importDraft,
             syncToGitHub, pullFromRepo, openPreview, bumpDay,
             IntelUtil
