@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/style.css?v=20261128d">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/intel.css?v=20261129d">
+    <link rel="stylesheet" href="../css/intel.css?v=20261129e">
     <script src="../js/navbar.js?v=20261128d" defer></script>
 </head>
 <body>
@@ -25,7 +25,7 @@
             <h1><span class="dot"></span>每日备忘录</h1>
             <div class="sub">
                 李德的世界频道。全图生灵的言语与心声被截成文字，在左栏滚动；<b>他的精神力撑不住这个流速</b>，什么都读不清。
-                右边四个板块是他固定下来的，一天三条；下面是他打过的对手——只有这些人，还会每天「说」几句。
+                右边四个板块是他固定下来的，一天三条；下面是他打过的对手——只有这些人，心声每天还会被频道截下几句。
             </div>
         </div>
         <div class="intel-tools">
@@ -107,7 +107,7 @@
         </div>
     </div>
 
-    <!-- 下半：好友列表 / 私信箱 + 私信线程 -->
+    <!-- 下半：好友列表 / 私信箱 + 截取片段线程 -->
     <div class="memo-bottom">
         <div class="friends">
             <div class="friends-head">
@@ -122,7 +122,7 @@
                 </div>
                 <div class="fh-tools">
                     <span class="fh-count" v-if="tab==='friends'">{{ onlineCount }} 在线 · 共 {{ friends.length }} 人</span>
-                    <span class="fh-count" v-else>{{ inbox.length }} 条 · 按日期倒序</span>
+                    <span class="fh-count" v-else>截到 {{ inbox.length }} 条 · 按日期倒序</span>
                     <span class="fswitch" :class="{on:showAvatar}" @click="toggleAvatar" style="margin-left:auto"><span class="sw"></span>头像</span>
                 </div>
             </div>
@@ -131,7 +131,7 @@
             <div class="friend-list" v-if="tab==='friends'">
                 <div class="fl-sec" v-if="onlineFriends.length">在线 · 火花亮着</div>
                 <div class="friend" v-for="f in onlineFriends" :key="f.id" :class="{on:selectedId===f.id}" @click="selectedId=f.id">
-                    <div class="av">
+                    <div class="av" v-if="showAvatar">
                         <i class="fa-solid fa-user ph"></i>
                         <img v-if="showAvatar && f.avatarUrl" :src="f.avatarUrl" :alt="f.name" loading="lazy" decoding="async" @load="avLoad" @error="avErr">
                         <span class="presence live"></span>
@@ -145,7 +145,7 @@
 
                 <div class="fl-sec" v-if="offlineFriends.length">已断线 · 火苗灭了，数字还在</div>
                 <div class="friend off" v-for="f in offlineFriends" :key="f.id" :class="{on:selectedId===f.id}" @click="selectedId=f.id">
-                    <div class="av">
+                    <div class="av" v-if="showAvatar">
                         <i class="fa-solid fa-user ph"></i>
                         <img v-if="showAvatar && f.avatarUrl" :src="f.avatarUrl" :alt="f.name" loading="lazy" decoding="async" @load="avLoad" @error="avErr">
                         <span class="presence"></span>
@@ -162,16 +162,16 @@
                 </div>
             </div>
 
-            <!-- 私信箱：所有人发来的消息 -->
+            <!-- 私信箱：所有人被截下来的心声 -->
             <div class="inbox-list" v-else>
                 <div class="thread-empty" v-if="!inboxGroups.length">
                     <span class="big"><i class="fa-solid fa-inbox"></i></span>
-                    信箱是空的。<br>打过的对手才会往这里放话。
+                    信箱是空的。<br>打过的人，心声才会被频道截下来。
                 </div>
                 <div v-for="g in inboxGroups" :key="g.date">
                     <div class="msg-day"><span>{{ g.date }} · {{ dayLabel(g.date) }}</span></div>
                     <div class="inbox-item" v-for="(m,i) in g.items" :key="i" :class="{on:selectedId===m.from}" @click="openInbox(m)">
-                        <div class="av sm">
+                        <div class="av sm" v-if="showAvatar">
                             <i class="fa-solid fa-user ph"></i>
                             <img v-if="showAvatar && m.avatarUrl" :src="m.avatarUrl" :alt="m.name" loading="lazy" decoding="async" @load="avLoad" @error="avErr">
                         </div>
@@ -189,7 +189,7 @@
 
         <div class="thread">
             <div class="thread-head" v-if="sel">
-                <div class="av" style="width:34px;height:34px;border-radius:10px">
+                <div class="av" v-if="showAvatar" style="width:34px;height:34px;border-radius:10px">
                     <i class="fa-solid fa-user ph"></i>
                     <img v-if="showAvatar && sel.avatarUrl" :src="sel.avatarUrl" :alt="sel.name" loading="lazy" decoding="async" @load="avLoad" @error="avErr">
                 </div>
@@ -226,8 +226,8 @@
                 </div>
             </div>
             <div class="thread-foot">
-                <div class="input">你的话，他听不见。</div>
-                <span class="lock"><b>输入框灰着</b> · 只有他在听</span>
+                <div class="input">这里只截不听。</div>
+                <span class="lock"><b>输入框灰着</b> · 回不了话</span>
             </div>
         </div>
     </div>
@@ -454,7 +454,7 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
 
             const sel = computed(() => friends.value.find(f => f.id === selectedId.value) || null);
 
-            /* 私信箱：所有人发来的消息，按日期倒序 */
+            /* 私信箱：所有人被截下来的心声，按日期倒序 */
             const inbox = computed(function () {
                 tick.value;
                 const byId = IntelData.messagesBySource(packsArr.value, friends.value, date.value);
