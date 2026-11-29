@@ -20,6 +20,8 @@ const CASES = [
   ['reference/bloodlines.html', `document.body.innerText.length`, 800],
   ['reference/calculator.html', `document.querySelectorAll('.type-btn, .type-chip, select').length`, 5],
   ['reference/coverage.html', `document.body.innerText.length`, 150],
+  ['reference/mythology.html', `document.querySelectorAll('.d-card').length`, 24],
+  ['reference/mythology-tree.html', `document.querySelectorAll('.t-card').length`, 1],
   ['reference/skill-detail.html?id=s008', `document.body.innerText.length`, 300],
   ['world/ranks.html', `document.body.innerText.length`, 1000],
   ['world/trainers.html', `document.body.innerText.length`, 800],

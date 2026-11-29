@@ -12,6 +12,7 @@ const PAGES = [
     'records/memo.html', 'records/memo-archive.html',
     'reference/skills.html', 'reference/skill-detail.html', 'reference/traits.html', 'reference/natures.html',
     'reference/items.html', 'reference/bloodlines.html', 'reference/bloodline-sim.html',
+    'reference/mythology.html', 'reference/mythology-tree.html',
     'reference/calculator.html', 'reference/coverage.html',
     'world/ranks.html', 'world/ranks-path.html', 'world/authority.html', 'world/trainers.html', 'world/factions.html', 'world/lore.html',
     'battle/index.html', 'battle/rules.html', 'tools/consistency.html', 'tools/diagnostics.html', 'tools/daily-pokemon.html',

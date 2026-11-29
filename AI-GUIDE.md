@@ -5,7 +5,7 @@
 >
 > 配套文件：`README.md`（面向使用者的详细功能手册与开发规范，本文有大量引用）。
 > 两者冲突时，以**仓库实际代码**为准，其次本文，再次 README。
-> 交接版本：2026-11-28 深夜（含每日精灵灵感四源模块、外部参考数据库、已参照名录弹窗）；
+> 交接版本：2026-11-30（含每日精灵灵感五源模块、神话原型库与网页资料、外部参考数据库、已参照名录弹窗）；
 > **同日晚已做一轮文档↔代码对齐**（目录树、境界区间、图片缓存天数、后台 fresh 策略、导航 soon 数量、后台页清单），
 > 之后若再发现文档与代码不一致，按 §0.5.1 第 33 条处理：改文档 + 记日志。
 
@@ -69,14 +69,14 @@
 **每日精灵灵感页（tools/daily-pokemon.html，2026-11-28 全天迭代）**
 
 12. 每日随机精灵卡片：**不用 AI**，静态数据 + 规则模板生成灵感提示。
-13. 多数据源开关：宝可梦 / 洛克王国 / 奥奇传说 / 赛尔号四源合一卡，卡片**标注出处**（「出自 ·」徽标）。
+13. 多数据源开关：宝可梦 / 洛克王国 / 奥奇传说 / 赛尔号 / 神话原型五源合一卡，卡片**标注出处**（「出自 ·」徽标）。
 14. 排除已参照开关：读取图鉴 vow 的【原型】字段，已写过的精灵不进随机池。
 15. 盲盒模式：隐藏参考只看提示。
 16. 进化链要显示、**成员可点击跳转**到对应精灵卡。
 17. 种族值该有几维就几维：洛克是六维（含魔攻/魔防），赛尔是六维（含特攻/特防），少一维都是 bug（用户拿截图纠错过两次）。
 18. 「要学会变通」：外部站的数据不一定在预想的字段/版式里，奥奇详情页三种版式自适应解析；别轻易下"数据是 JS 动态抓不到"的结论——**先实测再下结论**。
-19. 特殊内容自适配：四源各自独有的东西都要展示（宝可梦特性/奥奇技能+成长故事/赛尔魂印+刻印），用户原话"这四个网站都检查一下，要自适应，自适配！"
-20. 特性卡片、技能卡片也要做（同样四源取材），要**详细**：名称、描述、参数、**哪些精灵能学会/拥有**，都属于每日灵感栏目。
+19. 特殊内容自适配：五源各自独有的东西都要展示（宝可梦特性/奥奇技能+成长故事/赛尔魂印+刻印/神话原型介绍），用户原话"这四个网站都检查一下，要自适应，自适配！"
+20. 特性卡片、技能卡片也要做（同样五源取材），要**详细**：名称、描述、参数、**哪些精灵能学会/拥有**，都属于每日灵感栏目。
 21. 表格解析防"串台"：只取紧跟表头的连续数据行（奥奇技能表尾部混过推广行）。
 22. 分类标签按 52poke 定义：**大器晚成 = 准神 600 族 10 条进化线**（不是 slow 成长！传说宝可梦同样是 slow，曾因此误标奈克洛兹玛）；最初的伙伴 = 历代御三家基础形态；传说/幻之按 PokeAPI is_legendary/is_mythical。
 23. 已参照名录：按钮 + 弹窗，先列全部被参照精灵，点击后展示**誓约精灵 ↔ 参照原型双卡对比**（含图像）。
@@ -237,7 +237,7 @@ vowmon/
 相关 localStorage 键（部分）：`vowmon_vows_data`、`vowmon_mirror_*`、`vowmon_dirty_keys`、
 `vowmon_anim_on`（'false'=关动画）、`vowmon_sync_config`（Token/仓库名，仅本机）、
 `vowmon_tags_library`、`vowmon_vows_visible_cols`（及 skills/traits/items 同名键）、`vowmon_lore_lastpush`、
-每日精灵灵感页专属：`vowmon_daily_src`（四源开关）/ `vowmon_daily_show`（盲盒）/ `vowmon_daily_skip_ref`（排除已参照）。
+每日精灵灵感页专属：`vowmon_daily_src`（五源开关）/ `vowmon_daily_show`（盲盒）/ `vowmon_daily_skip_ref`（排除已参照）。
 
 ---
 
@@ -248,7 +248,7 @@ vowmon/
 | 页面 | URL | 功能要点 | 关键文件 |
 |---|---|---|---|
 | 首页 | `index.html` | Hero 横幅 + 三组入口卡（图鉴与资料 / 世界观 / 研究工具），卡片下挂小字快捷链接 | 静态 |
-| **每日精灵灵感** | `tools/daily-pokemon.html` | **三卡合一页**：每日精灵卡（四源 1025+644+1606+4978 只）+ 每日特性卡（2460 条）+ 每日技能卡（10263 条），各自独立日期种子 + 随机按钮；顶部四源数据源开关决定随机池；卡片**标注出处**；精灵卡含中文名/属性/地区/**分类标签（传说/幻之/最初的伙伴/大器晚成）**/六维种族值/进化链可视化（可点击跳转）/特性chips/奥奇技能/赛尔魂印刻印；特性/技能卡含详细描述+参数+**可学精灵名单**（点击 `jumpLearner()` 跳精灵卡）；「已参照名录」弹窗（誓约↔原型双卡对比）；盲盒/排除已参照双开关；灵感提示按源自适应（含特性改编/专属印记模板）。**详见 §10** | 页内 Vue + 6 个参考 JSON |
+| **每日精灵灵感** | `tools/daily-pokemon.html` | **三卡合一页**：每日精灵卡（五源 1025+644+1606+4978+2937 只）+ 每日特性卡（2460 条）+ 每日技能卡（10263 条），各自独立日期种子 + 随机按钮；顶部五源数据源开关决定随机池；卡片**标注出处**；精灵卡含中文名/属性/地区/**分类标签（传说/幻之/最初的伙伴/大器晚成）**/六维种族值/进化链可视化（可点击跳转）/特性chips/奥奇技能/赛尔魂印刻印/神话原型介绍；特性/技能卡含详细描述+参数+**可学精灵名单**（点击 `jumpLearner()` 跳精灵卡）；「已参照名录」弹窗（誓约↔原型双卡对比）；盲盒/排除已参照双开关；灵感提示按源自适应（含特性改编/专属印记模板）。**详见 §10** | 页内 Vue + 6 个参考 JSON |
 | 权柄看板 | `world/authority.html` | 力位权三律、权柄沙盘（**选书内御兽精灵个体**，图鉴仅取种族图/名）、权柄循环五步、三大机制、书内纪事 | `authority-config.js` |
 | 阶元路径 | `world/ranks-path.html` | 等级轴联动精灵八阶/御兽师八阶/权限/联盟名号，两条铁律 | `authority-config.js` + `StageConfig` |
 | 血脉共鸣模拟器 | `reference/bloodline-sim.html` | **选书内个体**（默认读档案已记录的血脉）+ 血脉之石→形态/技能/克制不变演示 | `bloodline-config.js` |
@@ -425,7 +425,7 @@ CF Pages 会把 `*.html` 308 到无扩展名路径——**所有 isActive 判断
 语法检查   node --check js/xxx.js
 绑定审计   抽 HTML 内 <script> 用 new Function 验语法 + 三向核对（模板绑定 vs return 清单 vs 定义），
            $event 是 Vue 内置、v-for 局部变量是合法缺失——脚本模板见 .doubao/memory/agents/doubao-main/2026-11-28.md
-渲染断言   node _tools/assert-render.mjs http://127.0.0.1:8765 local   （44 项断言，45 页里除 404 全在内）
+渲染断言   node _tools/assert-render.mjs http://127.0.0.1:8765 local   （46 项断言，47 页里除 404 全在内）
 后台弹窗   node _tools/test-admin-modal.mjs http://127.0.0.1:8765 local （6 项）
 侧栏       node _tools/test-sidebar.mjs （11 项，含操作审计页）
 diff 弹窗  node _tools/test-diff-logic.js（合并单测 15 项）
@@ -433,7 +433,7 @@ diff 弹窗  node _tools/test-diff-logic.js（合并单测 15 项）
            node _tools/test-diff-modal-mobile.mjs（390/360px 移动端 6 项）
 对战引擎   node _tools/test-battle.mjs
 异色预载   node _tools/test-shiny-preload.mjs（图片基址指本地 1×1 fixture，测"点击前已预载/秒切/只预载1张"）
-手机审计   node _tools/audit-mobile.mjs（45 页 × 390/360px，检查横溢/未编译模板，结果写 _tools/mobile-audit.json）
+手机审计   node _tools/audit-mobile.mjs（47 页 × 390/360px，检查横溢/未编译模板，结果写 _tools/mobile-audit.json）
            新增页面要手动补进 audit-mobile.mjs 的 PAGES（清单是手写的，不会自动发现）
 功能 E2E   node _tools/test-site-e2e.mjs（21 项：筛选/排序/异色/Ctrl+K/个体源/血脉默认/审计等）
 lore 结构  python _tools/lore_gen.py（extend 合并模式重编号；--fresh 全量重编号慎用）
@@ -581,7 +581,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 | 文档说"后台别传 fresh"，打开后台却每次转圈 | 7 个后台脚本实际传了 `{fresh:true}` | 文档已按现状重写（要秒开就不传，要最新就传） |
 | 文档里的后台路径 `admin-reference/xxx` 打不开 | 目录树是重组前的旧结构 | 已全部改为平铺的 `admin/admin-xxx.html` |
 | 按文档算境界（升灵 16-36）与站内推导不符 | README 写 16-36/37-50，`stages-data.json` 是 16-35/36-50 | 以数据文件为准；文档已修正 |
-| 新页跑不进手机审计 | `audit-mobile.mjs` 的 PAGES 是手写清单，新增页不会自动加入 | 新增页面当天补进 PAGES（45 页现已齐全，含 memo / memo-archive / admin-intel）；审计读 `innerText` 判「未编译模板」时要排除 `#vowmon-boot` 加载遮罩，否则数据没回来时会误报 |
+| 新页跑不进手机审计 | `audit-mobile.mjs` 的 PAGES 是手写清单，新增页不会自动加入 | 新增页面当天补进 PAGES（47 页现已齐全，含 memo / memo-archive / admin-intel / mythology / mythology-tree）；审计读 `innerText` 判「未编译模板」时要排除 `#vowmon-boot` 加载遮罩，否则数据没回来时会误报 |
 | 数据回来前闪一下 `{{ }}` 未编译模板 | `[v-cloak]{display:none}` 原先只写在 `css/admin.css`，前台只引 `style.css` 的页面没有这条规则 | `css/style.css` 已补全局 `[v-cloak]{display:none!important}`；新页 `#app` 建议直接加 `v-cloak`（Vue 挂载后会自动摘掉，不会把页面藏死） |
 | 同款组件在不同页行为不一致 | 10 个页面引的是 `vue@3` 裸版本（会随 CDN 漂移），其余页锁 `3.5.13` | 全站统一锁 `vue@3.5.13/dist/vue.global.prod.js`，新增页照抄这条 |
 

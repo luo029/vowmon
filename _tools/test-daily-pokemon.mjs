@@ -25,9 +25,20 @@ const ev = async e => (await send('Runtime.evaluate', { expression: e, returnByV
 await send('Page.enable'); await send('Runtime.enable');
 const fails = [];
 const ok = (cond, msg) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!cond) fails.push(msg); };
+const setSrc = async (label, wantOn) => {
+    await ev(`(()=>{const el=[...document.querySelectorAll('.seg-opt')].find(x=>x.textContent.includes(${JSON.stringify(label)}));if(el && el.classList.contains('on')!==${wantOn}) el.click();return el?el.className:''})()`);
+    await sleep(1000);
+};
 
 // 打开页面，等数据加载完成（三源 fetch，最多 35 秒）
 await send('Page.navigate', { url: BASE + '/tools/daily-pokemon.html' });
+for (let i = 0; i < 70; i++) {
+    await sleep(500);
+    if (await ev(`document.querySelectorAll('.seg-opt').length`) >= 5) break;
+}
+// 本用例只验证 PokeAPI 口径：先关掉神话原型，避免随机到没有六维的主角
+await setSrc('神话原型', false);
+await setSrc('宝可梦', true);
 let name = '';
 for (let i = 0; i < 70; i++) {
     await sleep(500);
@@ -76,6 +87,15 @@ try {
     const shot = await send('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync('_tools/.daily-pokemon-mobile.png', Buffer.from(shot.result.data, 'base64'));
 } catch { /* 截图失败不影响 */ }
+
+// 神话原型源：关掉宝可梦、只开神话，确认卡片能正常切源渲染
+await setSrc('神话原型', true);
+await setSrc('宝可梦', false);
+await sleep(1500);
+const mythName = String(await ev(`document.querySelector('.mon-name')?.textContent||''`)).trim();
+const mythSrc = String(await ev(`document.querySelector('.src-badge')?.textContent||''`)).trim();
+ok(mythName.length > 0 && !mythName.includes('？？？'), '神话原型源切源后名字正常（' + mythName.slice(0, 12) + '）');
+ok(mythSrc.includes('神话原型'), '神话原型源徽标正确（' + mythSrc + '）');
 
 console.log(fails.length === 0 ? '\n全部通过' : '\n' + fails.length + ' 项失败');
 chrome.kill();

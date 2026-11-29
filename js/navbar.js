@@ -151,6 +151,7 @@
         'diagnostics.html': 'tools',
         'daily-pokemon.html': 'tools',
         'mythology.html': 'tools',
+        'mythology-tree.html': 'tools',
         'items.html': 'dex',
         'calculator.html': 'tools',
         'coverage.html': 'tools',

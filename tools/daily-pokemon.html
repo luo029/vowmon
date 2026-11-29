@@ -631,7 +631,7 @@ createApp({
         const refPairs = ref([]);
         const showRefModal = ref(false);
         const selRef = ref(null);       // 点开对比的那一条；null = 列表态
-        // 数据源开关（默认只开宝可梦；洛克/奥奇数据是外部来源，由用户自己点亮）
+        // 数据源开关（默认开宝可梦 + 神话原型；洛克/奥奇/赛尔是外部来源，由用户自己点亮）
         const srcOn = ref(Object.assign({ pk: true, rk: false, aq: false, se: false, my: true }, (() => {
             try { return JSON.parse(localStorage.getItem('vowmon_daily_src') || '{}'); } catch (e) { return {}; }
         })()));

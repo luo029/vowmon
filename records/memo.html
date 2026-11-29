@@ -327,16 +327,18 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                 saveUi();
             }
 
-            /* 按月取数：当前日所在月 + 七天前所在月 */
+            /* 按月取数：当前日所在月 + 七天前所在月（不拉故事开始前的月份） */
             function loadMonths(d) {
+                const startMonth = IntelCal.monthKey(start.value);
                 const list = [IntelCal.monthKey(d)];
                 const back = IntelCal.addDays(d, -IntelState.WEEK);
-                if (IntelCal.monthKey(back) && IntelCal.monthKey(back) !== list[0]) list.push(IntelCal.monthKey(back));
+                const backMonth = IntelCal.monthKey(back);
+                if (backMonth && backMonth !== list[0] && backMonth >= startMonth) list.push(backMonth);
                 /* 每个信源最近一次交手所在的月份也要拉，否则私信箱里看不到他们的旧话 */
                 (sources.value || []).forEach(function (s) {
                     const last = (s.battle || []).slice().sort()[((s.battle || []).length - 1)];
                     const mk = last ? IntelCal.monthKey(last) : '';
-                    if (mk && list.indexOf(mk) === -1) list.push(mk);
+                    if (mk && mk >= startMonth && list.indexOf(mk) === -1) list.push(mk);
                 });
                 return Promise.all(list.map(function (m) {
                     if (packs.value[m]) return null;
