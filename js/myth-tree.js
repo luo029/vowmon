@@ -35,6 +35,12 @@
         },
         computed: {
             pantheons: function () { return DATA.pantheons; },
+            pantheonOptions: function () {
+                return DATA.pantheons.map(function (p) {
+                    var n = DATA.deities.filter(function (d) { return d.p === p.id; }).length;
+                    return { value: p.id, label: p.name, hint: n + ' 条' };
+                });
+            },
             totalDeities: function () { return DATA.deities.length; },
             current: function () {
                 var self = this;
@@ -109,5 +115,6 @@
             this.$watch('pantheonId', function () { self.syncUrl(); });
         }
     });
+    if (window.VowSelect) app.component('vow-select', window.VowSelect);
     app.mount('#treeApp');
 })();

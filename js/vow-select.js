@@ -29,10 +29,11 @@
             options: { type: Array, default: function () { return []; } },
             placeholder: { type: String, default: '请选择' },
             disabled: { type: Boolean, default: false },
-            creatable: { type: Boolean, default: false }
+            creatable: { type: Boolean, default: false },
+            searchable: { type: Boolean, default: false }
         },
         emits: ['update:modelValue'],
-        data: function () { return { open: false }; },
+        data: function () { return { open: false, keyword: '' }; },
         computed: {
             list: function () {
                 return (this.options || []).map(function (o) {
@@ -45,10 +46,17 @@
                 });
             },
             menuList: function () {
-                if (!this.creatable) return this.list;
+                var src = this.list;
+                if (this.searchable && this.keyword.trim()) {
+                    var k = this.keyword.trim().toLowerCase();
+                    src = src.filter(function (o) {
+                        return (o.label + ' ' + o.hint).toLowerCase().indexOf(k) >= 0;
+                    });
+                }
+                if (!this.creatable) return src;
                 var q = String(this.modelValue || '').trim().toLowerCase();
-                if (!q) return this.list;
-                return this.list.filter(function (o) { return o.label.toLowerCase().includes(q); }).slice(0, 8);
+                if (!q) return src;
+                return src.filter(function (o) { return o.label.toLowerCase().includes(q); }).slice(0, 8);
             },
             /* 自填模式下没匹配到：把已有选项也列出来，避免用户以为「下拉坏了」 */
             fallbackList: function () {
@@ -61,14 +69,14 @@
             }
         },
         methods: {
-            toggle: function () { if (!this.disabled) this.open = !this.open; },
-            pick: function (o) { this.$emit('update:modelValue', o.value); this.open = false; },
+            toggle: function () { if (!this.disabled) { this.open = !this.open; if (this.open) this.keyword = ''; } },
+            pick: function (o) { this.$emit('update:modelValue', o.value); this.open = false; this.keyword = ''; },
             onType: function (e) {
                 this.$emit('update:modelValue', e.target.value);
                 this.open = true;
             },
             onDoc: function (e) {
-                if (this.open && this.$el && !this.$el.contains(e.target)) this.open = false;
+                if (this.open && this.$el && !this.$el.contains(e.target)) { this.open = false; this.keyword = ''; }
             },
             onKey: function (e) {
                 if (e.key === 'Escape' && this.open) { e.stopPropagation(); this.open = false; }
@@ -95,6 +103,7 @@
             '  </button>' +
             '  <transition name="vsel">' +
             '    <div class="vsel-menu" v-if="open">' +
+            '      <input v-if="searchable" class="vsel-search" v-model="keyword" type="search" placeholder="搜索选项…" @click.stop>' +
             '      <div class="vsel-opt" v-for="o in menuList" :key="o.value"' +
             '           :class="{ on: o.value === modelValue }" @click.stop="pick(o)">' +
             '        <span class="vsel-opt-label">{{ o.label }}<small class="vsel-hint" v-if="o.hint">{{ o.hint }}</small></span>' +

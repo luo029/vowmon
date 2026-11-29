@@ -3,15 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Vowmon Wiki 神话原型库：124 个神系、1301 条神祇、山海经异兽、聊斋子不语志怪与少数民族创世原型，用于生成原创御兽精灵。">
+    <meta name="description" content="Vowmon Wiki 神话原型库：229 个神系、2064 条神祇、山海经异兽、聊斋子不语志怪与少数民族创世原型，用于生成原创御兽精灵。">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>神话原型库 · Vowmon Wiki</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/mythology.css?v=20261130g">
+    <link rel="stylesheet" href="../css/mythology.css?v=20261130h">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <script src="../js/vow-select.js?v=20261130b"></script>
     <script src="../js/navbar.js?v=20261130a" defer></script>
     <script src="../js/myth-data.js?v=20261130a"></script>
     <script src="../js/myth-data-cn.js?v=20261130c"></script>
@@ -20,6 +21,9 @@
     <script src="../js/myth-data-cn2.js?v=20261130d"></script>
     <script src="../js/myth-data-classic.js?v=20261130f"></script>
     <script src="../js/myth-data-more.js?v=20261130e"></script>
+    <script src="../js/myth-data-world2.js?v=20261130b"></script>
+    <script src="../js/myth-data-world3.js?v=20261130b"></script>
+    <script src="../js/myth-data-shanhai.js?v=20261130b"></script>
 </head>
 <body class="myth-body">
 <div class="myth-bg" aria-hidden="true"></div>
@@ -81,10 +85,7 @@
                 </button>
             </div>
             <div class="pantheon-mobile">
-                <select v-model="pFilter" aria-label="选择神系">
-                    <option value="">全部神系</option>
-                    <option v-for="p in visiblePantheons" :key="p.id" :value="p.id">{{ p.name }}（{{ pantheonCounts[p.id] || 0 }}）</option>
-                </select>
+                <vow-select v-model="pFilter" :options="pantheonOptions" placeholder="全部神系" searchable></vow-select>
             </div>
         </div>
     </section>
@@ -294,6 +295,14 @@
                 var self = this;
                 return this.pantheons.filter(function (p) { return !self.region || p.region === self.region; });
             },
+            pantheonOptions: function () {
+                var opts = [{ value: '', label: '全部神系', hint: this.deities.length + ' 条' }];
+                var counts = this.pantheonCounts;
+                this.pantheons.forEach(function (p) {
+                    opts.push({ value: p.id, label: p.name, hint: (counts[p.id] || 0) + ' 条' });
+                });
+                return opts;
+            },
             pantheonChips: function () {
                 var list = this.visiblePantheons;
                 if (this.pFilterExpanded || list.length <= 12) return list;
@@ -473,6 +482,7 @@
         }
     });
 
+    if (window.VowSelect) app.component('vow-select', window.VowSelect);
     app.mount('#app');
 })();
 </script>

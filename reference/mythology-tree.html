@@ -10,8 +10,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/myth-tree.css?v=20261130b">
+    <link rel="stylesheet" href="../css/myth-tree.css?v=20261130c">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <script src="../js/vow-select.js?v=20261130b"></script>
     <script src="../js/navbar.js?v=20261130a" defer></script>
     <script src="../js/myth-data.js?v=20261130a"></script>
     <script src="../js/myth-data-cn.js?v=20261130c"></script>
@@ -20,8 +21,11 @@
     <script src="../js/myth-data-cn2.js?v=20261130d"></script>
     <script src="../js/myth-data-classic.js?v=20261130f"></script>
     <script src="../js/myth-data-more.js?v=20261130e"></script>
+    <script src="../js/myth-data-world2.js?v=20261130b"></script>
+    <script src="../js/myth-data-world3.js?v=20261130b"></script>
+    <script src="../js/myth-data-shanhai.js?v=20261130b"></script>
     <script src="../js/myth-tree-meta.js?v=20261130b"></script>
-    <script src="../js/myth-tree.js?v=20261130a" defer></script>
+    <script src="../js/myth-tree.js?v=20261130b" defer></script>
 </head>
 <body class="tree-body">
 <div id="site-navbar"></div>
@@ -44,10 +48,8 @@
 
         <div class="tree-toolbar">
             <div class="tree-select-wrap">
-                <label for="treeSelect">神系</label>
-                <select id="treeSelect" class="tree-select" v-model="pantheonId" @change="onSelect">
-                    <option v-for="p in pantheons" :key="p.id" :value="p.id">{{ p.name }}</option>
-                </select>
+                <label>神系</label>
+                <vow-select v-model="pantheonId" :options="pantheonOptions" searchable @update:model-value="onSelect"></vow-select>
                 <button class="tree-arrow" type="button" title="上一个神系" @click="go(-1)"><i class="fa-solid fa-chevron-left"></i></button>
                 <button class="tree-arrow" type="button" title="下一个神系" @click="go(1)"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
