@@ -171,7 +171,7 @@ vowmon/
 ├── reference/  skills.html  skill-detail.html  traits.html  natures.html
 │               items.html  calculator.html（克制计算器）  coverage.html（打击面）
 │               bloodlines.html（血脉图鉴）  bloodline-sim.html（血脉共鸣模拟器）
-│               mythology.html（神话原型库：306 神系 / 2526 个精灵原型）
+│               mythology.html（神话原型库：306 神系 / 2937 个精灵原型）
 │               mythology-tree.html（神话神谱：按七层查看每个神系的创世与主神排序）
 ├── world/      authority.html（权柄看板）  ranks-path.html（阶元路径）  ranks.html（等级体系）
 │               trainers.html（御兽师图鉴）  factions.html（势力版图）  lore.html（元域演化史）
@@ -271,7 +271,7 @@ vowmon/
 | 物品图鉴 | `reference/items.html?id=` | 列表+详情同页；大类 Tab 自动显隐；图标有图用图，无图用 FA 图标+色 | `item-config.js` |
 | 克制计算器 | `reference/calculator.html` | 防守面/进攻面 + 18×18 全表 | `type-chart.js` |
 | 打击面计算器 | `reference/coverage.html` | 最多 5 属性组合覆盖 171 种属性组合的分档报告 | `type-chart.js` |
-| 神话原型库 | `reference/mythology.html` | 306 个神系 / 2526 个神祇与传说原型，含山海经分卷、聊斋、子不语、搜神记、志怪母题与少数民族创世；按区域、神系、关键词筛选；随机三张、详情弹窗、复制精灵草案。**只存索引，不存典籍原文** | `js/myth-data.js` + `myth-data-cn.js` + `myth-data-in.js` + `myth-data-world.js` + `myth-data-cn2.js` + `myth-data-classic.js` + `myth-data-more.js` + `myth-data-world2.js` + `myth-data-world3.js` + `myth-data-shanhai.js` + `myth-data-world4.js` + `myth-data-world5.js` |
+| 神话原型库 | `reference/mythology.html` | 306 个神系 / 2937 个神祇与传说原型，含山海经分卷、聊斋、子不语、搜神记、志怪母题与少数民族创世；按区域、神系、关键词筛选；随机三张、详情弹窗、复制精灵草案。**只存索引，不存典籍原文** | `js/myth-data.js` + `myth-data-cn.js` + `myth-data-in.js` + `myth-data-world.js` + `myth-data-cn2.js` + `myth-data-classic.js` + `myth-data-more.js` + `myth-data-world2.js` + `myth-data-world3.js` + `myth-data-shanhai.js` + `myth-data-world4.js` + `myth-data-world5.js` + `myth-data-cn3.js` + `myth-data-in2.js` + `myth-data-cn4.js` + `myth-data-in3.js` |
 | 神话神谱 | `reference/mythology-tree.html` | 按「原初 / 至高 / 自然 / 文明 / 冥界 / 英雄 / 精怪」七层查看单个神系；含创世档案、至高神、谱系结构、神系切换与搜索 | `js/myth-tree-meta.js` + `myth-tree.js` |
 | 血脉图鉴 | `reference/bloodlines.html` | 世界观页：先天/后天血脉、四大血脉之石（lore CMS 管理） | `lore-data.json` |
 | 等级体系 | `world/ranks.html` | 世界观页：力位权三律、八阶对照表、权柄循环（lore CMS，120 块） | 同上 |
