@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/style.css?v=20261128d">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/intel.css?v=20261129c">
+    <link rel="stylesheet" href="../css/intel.css?v=20261129d">
     <script src="../js/navbar.js?v=20261128d" defer></script>
 </head>
 <body>
@@ -131,9 +131,9 @@
             <div class="friend-list" v-if="tab==='friends'">
                 <div class="fl-sec" v-if="onlineFriends.length">在线 · 火花亮着</div>
                 <div class="friend" v-for="f in onlineFriends" :key="f.id" :class="{on:selectedId===f.id}" @click="selectedId=f.id">
-                    <div class="av" :style="{background: IntelUtil.tint(f.name)}">
-                        <span>{{ IntelUtil.initial(f.name) }}</span>
-                        <img v-if="showAvatar && f.avatarUrl" :src="f.avatarUrl" :alt="f.name" loading="lazy" decoding="async" @error="$event.target.remove()">
+                    <div class="av">
+                        <i class="fa-solid fa-user ph"></i>
+                        <img v-if="showAvatar && f.avatarUrl" :src="f.avatarUrl" :alt="f.name" loading="lazy" decoding="async" @load="avLoad" @error="avErr">
                         <span class="presence live"></span>
                     </div>
                     <div class="fi">
@@ -145,9 +145,9 @@
 
                 <div class="fl-sec" v-if="offlineFriends.length">已断线 · 火苗灭了，数字还在</div>
                 <div class="friend off" v-for="f in offlineFriends" :key="f.id" :class="{on:selectedId===f.id}" @click="selectedId=f.id">
-                    <div class="av" :style="{background: IntelUtil.tint(f.name)}">
-                        <span>{{ IntelUtil.initial(f.name) }}</span>
-                        <img v-if="showAvatar && f.avatarUrl" :src="f.avatarUrl" :alt="f.name" loading="lazy" decoding="async" @error="$event.target.remove()">
+                    <div class="av">
+                        <i class="fa-solid fa-user ph"></i>
+                        <img v-if="showAvatar && f.avatarUrl" :src="f.avatarUrl" :alt="f.name" loading="lazy" decoding="async" @load="avLoad" @error="avErr">
                         <span class="presence"></span>
                     </div>
                     <div class="fi">
@@ -171,9 +171,9 @@
                 <div v-for="g in inboxGroups" :key="g.date">
                     <div class="msg-day"><span>{{ g.date }} · {{ dayLabel(g.date) }}</span></div>
                     <div class="inbox-item" v-for="(m,i) in g.items" :key="i" :class="{on:selectedId===m.from}" @click="openInbox(m)">
-                        <div class="av sm" :style="{background: IntelUtil.tint(m.name)}">
-                            <span>{{ IntelUtil.initial(m.name) }}</span>
-                            <img v-if="showAvatar && m.avatarUrl" :src="m.avatarUrl" :alt="m.name" loading="lazy" decoding="async" @error="$event.target.remove()">
+                        <div class="av sm">
+                            <i class="fa-solid fa-user ph"></i>
+                            <img v-if="showAvatar && m.avatarUrl" :src="m.avatarUrl" :alt="m.name" loading="lazy" decoding="async" @load="avLoad" @error="avErr">
                         </div>
                         <div class="ii">
                             <div class="ii-top"><span class="nm">{{ m.name }}</span><span class="dt">{{ m.date }}</span></div>
@@ -189,9 +189,9 @@
 
         <div class="thread">
             <div class="thread-head" v-if="sel">
-                <div class="av" style="width:34px;height:34px;border-radius:10px" :style="{background: IntelUtil.tint(sel.name)}">
-                    <span>{{ IntelUtil.initial(sel.name) }}</span>
-                    <img v-if="showAvatar && sel.avatarUrl" :src="sel.avatarUrl" :alt="sel.name" loading="lazy" decoding="async" @error="$event.target.remove()">
+                <div class="av" style="width:34px;height:34px;border-radius:10px">
+                    <i class="fa-solid fa-user ph"></i>
+                    <img v-if="showAvatar && sel.avatarUrl" :src="sel.avatarUrl" :alt="sel.name" loading="lazy" decoding="async" @load="avLoad" @error="avErr">
                 </div>
                 <div>
                     <div class="th-name">
@@ -315,6 +315,16 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                 try { localStorage.setItem('vowmon_intel_ui', JSON.stringify({ avatar: showAvatar.value, motion: motion.value })); } catch (e) { /* ignore */ }
             }
             function toggleAvatar() { showAvatar.value = !showAvatar.value; saveUi(); }
+            /* 有图就显示图，没图/图挂了就是「没有头像」的样子，不拿首字母装作像头像 */
+            function avLoad(e) {
+                const av = e.target.parentNode;
+                if (av) av.classList.add('hasimg');
+            }
+            function avErr(e) {
+                const av = e.target.parentNode;
+                if (av) av.classList.remove('hasimg');
+                e.target.remove();
+            }
             function toggleMotion() {
                 motion.value = !motion.value;
                 document.documentElement.classList.toggle('intel-motion-off', !motion.value);
@@ -517,7 +527,7 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                 dateLabel, dayNo, canNext, hasDay, tiers, boardCards, dayBoards,
                 friends, onlineFriends, offlineFriends, onlineCount, tab, selectedId, sel, threadGroups, dayLabel,
                 inbox, inboxGroups, openInbox,
-                motion, showAvatar, toggleAvatar, toggleMotion, goDay, goLatest, doJump,
+                motion, showAvatar, toggleAvatar, toggleMotion, avLoad, avErr, goDay, goLatest, doJump,
                 channelCols, IntelUtil
             };
         }
