@@ -317,11 +317,33 @@ const app = createApp({
             });
         }
 
+        async function purgeDms(id) {
+            const need = monthRange(story.value.start, story.value.current);
+            await Promise.all(need.map(function (mk) {
+                if (months.value[mk]) return null;
+                return IntelData.monthData(mk).then(function (p) { months.value[mk] = p; });
+            }));
+            Object.keys(months.value).forEach(function (mk) {
+                const days = months.value[mk] && months.value[mk].dm && months.value[mk].dm.days;
+                if (!days) return;
+                Object.keys(days).forEach(function (d) {
+                    const arr = days[d] || [];
+                    const left = arr.filter(function (m) { return m.from !== id; });
+                    if (left.length === arr.length) return;
+                    if (left.length) days[d] = left;
+                    else delete days[d];
+                });
+            });
+        }
         function removeSource(i) {
             const s = sources.value[i];
-            const go = function () { sources.value.splice(i, 1); };
+            const go = async function () {
+                await purgeDms(s.id);
+                sources.value.splice(i, 1);
+                if (dmFrom.value === s.id) dmFrom.value = sources.value.length ? sources.value[0].id : '';
+            };
             if (window.VowmonDialog) {
-                VowmonDialog.confirm('删除信源「' + (s.name || s.id) + '」？他的私信记录还留在日报里，只是不再出现在好友列表。', { type: 'warning', title: '删除信源', okText: '删除' })
+                VowmonDialog.confirm('删除信源「' + (s.name || s.id) + '」？他的全部私信也会一起删掉，好友列表和私信箱都不会再出现。', { type: 'warning', title: '删除信源', okText: '删除' })
                     .then(function (ok) { if (ok) go(); });
             } else go();
         }

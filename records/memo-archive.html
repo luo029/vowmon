@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/style.css?v=20261128d">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/intel.css?v=20261129f">
+    <link rel="stylesheet" href="../css/intel.css?v=20261129g">
     <script src="../js/navbar.js?v=20261128d" defer></script>
 </head>
 <body>
@@ -36,17 +36,17 @@
 
     <div class="arc-filters">
         <span class="lab">板块</span>
-        <span class="fchip" :class="{on:board==='all'}" @click="board='all'">全部</span>
-        <span class="fchip" v-for="b in boards" :key="b.key" :class="{on:board===b.key}" @click="board=b.key">{{ b.name }}</span>
+        <button type="button" class="fchip" :class="{on:board==='all'}" @click="board='all'">全部</button>
+        <button type="button" class="fchip" v-for="b in boards" :key="b.key" :class="{on:board===b.key}" @click="board=b.key">{{ b.name }}</button>
         <span class="lab" style="margin-left:6px">档位</span>
-        <span class="fchip" :class="{on:tier==='all'}" @click="tier='all'">全部</span>
-        <span class="fchip" v-for="t in tiers" :key="t.key" :class="{on:tier===t.key}" @click="tier=t.key">{{ t.name }}</span>
+        <button type="button" class="fchip" :class="{on:tier==='all'}" @click="tier='all'">全部</button>
+        <button type="button" class="fchip" v-for="t in tiers" :key="t.key" :class="{on:tier===t.key}" @click="tier=t.key">{{ t.name }}</button>
         <span class="spacer"></span>
-        <span class="fswitch" :class="{on:onlyTop}" @click="onlyTop=!onlyTop"><span class="sw"></span>只看榜首</span>
-        <span class="fswitch" :class="{on:ledger}" @click="ledger=!ledger"><span class="sw"></span>兑现台账</span>
+        <button type="button" class="fswitch" :class="{on:onlyTop}" @click="onlyTop=!onlyTop"><span class="sw"></span>只看榜首</button>
+        <button type="button" class="fswitch" :class="{on:ledger}" @click="ledger=!ledger"><span class="sw"></span>兑现台账</button>
         <input type="text" v-model.trim="kw" placeholder="搜一句话…">
-        <span class="fchip" :class="{on:mode==='day'}" @click="mode='day'">逐日</span>
-        <span class="fchip" :class="{on:mode==='all'}" @click="mode='all'">总览</span>
+        <button type="button" class="fchip" :class="{on:mode==='day'}" @click="mode='day'">逐日</button>
+        <button type="button" class="fchip" :class="{on:mode==='all'}" @click="mode='all'">总览</button>
     </div>
 
     <!-- 逐日 -->
@@ -76,7 +76,7 @@
         </div>
 
         <div class="arc-grid" v-if="curGroups.length">
-            <div class="arc-board" v-for="g in curGroups" :key="g.key">
+            <div class="arc-board" v-for="g in curGroups" :key="g.key" :data-board="g.key">
                 <div class="ab-head">
                     <span class="b-icon" :style="{background:'#f7f9fc',width:'22px',height:'22px',borderRadius:'7px',display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:'12px',color:'#64748b'}">
                         <i class="fa-solid" :class="g.icon"></i>
@@ -156,7 +156,7 @@
 <script>
 const { createApp, ref, computed, watch, onMounted } = Vue;
 
-VowmonData.ready(['intelStory']).then(function () {
+VowmonData.ready(['intelStory']).catch(function () { return null; }).then(function () {
     createApp({
         setup() {
             const story = ref((typeof allIntelStoryData !== 'undefined' && allIntelStoryData) || {});
