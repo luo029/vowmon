@@ -171,6 +171,7 @@ vowmon/
 ├── reference/  skills.html  skill-detail.html  traits.html  natures.html
 │               items.html  calculator.html（克制计算器）  coverage.html（打击面）
 │               bloodlines.html（血脉图鉴）  bloodline-sim.html（血脉共鸣模拟器）
+│               mythology.html（神话原型库：40 神系 / 295 个精灵原型）
 ├── world/      authority.html（权柄看板）  ranks-path.html（阶元路径）  ranks.html（等级体系）
 │               trainers.html（御兽师图鉴）  factions.html（势力版图）  lore.html（元域演化史）
 ├── battle/     index.html（对战模拟器）  rules.html（对战规则说明）
@@ -269,6 +270,7 @@ vowmon/
 | 物品图鉴 | `reference/items.html?id=` | 列表+详情同页；大类 Tab 自动显隐；图标有图用图，无图用 FA 图标+色 | `item-config.js` |
 | 克制计算器 | `reference/calculator.html` | 防守面/进攻面 + 18×18 全表 | `type-chart.js` |
 | 打击面计算器 | `reference/coverage.html` | 最多 5 属性组合覆盖 171 种属性组合的分档报告 | `type-chart.js` |
+| 神话原型库 | `reference/mythology.html` | 40 个神系 / 295 个神祇与传说原型，按区域、神系、关键词筛选；随机三张、详情弹窗、复制精灵草案。**只存索引，不存典籍原文** | `js/myth-data.js` |
 | 血脉图鉴 | `reference/bloodlines.html` | 世界观页：先天/后天血脉、四大血脉之石（lore CMS 管理） | `lore-data.json` |
 | 等级体系 | `world/ranks.html` | 世界观页：力位权三律、八阶对照表、权柄循环（lore CMS，120 块） | 同上 |
 | 御兽师图鉴 | `world/trainers.html` | 三维立身、御兽师等级表、契约反噬、修炼三法、御兽天赋（lore CMS，87 块） | 同上 |

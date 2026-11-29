@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Vowmon Wiki 神话原型库：40 个神系、250+ 神祇与传说原型，索引级神话数据，用于生成原创御兽精灵。">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>神话原型库 · Vowmon Wiki</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
+    <link rel="stylesheet" href="../css/mythology.css?v=20261130b">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <script src="../js/navbar.js?v=20261130a" defer></script>
+    <script src="../js/myth-data.js?v=20261130a"></script>
+</head>
+<body class="myth-body">
+<div class="myth-bg" aria-hidden="true"></div>
+<div id="site-navbar"></div>
+
+<main id="app" class="myth-wrap" v-cloak>
+    <section class="myth-hero">
+        <div class="myth-eyebrow"><i class="fa-solid fa-star"></i> MYTHOS ARCHIVE · 万神档案</div>
+        <h1>神话原型库</h1>
+        <p class="hero-sub">World Mythology · Spirit Archetypes</p>
+        <p class="hero-desc">
+            把世界神话拆成能直接用的精灵原型：<b>神职、象征、神话内核、属性方向</b>。
+            这里只存索引，不搬典籍原文；读完卡片，再点原站去读完整故事。
+        </p>
+        <div class="hero-stats">
+            <div class="hero-stat"><b>{{ pantheons.length }}</b><span>神系</span></div>
+            <div class="hero-stat"><b>{{ deities.length }}</b><span>神话原型</span></div>
+            <div class="hero-stat"><b>{{ regions.length }}</b><span>文化区域</span></div>
+            <div class="hero-stat"><b>{{ sources.length }}</b><span>资料源</span></div>
+        </div>
+        <div class="hero-actions">
+            <button class="btn-gold" type="button" @click="randomPick"><i class="fa-solid fa-dice"></i> 随机抽三张</button>
+            <button class="btn-ghost" type="button" @click="clearFilters"><i class="fa-solid fa-rotate-left"></i> 清空筛选</button>
+            <a class="btn-ghost" href="#sources"><i class="fa-solid fa-book-open"></i> 资料来源</a>
+        </div>
+    </section>
+
+    <section class="myth-toolbar">
+        <div class="tool-row">
+            <div class="myth-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input v-model.trim="q" type="text" inputmode="search" placeholder="搜神名 / 英文名 / 神职 / 象征 / 关键词" aria-label="搜索神话原型">
+                <button v-if="q" class="search-clear" type="button" @click="q=''" aria-label="清空搜索">×</button>
+            </div>
+            <span class="tool-count">命中 <b>{{ filtered.length }}</b> / {{ deities.length }}</span>
+        </div>
+
+        <div class="filter-block">
+            <span class="filter-label">文化区域</span>
+            <div class="chip-row">
+                <button class="chip" :class="{ on: region === '' }" type="button" @click="setRegion('')">全部 <span class="n">{{ deities.length }}</span></button>
+                <button v-for="r in regions" :key="r.id" class="chip" :class="{ on: region === r.id }" :style="{ '--accent': r.accent }" type="button" @click="setRegion(r.id)">
+                    {{ r.name }} <span class="n">{{ regionCounts[r.id] || 0 }}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="filter-block">
+            <span class="filter-label">神系</span>
+            <div class="chip-row pantheon-row">
+                <button class="chip" :class="{ on: pFilter === '' }" type="button" @click="pFilter=''">全部神系</button>
+                <button v-for="p in visiblePantheons" :key="p.id" class="chip" :class="{ on: pFilter === p.id }" :style="{ '--accent': regionAccent(p.region) }" type="button" @click="pFilter = pFilter === p.id ? '' : p.id">
+                    {{ p.name }} <span class="n">{{ pantheonCounts[p.id] || 0 }}</span>
+                </button>
+            </div>
+            <div class="pantheon-mobile">
+                <select v-model="pFilter" aria-label="选择神系">
+                    <option value="">全部神系</option>
+                    <option v-for="p in visiblePantheons" :key="p.id" :value="p.id">{{ p.name }}（{{ pantheonCounts[p.id] || 0 }}）</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <section v-if="currentPantheon" class="pantheon-banner" :style="{ '--accent': regionAccent(currentPantheon.region) }">
+        <div>
+            <span class="pb-eyebrow">{{ currentPantheon.en }} · {{ currentPantheon.era }}</span>
+            <h2>{{ currentPantheon.name }}</h2>
+            <p>{{ currentPantheon.blurb }}</p>
+        </div>
+        <a :href="currentPantheon.source" target="_blank" rel="noopener">去原站读完整神话 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+    </section>
+
+    <div v-if="filtered.length" class="myth-grid">
+        <article v-for="d in shown" :key="d.id" class="d-card" :style="{ '--accent': regionAccent(d.region) }" @click="openDeity(d)">
+            <div class="d-top">
+                <div class="d-glyph">{{ d.glyph }}</div>
+                <div class="d-title">
+                    <h3>{{ d.name }}</h3>
+                    <span class="en">{{ d.en }}</span>
+                </div>
+                <span class="d-pantheon" :title="d.pantheon">{{ d.pantheon }}</span>
+            </div>
+            <div class="d-domains">
+                <span v-for="x in d.domains" :key="x">{{ x }}</span>
+            </div>
+            <p class="d-note">{{ d.note }}</p>
+            <div class="d-seed"><b>精灵化方向</b>{{ d.seed }}</div>
+            <div class="d-foot">
+                <span class="d-types">{{ d.types.join(' · ') }}</span>
+                <span class="d-more">展开 →</span>
+            </div>
+        </article>
+    </div>
+
+    <div v-else class="empty-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        没有命中。换个关键词，或把区域 / 神系清空。
+    </div>
+
+    <div v-if="filtered.length > shown.length" class="load-more">
+        <button type="button" @click="limit += 24">再看 24 张（还剩 {{ filtered.length - shown.length }}）</button>
+    </div>
+
+    <section id="sources" class="source-sec">
+        <h2><i class="fa-solid fa-book-open"></i> 资料来源</h2>
+        <p>本页只做「索引 + 再创作提示」，不复制原文。想深读，直接去下面这些站。</p>
+        <div class="source-grid">
+            <a v-for="s in sources" :key="s.url" class="source-card" :href="s.url" target="_blank" rel="noopener">
+                <div class="s-top"><b>{{ s.name }}</b><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
+                <p>{{ s.desc }}</p>
+            </a>
+        </div>
+        <div class="source-note">
+            <b>为什么不在站内塞全文：</b>一部神话原典动辄几十万字，全部搬进来会把仓库和手机都拖垮。索引数据只有几百条，一条一句，用来做精灵灵感刚好；完整故事留在原站，点卡片就能跳过去。
+        </div>
+    </section>
+
+    <!-- 详情弹窗 -->
+    <div v-if="active" class="myth-mask" @click.self="active = null">
+        <div class="sheet" :style="{ '--accent': regionAccent(active.region) }">
+            <button class="close-x" type="button" @click="active = null" aria-label="关闭">×</button>
+            <div class="sheet-head">
+                <div class="sheet-glyph">{{ active.glyph }}</div>
+                <div>
+                    <div class="eyebrow">{{ active.pantheon }} · {{ regionName(active.region) }}</div>
+                    <h2>{{ active.name }}</h2>
+                    <div class="en-name">{{ active.en }}</div>
+                </div>
+            </div>
+
+            <div class="sheet-meta">
+                <div><span>神职 / 领域</span><b>{{ active.domains.join('、') }}</b></div>
+                <div><span>象征物</span><b>{{ active.symbol }}</b></div>
+                <div><span>建议属性</span><b>{{ active.types.join(' / ') }}</b></div>
+            </div>
+
+            <div class="sheet-block">
+                <h4>神话内核</h4>
+                <p>{{ active.note }}</p>
+            </div>
+            <div class="sheet-block">
+                <h4>精灵化方向</h4>
+                <p>{{ active.seed }}</p>
+            </div>
+            <div class="sheet-block">
+                <h4>可复制的精灵草案</h4>
+                <div class="prompt-box">{{ promptFor(active) }}</div>
+            </div>
+
+            <div class="sheet-actions">
+                <button class="primary" type="button" @click="copyPrompt(active)"><i class="fa-regular fa-copy"></i> 复制草案</button>
+                <a class="ghost" :href="active.source" target="_blank" rel="noopener"><i class="fa-solid fa-book"></i> 查原典</a>
+                <a class="ghost" href="../admin/individuals.html"><i class="fa-solid fa-plus"></i> 去建精灵</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 随机三张 -->
+    <div v-if="showPicks" class="myth-mask" @click.self="showPicks = false">
+        <div class="sheet">
+            <button class="close-x" type="button" @click="showPicks = false" aria-label="关闭">×</button>
+            <div class="picks-head">
+                <div>
+                    <h2>今日三张</h2>
+                    <p>从当前筛选里抽三张，碰一碰不相干的神话，往往最容易出原创。</p>
+                </div>
+            </div>
+            <div class="pick-list">
+                <div v-for="d in picks" :key="d.id" class="pick-item" :style="{ '--accent': regionAccent(d.region) }" @click="openPick(d)">
+                    <div class="pi-glyph">{{ d.glyph }}</div>
+                    <h4>{{ d.name }}</h4>
+                    <small>{{ d.pantheon }} · {{ d.en }}</small>
+                    <p>{{ d.seed }}</p>
+                </div>
+            </div>
+            <div class="pick-tools">
+                <button class="btn-gold" type="button" @click="reroll"><i class="fa-solid fa-dice"></i> 换一批</button>
+                <button class="btn-ghost" type="button" @click="copyPicks"><i class="fa-regular fa-copy"></i> 复制三张草案</button>
+            </div>
+        </div>
+    </div>
+
+    <div v-if="toast" class="myth-toast">{{ toast }}</div>
+</main>
+
+<script>
+(function () {
+    'use strict';
+
+    var DATA = window.MYTH_DATA || { regions: [], pantheons: [], deities: [], updated: '' };
+    var SOURCES = [
+        { name: 'Godchecker', url: 'https://www.godchecker.com/', desc: '近 4000 位神祇、灵体与神话生物，按全球神系索引；本页大部分神系的延伸阅读入口。' },
+        { name: 'Theoi Project', url: 'https://www.theoi.com/', desc: '希腊 / 罗马神话专站：神祇词条、古典原文引文、1200+ 古代艺术品图像。' },
+        { name: 'Celtic Literature Collective', url: 'https://www.maryjones.us/ctexts/index.html', desc: '凯尔特与亚瑟王文本库：爱尔兰、威尔士、苏格兰、布列塔尼与大陆亚瑟王文献。' },
+        { name: 'Internet Sacred Text Archive', url: 'https://sacred-texts.com/', desc: '168 类圣典与神话原典的开放档案馆，覆盖两河、埃及、印度、北欧等。' },
+        { name: '知乎：神话网站推荐', url: 'https://www.zhihu.com/question/7282661551', desc: '用户提供的推荐清单原帖；站内无法自动抓取，保留原链接供人工翻阅。' }
+    ];
+
+    if (!window.Vue) {
+        document.getElementById('app').innerHTML = '<div class="empty-box">Vue 加载失败，请刷新页面。</div>';
+        return;
+    }
+
+    var app = Vue.createApp({
+        data: function () {
+            return {
+                q: '',
+                region: '',
+                pFilter: '',
+                limit: 24,
+                active: null,
+                picks: [],
+                showPicks: false,
+                toast: '',
+                toastTimer: null,
+                regions: DATA.regions || [],
+                pantheons: DATA.pantheons || [],
+                deities: DATA.deities || [],
+                sources: SOURCES
+            };
+        },
+        computed: {
+            filtered: function () {
+                var self = this;
+                var q = this.q.toLowerCase();
+                return this.deities.filter(function (d) {
+                    if (self.region && d.region !== self.region) return false;
+                    if (self.pFilter && d.p !== self.pFilter) return false;
+                    if (!q) return true;
+                    var hay = [d.name, d.en, d.pantheon, d.note, d.seed, d.symbol, d.domains.join(' '), d.types.join(' ')].join(' ').toLowerCase();
+                    return hay.indexOf(q) !== -1;
+                });
+            },
+            shown: function () { return this.filtered.slice(0, this.limit); },
+            pantheonCounts: function () {
+                var m = {};
+                this.deities.forEach(function (d) { m[d.p] = (m[d.p] || 0) + 1; });
+                return m;
+            },
+            regionCounts: function () {
+                var m = {};
+                this.deities.forEach(function (d) { m[d.region] = (m[d.region] || 0) + 1; });
+                return m;
+            },
+            visiblePantheons: function () {
+                var self = this;
+                return this.pantheons.filter(function (p) { return !self.region || p.region === self.region; });
+            },
+            currentPantheon: function () {
+                var id = this.pFilter;
+                if (!id) return null;
+                return this.pantheons.find(function (p) { return p.id === id; }) || null;
+            }
+        },
+        watch: {
+            q: function () { this.limit = 24; },
+            region: function () { this.limit = 24; },
+            pFilter: function () { this.limit = 24; }
+        },
+        methods: {
+            setRegion: function (id) {
+                this.region = id;
+                this.pFilter = '';
+            },
+            clearFilters: function () {
+                this.q = '';
+                this.region = '';
+                this.pFilter = '';
+                this.limit = 24;
+            },
+            regionName: function (id) {
+                var r = this.regions.find(function (x) { return x.id === id; });
+                return r ? r.name : id;
+            },
+            regionAccent: function (id) {
+                var r = this.regions.find(function (x) { return x.id === id; });
+                return r ? r.accent : '#d8b45a';
+            },
+            openDeity: function (d) {
+                this.active = d;
+            },
+            openPick: function (d) {
+                this.showPicks = false;
+                this.active = d;
+            },
+            randomPick: function () {
+                var pool = this.filtered.length >= 3 ? this.filtered.slice() : this.deities.slice();
+                if (!pool.length) return;
+                var picked = [];
+                while (picked.length < Math.min(3, pool.length)) {
+                    var i = Math.floor(Math.random() * pool.length);
+                    picked.push(pool.splice(i, 1)[0]);
+                }
+                this.picks = picked;
+                this.active = null;
+                this.showPicks = true;
+            },
+            reroll: function () { this.randomPick(); },
+            promptFor: function (d) {
+                return [
+                    '【神话精灵草案】',
+                    '原型：' + d.name + '（' + d.en + '）',
+                    '神系：' + d.pantheon + ' · ' + this.regionName(d.region),
+                    '神职：' + d.domains.join('、'),
+                    '象征：' + d.symbol,
+                    '神话内核：' + d.note,
+                    '精灵化方向：' + d.seed,
+                    '建议属性：' + d.types.join(' / '),
+                    '',
+                    '请基于以上原型，设计一只原创 Vowmon：',
+                    '1. 外形保留「' + d.symbol + '」的视觉母题，不做拟人化神明。',
+                    '2. 特性围绕「' + d.domains.join(' / ') + '」展开，至少有一个反噬或代价。',
+                    '3. 技能 3 个：1 个常态、1 个蓄力、1 个大招，写出数值与冷却。',
+                    '4. 不直接使用神名，改用「音译变体 + 称号」。',
+                    '5. 附 80 字图鉴介绍，不要写成百科词条。'
+                ].join('\n');
+            },
+            copyText: function (text, msg) {
+                var self = this;
+                function done() { self.showToast(msg || '已复制'); }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(function () { self.fallbackCopy(text); done(); });
+                } else {
+                    this.fallbackCopy(text);
+                    done();
+                }
+            },
+            fallbackCopy: function (text) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                document.body.removeChild(ta);
+            },
+            copyPrompt: function (d) {
+                this.copyText(this.promptFor(d), '草案已复制');
+            },
+            copyPicks: function () {
+                var self = this;
+                var text = this.picks.map(function (d) { return self.promptFor(d); }).join('\n\n---\n\n');
+                this.copyText(text, '三张草案已复制');
+            },
+            showToast: function (msg) {
+                var self = this;
+                this.toast = msg;
+                clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(function () { self.toast = ''; }, 1800);
+            }
+        },
+        mounted: function () {
+            var self = this;
+            window.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    self.active = null;
+                    self.showPicks = false;
+                }
+            });
+        }
+    });
+
+    app.mount('#app');
+})();
+</script>
+</body>
+</html>

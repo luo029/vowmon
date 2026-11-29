@@ -113,7 +113,8 @@ vowmon/
 │   ├── calculator.html         # 属性克制计算器（防守面 / 进攻面 / 18×18 全表）
 │   ├── coverage.html           # 打击面计算器（最多 5 属性覆盖 171 种组合）
 │   ├── bloodlines.html         # 血脉图鉴（先天 / 后天四类血脉 + 四大血脉之石）
-│   └── bloodline-sim.html      # 血脉共鸣模拟器（选书内个体，读档案已记录的血脉）
+│   ├── bloodline-sim.html      # 血脉共鸣模拟器（选书内个体，读档案已记录的血脉）
+│   └── mythology.html          # 神话原型库（40 神系 / 295 个原型，索引 + 精灵草案生成）
 │
 ├── world/                      # 世界观页（正文全部走 lore CMS，改文案不用改代码）
 │   ├── ranks.html              # 等级体系（力位权三律 + 八阶对照表）
