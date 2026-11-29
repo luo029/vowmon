@@ -43,7 +43,7 @@ const CASES = [
   ['records/timeline.html', `document.body.innerText.length`, 300],
   ['records/memo.html', `document.querySelectorAll('.board-card').length`, 4],
   ['records/memo-archive.html', `document.querySelectorAll('.arc-filters .fchip').length`, 8],
-  ['admin/admin-intel.html', `document.querySelectorAll('.b-editor').length`, 4],
+  ['admin/admin-intel.html', `document.querySelectorAll('.b-card').length`, 4],
   ['reference/bloodline-sim.html', `document.body.innerText.length`, 200],
   ['world/authority.html', `document.body.innerText.length`, 500],
   ['world/ranks-path.html', `document.body.innerText.length`, 300],

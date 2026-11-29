@@ -28,7 +28,7 @@ function emptyBoards() {
 
 function clone(v) { return JSON.parse(JSON.stringify(v)); }
 
-VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters'], { fresh: true }).then(function () {
+VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters', 'individuals'], { fresh: true }).then(function () {
 
 const app = createApp({
     setup() {
@@ -53,6 +53,7 @@ const app = createApp({
 
         const vows = ref((typeof allVowsData !== 'undefined' && allVowsData) || []);
         const characters = ref((typeof allCharactersData !== 'undefined' && allCharactersData) || []);
+        const individuals = ref((typeof allIndividualsData !== 'undefined' && allIndividualsData) || []);
 
         const boardMeta = IntelMeta.BOARDS;
         const tiers = IntelMeta.TIERS;
@@ -235,6 +236,67 @@ const app = createApp({
             return '';
         }
 
+        /* 从档案选人：御兽人物（characters）/ 御兽精灵（individuals） */
+        const pickOpen = ref(false);
+        const pickTab = ref('person');
+        const pickQ = ref('');
+        const pickFor = ref(-1);
+
+        const pickPeople = computed(function () {
+            return (characters.value || []).map(function (c) {
+                return {
+                    id: c.id, name: c.name || c.id,
+                    sub: [c.faction, c.title].filter(Boolean).join(' · ') || '御兽人物',
+                    avatar: avatarOf({ kind: 'person', id: c.id, avatar: c.avatar }),
+                    kind: 'person'
+                };
+            });
+        });
+        const pickVows = computed(function () {
+            return (individuals.value || []).map(function (it) {
+                const sp = (vows.value || []).find(function (v) { return String(v.id) === String(it.speciesId); });
+                return {
+                    id: it.id, name: it.nickname || it.id, speciesId: it.speciesId,
+                    sub: (sp ? sp.name : '种族 ' + (it.speciesId || '?')) + ' · Lv.' + (it.level || '?'),
+                    avatar: sp ? IntelUtil.imageUrl(sp.image) : '',
+                    kind: 'vow'
+                };
+            });
+        });
+        const pickRows = computed(function () {
+            const list = pickTab.value === 'person' ? pickPeople.value : pickVows.value;
+            const q = String(pickQ.value || '').trim();
+            if (!q) return list;
+            return list.filter(function (x) { return (x.name + ' ' + x.sub + ' ' + x.id).indexOf(q) >= 0; });
+        });
+        function openPicker(tab, idx) {
+            pickTab.value = tab === 'vow' ? 'vow' : 'person';
+            pickQ.value = '';
+            pickFor.value = (typeof idx === 'number') ? idx : -1;
+            pickOpen.value = true;
+        }
+        function closePicker() { pickOpen.value = false; }
+        function applyPick(item) {
+            let idx = pickFor.value;
+            if (idx < 0 || idx >= sources.value.length) {
+                sources.value.push({ id: '', name: '', kind: 'person', title: '', avatar: '', battle: [], muted: false });
+                idx = sources.value.length - 1;
+            }
+            const s = sources.value[idx];
+            s.kind = item.kind === 'vow' ? 'vow' : 'person';
+            s.name = item.name || '';
+            s.id = item.id || s.id;
+            s.title = item.sub || '';
+            if (s.kind === 'vow') s.speciesId = item.speciesId || '';
+            else delete s.speciesId;
+            s.avatar = item.avatar || s.avatar || '';
+            if (!Array.isArray(s.battle)) s.battle = [];
+            if (!s.battle.length && story.value.current) s.battle = [story.value.current];
+            pickOpen.value = false;
+        }
+
+        function sparkOf(s) { return (s && s.battle ? s.battle.length : 0); }
+        const onlineCount = computed(function () { return sources.value.filter(function (s) { return statusOf(s).online; }).length; });
         function addSource() {
             const n = sources.value.length + 1;
             sources.value.push({
@@ -326,6 +388,13 @@ const app = createApp({
                 return a.idx - b.idx;
             });
             return out;
+        });
+        const dmGroups = computed(function () {
+            const groups = {};
+            dmList.value.forEach(function (m) { (groups[m.date] = groups[m.date] || []).push(m); });
+            return Object.keys(groups).sort(function (a, b) { return IntelCal.diffDays(a, b); })
+                .map(function (d) { return { date: d, items: groups[d].slice().reverse() }; })
+                .reverse();
         });
         const dmIssue = computed(function () {
             if (!dmFrom.value) return '先选一个人';
@@ -677,6 +746,8 @@ const app = createApp({
             dmFrom, dmDate, dmSlot, dmText, dmFromName, dmList, dmIssue,
             boardMeta, tiers, currentLabel, dayNo, boardDateLabel, monthKeys,
             cell, statusOf, avatarOf, addSource, removeSource, addBattle, removeBattle,
+            individuals, pickOpen, pickTab, pickQ, pickPeople, pickVows, pickRows, openPicker, closePicker, applyPick,
+            sparkOf, onlineCount, dmGroups,
             stepBoardDate, copyPrevDay, clearDay, addDm, removeDm,
             storyIssue, sourceIssue, issues, dupList, dirty, stateText,
             saveLocal, discardDraft, exportDraft, importDraft,

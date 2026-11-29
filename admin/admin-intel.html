@@ -15,80 +15,196 @@
     <link rel="stylesheet" href="../css/diff-modal.css?v=20261128">
     <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
     <style>
-        .it-tip { background: #f0f7ff; border: 1px solid #cfe4fb; border-radius: 14px; padding: 13px 16px; font-size: 13px; color: #4a6a8a; line-height: 1.9; margin-bottom: 16px; }
-        .it-tip b { color: #2b6cb0; }
-        .it-card { background: #fff; border: 1px solid #e4ebf2; border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; }
-        .it-card > h2 { font-size: 16px; color: #243044; margin-bottom: 4px; display: flex; align-items: center; gap: 9px; }
-        .it-card > .sub { font-size: 12px; color: #8fa0b3; line-height: 1.8; margin-bottom: 12px; }
-        .it-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
-        .it-field label { display: block; font-size: 11.5px; color: #8494a4; font-weight: 800; margin-bottom: 5px; }
-        .it-field input[type=text], .it-field select { width: 100%; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; font-size: 13px; font-family: inherit; color: #334155; background: #fff; outline: none; }
-        .it-field input:focus, .it-field select:focus { border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,.14); }
-        .it-field .hint { font-size: 10.5px; color: #a0aec0; margin-top: 3px; line-height: 1.5; }
-        .it-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        /* ---------- 基础 ---------- */
+        .it-page { background: #f4f7fb; }
+        .main-content { max-width: 1180px; }
+        .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+        .page-head h1 { font-size: 22px; font-weight: 900; color: #1e293b; letter-spacing: .5px; display: flex; align-items: center; gap: 10px; }
+        .page-head .tag { font-size: 10.5px; font-weight: 800; color: #2563eb; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 999px; padding: 3px 9px; letter-spacing: 0; }
+        .page-head p { font-size: 12px; color: #8a99ab; margin-top: 5px; }
+        .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+        .stat { background: #fff; border: 1px solid #e6edf5; border-radius: 12px; padding: 8px 13px; min-width: 92px; }
+        .stat .k { font-size: 10.5px; color: #94a3b8; font-weight: 800; letter-spacing: .6px; }
+        .stat b { display: block; font-size: 16px; font-weight: 900; color: #1e293b; margin: 1px 0 0; font-variant-numeric: tabular-nums; }
+        .stat b.bad { color: #b45309; } .stat b.good { color: #047857; }
+        .stat .s { font-size: 10.5px; color: #a0aec0; }
 
-        /* 板块编辑 */
-        .b-editor { border: 1px solid #edf2f7; border-radius: 13px; padding: 11px 13px; margin-bottom: 10px; background: #fbfcfd; }
-        .b-editor .be-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-        .b-editor .be-name { font-size: 13.5px; font-weight: 900; color: #2c3e50; }
-        .b-editor .be-hint { font-size: 10.5px; color: #a0aec0; margin-left: auto; }
-        .b-row { display: grid; grid-template-columns: 70px minmax(0,1fr) 92px 130px; gap: 8px; align-items: center; margin-bottom: 7px; }
-        .tier-chip { display: inline-flex; justify-content: center; font-size: 11px; font-weight: 900; padding: 4px 6px; border-radius: 7px; }
-        .tier-chip.top { background: #fff7ed; color: #b45309; border: 1px solid #fed7aa; }
-        .tier-chip.blast { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-        .tier-chip.hot { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-        .b-row textarea { border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 9px; font-size: 12.5px; font-family: inherit; color: #334155; resize: vertical; min-height: 46px; line-height: 1.6; outline: none; width: 100%; }
-        .b-row textarea:focus { border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,.14); }
-        .b-row select, .b-row input { border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 8px; font-size: 12px; font-family: inherit; color: #475569; background: #fff; outline: none; width: 100%; }
-        .b-row .lab { font-size: 10px; color: #a0aec0; display: block; margin-bottom: 2px; }
-        .b-lock-tip { font-size: 11.5px; color: #94a3b8; line-height: 1.7; }
+        .sec-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; position: sticky; top: 0; z-index: 6; padding: 8px 0; background: linear-gradient(#f4f7fb 78%, rgba(244,247,251,0)); }
+        .sec-nav a { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #64748b; background: #fff; border: 1px solid #e6edf5; border-radius: 999px; padding: 6px 13px; text-decoration: none; transition: .15s; }
+        .sec-nav a:hover { color: #2563eb; border-color: #bfdbfe; background: #f8fbff; }
 
-        /* 信源 */
-        .src-row { border: 1px solid #edf2f7; border-radius: 12px; padding: 10px 12px; margin-bottom: 9px; background: #fbfcfd; }
-        .src-row .sr-top { display: grid; grid-template-columns: 40px 150px 92px 168px 116px 32px; gap: 8px; align-items: center; }
-        .src-row .av { width: 36px; height: 36px; border-radius: 10px; background: #f1f5f9; color: #b9c4d0; display: flex; align-items: center; justify-content: center; font-weight: 900; overflow: hidden; font-size: 14px; position: relative; }
-        .src-row .av .ph { font-size: 14px; color: #b9c4d0; }
-        .src-row .av.hasimg .ph { display: none; }
-        .src-row .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .src-row input, .src-row select { border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; font-size: 12.5px; font-family: inherit; color: #334155; width: 100%; outline: none; background: #fff; }
-        .src-row .sr-bot { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
-        .src-row .sr-bot .lab { font-size: 10.5px; color: #94a3b8; font-weight: 800; }
-        .battle-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; background: #eef6ff; color: #2b6cb0; border: 1px solid #cfe4fb; border-radius: 999px; padding: 2px 8px; font-weight: 800; }
-        .battle-chip i { cursor: pointer; color: #90b4d8; }
-        .battle-chip i:hover { color: #e53e3e; }
-        .src-state { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
-        .src-state.on { background: #ecfdf5; color: #047857; }
-        .src-state.off { background: #f1f5f9; color: #94a3b8; }
-        .mini-date { width: 106px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 7px; font-size: 11.5px; font-family: inherit; color: #475569; outline: none; }
-        .x-btn { width: 30px; height: 30px; border: none; border-radius: 8px; background: #fff5f5; color: #e53e3e; cursor: pointer; }
-        .x-btn:hover { background: #fee; }
+        .card { background: #fff; border: 1px solid #e6edf5; border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.03); }
+        .card-head { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 14px; }
+        .card-head .ci { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 15px; background: #eff6ff; color: #2563eb; }
+        .card-head h2 { font-size: 15.5px; font-weight: 900; color: #1e293b; margin: 0; }
+        .card-head p { font-size: 11.5px; color: #8a99ab; line-height: 1.7; margin-top: 3px; }
 
-        /* 私信 */
-        .dm-add { display: grid; grid-template-columns: 150px 112px 70px minmax(0,1fr) 62px; gap: 8px; align-items: end; }
-        .dm-add input, .dm-add select { border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 9px; font-size: 12.5px; font-family: inherit; color: #334155; width: 100%; outline: none; background: #fff; }
-        .dm-list { max-height: 340px; overflow-y: auto; margin-top: 10px; border-top: 1px dashed #edf2f7; }
-        .dm-item { display: flex; gap: 9px; align-items: center; padding: 7px 2px; border-bottom: 1px dashed #f1f5f9; font-size: 12.5px; color: #445366; }
-        .dm-item .d { flex: 0 0 auto; font-size: 11px; color: #a0aec0; font-variant-numeric: tabular-nums; width: 82px; }
-        .dm-item .s { flex: 0 0 auto; font-size: 10.5px; color: #8494a4; width: 20px; }
+        .f { display: block; min-width: 0; }
+        .f span { display: block; font-size: 10.5px; font-weight: 800; color: #94a3b8; margin-bottom: 4px; letter-spacing: .3px; }
+        .f input, .f select, .f textarea { width: 100%; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; font-size: 13px; font-family: inherit; color: #334155; background: #fff; outline: none; transition: .15s; }
+        .f input:focus, .f select:focus, .f textarea:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+        .btn { border-radius: 9px; }
+        .btn-primary { background: #2563eb; border-color: #2563eb; }
+        .warn { font-size: 11.5px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 9px; padding: 7px 11px; margin-top: 10px; }
+        .muted { font-size: 11px; color: #a0aec0; }
+
+        /* ---------- 故事日 ---------- */
+        .story-grid { display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 18px; align-items: start; }
+        .story-now { background: linear-gradient(135deg,#eff6ff,#f8fbff); border: 1px solid #dbeafe; border-radius: 14px; padding: 16px 18px; }
+        .story-now .lab { font-size: 10.5px; font-weight: 800; color: #3b82f6; letter-spacing: 1px; }
+        .story-now b { display: block; font-size: 26px; font-weight: 900; color: #1e3a8a; letter-spacing: 1px; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+        .story-now .meta { font-size: 11.5px; color: #64748b; }
+        .story-now .bump { display: flex; gap: 6px; margin-top: 12px; }
+        .story-now .bump button { flex: 1; border: 1px solid #bfdbfe; background: #fff; color: #2563eb; font-size: 11.5px; font-weight: 800; border-radius: 8px; padding: 6px 4px; cursor: pointer; }
+        .story-now .bump button:hover { background: #eff6ff; }
+        .story-fields { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+
+        /* ---------- 板块 ---------- */
+        .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+        .toolbar .spacer { flex: 1; }
+        .date-box { display: flex; align-items: center; gap: 4px; background: #f8fafc; border: 1px solid #e6edf5; border-radius: 10px; padding: 3px; }
+        .date-box button { width: 28px; height: 28px; border: none; background: #fff; border-radius: 7px; color: #64748b; cursor: pointer; }
+        .date-box button:hover { color: #2563eb; }
+        .date-box input { width: 104px; border: none; background: transparent; font-size: 12.5px; font-weight: 800; color: #334155; text-align: center; font-family: inherit; outline: none; letter-spacing: .4px; }
+        .date-box .jump { font-size: 11px; color: #2563eb; background: #fff; border: 1px solid #dbeafe; border-radius: 7px; padding: 4px 10px; cursor: pointer; font-weight: 800; }
+        .pill { font-size: 10.5px; font-weight: 800; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 999px; padding: 2px 8px; }
+
+        .board-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+        .b-card { border: 1px solid #edf2f7; border-radius: 13px; padding: 12px 13px; background: #fcfdff; }
+        .b-card .bh { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+        .b-card .bh b { font-size: 13px; color: #1e293b; font-weight: 900; }
+        .b-card .bh span { font-size: 10.5px; color: #a0aec0; }
+        .b-card .bh .lock { margin-left: auto; font-size: 10px; font-weight: 800; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 1px 6px; }
+        .b-line { padding: 7px 0; border-bottom: 1px dashed #eef2f7; }
+        .b-line:last-child { border-bottom: none; padding-bottom: 0; }
+        .b-line .lt { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+        .tier { font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 6px; letter-spacing: .5px; }
+        .tier.top { background: #fff7ed; color: #b45309; border: 1px solid #fed7aa; }
+        .tier.blast { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .tier.hot { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .b-line textarea { width: 100%; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; font-size: 12.5px; line-height: 1.6; font-family: inherit; color: #334155; resize: vertical; min-height: 48px; outline: none; }
+        .b-line textarea:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+        .b-line .bf { display: flex; gap: 6px; margin-top: 5px; }
+        .b-line .bf select { width: 74px; border: 1px solid #e2e8f0; border-radius: 7px; font-size: 11px; color: #475569; padding: 3px 5px; background: #fff; outline: none; }
+        .b-line .bf input { flex: 1; min-width: 0; border: 1px solid #e2e8f0; border-radius: 7px; font-size: 11px; color: #475569; padding: 3px 8px; outline: none; }
+
+        /* ---------- 信源 ---------- */
+        .src-grid { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+        .src-card { border: 1px solid #edf2f7; border-radius: 14px; background: #fcfdff; padding: 12px 13px; }
+        .src-top { display: flex; align-items: center; gap: 10px; }
+        .av { position: relative; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 10px; background: #f1f5f9; display: grid; place-items: center; color: #b9c4d0; overflow: hidden; }
+        .av .ph { font-size: 14px; }
+        .av.hasimg .ph { display: none; }
+        .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .av.sm { width: 30px; height: 30px; border-radius: 9px; }
+        .src-top .who { min-width: 0; flex: 1; }
+        .src-top .who .n { font-size: 13px; font-weight: 900; color: #1e293b; display: flex; align-items: center; gap: 6px; }
+        .src-top .who .n .kind { font-size: 9.5px; font-weight: 800; color: #64748b; background: #f1f5f9; border-radius: 5px; padding: 1px 5px; }
+        .src-top .who .m { font-size: 10.5px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .src-top .badges { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+        .state { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+        .state.on { background: #ecfdf5; color: #047857; } .state.off { background: #f1f5f9; color: #94a3b8; }
+        .spark { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 900; color: #e11d48; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 999px; padding: 2px 7px; }
+        .spark i { font-size: 9.5px; } .spark.cold { color: #a3adba; background: #f8fafc; border-color: #eef2f6; }
+        .icon { width: 28px; height: 28px; border: 1px solid #e6edf5; background: #fff; border-radius: 7px; color: #64748b; cursor: pointer; flex: 0 0 auto; }
+        .icon:hover { color: #2563eb; border-color: #bfdbfe; }
+        .icon.danger { color: #e53e3e; border-color: #fee2e2; background: #fff5f5; }
+        .src-fields { display: grid; grid-template-columns: minmax(0,1fr) 82px; gap: 8px; margin-top: 10px; }
+        .src-fields .wide { grid-column: 1 / -1; }
+        .battle-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 9px; padding-top: 9px; border-top: 1px dashed #eef2f7; }
+        .battle-line .lab { font-size: 10px; font-weight: 800; color: #94a3b8; letter-spacing: .5px; }
+        .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 8px; font-variant-numeric: tabular-nums; flex: 0 0 auto; white-space: nowrap; }
+        .chip i { cursor: pointer; color: #93c5fd; }
+        .chip i:hover { color: #dc2626; }
+        .battle-line .d-in { width: 132px; flex: 0 0 auto; border: 1px solid #e2e8f0; border-radius: 7px; padding: 3px 6px; font-size: 11px; font-family: inherit; color: #475569; outline: none; }
+        .battle-line .mini { border: 1px solid #dbeafe; background: #eff6ff; color: #2563eb; border-radius: 7px; font-size: 11px; font-weight: 800; padding: 3px 8px; cursor: pointer; }
+        .battle-line .tip { font-size: 10px; color: #b6c2ce; }
+        details.more { margin-top: 8px; }
+        details.more summary { font-size: 10.5px; color: #94a3b8; cursor: pointer; list-style: none; }
+        details.more summary::-webkit-details-marker { display: none; }
+        details.more summary i { margin-right: 3px; }
+        .more-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+        .more-grid .wide { grid-column: span 2; }
+        .check { font-size: 11px; color: #64748b; display: flex; align-items: center; gap: 5px; align-self: end; }
+        .empty-card { grid-column: 1 / -1; border: 1px dashed #dbe4ef; border-radius: 12px; padding: 26px 18px; text-align: center; font-size: 12px; color: #94a3b8; background: #fbfdff; }
+
+        /* ---------- 私信 ---------- */
+        .dm-people { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+        .person-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #e6edf5; background: #fff; border-radius: 999px; padding: 3px 10px 3px 4px; cursor: pointer; font-size: 12px; font-weight: 800; color: #475569; }
+        .person-chip:hover { border-color: #bfdbfe; }
+        .person-chip.on { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+        .person-chip .pdot { width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; }
+        .person-chip .pdot.live { background: #22c55e; }
+        .dm-form { display: grid; grid-template-columns: 130px 70px minmax(0,1fr) auto; gap: 8px; align-items: end; }
+        .dm-head { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; padding-top: 10px; border-top: 1px dashed #eef2f7; }
+        .dm-head b { font-size: 12.5px; color: #1e293b; }
+        .dm-head span { font-size: 10.5px; color: #a0aec0; }
+        .dm-list { max-height: 360px; overflow-y: auto; }
+        .dm-day { font-size: 10.5px; color: #94a3b8; font-variant-numeric: tabular-nums; margin: 10px 0 4px; display: flex; align-items: center; gap: 6px; }
+        .dm-day::after { content: ''; flex: 1; height: 1px; background: #f1f5f9; }
+        .dm-item { display: flex; gap: 9px; align-items: center; padding: 6px 4px; border-radius: 8px; font-size: 12.5px; color: #445366; }
+        .dm-item:hover { background: #f8fafc; }
+        .dm-item .s { flex: 0 0 auto; width: 18px; font-size: 10.5px; color: #a0aec0; }
         .dm-item .t { flex: 1; min-width: 0; }
-        .dm-item .x { flex: 0 0 auto; width: 24px; height: 24px; border: none; border-radius: 6px; background: #fff5f5; color: #e53e3e; cursor: pointer; font-size: 11px; }
-        .dm-warn { font-size: 11.5px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
-        .dm-empty { font-size: 12px; color: #a0aec0; padding: 16px 4px; }
+        .dm-item .x { width: 24px; height: 24px; border: none; border-radius: 6px; background: #fff5f5; color: #e53e3e; cursor: pointer; font-size: 11px; }
+        .dm-empty { font-size: 12px; color: #a0aec0; padding: 18px 4px; text-align: center; }
 
-        /* 底部条 */
-        .it-footbar { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: rgba(255,255,255,.94); backdrop-filter: blur(6px); border: 1px solid #e4ebf2; border-radius: 14px; padding: 10px 14px; margin-top: 6px; }
-        .it-footbar .dirty { font-size: 11.5px; color: #b45309; font-weight: 800; }
-        .it-footbar .ok { font-size: 11.5px; color: #047857; font-weight: 800; }
-        .it-footbar .spacer { flex: 1; }
-        .anchor-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-        .anchor-nav a { font-size: 11.5px; font-weight: 800; color: #64748b; background: #fff; border: 1px solid #e4ebf2; border-radius: 999px; padding: 5px 12px; text-decoration: none; }
-        .anchor-nav a:hover { color: #2b6cb0; border-color: #cfe4fb; }
-        @media (max-width: 900px) {
-            .it-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-            .b-row { grid-template-columns: 62px minmax(0,1fr); }
-            .b-row select, .b-row input { grid-column: span 2; }
-            .src-row .sr-top { grid-template-columns: 36px minmax(0,1fr) 82px; }
-            .dm-add { grid-template-columns: minmax(0,1fr) 104px; }
+        /* ---------- 数据 ---------- */
+        .file-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 12px; }
+        .file { border: 1px solid #edf2f7; border-radius: 10px; background: #fcfdff; padding: 9px 11px; }
+        .file b { display: block; font-size: 11px; color: #334155; font-family: ui-monospace, monospace; }
+        .file span { font-size: 10px; color: #a0aec0; }
+
+        /* ---------- 底部条 ---------- */
+        .footbar { position: sticky; bottom: 10px; z-index: 8; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border: 1px solid #e6edf5; border-radius: 14px; padding: 10px 14px; box-shadow: 0 6px 20px rgba(16,24,40,.08); }
+        .footbar .dirty { font-size: 11.5px; color: #b45309; font-weight: 800; }
+        .footbar .ok { font-size: 11.5px; color: #047857; font-weight: 800; }
+        .footbar .spacer { flex: 1; }
+
+        /* ---------- 选择档案弹窗 ---------- */
+        .arch-mask { position: fixed; inset: 0; background: rgba(15,23,42,.42); backdrop-filter: blur(2px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; }
+        .arch-panel { width: min(620px, 100%); max-height: 82vh; display: flex; flex-direction: column; background: #fff; border-radius: 16px; box-shadow: 0 24px 60px rgba(15,23,42,.28); overflow: hidden; }
+        .pick-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #eef2f7; }
+        .pick-head b { font-size: 14px; color: #1e293b; }
+        .pick-head .icon { margin-left: auto; }
+        .pick-tabs { display: flex; gap: 6px; padding: 10px 14px; flex-wrap: wrap; border-bottom: 1px solid #f1f5f9; }
+        .pick-tab { border: 1px solid #e6edf5; background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 800; color: #64748b; cursor: pointer; }
+        .pick-tab.on { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+        .pick-q { flex: 1; min-width: 130px; border: 1px solid #e2e8f0; border-radius: 999px; padding: 5px 12px; font-size: 12px; outline: none; font-family: inherit; }
+        .pick-list { flex: 1; overflow-y: auto; padding: 6px 8px 10px; }
+        .pick-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 9px; cursor: pointer; }
+        .pick-row:hover { background: #f6f9ff; }
+        .pick-row .nm { font-size: 12.5px; font-weight: 800; color: #1e293b; }
+        .pick-row .sub { font-size: 10.5px; color: #94a3b8; margin-left: auto; text-align: right; }
+        .pick-empty { font-size: 12px; color: #a0aec0; text-align: center; padding: 30px 10px; }
+        .pick-foot { border-top: 1px solid #eef2f7; padding: 9px 16px; font-size: 10.5px; color: #94a3b8; }
+
+        @media (max-width: 1100px) {
+            .board-grid, .src-grid { grid-template-columns: minmax(0,1fr); }
+            .file-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+            .story-grid { grid-template-columns: minmax(0,1fr); }
+            .story-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        }
+        @media (max-width: 720px) {
+            .card { padding: 14px; }
+            .story-fields, .src-fields, .dm-form, .more-grid { grid-template-columns: minmax(0,1fr); }
+            .dm-form .btn { width: 100%; }
+            .dm-form { gap: 8px; }
+            .stats { width: 100%; }
+            .stat { flex: 1; min-width: 0; }
+            .stat b { white-space: nowrap; font-size: 15px; }
+        }
+        @media (max-width: 560px) {
+            .stats { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+            .stat { min-width: 0; }
+            .toolbar { flex-wrap: wrap; gap: 6px; }
+            .toolbar .btn { flex: 1 1 calc(50% - 6px); justify-content: center; }
+            .toolbar .muted { flex: 1 1 100%; margin-left: 0 !important; text-align: right; }
+            .src-top .who .n { white-space: nowrap; overflow: hidden; }
+            .src-top .who .n .kind { display: none; }
+            .src-top .badges .state { font-size: 9px; padding: 2px 4px; }
+            .src-top .icon { width: 26px; height: 26px; }
+            .sidebar { display: none; }
         }
     </style>
 </head>
@@ -100,9 +216,9 @@
             <button class="btn btn-outline" @click="openPreview('memo')"><i class="fa-solid fa-eye"></i> 预览备忘录</button>
             <button class="btn btn-outline" @click="openPreview('archive')"><i class="fa-solid fa-clock-rotate-left"></i> 预览年表</button>
             <button class="btn btn-success" @click="syncToGitHub" :disabled="isSyncing">
-                <i class="fa-brands fa-github" v-if="!isSyncing"></i>
                 <i class="fa-solid fa-spinner fa-spin" v-if="isSyncing"></i>
-                {{ isSyncing ? '正在同步...' : '一键同步情报数据' }}
+                <i class="fa-brands fa-github" v-else></i>
+                {{ isSyncing ? '正在同步...' : '同步情报数据' }}
             </button>
             <button class="btn btn-outline" @click="pullFromRepo" :disabled="isSyncing"><i class="fa-solid fa-cloud-arrow-down"></i> 从仓库拉取</button>
         </div>
@@ -111,219 +227,227 @@
     <div class="layout">
         <aside class="sidebar"><div class="side-nav"></div></aside>
 
-        <main class="main-content">
-            <div class="it-tip">
-                <b>这是世界频道的情报后台</b>：故事日、四大板块、信源与私信都在这里录入。<br>
-                · 板块每天 <b>23:50</b> 更新一次，一天就是「这一天的总结」，每条是一句完整的话，不写说话人。<br>
-                · 私信不是对话：内容是那个人自己的心声／言语被频道截下来的一段，不是他写给主角的话。<br>
-                · 私信按人成线：打一场通一条，一天一条、<b>上限三条</b>，七天不交手就断线。<br>
-                · 前台所有状态（在线 / 剩余天数 / 档位）都是<b>现算</b>的，这里只存事实；改了「对战日期」，前台立刻按新日期重算。<br>
-                · 板块与私信按月存文件，保存本机只算草稿，<b>同步后才上正式前台</b>；想立刻看效果点右上「预览」。
+        <main class="main-content it-page">
+            <div class="page-head">
+                <div>
+                    <h1>情报台 <span class="tag">世界频道后台</span></h1>
+                    <p>故事日、四板块、信源、私信都在这里录入；前台在线/档位/剩余天数全部按数据现算。</p>
+                </div>
+                <div class="stats">
+                    <div class="stat"><span class="k">故事日</span><b>{{ story.current }}</b><span class="s">第 {{ dayNo }} 天</span></div>
+                    <div class="stat"><span class="k">信源</span><b>{{ sources.length }}</b><span class="s">{{ onlineCount }} 在线</span></div>
+                    <div class="stat"><span class="k">已录月份</span><b>{{ monthKeys.length }}</b><span class="s">按月分文件</span></div>
+                    <div class="stat"><span class="k">草稿</span><b :class="dirty ? 'bad' : 'good'">{{ dirty ? '有改动' : '已保存' }}</b><span class="s">只在本机</span></div>
+                </div>
             </div>
 
-            <div class="anchor-nav">
-                <a href="#sec-story">故事日</a>
-                <a href="#sec-boards">四板块</a>
-                <a href="#sec-sources">信源</a>
-                <a href="#sec-dm">私信</a>
-                <a href="#sec-data">数据与备份</a>
-            </div>
+            <nav class="sec-nav">
+                <a href="#sec-story"><i class="fa-solid fa-calendar-day"></i> 故事日</a>
+                <a href="#sec-boards"><i class="fa-solid fa-table-cells-large"></i> 四板块</a>
+                <a href="#sec-sources"><i class="fa-solid fa-address-book"></i> 信源</a>
+                <a href="#sec-dm"><i class="fa-solid fa-comment-dots"></i> 私信</a>
+                <a href="#sec-data"><i class="fa-solid fa-database"></i> 数据与备份</a>
+            </nav>
 
             <!-- 故事日 -->
-            <section class="it-card" id="sec-story">
-                <h2><i class="fa-solid fa-calendar-day" style="color:#2b6cb0"></i> 故事日</h2>
-                <div class="sub">整个情报系统的「今天」。前台倒计时、在线状态、默认展示哪一天，全部按这个日期算，和浏览器的真实时间无关。</div>
-                <div class="it-grid">
-                    <div class="it-field">
-                        <label>故事起点</label>
-                        <input type="text" v-model.trim="story.start" placeholder="2333-03-01">
-                        <div class="hint">默认是主角穿越那天：精灵历 2333 年 3 月 1 日</div>
-                    </div>
-                    <div class="it-field">
-                        <label>当前故事日</label>
-                        <input type="text" v-model.trim="story.current" placeholder="2333-03-04">
-                        <div class="hint">{{ currentLabel }} · 第 {{ dayNo }} 天</div>
-                    </div>
-                    <div class="it-field">
-                        <label>契约状态</label>
-                        <select v-model="story.contracted">
-                            <option :value="false">还没契约精灵（调教手册灰着）</option>
-                            <option :value="true">已契约（调教手册点亮）</option>
-                        </select>
-                        <div class="hint">这一个开关直接控制第四个板块的灰色 / 可读</div>
-                    </div>
+            <section class="card" id="sec-story">
+                <div class="card-head">
+                    <span class="ci"><i class="fa-solid fa-calendar-day"></i></span>
+                    <div><h2>故事日</h2><p>整个系统的「今天」。前台默认展示、倒计时、在线状态都按它算，与浏览器真实时间无关。</p></div>
                 </div>
-                <div class="it-row" style="margin-top:12px">
-                    <button class="btn btn-outline" @click="bumpDay(-1)"><i class="fa-solid fa-chevron-left"></i> 退回一天</button>
-                    <button class="btn btn-outline" @click="bumpDay(1)">推进一天 <i class="fa-solid fa-chevron-right"></i></button>
-                    <span style="font-size:11.5px;color:#a0aec0">推进后，板块编辑日期会跟着跳到新的当天</span>
-                </div>
-                <div class="dm-warn" v-if="storyIssue"><i class="fa-solid fa-triangle-exclamation"></i> {{ storyIssue }}</div>
-            </section>
-
-            <!-- 四板块 -->
-            <section class="it-card" id="sec-boards">
-                <h2><i class="fa-solid fa-table-cells-large" style="color:#b45309"></i> 当天的四板块</h2>
-                <div class="sub">每个板块固定三条：榜首是全图级、大爆是地区级、热门是主角身边。三条必须是三件不同的事。</div>
-                <div class="it-row" style="margin-bottom:12px">
-                    <button class="btn btn-outline" @click="stepBoardDate(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-                    <input type="text" v-model.trim="boardDate" style="width:130px;border:1px solid #e2e8f0;border-radius:9px;padding:7px 10px;font-size:13px;font-family:inherit;color:#334155;outline:none">
-                    <button class="btn btn-outline" @click="stepBoardDate(1)"><i class="fa-solid fa-chevron-right"></i></button>
-                    <button class="btn btn-outline" @click="boardDate = story.current">跳到故事当天</button>
-                    <span style="font-size:12px;color:#8494a4">{{ boardDateLabel }}</span>
-                    <span class="it-footbar" style="padding:3px 9px;margin:0;border-radius:999px;font-size:11px;color:#94a3b8" v-if="boardDate !== story.current">
-                        <i class="fa-solid fa-pen"></i> 正在补录另一天
-                    </span>
-                    <span class="spacer" style="flex:1"></span>
-                    <button class="btn btn-outline" @click="copyPrevDay"><i class="fa-solid fa-copy"></i> 复制前一天</button>
-                    <button class="btn btn-outline" @click="clearDay"><i class="fa-solid fa-eraser"></i> 清空当天</button>
-                </div>
-
-                <div class="b-editor" v-for="b in boardMeta" :key="b.key">
-                    <div class="be-head">
-                        <span class="be-name">{{ b.name }}</span>
-                        <span class="be-hint">{{ b.hint }} · {{ b.key === 'manual' ? (story.contracted ? '已解锁' : '灰着，前台看不到内容') : '正常显示' }}</span>
+                <div class="story-grid">
+                    <div class="story-now">
+                        <span class="lab">CURRENT STORY DAY</span>
+                        <b>{{ story.current }}</b>
+                        <span class="meta">{{ currentLabel }} · 第 {{ dayNo }} 天</span>
+                        <div class="bump">
+                            <button @click="bumpDay(-1)"><i class="fa-solid fa-chevron-left"></i> 退回</button>
+                            <button @click="bumpDay(1)">推进 <i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
                     </div>
-                    <div class="b-row" v-for="t in tiers" :key="t.key">
-                        <span class="tier-chip" :class="t.key">{{ t.name }}</span>
-                        <textarea v-model="cell(b.key, t.key).text" :placeholder="t.name + '：一句话，' + t.scope"></textarea>
-                        <div>
-                            <span class="lab">兑现</span>
-                            <select v-model="cell(b.key, t.key).used">
-                                <option value="open">未用</option>
-                                <option value="done">已用</option>
-                                <option value="void">作废</option>
+                    <div class="story-fields">
+                        <label class="f"><span>故事起点</span><input type="text" v-model.trim="story.start" placeholder="2333-03-01"></label>
+                        <label class="f"><span>当前故事日</span><input type="text" v-model.trim="story.current" placeholder="2333-03-04"></label>
+                        <label class="f"><span>契约状态</span>
+                            <select v-model="story.contracted">
+                                <option :value="false">未契约 · 调教手册灰着</option>
+                                <option :value="true">已契约 · 调教手册点亮</option>
                             </select>
-                        </div>
-                        <div>
-                            <span class="lab">备注（年表台账才显示）</span>
-                            <input type="text" v-model="cell(b.key, t.key).note" placeholder="第 3 天兑现 / 没用上">
-                        </div>
-                    </div>
-                </div>
-                <div class="dm-warn" v-if="dupList.length"><i class="fa-solid fa-copy"></i> 当天有重复句：{{ dupList.join('；') }}</div>
-            </section>
-
-            <!-- 信源 -->
-            <section class="it-card" id="sec-sources">
-                <h2><i class="fa-solid fa-address-book" style="color:#2f855a"></i> 信源（打过的人）</h2>
-                <div class="sub">对战日期决定一切：最近一次在七天内 → 在线；连续对战日决定每天能听几条（1~3）。改日期就是重新算，不用手动改状态。</div>
-                <div class="src-row" v-for="(s, i) in sources" :key="s.id">
-                    <div class="sr-top">
-                        <div class="av">
-                            <i class="fa-solid fa-user ph"></i>
-                            <img v-if="avatarOf(s)" :src="avatarOf(s)" :alt="s.name" loading="lazy" decoding="async" @load="$event.target.parentNode.classList.add('hasimg')" @error="$event.target.remove()">
-                        </div>
-                        <input type="text" v-model.trim="s.name" placeholder="名字">
-                        <select v-model="s.kind">
-                            <option value="person">人物</option>
-                            <option value="vow">精灵</option>
-                        </select>
-                        <input type="text" v-model.trim="s.title" placeholder="头衔 / 一句话身份">
-                        <div>
-                            <span class="src-state" :class="statusOf(s).online ? 'on' : 'off'">
-                                {{ statusOf(s).online ? '在线 · 还能听 ' + statusOf(s).remaining + ' 天' : '断线' }}
-                            </span>
-                            <span style="font-size:10.5px;color:#94a3b8;margin-left:5px">{{ statusOf(s).level }}/3 条</span>
-                        </div>
-                        <button class="x-btn" title="删除这条信源" @click="removeSource(i)"><i class="fa-solid fa-xmark"></i></button>
-                    </div>
-                    <div class="sr-bot">
-                        <span class="lab">对战日</span>
-                        <span class="battle-chip" v-for="(d, di) in s.battle" :key="d + di">
-                            {{ d }}<i class="fa-solid fa-xmark" @click="removeBattle(i, di)"></i>
-                        </span>
-                        <input class="mini-date" type="text" v-model.trim="newBattle[i]" placeholder="2333-03-04">
-                        <button class="btn btn-outline" style="padding:3px 10px;font-size:11px" @click="addBattle(i)">添加</button>
-                        <span class="lab" style="margin-left:8px">ID</span>
-                        <input class="mini-date" type="text" v-model.trim="s.id" placeholder="cha001">
-                        <span class="lab" style="margin-left:8px" v-if="s.kind === 'vow'">种族</span>
-                        <input class="mini-date" type="text" v-model.trim="s.speciesId" placeholder="008" v-if="s.kind === 'vow'">
-                        <span class="lab" style="margin-left:8px">立绘</span>
-                        <input class="mini-date" type="text" v-model.trim="s.avatar" placeholder="characters/xxx.png" style="width:150px">
-                        <label style="font-size:11px;color:#64748b;display:inline-flex;align-items:center;gap:4px;margin-left:6px">
-                            <input type="checkbox" v-model="s.muted"> 免打扰
                         </label>
                     </div>
                 </div>
-                <button class="btn btn-outline" @click="addSource"><i class="fa-solid fa-plus"></i> 添加信源</button>
-                <div class="dm-warn" v-if="sourceIssue"><i class="fa-solid fa-triangle-exclamation"></i> {{ sourceIssue }}</div>
+                <div class="warn" v-if="storyIssue"><i class="fa-solid fa-triangle-exclamation"></i> {{ storyIssue }}</div>
+            </section>
+
+            <!-- 四板块 -->
+            <section class="card" id="sec-boards">
+                <div class="card-head">
+                    <span class="ci" style="background:#fffbeb;color:#b45309"><i class="fa-solid fa-table-cells-large"></i></span>
+                    <div><h2>当天的四板块</h2><p>每板块三条：榜首全图级、大爆地区级、热门主角身边；三条必须是三件不同的事，一天 23:50 更新。</p></div>
+                </div>
+                <div class="toolbar">
+                    <div class="date-box">
+                        <button @click="stepBoardDate(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                        <input type="text" v-model.trim="boardDate" placeholder="2333-03-04">
+                        <button @click="stepBoardDate(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <button class="date-box jump" style="border:1px solid #dbeafe;background:#eff6ff;color:#2563eb" @click="boardDate = story.current">今天</button>
+                    <span class="muted">{{ boardDateLabel }}</span>
+                    <span class="pill" v-if="boardDate !== story.current">补录中</span>
+                    <span class="spacer"></span>
+                    <button class="btn btn-outline" @click="copyPrevDay"><i class="fa-solid fa-copy"></i> 复制前一天</button>
+                    <button class="btn btn-outline" @click="clearDay"><i class="fa-solid fa-eraser"></i> 清空当天</button>
+                </div>
+                <div class="board-grid">
+                    <div class="b-card" v-for="b in boardMeta" :key="b.key">
+                        <div class="bh">
+                            <b>{{ b.name }}</b><span>{{ b.hint }}</span>
+                            <span class="lock" v-if="b.key === 'manual' && !story.contracted">灰着</span>
+                        </div>
+                        <div class="b-line" v-for="t in tiers" :key="t.key">
+                            <div class="lt"><span class="tier" :class="t.key">{{ t.name }}</span><span class="muted">{{ t.scope }}</span></div>
+                            <textarea rows="2" v-model="cell(b.key, t.key).text" :placeholder="'一句话，' + t.scope"></textarea>
+                            <div class="bf">
+                                <select v-model="cell(b.key, t.key).used" title="兑现状态（只在年表台账显示）">
+                                    <option value="open">未用</option><option value="done">已用</option><option value="void">作废</option>
+                                </select>
+                                <input type="text" v-model="cell(b.key, t.key).note" placeholder="备注：第 3 天兑现 / 没用上">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="warn" v-if="dupList.length"><i class="fa-solid fa-copy"></i> 当天有重复句：{{ dupList.join('；') }}</div>
+            </section>
+
+            <!-- 信源 -->
+            <section class="card" id="sec-sources">
+                <div class="card-head">
+                    <span class="ci" style="background:#ecfdf5;color:#047857"><i class="fa-solid fa-address-book"></i></span>
+                    <div><h2>信源</h2><p>打过一场的人/精灵才会通线。最近一次对战在七天内 → 在线；连续对战日决定每天条数（1~3）。</p></div>
+                </div>
+                <div class="toolbar">
+                    <button class="btn btn-primary" @click="openPicker('person')"><i class="fa-solid fa-user"></i> 从御兽人物选</button>
+                    <button class="btn btn-outline" @click="openPicker('vow')"><i class="fa-solid fa-paw"></i> 从御兽精灵选</button>
+                    <button class="btn btn-outline" @click="addSource"><i class="fa-solid fa-plus"></i> 空白新增</button>
+                    <span class="muted" style="margin-left:auto">{{ sources.length }} 人 · {{ onlineCount }} 在线</span>
+                </div>
+                <div class="src-grid">
+                    <div class="src-card" v-for="(s, i) in sources" :key="s.id + i">
+                        <div class="src-top">
+                            <div class="av">
+                                <i class="fa-solid fa-user ph"></i>
+                                <img v-if="avatarOf(s)" :src="avatarOf(s)" :alt="s.name" loading="lazy" decoding="async" @load="$event.target.parentNode.classList.add('hasimg')" @error="$event.target.remove()">
+                            </div>
+                            <div class="who">
+                                <div class="n">{{ s.name || '未命名' }} <span class="kind">{{ s.kind === 'vow' ? '精灵' : '人物' }}</span></div>
+                                <div class="m">ID {{ s.id || '—' }}<span v-if="s.kind === 'vow'"> · 种族 {{ s.speciesId || '?' }}</span></div>
+                            </div>
+                            <div class="badges">
+                                <span class="state" :class="statusOf(s).online ? 'on' : 'off'">{{ statusOf(s).online ? '在线 · ' + statusOf(s).remaining + ' 天' : '断线' }}</span>
+                                <span class="spark" :class="{cold: !statusOf(s).online}"><i class="fa-solid fa-fire" v-if="statusOf(s).online"></i>{{ sparkOf(s) }}</span>
+                            </div>
+                            <button class="icon" title="从档案换人" @click="openPicker(s.kind === 'vow' ? 'vow' : 'person', i)"><i class="fa-solid fa-arrows-rotate"></i></button>
+                            <button class="icon danger" title="删除信源" @click="removeSource(i)"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                        <div class="src-fields">
+                            <label class="f"><span>名字</span><input type="text" v-model.trim="s.name"></label>
+                            <label class="f"><span>类别</span>
+                                <select v-model="s.kind"><option value="person">人物</option><option value="vow">精灵</option></select>
+                            </label>
+                            <label class="f wide"><span>头衔 / 身份</span><input type="text" v-model.trim="s.title" placeholder="九牧联盟 · 职业御兽师"></label>
+                        </div>
+                        <div class="battle-line">
+                            <span class="lab">对战日</span>
+                            <span class="chip" v-for="(d, di) in s.battle" :key="d + di">{{ d }}<i class="fa-solid fa-xmark" @click="removeBattle(i, di)"></i></span>
+                            <input class="d-in" type="text" v-model.trim="newBattle[i]" placeholder="2333-03-04" @keyup.enter="addBattle(i)">
+                            <button class="mini" @click="addBattle(i)"><i class="fa-solid fa-plus"></i> 加一天</button>
+                        </div>
+                        <details class="more">
+                            <summary><i class="fa-solid fa-sliders"></i>更多设置（ID / 种族 / 立绘 / 免打扰）</summary>
+                            <div class="more-grid">
+                                <label class="f"><span>ID</span><input type="text" v-model.trim="s.id" placeholder="cha001"></label>
+                                <label class="f" v-if="s.kind === 'vow'"><span>种族编号</span><input type="text" v-model.trim="s.speciesId" placeholder="008"></label>
+                                <label class="f wide"><span>立绘路径</span><input type="text" v-model.trim="s.avatar" placeholder="characters/xxx.png"></label>
+                                <label class="check"><input type="checkbox" v-model="s.muted"> 免打扰</label>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="empty-card" v-if="!sources.length">还没有信源。点上面的按钮，直接从御兽人物 / 御兽精灵档案里选一个人。</div>
+                </div>
+                <div class="warn" v-if="sourceIssue"><i class="fa-solid fa-triangle-exclamation"></i> {{ sourceIssue }}</div>
             </section>
 
             <!-- 私信 -->
-            <section class="it-card" id="sec-dm">
-                <h2><i class="fa-solid fa-comment-dots" style="color:#7c3aed"></i> 私信</h2>
-                <div class="sub">相当于这些人每天给主角发了几条消息。一天一条，最多三条；断线后不再新增，旧消息照旧留着。</div>
-                <div class="dm-add">
-                    <div>
-                        <span class="lab" style="font-size:10px;color:#a0aec0;display:block;margin-bottom:2px">信源</span>
-                        <select v-model="dmFrom">
-                            <option value="">选择一个人</option>
-                            <option v-for="s in sources" :key="s.id" :value="s.id">{{ s.name || s.id }}</option>
-                        </select>
-                    </div>
-                    <div>
-                        <span class="lab" style="font-size:10px;color:#a0aec0;display:block;margin-bottom:2px">日期</span>
-                        <input type="text" v-model.trim="dmDate" placeholder="2333-03-04">
-                    </div>
-                    <div>
-                        <span class="lab" style="font-size:10px;color:#a0aec0;display:block;margin-bottom:2px">时段</span>
-                        <select v-model="dmSlot">
-                            <option value="早">早</option>
-                            <option value="午">午</option>
-                            <option value="晚">晚</option>
-                        </select>
-                    </div>
-                    <div>
-                        <span class="lab" style="font-size:10px;color:#a0aec0;display:block;margin-bottom:2px">说了什么</span>
-                        <input type="text" v-model.trim="dmText" placeholder="一句话，可以有情绪，但不是原话照抄" @keyup.enter="addDm">
-                    </div>
+            <section class="card" id="sec-dm">
+                <div class="card-head">
+                    <span class="ci" style="background:#f5f3ff;color:#7c3aed"><i class="fa-solid fa-comment-dots"></i></span>
+                    <div><h2>私信</h2><p>不是对话：内容是他自己的心声 / 言语被世界频道截下来的一段。一天一条、上限三条，断线后不再新增。</p></div>
+                </div>
+                <div class="dm-people">
+                    <button class="person-chip" v-for="s in sources" :key="s.id" :class="{on: dmFrom === s.id}" @click="dmFrom = s.id">
+                        <span class="av sm">
+                            <i class="fa-solid fa-user ph"></i>
+                            <img v-if="avatarOf(s)" :src="avatarOf(s)" :alt="s.name" loading="lazy" decoding="async" @load="$event.target.parentNode.classList.add('hasimg')" @error="$event.target.remove()">
+                        </span>
+                        {{ s.name || s.id }}
+                        <span class="pdot" :class="{live: statusOf(s).online}"></span>
+                    </button>
+                </div>
+                <div class="dm-form">
+                    <label class="f"><span>日期</span><input type="text" v-model.trim="dmDate" placeholder="2333-03-04"></label>
+                    <label class="f"><span>时段</span>
+                        <select v-model="dmSlot"><option value="早">早</option><option value="午">午</option><option value="晚">晚</option></select>
+                    </label>
+                    <label class="f"><span>心声 / 言语</span><input type="text" v-model.trim="dmText" placeholder="一句话，可以有情绪，但不是写给主角的话" @keyup.enter="addDm"></label>
                     <button class="btn btn-primary" @click="addDm"><i class="fa-solid fa-plus"></i> 添加</button>
                 </div>
-                <div class="dm-warn" v-if="dmIssue"><i class="fa-solid fa-triangle-exclamation"></i> {{ dmIssue }}</div>
-
-                <div class="it-row" style="margin-top:12px">
-                    <span style="font-size:11.5px;color:#8494a4">当前查看：<b>{{ dmFromName }}</b> · 共 {{ dmList.length }} 条</span>
-                </div>
+                <div class="warn" v-if="dmIssue"><i class="fa-solid fa-triangle-exclamation"></i> {{ dmIssue }}</div>
+                <div class="dm-head"><b>{{ dmFromName }}</b><span>共 {{ dmList.length }} 条 · 新的在上面</span></div>
                 <div class="dm-list">
-                    <div class="dm-empty" v-if="!dmList.length">这个人还没有任何私信。</div>
-                    <div class="dm-item" v-for="m in dmList" :key="m.date + m.text">
-                        <span class="d">{{ m.date }}</span>
-                        <span class="s">{{ m.slot }}</span>
-                        <span class="t">{{ m.text }}</span>
-                        <button class="x" title="删除这条" @click="removeDm(m)"><i class="fa-solid fa-xmark"></i></button>
+                    <div class="dm-empty" v-if="!dmList.length">这个人还没有任何片段。</div>
+                    <div v-for="g in dmGroups" :key="g.date">
+                        <div class="dm-day">{{ g.date }}</div>
+                        <div class="dm-item" v-for="(m, mi) in g.items" :key="m.date + mi">
+                            <span class="s">{{ m.slot }}</span>
+                            <span class="t">{{ m.text }}</span>
+                            <button class="x" title="删除这条" @click="removeDm(m)"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
                     </div>
                 </div>
             </section>
 
             <!-- 数据与备份 -->
-            <section class="it-card" id="sec-data">
-                <h2><i class="fa-solid fa-database" style="color:#64748b"></i> 数据与备份</h2>
-                <div class="sub">
-                    正式数据在 <b>vowmon_data</b> 仓库：<b>intel-story.json</b>（故事日）、<b>intel-sources.json</b>（信源）、
-                    <b>intel-boards-年-月.json</b> 与 <b>intel-dm-年-月.json</b>（按月分文件）。板块只加载当月，年表按需加载。
+            <section class="card" id="sec-data">
+                <div class="card-head">
+                    <span class="ci" style="background:#f1f5f9;color:#475569"><i class="fa-solid fa-database"></i></span>
+                    <div><h2>数据与备份</h2><p>正式数据在 vowmon_data 仓库；草稿只存本机，同步后才上正式前台。</p></div>
                 </div>
-                <div class="it-row">
-                    <span class="src-state" :class="dirty ? 'off' : 'on'">{{ dirty ? '本机有未同步修改' : '本机与上次保存一致' }}</span>
-                    <span style="font-size:11.5px;color:#a0aec0">草稿存在浏览器 localStorage，不会进仓库；已录入 {{ monthKeys.length }} 个月份</span>
+                <div class="file-grid">
+                    <div class="file"><b>intel-story.json</b><span>故事日 · 契约状态</span></div>
+                    <div class="file"><b>intel-sources.json</b><span>信源名单 · 对战日期</span></div>
+                    <div class="file"><b>intel-boards-年-月.json</b><span>每月四板块</span></div>
+                    <div class="file"><b>intel-dm-年-月.json</b><span>每月私信片段</span></div>
                 </div>
-                <div class="it-row" style="margin-top:10px">
+                <div class="toolbar" style="margin-bottom:0">
+                    <span class="state" :class="dirty ? 'off' : 'on'">{{ dirty ? '本机有未同步修改' : '本机与上次保存一致' }}</span>
+                    <span class="muted">已录入 {{ monthKeys.length }} 个月份</span>
+                    <span class="spacer"></span>
                     <button class="btn btn-outline" @click="saveLocal(false)"><i class="fa-solid fa-floppy-disk"></i> 保存草稿</button>
-                    <button class="btn btn-outline" @click="discardDraft"><i class="fa-solid fa-rotate-left"></i> 丢弃草稿，回源</button>
+                    <button class="btn btn-outline" @click="discardDraft"><i class="fa-solid fa-rotate-left"></i> 丢弃草稿</button>
                     <button class="btn btn-outline" @click="exportDraft"><i class="fa-solid fa-file-export"></i> 导出 JSON</button>
                     <label class="btn btn-outline" style="margin:0"><i class="fa-solid fa-file-import"></i> 导入 JSON
                         <input type="file" accept=".json" style="display:none" @change="importDraft">
                     </label>
                 </div>
-                <div class="dm-warn" v-if="issues.length"><i class="fa-solid fa-triangle-exclamation"></i> {{ issues.join('；') }}</div>
+                <div class="warn" v-if="issues.length"><i class="fa-solid fa-triangle-exclamation"></i> {{ issues.join('；') }}</div>
             </section>
 
-            <div class="it-footbar">
+            <div class="footbar">
                 <span :class="dirty ? 'dirty' : 'ok'">
                     <i class="fa-solid" :class="dirty ? 'fa-circle-exclamation' : 'fa-circle-check'"></i>
                     {{ dirty ? '草稿未同步' : '已保存' }}
                 </span>
-                <span style="font-size:11px;color:#a0aec0">改完先保存草稿，再点同步推到仓库</span>
+                <span class="muted">改完先存草稿，再同步推到仓库</span>
                 <span class="spacer"></span>
                 <button class="btn btn-outline" @click="saveLocal(false)"><i class="fa-solid fa-floppy-disk"></i> 保存草稿</button>
                 <button class="btn btn-outline" @click="openPreview('memo')"><i class="fa-solid fa-eye"></i> 预览</button>
@@ -335,18 +459,45 @@
             </div>
         </main>
     </div>
+
+    <!-- 从档案选人 -->
+    <div class="arch-mask" v-if="pickOpen" @click.self="closePicker">
+        <div class="arch-panel">
+            <div class="pick-head">
+                <b>{{ pickFor < 0 ? '新增信源' : '替换这个信源' }} · 从档案里选</b>
+                <button class="icon" @click="closePicker"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="pick-tabs">
+                <button class="pick-tab" :class="{on: pickTab === 'person'}" @click="pickTab = 'person'"><i class="fa-solid fa-user"></i> 御兽人物 {{ pickPeople.length }}</button>
+                <button class="pick-tab" :class="{on: pickTab === 'vow'}" @click="pickTab = 'vow'"><i class="fa-solid fa-paw"></i> 御兽精灵 {{ pickVows.length }}</button>
+                <input class="pick-q" type="text" v-model.trim="pickQ" placeholder="搜名字 / 身份 / ID">
+            </div>
+            <div class="pick-list">
+                <div class="pick-row" v-for="p in pickRows" :key="p.kind + p.id" @click="applyPick(p)">
+                    <span class="av sm">
+                        <i class="fa-solid fa-user ph"></i>
+                        <img v-if="p.avatar" :src="p.avatar" :alt="p.name" loading="lazy" decoding="async" @load="$event.target.parentNode.classList.add('hasimg')" @error="$event.target.remove()">
+                    </span>
+                    <span class="nm">{{ p.name }}</span>
+                    <span class="sub">{{ p.sub }} · {{ p.id }}</span>
+                </div>
+                <div class="pick-empty" v-if="!pickRows.length">没有匹配的档案条目。</div>
+            </div>
+            <div class="pick-foot">选中后自动填名字 / ID / 头衔 / 立绘；ID 与种族可在该信源「更多设置」里改。</div>
+        </div>
+    </div>
 </div>
 
 <script src="../js/site-config.js?v=20261126h"></script>
-<script src="../js/data-loader.js?v=20261129c"></script>
-<script src="../js/intel-core.js?v=20261129c"></script>
-<script src="../js/intel-data.js?v=20261129c"></script>
+<script src="../js/data-loader.js?v=20261129f"></script>
+<script src="../js/intel-core.js?v=20261129f"></script>
+<script src="../js/intel-data.js?v=20261129f"></script>
 <script src="../js/audit-log.js?v=20261128"></script>
 <script src="../js/github-api.js?v=20261127b"></script>
 <script src="../js/common-ui.js?v=20261126s"></script>
 <script src="../js/dialog.js?v=20261126s"></script>
 <script src="../js/diff-modal.js?v=20261128"></script>
-<script src="../js/admin-intel.js?v=20261129c"></script>
+<script src="../js/admin-intel.js?v=20261129f"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>
