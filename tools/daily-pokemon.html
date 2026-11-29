@@ -10,6 +10,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
     <script src="../js/navbar.js?v=20261128d" defer></script>
+    <script src="../js/myth-data.js?v=20261130a"></script>
+    <script src="../js/myth-data-cn.js?v=20261130c"></script>
+    <script src="../js/myth-data-in.js?v=20261130c"></script>
+    <script src="../js/myth-data-world.js?v=20261130c"></script>
+    <script src="../js/myth-data-cn2.js?v=20261130d"></script>
+    <script src="../js/myth-data-classic.js?v=20261130d"></script>
     <style>
         :root{--accent:#e8a013;--accent-2:#f6c453;--ink:#3d3222;--ink-2:#5c5142;--ink-3:#98917f;--line:#eee5d2;--card:#fffdf7}
         *{box-sizing:border-box;margin:0;padding:0}
@@ -173,7 +179,7 @@
 <div class="page">
     <div class="hero">
         <h1><i class="fa-solid fa-lightbulb"></i> 每日精灵灵感</h1>
-        <p>每天从宝可梦、洛克王国、奥奇传说、赛尔号里各抽一只精灵、一个特性、一个技能做参考——看它们的属性、种族值、效果、可学精灵和进化链，再根据随机提示原创一只属于你的誓约精灵。数据全部离线生成、无需 AI。关掉「显示参考」可以玩盲盒模式：只看提示不剧透。点特性/技能下的精灵名，可跳到那只精灵的卡片。</p>
+        <p>每天从宝可梦、洛克王国、奥奇传说、赛尔号、神话原型库里各抽一只精灵、一个特性、一个技能做参考——看它们的属性、种族值、效果、可学精灵和进化链，再根据随机提示原创一只属于你的誓约精灵。数据全部离线生成、无需 AI。关掉「显示参考」可以玩盲盒模式：只看提示不剧透。点特性/技能下的精灵名，可跳到那只精灵的卡片。</p>
     </div>
 
     <div class="loading" v-if="state==='loading'"><i class="fa-solid fa-spinner"></i>正在加载精灵数据库…</div>
@@ -312,7 +318,7 @@
         <!-- 每日特性卡 -->
         <section class="sec">
             <h2><i class="fa-solid fa-sparkles"></i> 每日特性
-                <span style="font-size:11px;color:var(--ink-3);font-weight:600;margin-left:6px">来自四源 · {{ abCount }} 条 · 点精灵名可跳它的卡</span>
+                <span style="font-size:11px;color:var(--ink-3);font-weight:600;margin-left:6px">来自五源 · {{ abCount }} 条 · 点精灵名可跳它的卡</span>
             </h2>
             <div class="toolbar">
                 <button class="btn primary" @click="randomAbility"><i class="fa-solid fa-dice"></i> 随机特性</button>
@@ -350,7 +356,7 @@
         <!-- 每日技能卡 -->
         <section class="sec">
             <h2><i class="fa-solid fa-bolt"></i> 每日技能
-                <span style="font-size:11px;color:var(--ink-3);font-weight:600;margin-left:6px">来自四源 · {{ skCount }} 条 · 点精灵名可跳它的卡</span>
+                <span style="font-size:11px;color:var(--ink-3);font-weight:600;margin-left:6px">来自五源 · {{ skCount }} 条 · 点精灵名可跳它的卡</span>
             </h2>
             <div class="toolbar">
                 <button class="btn primary" @click="randomSkill"><i class="fa-solid fa-dice"></i> 随机技能</button>
@@ -411,7 +417,8 @@
             <a href="https://rocokingdomworld.org/zh/pokedex/" target="_blank" rel="noopener">洛克王国世界图鉴</a>（{{ srcMeta.rk.count }} 只）·
             <a href="http://aoqi.100bt.com/jingling/daquan_list.html" target="_blank" rel="noopener">奥奇传说精灵大全</a>（{{ srcMeta.aq.count }} 只）·
             <a href="https://wiki.biligame.com/seer/%E7%B2%BE%E7%81%B5%E5%9B%BE%E9%89%B4" target="_blank" rel="noopener">赛尔号 BWIKI</a>（{{ srcMeta.se.count }} 只）·
-            每日精灵/特性/技能均由日期决定，同一台设备上今天看到的永远是同一组；数据源与「排除已参照」变化后会重新抽取。
+            <a href="../reference/mythology.html" target="_blank" rel="noopener">神话原型库</a>（{{ srcMeta.my.count }} 条）·
+            每日精灵/特性/技能/神话原型均由日期决定，同一台设备上今天看到的永远是同一组；数据源与「排除已参照」变化后会重新抽取。
         </div>
 
         <!-- 已参照名录弹窗 -->
@@ -480,7 +487,8 @@ const SRC_META = {
     pk: { label: '宝可梦',   color: '#e8a013', favicon: 'https://pokeapi.co/favicon.ico' },
     rk: { label: '洛克王国', color: '#3b82f6', favicon: 'https://rocokingdomworld.org/favicon.svg' },
     aq: { label: '奥奇传说', color: '#8b5cf6', favicon: '' },
-    se: { label: '赛尔号',   color: '#0ea5e9', favicon: 'https://wiki.biligame.com/seer/favicon.ico' }
+    se: { label: '赛尔号',   color: '#0ea5e9', favicon: 'https://wiki.biligame.com/seer/favicon.ico' },
+    my: { label: '神话原型', color: '#b4482f', favicon: '' }
 };
 /* 各源种族值标签 */
 const STAT_LABELS = {
@@ -614,10 +622,12 @@ createApp({
         const showRefModal = ref(false);
         const selRef = ref(null);       // 点开对比的那一条；null = 列表态
         // 数据源开关（默认只开宝可梦；洛克/奥奇数据是外部来源，由用户自己点亮）
-        const srcOn = ref(JSON.parse(localStorage.getItem('vowmon_daily_src') || '{"pk":true,"rk":false,"aq":false,"se":false}'));
+        const srcOn = ref(Object.assign({ pk: true, rk: false, aq: false, se: false, my: true }, (() => {
+            try { return JSON.parse(localStorage.getItem('vowmon_daily_src') || '{}'); } catch (e) { return {}; }
+        })()));
         // 初始化必须带 SRC_META 的 label/color/favicon，否则卡片「出自 ·」和徽章是空的
         const srcMeta = ref(Object.fromEntries(Object.entries(SRC_META).map(([k, v]) => [k, { ...v, count: 0 }])));
-        const srcList = computed(() => ['pk', 'rk', 'aq', 'se'].map(k => ({
+        const srcList = computed(() => ['pk', 'rk', 'aq', 'se', 'my'].map(k => ({
             key: k, label: SRC_META[k].label, color: SRC_META[k].color,
             loaded: srcMeta.value[k].count > 0, count: srcMeta.value[k].count
         })));
@@ -663,7 +673,8 @@ createApp({
         });
 
         function typeColor(pet, t) {
-            return (pet.typeColors && pet.typeColors[t]) || PK_TYPE_COLORS[t] || '#c9b98d';
+            const key = t === '超能' ? '超能力' : t;
+            return (pet.typeColors && pet.typeColors[t]) || PK_TYPE_COLORS[key] || '#c9b98d';
         }
         /* 立绘加载失败：赛尔号换头像兜底（只换一次，再失败就隐藏图片） */
         function artFallback() {
@@ -693,7 +704,7 @@ createApp({
 
         /* 当前开关组合的签名：决定今日精灵的随机种子 */
         function sig() {
-            const on = ['pk', 'rk', 'aq', 'se'].filter(k => srcOn.value[k]).join('-');
+            const on = ['pk', 'rk', 'aq', 'se', 'my'].filter(k => srcOn.value[k]).join('-');
             return (on || 'none') + '|' + (skipRef.value ? 'skip' : 'all');
         }
         function reseedDaily() {
@@ -888,6 +899,45 @@ createApp({
             });
         }
 
+        function normalizeMyth() {
+            const data = window.MYTH_DATA;
+            if (!data || !Array.isArray(data.deities)) return [];
+            const regionMap = {
+                'europe': '欧洲', 'west-asia': '西亚', 'africa': '非洲', 'south-asia': '南亚',
+                'east-asia': '东亚', 'southeast-asia': '东南亚', 'north-asia': '北亚',
+                'americas': '美洲', 'oceania': '大洋洲', 'cross': '传说'
+            };
+            const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return data.deities.map(d => {
+                const colorKey = d.types[0] === '超能' ? '超能力' : d.types[0];
+                const color = PK_TYPE_COLORS[colorKey] || '#b07a22';
+                const glyph = esc(d.glyph || d.name.slice(0, 1));
+                const sub = esc(d.pantheon);
+                const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">' +
+                    '<rect width="220" height="220" rx="18" fill="#fbf2e2"/>' +
+                    '<circle cx="110" cy="96" r="62" fill="' + color + '" opacity=".1"/>' +
+                    '<circle cx="110" cy="96" r="58" fill="none" stroke="' + color + '" stroke-width="1.5" opacity=".45"/>' +
+                    '<text x="110" y="112" text-anchor="middle" font-family="serif" font-size="58" font-weight="700" fill="' + color + '">' + glyph + '</text>' +
+                    '<text x="110" y="176" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#6b5a44">' + sub + '</text>' +
+                    '<text x="110" y="198" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#9a8a74">MYTH ARCHIVE</text></svg>';
+                return {
+                    src: 'my', id: d.id, no: String((d.idx || 0) + 1), name: d.name, en: d.en, genus: d.pantheon + ' · 神话原型',
+                    types: d.types || [], typeColors: null,
+                    region: regionMap[d.region] || '', tags: d.domains || [],
+                    stats: [], total: 0, h: '', w: '',
+                    abilities: [],
+                    skills: [
+                        { k: '象征', v: d.symbol, fx: d.note },
+                        { k: '精灵化', v: d.seed, fx: '' }
+                    ],
+                    talent: d.pantheon, hobby: (d.domains || []).join('、'),
+                    dex: d.note, dexSrc: '《' + d.pantheon + '》', dexVer: '',
+                    img: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+                    evo: [], link: d.source || '../reference/mythology.html', full: d.name
+                };
+            });
+        }
+
         async function loadData() {
             state.value = 'loading'; errMsg.value = '';
             const [pk, rk, aq, se, abData, skData] = await Promise.all([
@@ -903,9 +953,11 @@ createApp({
             if (rk) { pets.push(...normalizeRk(rk)); srcMeta.value.rk.count = (rk.pets || []).length; }
             if (aq) { pets.push(...normalizeAq(aq)); srcMeta.value.aq.count = (aq.pets || []).length; }
             if (se) { pets.push(...normalizeSeer(se)); srcMeta.value.se.count = (se.pets || []).length; }
+            const myth = normalizeMyth();
+            if (myth.length) { pets.push(...myth); srcMeta.value.my.count = myth.length; }
             if (!pets.length) {
                 state.value = 'error';
-                errMsg.value = '三个数据源都拉取失败，请检查网络后重试';
+                errMsg.value = '数据源都拉取失败，请检查网络后重试';
                 return;
             }
             allPets.value = pets;

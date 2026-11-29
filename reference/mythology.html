@@ -3,20 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Vowmon Wiki 神话原型库：80+ 神系、700+ 神祇与传说原型，索引级神话数据，用于生成原创御兽精灵。">
+    <meta name="description" content="Vowmon Wiki 神话原型库：92 个神系、1067 条神祇、山海经异兽、聊斋子不语志怪与少数民族创世原型，用于生成原创御兽精灵。">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>神话原型库 · Vowmon Wiki</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/mythology.css?v=20261130c">
+    <link rel="stylesheet" href="../css/mythology.css?v=20261130e">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <script src="../js/navbar.js?v=20261130a" defer></script>
     <script src="../js/myth-data.js?v=20261130a"></script>
     <script src="../js/myth-data-cn.js?v=20261130c"></script>
     <script src="../js/myth-data-in.js?v=20261130c"></script>
     <script src="../js/myth-data-world.js?v=20261130c"></script>
+    <script src="../js/myth-data-cn2.js?v=20261130d"></script>
+    <script src="../js/myth-data-classic.js?v=20261130d"></script>
 </head>
 <body class="myth-body">
 <div class="myth-bg" aria-hidden="true"></div>
@@ -29,7 +31,7 @@
         <p class="hero-sub">World Mythology · Spirit Archetypes</p>
         <p class="hero-desc">
             把世界神话拆成能直接用的精灵原型：<b>神职、象征、神话内核、属性方向</b>。
-            这里只存索引，不搬典籍原文；读完卡片，再点原站去读完整故事。
+            从《山海经》分卷异兽到《聊斋》《子不语》的狐鬼，从两河、希腊到藏羌彝创世，全部压成一句索引。
         </p>
         <div class="hero-stats">
             <div class="hero-stat"><b>{{ pantheons.length }}</b><span>神系</span></div>
@@ -135,7 +137,7 @@
             </a>
         </div>
         <div class="source-note">
-            <b>为什么不在站内塞全文：</b>一部神话原典动辄几十万字，全部搬进来会把仓库和手机都拖垮。索引数据只有几百条，一条一句，用来做精灵灵感刚好；完整故事留在原站，点卡片就能跳过去。
+            <b>为什么不在站内塞全文：</b>一部神话原典动辄几十万字，全部搬进来会把仓库和手机都拖垮。索引数据只有一千多条，一条一句，用来做精灵灵感刚好；完整故事留在原站，点卡片就能跳过去。
         </div>
     </section>
 
@@ -214,9 +216,15 @@
     var DATA = window.MYTH_DATA || { regions: [], pantheons: [], deities: [], updated: '' };
     var SOURCES = [
         { name: 'Godchecker', url: 'https://www.godchecker.com/', desc: '近 4000 位神祇、灵体与神话生物，按全球神系索引；本页大部分神系的延伸阅读入口。' },
+        { name: 'Encyclopedia Mythica', url: 'https://www.pantheon.org/', desc: '11,420 篇神话、民俗与宗教条目，希腊 1,605 篇、罗马 571 篇、北欧 762 篇、毛利 1,210 篇。' },
+        { name: '中国神话数据库', url: 'http://myth.scidb.cn', desc: '中国社会科学院王宪昭团队的“中国神话母题 W 编目”数据平台，含 33,469 个母题与各民族神话文本。' },
+        { name: '藏羌彝走廊多民族创世神话数据库', url: 'https://www.zqymyth.com/', desc: '1,500 篇创世神话、300 位神话人物、21 个市州地区，按内容、形态、民族、地区四套资源集编目。' },
+        { name: '神话故事大全网', url: 'https://m.baike.com/wiki/%E7%A5%9E%E8%AF%9D%E6%95%85%E4%BA%8B%E5%A4%A7%E5%85%A8%E7%BD%91/3661342', desc: '中国神话、民间传说、希腊、北欧、印度、埃及、罗马、玛雅、日本、印第安、两河、波斯、印加、阿兹特克等分类索引。' },
         { name: 'Theoi Project', url: 'https://www.theoi.com/', desc: '希腊 / 罗马神话专站：神祇词条、古典原文引文、1200+ 古代艺术品图像。' },
         { name: 'Celtic Literature Collective', url: 'https://www.maryjones.us/ctexts/index.html', desc: '凯尔特与亚瑟王文本库：爱尔兰、威尔士、苏格兰、布列塔尼与大陆亚瑟王文献。' },
         { name: 'Internet Sacred Text Archive', url: 'https://sacred-texts.com/', desc: '168 类圣典与神话原典的开放档案馆，覆盖两河、埃及、印度、北欧等。' },
+        { name: 'Chinese Text Project', url: 'https://ctext.org/shan-hai-jing/zh', desc: '《山海经》等先秦文献的开放全文库，本页山海经分卷的核对入口。' },
+        { name: '维基文库', url: 'https://zh.wikisource.org/wiki/%E8%81%8A%E9%BD%8B%E5%BF%97%E7%95%B0', desc: '《聊斋志异》《子不语》《搜神记》等公版古籍全文，适合回查原篇。' },
         { name: '知乎：神话网站推荐', url: 'https://www.zhihu.com/question/7282661551', desc: '用户提供的推荐清单原帖；站内无法自动抓取，保留原链接供人工翻阅。' }
     ];
 

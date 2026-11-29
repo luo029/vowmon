@@ -1,6 +1,6 @@
 /* ==========================================================================
    Vowmon Wiki · 神话原型库
-   深色档案馆主题：只依赖 CSS 渐变，不使用大图、不使用 backdrop-filter。
+   纸本档案馆主题：暖纸、墨字、朱砂印，只依赖 CSS 渐变，不使用大图、不使用 backdrop-filter。
    ========================================================================== */
 [v-cloak] { display: none !important; }
 
@@ -852,4 +852,249 @@ body.myth-body {
     .close-x { right: 10px; top: 10px; }
     .hero-actions { gap: 8px; }
     .btn-gold, .btn-ghost { padding: 10px 13px; font-size: 12px; }
+}
+
+/* ==========================================================================
+   2026-11-30 · 纸本档案馆 · 亮色主题覆盖
+   目标：从深色星空改为暖纸、墨字、朱砂印，阅读优先。
+   ========================================================================== */
+:root {
+    --my-bg: #f4ecdd;
+    --my-bg-2: #efe4d2;
+    --my-panel: rgba(255, 252, 245, .82);
+    --my-panel-2: #fffaf0;
+    --my-line: rgba(88, 65, 38, .16);
+    --my-ink: #2f261b;
+    --my-ink-2: #5b4d3b;
+    --my-muted: #8d806d;
+    --my-gold: #b07a22;
+    --my-gold-2: #8b5a12;
+    --my-red: #b4482f;
+}
+
+body.myth-body {
+    background: #f4ecdd;
+    color: var(--my-ink-2);
+}
+
+.myth-bg {
+    background:
+        radial-gradient(1px 1px at 8% 12%, rgba(93,63,31,.18) 50%, transparent 51%),
+        radial-gradient(1px 1px at 18% 68%, rgba(93,63,31,.12) 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 31% 22%, rgba(180,72,47,.18) 50%, transparent 51%),
+        radial-gradient(1px 1px at 44% 82%, rgba(93,63,31,.12) 50%, transparent 51%),
+        radial-gradient(1px 1px at 66% 58%, rgba(93,63,31,.10) 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 78% 30%, rgba(176,122,34,.16) 50%, transparent 51%),
+        radial-gradient(1px 1px at 88% 74%, rgba(93,63,31,.12) 50%, transparent 51%),
+        radial-gradient(520px 420px at 84% 4%, rgba(176,122,34,.10), transparent 68%),
+        radial-gradient(620px 480px at 8% 92%, rgba(72,122,113,.08), transparent 70%),
+        linear-gradient(180deg, #f7f0e3 0%, #f3eadb 55%, #eee2cf 100%);
+}
+.myth-bg::after {
+    background:
+        repeating-linear-gradient(0deg, rgba(120,91,55,.025) 0 1px, transparent 1px 4px),
+        radial-gradient(1100px 460px at 50% -8%, rgba(255,255,255,.55), transparent 68%);
+}
+
+.myth-hero {
+    border: 1px solid rgba(120, 85, 42, .22);
+    background:
+        radial-gradient(560px 260px at 78% 0%, rgba(180,72,47,.07), transparent 70%),
+        linear-gradient(145deg, #fffaf0, #f8edd9);
+    box-shadow: 0 10px 28px rgba(91, 66, 35, .08);
+}
+.myth-hero::before {
+    background: linear-gradient(90deg, transparent, rgba(180,72,47,.55), transparent);
+}
+.myth-eyebrow {
+    color: #9a4b30;
+    border-color: rgba(180,72,47,.22);
+    background: rgba(180,72,47,.06);
+}
+.myth-eyebrow i { color: var(--my-red); }
+.myth-hero h1 {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: #2b2115;
+    -webkit-text-fill-color: #2b2115;
+    text-shadow: 0 1px 0 rgba(255,255,255,.6);
+}
+.myth-hero .hero-sub { color: #9b896f; }
+.myth-hero .hero-desc { color: #5d4e3b; }
+.myth-hero .hero-desc b { color: #8b5a12; }
+
+.hero-stats {
+    gap: 0;
+    margin-top: 28px;
+    border: 1px solid rgba(120,85,42,.16);
+    border-radius: 14px;
+    background: rgba(255,252,245,.55);
+    width: fit-content;
+    overflow: hidden;
+}
+.hero-stat {
+    min-width: 0;
+    padding: 13px 24px;
+    border-right: 1px solid rgba(120,85,42,.14);
+}
+.hero-stat:last-child { border-right: none; }
+.hero-stat b { color: #7d4f12; font-size: 26px; }
+.hero-stat span { color: #8a7a65; }
+
+.btn-gold {
+    background: linear-gradient(135deg, #b4482f, #96341f);
+    border-color: #a33e27;
+    color: #fff8ee;
+    box-shadow: 0 6px 14px rgba(150,52,31,.18);
+}
+.btn-gold:hover { background: linear-gradient(135deg, #c2553b, #a33e27); }
+.btn-ghost {
+    background: rgba(255,252,245,.7);
+    border-color: rgba(120,85,42,.2);
+    color: #5d4e3b;
+}
+.btn-ghost:hover { border-color: rgba(180,72,47,.45); color: #96341f; }
+
+.myth-toolbar {
+    background: rgba(255,252,245,.88);
+    border-color: rgba(120,85,42,.2);
+    box-shadow: 0 8px 24px rgba(91,66,35,.06);
+}
+.myth-search i { color: #9b896f; }
+.myth-search input {
+    background: #fffdf8;
+    color: #2f261b;
+    border-color: rgba(120,85,42,.22);
+}
+.myth-search input::placeholder { color: #a4957f; }
+.myth-search input:focus {
+    border-color: rgba(180,72,47,.55);
+    box-shadow: 0 0 0 3px rgba(180,72,47,.08);
+}
+.search-clear { background: rgba(120,85,42,.09); color: #8b7a63; }
+.search-clear:hover { background: rgba(120,85,42,.16); color: #2f261b; }
+.tool-count { color: #8a7a65; }
+.tool-count b { color: #8b5a12; }
+.filter-label { color: #9b896f; }
+.chip {
+    background: #fffdf8;
+    border-color: rgba(120,85,42,.2);
+    color: #6e5d47;
+}
+.chip:hover { border-color: rgba(180,72,47,.42); color: #96341f; }
+.chip.on {
+    background: color-mix(in srgb, var(--accent, #b07a22) 16%, #fffdf8);
+    color: #2f261b;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #b07a22) 25%, transparent);
+}
+.chip .n { color: #a08e76; }
+.chip.on .n { color: #6e5d47; }
+.chip.pantheon-toggle {
+    color: #8b5a12;
+    background: rgba(176,122,34,.07);
+}
+.chip.pantheon-toggle:hover { background: rgba(176,122,34,.13); }
+.pantheon-mobile select {
+    background: #fffdf8;
+    color: #4e4131;
+    border-color: rgba(120,85,42,.2);
+}
+.pantheon-mobile option { background: #fffdf8; color: #4e4131; }
+.pantheon-mobile::after { color: #b07a22; }
+
+.pantheon-banner {
+    background: color-mix(in srgb, var(--accent, #b07a22) 8%, #fffaf0);
+    border-color: color-mix(in srgb, var(--accent, #b07a22) 30%, transparent);
+}
+.pantheon-banner h2 { color: #2f261b; }
+.pantheon-banner p { color: #7b6a55; }
+
+.d-card {
+    background:
+        radial-gradient(280px 160px at 100% 0%, color-mix(in srgb, var(--accent, #b07a22) 9%, transparent), transparent 70%),
+        linear-gradient(160deg, #fffdf8, #fbf3e5);
+    border-color: rgba(120,85,42,.18);
+    box-shadow: 0 2px 8px rgba(91,66,35,.05);
+}
+.d-card:hover {
+    border-color: color-mix(in srgb, var(--accent, #b07a22) 45%, transparent);
+    box-shadow: 0 16px 30px rgba(91,66,35,.13);
+}
+.d-glyph {
+    background: color-mix(in srgb, var(--accent, #b07a22) 10%, #fffdf8);
+    color: color-mix(in srgb, var(--accent, #b07a22) 78%, #2f261b);
+}
+.d-title h3 { color: #2f261b; }
+.d-title .en { color: #9a8a74; }
+.d-pantheon { color: #8a7a65; border-color: rgba(120,85,42,.18); background: rgba(255,253,248,.6); }
+.d-domains span { background: rgba(120,85,42,.075); color: #6f5c44; }
+.d-note { color: #5f513f; }
+.d-seed { background: rgba(120,85,42,.055); color: #6b5a44; }
+.d-foot { border-top-color: rgba(120,85,42,.14); }
+.d-types { color: #9a8a74; }
+.empty-box { color: #8a7a65; border-color: rgba(120,85,42,.22); }
+.empty-box i { color: #b7a68d; }
+.load-more button {
+    background: #fffdf8;
+    color: #8b5a12;
+    border-color: rgba(176,122,34,.3);
+}
+.load-more button:hover { background: #fff7e8; }
+
+.source-sec { border-top-color: rgba(120,85,42,.18); }
+.source-sec h2 { color: #2f261b; }
+.source-sec > p { color: #7f6e58; }
+.source-card {
+    background: #fffdf8;
+    border-color: rgba(120,85,42,.18);
+}
+.source-card:hover { background: #fff8ec; border-color: rgba(180,72,47,.34); }
+.source-card b { color: #3d3122; }
+.source-card p { color: #83725b; }
+.source-note { background: rgba(176,122,34,.07); border-color: rgba(176,122,34,.2); color: #6b5a44; }
+.source-note b { color: #8b5a12; }
+
+.myth-mask { background: rgba(44, 33, 20, .55); }
+.sheet {
+    background:
+        radial-gradient(500px 240px at 86% 0%, color-mix(in srgb, var(--accent, #b07a22) 12%, transparent), transparent 70%),
+        linear-gradient(160deg, #fffdf8, #f9efdf);
+    border-color: rgba(120,85,42,.28);
+    box-shadow: 0 30px 80px rgba(60,42,22,.22);
+}
+.sheet::-webkit-scrollbar-thumb { background: rgba(120,85,42,.26); }
+.close-x { background: rgba(120,85,42,.08); color: #6f5c44; border-color: rgba(120,85,42,.18); }
+.close-x:hover { background: rgba(120,85,42,.16); color: #2f261b; }
+.sheet-head h2 { color: #2f261b; }
+.sheet-head .en-name { color: #9a8a74; }
+.sheet-meta div { background: #fffaf0; border-color: rgba(120,85,42,.16); }
+.sheet-meta span { color: #9a8a74; }
+.sheet-meta b { color: #4e4131; }
+.sheet-block h4 { color: #3d3122; }
+.sheet-block p { color: #5f513f; }
+.prompt-box {
+    background: #fbf2e2;
+    border-color: rgba(120,85,42,.16);
+    color: #4e4131;
+}
+.sheet-actions .primary { background: linear-gradient(135deg, #b4482f, #96341f); border-color: #a33e27; color: #fff8ee; }
+.sheet-actions .ghost { background: #fffdf8; color: #5d4e3b; border-color: rgba(120,85,42,.18); }
+.picks-head h2 { color: #2f261b; }
+.picks-head p { color: #7f6e58; }
+.pick-item { background: #fffdf8; border-color: rgba(120,85,42,.18); }
+.pick-item:hover { background: #fff8ec; border-color: rgba(180,72,47,.34); }
+.pick-item h4 { color: #2f261b; }
+.pick-item small { color: #9a8a74; }
+.pick-item p { color: #6b5a44; }
+.myth-toast {
+    background: #fffaf0;
+    color: #8b5a12;
+    border-color: rgba(176,122,34,.35);
+    box-shadow: 0 10px 30px rgba(60,42,22,.14);
+}
+
+@media (max-width: 760px) {
+    .hero-stats { width: 100%; }
+    .hero-stat { padding: 12px 14px; }
 }
