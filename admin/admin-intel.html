@@ -58,7 +58,7 @@
         .story-now .bump { display: flex; gap: 6px; margin-top: 12px; }
         .story-now .bump button { flex: 1; border: 1px solid #bfdbfe; background: #fff; color: #2563eb; font-size: 11.5px; font-weight: 800; border-radius: 8px; padding: 6px 4px; cursor: pointer; }
         .story-now .bump button:hover { background: #eff6ff; }
-        .story-fields { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+        .story-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
 
         /* ---------- 板块 ---------- */
         .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
@@ -71,7 +71,15 @@
         .pill { font-size: 10.5px; font-weight: 800; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 999px; padding: 2px 8px; }
 
         .board-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
-        .b-card { border: 1px solid #edf2f7; border-radius: 13px; padding: 12px 13px; background: #fcfdff; }
+        .b-card { border: 1px solid #edf2f7; border-radius: 13px; padding: 12px 13px; background: #fcfdff; border-left-width: 4px; }
+        .b-card.bc-gossip { background: #fff8f3; border-color: #fed7aa; }
+        .b-card.bc-contest { background: #f2f7ff; border-color: #bfdbfe; }
+        .b-card.bc-resource { background: #f2fdf7; border-color: #a7f3d0; }
+        .b-card.bc-manual { background: #faf6ff; border-color: #e9d5ff; }
+        .b-card.bc-gossip .bh b { color: #c2410c; }
+        .b-card.bc-contest .bh b { color: #1d4ed8; }
+        .b-card.bc-resource .bh b { color: #047857; }
+        .b-card.bc-manual .bh b { color: #7e22ce; }
         .b-card .bh { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
         .b-card .bh b { font-size: 13px; color: #1e293b; font-weight: 900; }
         .b-card .bh span { font-size: 10.5px; color: #a0aec0; }
@@ -91,6 +99,9 @@
 
         /* ---------- 信源 ---------- */
         .src-grid { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+        .src-q { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e6edf5; background: #fff; border-radius: 999px; padding: 4px 11px; }
+        .src-q i { font-size: 11px; color: #94a3b8; }
+        .src-q input { border: 0; outline: 0; background: transparent; font-size: 12px; font-family: inherit; color: #334155; width: 160px; }
         .src-card { border: 1px solid #edf2f7; border-radius: 14px; background: #fcfdff; padding: 12px 13px; }
         .src-top { display: flex; align-items: center; gap: 10px; }
         .av { position: relative; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 10px; background: #f1f5f9; display: grid; place-items: center; color: #b9c4d0; overflow: hidden; }
@@ -130,7 +141,12 @@
         .empty-card { grid-column: 1 / -1; border: 1px dashed #dbe4ef; border-radius: 12px; padding: 26px 18px; text-align: center; font-size: 12px; color: #94a3b8; background: #fbfdff; }
 
         /* ---------- 私信 ---------- */
-        .dm-people { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+        .dm-people { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+        .dm-q { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e6edf5; background: #fff; border-radius: 999px; padding: 4px 11px; flex: 0 0 150px; }
+        .dm-q i { font-size: 11px; color: #94a3b8; }
+        .dm-q input { border: 0; outline: 0; background: transparent; font-size: 12px; font-family: inherit; color: #334155; width: 100%; min-width: 0; }
+        .dm-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 92px; overflow-y: auto; flex: 1; padding-right: 2px; }
+        .dm-none { font-size: 11.5px; color: #a0aec0; padding: 4px 2px; }
         .person-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #e6edf5; background: #fff; border-radius: 999px; padding: 3px 10px 3px 4px; cursor: pointer; font-size: 12px; font-weight: 800; color: #475569; }
         .person-chip:hover { border-color: #bfdbfe; }
         .person-chip.on { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
@@ -205,6 +221,11 @@
             .src-top .who .n .kind { display: none; }
             .src-top .badges .state { font-size: 9px; padding: 2px 4px; }
             .src-top .icon { width: 26px; height: 26px; }
+            .dm-people { flex-direction: column; }
+            .dm-q { width: 100%; flex: none; }
+            .dm-chips { max-height: 116px; width: 100%; }
+            .src-q { flex: 1 1 100%; }
+            .src-q input { width: 100%; }
             .sidebar { display: none; }
         }
     </style>
@@ -269,12 +290,6 @@
                     <div class="story-fields">
                         <label class="f"><span>故事起点</span><input type="text" v-model.trim="story.start" placeholder="2333-03-01"></label>
                         <label class="f"><span>当前故事日</span><input type="text" v-model.trim="story.current" placeholder="2333-03-04"></label>
-                        <label class="f"><span>契约状态</span>
-                            <select v-model="story.contracted">
-                                <option :value="false">未契约 · 调教手册灰着</option>
-                                <option :value="true">已契约 · 调教手册点亮</option>
-                            </select>
-                        </label>
                     </div>
                 </div>
                 <div class="warn" v-if="storyIssue"><i class="fa-solid fa-triangle-exclamation"></i> {{ storyIssue }}</div>
@@ -300,10 +315,9 @@
                     <button class="btn btn-outline" @click="clearDay"><i class="fa-solid fa-eraser"></i> 清空当天</button>
                 </div>
                 <div class="board-grid">
-                    <div class="b-card" v-for="b in boardMeta" :key="b.key">
+                    <div class="b-card" v-for="b in boardMeta" :key="b.key" :class="'bc-' + b.key">
                         <div class="bh">
                             <b>{{ b.name }}</b><span>{{ b.hint }}</span>
-                            <span class="lock" v-if="b.key === 'manual' && !story.contracted">灰着</span>
                         </div>
                         <div class="b-line" v-for="t in tiers" :key="t.key">
                             <div class="lt"><span class="tier" :class="t.key">{{ t.name }}</span><span class="muted">{{ t.scope }}</span></div>
@@ -330,10 +344,11 @@
                     <button class="btn btn-primary" @click="openPicker('person')"><i class="fa-solid fa-user"></i> 从御兽人物选</button>
                     <button class="btn btn-outline" @click="openPicker('vow')"><i class="fa-solid fa-paw"></i> 从御兽精灵选</button>
                     <button class="btn btn-outline" @click="addSource"><i class="fa-solid fa-plus"></i> 空白新增</button>
-                    <span class="muted" style="margin-left:auto">{{ sources.length }} 人 · {{ onlineCount }} 在线</span>
+                    <label class="src-q"><i class="fa-solid fa-magnifying-glass"></i><input type="text" v-model.trim="srcQ" placeholder="搜名字 / ID / 头衔"></label>
+                    <span class="muted" style="margin-left:auto">{{ srcShown }} / {{ sources.length }} 人 · {{ onlineCount }} 在线</span>
                 </div>
                 <div class="src-grid">
-                    <div class="src-card" v-for="(s, i) in sources" :key="s.id + i">
+                    <div class="src-card" v-for="(s, i) in sources" :key="s.id + i" v-show="srcMatch(s)">
                         <div class="src-top">
                             <div class="av">
                                 <i class="fa-solid fa-user ph"></i>
@@ -385,14 +400,18 @@
                     <div><h2>私信</h2><p>不是对话：内容是他自己的心声 / 言语被世界频道截下来的一段。一天一条、上限三条，断线后不再新增。</p></div>
                 </div>
                 <div class="dm-people">
-                    <button class="person-chip" v-for="s in sources" :key="s.id" :class="{on: dmFrom === s.id}" @click="dmFrom = s.id">
-                        <span class="av sm">
-                            <i class="fa-solid fa-user ph"></i>
-                            <img v-if="avatarOf(s)" :src="avatarOf(s)" :alt="s.name" loading="lazy" decoding="async" @load="$event.target.parentNode.classList.add('hasimg')" @error="$event.target.remove()">
-                        </span>
-                        {{ s.name || s.id }}
-                        <span class="pdot" :class="{live: statusOf(s).online}"></span>
-                    </button>
+                    <label class="dm-q"><i class="fa-solid fa-magnifying-glass"></i><input type="text" v-model.trim="dmQ" placeholder="搜信源"></label>
+                    <div class="dm-chips">
+                        <button class="person-chip" v-for="s in dmPeople" :key="s.id" :class="{on: dmFrom === s.id}" @click="dmFrom = s.id">
+                            <span class="av sm">
+                                <i class="fa-solid fa-user ph"></i>
+                                <img v-if="avatarOf(s)" :src="avatarOf(s)" :alt="s.name" loading="lazy" decoding="async" @load="$event.target.parentNode.classList.add('hasimg')" @error="$event.target.remove()">
+                            </span>
+                            {{ s.name || s.id }}
+                            <span class="pdot" :class="{live: statusOf(s).online}"></span>
+                        </button>
+                        <span class="dm-none" v-if="!dmPeople.length">没有匹配的信源</span>
+                    </div>
                 </div>
                 <div class="dm-form">
                     <label class="f"><span>日期</span><input type="text" v-model.trim="dmDate" placeholder="2333-03-04"></label>
@@ -424,7 +443,7 @@
                     <div><h2>数据与备份</h2><p>正式数据在 vowmon_data 仓库；草稿只存本机，同步后才上正式前台。</p></div>
                 </div>
                 <div class="file-grid">
-                    <div class="file"><b>intel-story.json</b><span>故事日 · 契约状态</span></div>
+                    <div class="file"><b>intel-story.json</b><span>故事日 · 起点 / 当前</span></div>
                     <div class="file"><b>intel-sources.json</b><span>信源名单 · 对战日期</span></div>
                     <div class="file"><b>intel-boards-年-月.json</b><span>每月四板块</span></div>
                     <div class="file"><b>intel-dm-年-月.json</b><span>每月私信片段</span></div>
@@ -498,7 +517,7 @@
 <script src="../js/common-ui.js?v=20261126s"></script>
 <script src="../js/dialog.js?v=20261126s"></script>
 <script src="../js/diff-modal.js?v=20261128"></script>
-<script src="../js/admin-intel.js?v=20261129f"></script>
+<script src="../js/admin-intel.js?v=20261129g"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

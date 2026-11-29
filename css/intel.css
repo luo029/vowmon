@@ -64,6 +64,14 @@
 /* ---------- 右栏板块 ---------- */
 .board-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; }
 .board-card { background: #fff; border: 1px solid #eef2f6; border-radius: 14px; overflow: hidden; }
+.board-card.bc-gossip { background: #fff8f4; border-color: #fed7aa; }
+.board-card.bc-contest { background: #f3f8ff; border-color: #bfdbfe; }
+.board-card.bc-resource { background: #f3fdf8; border-color: #a7f3d0; }
+.board-card.bc-manual { background: #faf6ff; border-color: #e9d5ff; }
+.board-card.bc-gossip .b-head { background: #fff1e6; border-bottom-color: #fed7aa; }
+.board-card.bc-contest .b-head { background: #eaf2ff; border-bottom-color: #bfdbfe; }
+.board-card.bc-resource .b-head { background: #e9fbf1; border-bottom-color: #a7f3d0; }
+.board-card.bc-manual .b-head { background: #f4ebff; border-bottom-color: #e9d5ff; }
 .board-card.locked { background: #f8fafc; border-style: dashed; }
 .board-card .b-head { display: flex; align-items: center; gap: 7px; padding: 9px 11px; border-bottom: 1px solid #f1f5f9; }
 .board-card .b-title { font-size: 13.5px; font-weight: 900; color: #2c3e50; letter-spacing: .3px; }

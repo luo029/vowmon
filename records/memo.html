@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/style.css?v=20261128d">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/intel.css?v=20261129e">
+    <link rel="stylesheet" href="../css/intel.css?v=20261129f">
     <script src="../js/navbar.js?v=20261128d" defer></script>
 </head>
 <body>
@@ -76,21 +76,15 @@
         </div>
 
         <div class="board-rail">
-            <div class="board-card" v-for="b in boardCards" :key="b.key" :data-board="b.key" :class="{locked:b.locked}">
+            <div class="board-card" v-for="b in boardCards" :key="b.key" :data-board="b.key" :class="'bc-' + b.key">
                 <div class="b-head">
                     <span class="b-icon"><i class="fa-solid" :class="b.icon"></i></span>
                     <span class="b-title">{{ b.name }}</span>
-                    <span class="b-state" :class="b.locked?'grey':(b.data?'live':'')">
-                        <i></i>{{ b.locked ? '未解锁' : (b.data ? '已更新 23:50' : '未更新') }}
+                    <span class="b-state" :class="b.data?'live':''">
+                        <i></i>{{ b.data ? '已更新 23:50' : '未更新' }}
                     </span>
                 </div>
-                <div class="b-body" v-if="b.locked">
-                    <div class="board-lock">
-                        <span class="lk"><i class="fa-solid fa-lock"></i></span>
-                        契约第一只精灵后解锁。<br>这里讲的是培育、凝练与禁忌——没有精灵，读了也没用。
-                    </div>
-                </div>
-                <div class="b-body" v-else-if="b.data">
+                <div class="b-body" v-if="b.data">
                     <div class="board-row" v-for="t in tiers" :key="t.key">
                         <div class="tier" :class="t.key">{{ t.name }}</div>
                         <span class="txt clamp" :title="b.data[t.key] ? b.data[t.key].text : ''">{{ b.data[t.key] ? b.data[t.key].text : '——' }}</span>
@@ -286,7 +280,7 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
 
             const start = computed(() => (story.value && story.value.start) || '2333-03-01');
             const storyCurrent = computed(() => (story.value && story.value.current) || start.value);
-            const contracted = computed(() => !!(story.value && story.value.contracted));
+            
 
             const qs = (function () {
                 const o = {};
@@ -408,7 +402,6 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                 return IntelMeta.BOARDS.map(function (b) {
                     return {
                         key: b.key, name: b.name, icon: b.icon, hint: b.hint,
-                        locked: b.key === 'manual' && !contracted.value,
                         data: dayBoards.value ? dayBoards.value[b.key] : null
                     };
                 });
@@ -523,7 +516,7 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
             });
 
             return {
-                story, sources, date, jump, preview, start, storyCurrent, contracted,
+                story, sources, date, jump, preview, start, storyCurrent,
                 dateLabel, dayNo, canNext, hasDay, tiers, boardCards, dayBoards,
                 friends, onlineFriends, offlineFriends, onlineCount, tab, selectedId, sel, threadGroups, dayLabel,
                 inbox, inboxGroups, openInbox,

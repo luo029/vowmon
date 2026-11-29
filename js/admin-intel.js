@@ -37,7 +37,7 @@ const app = createApp({
         const isSyncing = ref(false);
 
         /* ------------------------------------------------------------ 状态 */
-        const story = ref({ start: '2333-03-01', current: '2333-03-01', contracted: false });
+        const story = ref({ start: '2333-03-01', current: '2333-03-01' });
         const sources = ref([]);
         const months = ref({});
         const boardDate = ref('');
@@ -50,6 +50,8 @@ const app = createApp({
         const dmDate = ref('');
         const dmSlot = ref('晚');
         const dmText = ref('');
+        const srcQ = ref('');
+        const dmQ = ref('');
 
         const vows = ref((typeof allVowsData !== 'undefined' && allVowsData) || []);
         const characters = ref((typeof allCharactersData !== 'undefined' && allCharactersData) || []);
@@ -163,7 +165,6 @@ const app = createApp({
             return JSON.stringify({
                 story: {
                     start: story.value.start, current: story.value.current,
-                    contracted: !!story.value.contracted
                 },
                 sources: sources.value.map(normalizeSource),
                 months: months.value
@@ -175,7 +176,6 @@ const app = createApp({
                 savedAt: new Date().toISOString(),
                 story: {
                     start: story.value.start, current: story.value.current,
-                    contracted: !!story.value.contracted
                 },
                 sources: sources.value.map(normalizeSource),
                 months: months.value
@@ -200,7 +200,7 @@ const app = createApp({
             savedSnapshot.value = coreSnapshot();
             hasDraft.value = true;
             if (window.VowmonStore) {
-                VowmonStore.save('intelStory', { story: story.value });
+                VowmonStore.save('intelStory', { story: { start: story.value.start, current: story.value.current } });
                 VowmonStore.save('intelSources', { sources: sources.value.map(normalizeSource) });
             }
             if (!silent && window.VowmonDialog) {
@@ -297,6 +297,17 @@ const app = createApp({
 
         function sparkOf(s) { return (s && s.battle ? s.battle.length : 0); }
         const onlineCount = computed(function () { return sources.value.filter(function (s) { return statusOf(s).online; }).length; });
+        function srcMatch(s) {
+            const q = srcQ.value.trim().toLowerCase();
+            if (!q) return true;
+            return [s.name, s.id, s.title].join(' ').toLowerCase().indexOf(q) >= 0;
+        }
+        const srcShown = computed(function () { return sources.value.filter(srcMatch).length; });
+        const dmPeople = computed(function () {
+            const q = dmQ.value.trim().toLowerCase();
+            if (!q) return sources.value;
+            return sources.value.filter(function (s) { return [s.name, s.id].join(' ').toLowerCase().indexOf(q) >= 0; });
+        });
         function addSource() {
             const n = sources.value.length + 1;
             sources.value.push({
@@ -455,7 +466,7 @@ const app = createApp({
                     VowmonDialog.alert('这个文件不像是情报台导出的草稿（需要 story / sources / months 三段）', { type: 'danger', title: '导入失败' });
                     return;
                 }
-                story.value = Object.assign({ start: '2333-03-01', current: '2333-03-01', contracted: false }, d.story);
+                story.value = Object.assign({ start: '2333-03-01', current: '2333-03-01' }, d.story);
                 sources.value = d.sources.map(normalizeSource);
                 months.value = d.months;
                 boardDate.value = story.value.current;
@@ -475,7 +486,7 @@ const app = createApp({
             const list = [
                 {
                     file: 'intel-story.json', label: '情报日历', kind: 'map', remoteField: 'story',
-                    local: { start: story.value.start, current: story.value.current, contracted: !!story.value.contracted },
+                    local: { start: story.value.start, current: story.value.current },
                     wrap: function (m) { return { story: m }; }
                 },
                 {
@@ -623,7 +634,7 @@ const app = createApp({
                     const merged = res.sections[i].merged;
                     const name = j.file;
                     if (name === 'intel-story.json') {
-                        story.value = Object.assign({ start: '2333-03-01', current: '2333-03-01', contracted: false }, merged);
+                        story.value = Object.assign({ start: '2333-03-01', current: '2333-03-01' }, merged);
                     } else if (name === 'intel-sources.json') {
                         sources.value = (merged || []).map(normalizeSource);
                     } else if (/^intel-boards-/.test(name)) {
@@ -695,7 +706,7 @@ const app = createApp({
             try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { draft = null; }
 
             if (draft && draft.story) {
-                story.value = Object.assign({ start: '2333-03-01', current: '2333-03-01', contracted: false }, draft.story);
+                story.value = Object.assign({ start: '2333-03-01', current: '2333-03-01' }, draft.story);
                 sources.value = (draft.sources || []).map(normalizeSource);
                 months.value = draft.months || {};
                 Object.keys(months.value).forEach(function (mk) { ensureMonth(mk); });
@@ -707,7 +718,7 @@ const app = createApp({
                 const mirrorStory = window.VowmonStore ? VowmonStore.getMirror('intelStory') : null;
                 const mirrorSources = window.VowmonStore ? VowmonStore.getMirror('intelSources') : null;
                 const s = (mirrorStory && mirrorStory.story) || ((typeof allIntelStoryData !== 'undefined' && allIntelStoryData) || {});
-                story.value = Object.assign({ start: '2333-03-01', current: '2333-03-01', contracted: false }, s);
+                story.value = Object.assign({ start: '2333-03-01', current: '2333-03-01' }, s);
                 if ((story.value.start && !IntelCal.valid(story.value.start)) || !story.value.current) {
                     story.value.start = '2333-03-01';
                     story.value.current = '2333-03-01';
@@ -747,7 +758,7 @@ const app = createApp({
             boardMeta, tiers, currentLabel, dayNo, boardDateLabel, monthKeys,
             cell, statusOf, avatarOf, addSource, removeSource, addBattle, removeBattle,
             individuals, pickOpen, pickTab, pickQ, pickPeople, pickVows, pickRows, openPicker, closePicker, applyPick,
-            sparkOf, onlineCount, dmGroups,
+            sparkOf, onlineCount, dmGroups, srcQ, srcMatch, srcShown, dmQ, dmPeople,
             stepBoardDate, copyPrevDay, clearDay, addDm, removeDm,
             storyIssue, sourceIssue, issues, dupList, dirty, stateText,
             saveLocal, discardDraft, exportDraft, importDraft,
