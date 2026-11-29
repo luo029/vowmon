@@ -226,7 +226,13 @@ VowmonData.ready(['intelStory']).catch(function () { return null; }).then(functi
                 Object.keys(packs.value).forEach(function (mk) {
                     const days = (packs.value[mk].boards && packs.value[mk].boards.days) || {};
                     Object.keys(days).forEach(function (d) {
-                        if (days[d]) out.push({ date: d, boards: days[d] });
+                        const day = days[d];
+                        const has = day && IntelMeta.BOARDS.some(function (b) {
+                            return IntelMeta.TIERS.some(function (t) {
+                                return day[b.key] && day[b.key][t.key] && day[b.key][t.key].text;
+                            });
+                        });
+                        if (has) out.push({ date: d, boards: day });
                     });
                 });
                 out.sort(function (a, b) { return IntelCal.index(b.date) - IntelCal.index(a.date); });
