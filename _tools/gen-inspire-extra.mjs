@@ -1,5 +1,5 @@
 /**
- * 生成「每日灵感」特性库 / 技能库 -> D:/Code/vowmon_data/reference/
+ * 生成「每日灵感」特性库 / 技能库 -> 相邻 vowmon_data/reference/
  *   reference/inspiration-abilities.json  特性卡（四源）
  *   reference/inspiration-skills.json     技能卡（四源）
  *
@@ -14,11 +14,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { TOOLS_DIR, dataPath } from './repo-paths.mjs';
 
-const DATA = 'D:/Code/vowmon_data';
-const DATA_REF = path.join(DATA, 'reference');
-const PK_CACHE = path.resolve('_tools/.pokemon-cache');
-const SE_CACHE = path.resolve('_tools/.seer-skill-cache');
+const DATA_REF = dataPath('reference');
+const PK_CACHE = path.join(TOOLS_DIR, '.pokemon-cache');
+const SE_CACHE = path.join(TOOLS_DIR, '.seer-skill-cache');
 const API = 'https://pokeapi.co/api/v2';
 const SEER_API = 'https://wiki.biligame.com/seer/api.php';
 const CONCURRENCY = 10;

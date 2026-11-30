@@ -15,9 +15,10 @@
 """
 import json, io, os, sys
 from bs4 import BeautifulSoup
+from repo_paths import SITE_ROOT, DATA_REPO as DATA_REPO_PATH
 
-ROOT = r"D:/Code/vowmon"
-DATA_REPO = r"D:/Code/vowmon_data"
+ROOT = str(SITE_ROOT)
+DATA_REPO = str(DATA_REPO_PATH)
 OUT = os.path.join(ROOT, "_lore-data.json")
 FRESH = "--fresh" in sys.argv
 

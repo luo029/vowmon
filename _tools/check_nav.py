@@ -1,7 +1,7 @@
 import os, re
 
-ROOT = os.path.abspath('.')
-nav_src = open('js/navbar.js', encoding='utf-8').read()
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+nav_src = open(os.path.join(ROOT, 'js', 'navbar.js'), encoding='utf-8').read()
 hrefs = re.findall("href: '([^']+)'", nav_src)
 pages = []
 for dp, dn, fn in os.walk(ROOT):

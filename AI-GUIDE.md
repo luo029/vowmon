@@ -15,8 +15,8 @@
 
 ```text
 项目     = 一个"御兽精灵"题材的小说设定 Wiki + 数据管理后台（纯静态，无后端服务器）
-代码仓库 = D:/Code/vowmon        → github.com/luo029/vowmon      （站点本体，不含数据）
-数据仓库 = D:/Code/vowmon_data   → github.com/luo029/vowmon_data （唯一数据源，23 个 JSON）
+代码仓库 = 本仓库（按 _tools 位置推导） → github.com/luo029/vowmon      （站点本体，不含数据）
+数据仓库 = 同级 ../vowmon_data（可用 VOWMON_DATA_REPO 覆盖） → github.com/luo029/vowmon_data （唯一数据源，23 个 JSON）
 图片仓库 =                            github.com/luo029/vowmon_imgs （按编号命名的 PNG）
 线上主站 = https://keeptrue.ren/vowmon/（CF Pages 自定义域名，注意是子路径！根路径是旧站"养真斋"）
 备用地址 = https://vowmon.pages.dev/（CF Pages 默认域） / https://luo029.github.io/vowmon/（301 到主站）
@@ -122,9 +122,11 @@
 
 | 仓库 | 本地路径 | 内容 | 谁读 |
 |---|---|---|---|
-| `vowmon` | D:/Code/vowmon | HTML/CSS/JS + `functions/` + `_tools/` 生成器，**禁止放数据**（`data/` 目录已删除） | CF Pages / GH Pages |
-| `vowmon_data` | D:/Code/vowmon_data | 按 `game/` / `book/` / `intel/` / `reference/` 四个目录存放 23 个 JSON（唯一数据源；含情报系统 5 个） | 前台运行时拉取、后台读写 |
+| `vowmon` | `./` | HTML/CSS/JS + `functions/` + `_tools/` 生成器，**禁止放数据**（`data/` 目录已删除） | CF Pages / GH Pages |
+| `vowmon_data` | `../vowmon_data` | 按 `game/` / `book/` / `intel/` / `reference/` 四个目录存放 23 个 JSON（唯一数据源；含情报系统 5 个） | 前台运行时拉取、后台读写 |
 | `vowmon_imgs` | — | `sprites/{编号}.png`、`sprites/{编号}_s.png`（异色）、`items/{id}.png` | 前台经 `/img/*` 反代 |
+
+> `_tools` 下的生成器/同步脚本默认按自身位置推导：站点仓库 = 上一级，数据/图片仓库 = 站点仓库同级；可用 `VOWMON_SITE_ROOT`、`VOWMON_DATA_REPO`、`VOWMON_IMGS_REPO` 覆盖。
 
 数据仓库文件清单（**新增文件必须同步进本清单**）：前 13 个走 `data-loader.js`（含情报的 story / sources），后 7 个是外部参考数据仅供 `tools/daily-pokemon.html` 直接 fetch、**不走 data-loader**；另有一对「每月一换」的情报文件（boards / dm），由 `js/intel-data.js` 按需 fetch，**也不进 loader**。
 

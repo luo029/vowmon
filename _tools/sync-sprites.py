@@ -4,9 +4,9 @@
 把本地精灵立绘目录直推到 vowmon_imgs 仓库，并核对 vowmon_data 里的图片引用。
 
 约定：
-- 本地源目录：D:\\Code\\vowmon_imgs（根目录 PNG 为成品；`废稿/` 子目录不上传）。
-- 图片仓库工作副本：D:\\Code\\vowmon_imgs\\.repo（SSH 克隆，提交后 push 到 main）。
-- 数据仓库本地克隆：D:\\Code\\vowmon_data（game/vow-data.json）。
+- 本地源目录：默认 ../vowmon_imgs（根目录 PNG 为成品；`废稿/` 子目录不上传）；可用 VOWMON_IMGS_REPO 覆盖。
+- 图片仓库工作副本：<源目录>/.repo（SSH 克隆，提交后 push 到 main）。
+- 数据仓库本地克隆：默认 ../vowmon_data（game/vow-data.json）；可用 VOWMON_DATA_REPO 覆盖。
 - 压缩：等比缩放到 512 长边，居中放进 512 透明方图，保留透明背景（与后台上传口径一致）。
 - 命名归一：编号 <100 保留三位前导零（001/066），>=100 去前导零（278/401/498），
   后缀（_s、_2 等）原样保留。
@@ -30,11 +30,13 @@ import hashlib
 
 from PIL import Image
 
-SRC_DIR = r"D:\Code\vowmon_imgs"
+import repo_paths
+
+SRC_DIR = str(repo_paths.IMGS_REPO)
 REPO_DIR = os.path.join(SRC_DIR, ".repo")
 SPRITES_DIR = os.path.join(REPO_DIR, "sprites")
 MANIFEST = os.path.join(SRC_DIR, ".sync-manifest.json")
-DATA_REPO = r"D:\Code\vowmon_data"
+DATA_REPO = str(repo_paths.DATA_REPO)
 DATA_FILE = os.path.join("game", "vow-data.json")
 SIZE = 512
 BRANCH = "main"

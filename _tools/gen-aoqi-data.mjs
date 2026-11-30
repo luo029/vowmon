@@ -1,5 +1,5 @@
 /**
- * 生成奥奇传说数据 -> D:/Code/vowmon_data/reference/aoqi-data.json
+ * 生成奥奇传说数据 -> 相邻 vowmon_data/reference/aoqi-data.json
  *
  * 数据源：aoqi.100bt.com（百田官网）
  *   - 列表页 /jingling/daquan_list.html：单页全量静态 HTML（真实立绘在 img 的 dsrc 属性，src 是懒加载占位图）
@@ -12,10 +12,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { TOOLS_DIR, dataPath } from './repo-paths.mjs';
 
-const OUT = 'D:/Code/vowmon_data/reference/aoqi-data.json';
+const OUT = dataPath('reference', 'aoqi-data.json');
 const LIST_URL = 'http://aoqi.100bt.com/jingling/daquan_list.html';
-const CACHE = path.resolve('_tools/.aoqi-cache');
+const CACHE = path.join(TOOLS_DIR, '.aoqi-cache');
 const CONCURRENCY = 10;
 
 fs.mkdirSync(CACHE, { recursive: true });

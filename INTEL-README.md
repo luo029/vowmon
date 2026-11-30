@@ -49,7 +49,7 @@
 
 * 后台 `admin/admin-intel.html`：唯一录入入口。故事日、板块、信源、私信、同步都在这里。
 
-* 数据 `D:\Code\vowmon_data\intel\`：前台真正读的东西（story / sources / boards / dm）。
+* 数据 `..\vowmon_data\intel\`：前台真正读的东西（story / sources / boards / dm）。
 
 **四个板块永远只有这四个：**
 
@@ -85,15 +85,15 @@
 
 | 路径                                            | 作用                     |
 | --------------------------------------------- | ---------------------- |
-| `D:\Code\vowmon`                            | 站点代码仓库（**内容生成不要改这里**）  |
-| `D:\Code\vowmon_data`                       | 数据仓库，所有 json 在这里       |
-| `D:\Code\vowmon_data\intel\story.json`      | 故事起点 / 当前故事日           |
-| `D:\Code\vowmon_data\intel\sources.json`    | 信源名单（打过的人 / 精灵 + 对战日期） |
-| `D:\Code\vowmon_data\intel\boards\年-月.json` | 每月四板块 × 三档             |
-| `D:\Code\vowmon_data\intel\dm\年-月.json`     | 每月私信片段                 |
-| `D:\Code\vowmon_data\book\characters-data.json`  | 御兽人物档案                 |
-| `D:\Code\vowmon_data\book\individuals-data.json` | 御兽精灵（个体）档案             |
-| `D:\Code\vowmon_data\game\vow-data.json`         | 精灵图鉴（种族）               |
+| `站点仓库`                            | 站点代码仓库（**内容生成不要改这里**）  |
+| `..\vowmon_data`                       | 数据仓库，所有 json 在这里       |
+| `..\vowmon_data\intel\story.json`      | 故事起点 / 当前故事日           |
+| `..\vowmon_data\intel\sources.json`    | 信源名单（打过的人 / 精灵 + 对战日期） |
+| `..\vowmon_data\intel\boards\年-月.json` | 每月四板块 × 三档             |
+| `..\vowmon_data\intel\dm\年-月.json`     | 每月私信片段                 |
+| `..\vowmon_data\book\characters-data.json`  | 御兽人物档案                 |
+| `..\vowmon_data\book\individuals-data.json` | 御兽精灵（个体）档案             |
+| `..\vowmon_data\game\vow-data.json`         | 精灵图鉴（种族）               |
 
 线上：`https://vowmon.pages.dev/records/memo.html`
 
@@ -351,7 +351,7 @@
 
 
 ```
-cd D:\Code\vowmon_data
+cd ..\vowmon_data
 git add intel/boards/2333-03.json intel/dm/2333-03.json intel/story.json
 git commit -m "intel: 2333-03-05 板块与私信"
 git push origin main
@@ -425,7 +425,7 @@ git push origin main
 
 ## 8. 给 AI 的启动指令（可直接复制）
 
-你是《御兽：只有我能看到世界频道？》情报台的内容生成器。先完整读 `D:\Code\vowmon\INTEL-README.md`，再读 `D:\Code\vowmon_data\intel\story.json`、`intel/sources.json`、当月 `intel/boards/年-月.json`、`intel/dm/年-月.json`。只改 `vowmon_data` 里的数据，不改 `D:\Code\vowmon` 的代码。按现有 schema 生成，四板块固定、三档各一条。
+你是《御兽：只有我能看到世界频道？》情报台的内容生成器。先完整读 `站点仓库\INTEL-README.md`，再读 `..\vowmon_data\intel\story.json`、`intel/sources.json`、当月 `intel/boards/年-月.json`、`intel/dm/年-月.json`。只改 `vowmon_data` 里的数据，不改 `站点仓库` 的代码。按现有 schema 生成，四板块固定、三档各一条。
 
 **三条不能错：**
 
