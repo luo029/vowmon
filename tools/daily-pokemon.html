@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261130d" defer></script>
+    <script src="../js/navbar.js?v=20261201a" defer></script>
     <style>
         :root{--accent:#e8a013;--accent-2:#f6c453;--ink:#3d3222;--ink-2:#5c5142;--ink-3:#98917f;--line:#eee5d2;--card:#fffdf7}
         *{box-sizing:border-box;margin:0;padding:0}
@@ -471,7 +471,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script src="../js/site-config.js?v=20261127a"></script>
-<script src="../js/data-loader.js?v=20261129c"></script>
+<script src="../js/data-loader.js?v=20261201a"></script>
 <link rel="stylesheet" href="../css/responsive.css?v=20261126u">
 <script>
 const { createApp, ref, computed, onMounted, watch } = Vue;
@@ -934,13 +934,13 @@ createApp({
         async function loadData() {
             state.value = 'loading'; errMsg.value = '';
             const [pk, rk, aq, se, abData, skData, mythData] = await Promise.all([
-                fetchSource('pokemon-data.json'),
-                fetchSource('rock-data.json'),
-                fetchSource('aoqi-data.json'),
-                fetchSource('seer-data.json'),
-                fetchSource('inspiration-abilities.json'),
-                fetchSource('inspiration-skills.json'),
-                fetchSource('myth-data.json').catch(() => null)
+                fetchSource('reference/pokemon-data.json'),
+                fetchSource('reference/rock-data.json'),
+                fetchSource('reference/aoqi-data.json'),
+                fetchSource('reference/seer-data.json'),
+                fetchSource('reference/inspiration-abilities.json'),
+                fetchSource('reference/inspiration-skills.json'),
+                fetchSource('reference/myth-data.json').catch(() => null)
             ]);
             const pets = [];
             if (pk) { pets.push(...normalizePk(pk)); srcMeta.value.pk.count = (pk.pokemon || []).length; }

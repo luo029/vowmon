@@ -165,7 +165,7 @@
         }
     </style>
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261130d" defer></script>
+    <script src="../js/navbar.js?v=20261201a" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
 </head>
 <body>
@@ -399,7 +399,7 @@
 <script src="../js/type-config.js?v=20261126s"></script>
 <script src="../js/site-config.js?v=20261127a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
-<script src="../js/data-loader.js?v=20261129c"></script>
+<script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/card-export.js?v=20261126s"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
@@ -492,7 +492,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 const s = speciesOf(p);
                 return s ? s.name : '未命名精灵';
             };
-            /* 性格（影响种族值倾向）：从 natures-data.json 取加减说明 */
+            /* 性格（影响种族值倾向）：从 game/natures-data.json 取加减说明 */
             const natureHint = (name) => {
                 const n = (typeof allNaturesData !== 'undefined' && Array.isArray(allNaturesData) ? allNaturesData : [])
                     .find(x => x.name === name);

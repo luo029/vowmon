@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""给世界观四页注入 data-lore 标记（偏移插入，保留原文件格式），并生成 lore-data.json
+"""给世界观四页注入 data-lore 标记（偏移插入，保留原文件格式），并生成 book/lore-data.json
 
 两种模式：
-  默认（extend）：与现有 lore-data.json 合并——已有 data-lore 的元素保持旧键不动
+  默认（extend）：与现有 book/lore-data.json 合并——已有 data-lore 的元素保持旧键不动
                   （内容以现有 JSON 为准，绝不重编号），只给「新出现的候选元素」
                   续号分配新键。日常改版 / 增删元素都用这个模式，键不会错位。
   --fresh       ：无视现有标记，按文档顺序全部重编号（会覆盖键，慎用）。
@@ -94,7 +94,7 @@ def visible_text(el):
     return "".join(str(s) for s in el.strings).strip()
 
 def load_existing():
-    path = os.path.join(DATA_REPO, "lore-data.json")
+    path = os.path.join(DATA_REPO, "book", "lore-data.json")
     if FRESH or not os.path.exists(path):
         return {}, {}
     with io.open(path, encoding="utf-8") as f:

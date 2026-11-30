@@ -1,13 +1,13 @@
 /**
- * 生成「每日灵感」特性库 / 技能库 -> D:/novels/vowmon_data/
- *   inspiration-abilities.json  特性卡（四源）
- *   inspiration-skills.json     技能卡（四源）
+ * 生成「每日灵感」特性库 / 技能库 -> D:/novels/vowmon_data/reference/
+ *   reference/inspiration-abilities.json  特性卡（四源）
+ *   reference/inspiration-skills.json     技能卡（四源）
  *
  * 数据源（全部一次性抓取 / 已有缓存，图片引用源站 URL 不落盘）：
  *   宝可梦：_tools/.pokemon-cache/ability-*.json（中文名+中文描述+拥有者）+ PokeAPI /move/{id}（技能）
  *   洛克：rocokingdomworld.org 页面内嵌 JSON（224 特性含描述/拥有者；586 技能含 learnset）
- *   赛尔号：seer-data.json 的魂印 + SMW ask 分类:技能（技能名/效果/归属精灵/威力…）
- *   奥奇：aoqi-data.json 的技能/特长
+ *   赛尔号：reference/seer-data.json 的魂印 + SMW ask 分类:技能（技能名/效果/归属精灵/威力…）
+ *   奥奇：reference/aoqi-data.json 的技能/特长
  *
  * 用法：node _tools/gen-inspire-extra.mjs
  * 断点续传：move 缓存在 _tools/.pokemon-cache/move-{id}.json，SMW 缓存在 _tools/.seer-skill-cache/
@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DATA = 'D:/novels/vowmon_data';
+const DATA_REF = path.join(DATA, 'reference');
 const PK_CACHE = path.resolve('_tools/.pokemon-cache');
 const SE_CACHE = path.resolve('_tools/.seer-skill-cache');
 const API = 'https://pokeapi.co/api/v2';
@@ -73,7 +74,7 @@ function pkNameFromUrl(url) {
 
 console.log('宝可梦特性（本地缓存）…');
 {
-    const pkData = readJson(path.join(DATA, 'pokemon-data.json'));
+    const pkData = readJson(path.join(DATA_REF, 'pokemon-data.json'));
     const idToName = {};
     for (const p of (pkData.pokemon || [])) idToName[p.id] = p.name;
     const files = fs.readdirSync(PK_CACHE).filter(f => /^ability-\d+\.json$/.test(f));
@@ -172,7 +173,7 @@ console.log('洛克特性 + 技能（内嵌 JSON）…');
 /* ================= 赛尔号魂印（已有数据） ================= */
 console.log('赛尔号魂印…');
 {
-    const seer = readJson(path.join(DATA, 'seer-data.json'));
+    const seer = readJson(path.join(DATA_REF, 'seer-data.json'));
     let cnt = 0;
     for (const p of (seer.pets || [])) {
         for (const s of (p.soulSeal || [])) {
@@ -190,7 +191,7 @@ console.log('赛尔号魂印…');
 /* ================= 奥奇特长（已有数据） ================= */
 console.log('奥奇特长…');
 {
-    const aq = readJson(path.join(DATA, 'aoqi-data.json'));
+    const aq = readJson(path.join(DATA_REF, 'aoqi-data.json'));
     for (const p of (aq.pets || [])) {
         if (p.talent && p.talent !== '无') {
             abilityPool.push({
@@ -216,7 +217,7 @@ console.log('奥奇特长…');
 /* ================= 宝可梦技能（PokeAPI，缓存续抓） ================= */
 console.log('宝可梦技能（PokeAPI /move）…');
 {
-    const pkData = readJson(path.join(DATA, 'pokemon-data.json'));
+    const pkData = readJson(path.join(DATA_REF, 'pokemon-data.json'));
     const idToName = {};
     for (const p of (pkData.pokemon || [])) idToName[p.id] = p.name;
     const list = await fetchJson(API + '/move?limit=100000');
@@ -284,7 +285,7 @@ console.log('赛尔号技能（SMW ask）…');
         if (found.length < 1000) break;
         offset += 1000;
     }
-    const seer = readJson(path.join(DATA, 'seer-data.json'));
+    const seer = readJson(path.join(DATA_REF, 'seer-data.json'));
     const byNo = {};
     for (const p of (seer.pets || [])) byNo[p.no] = p;
     for (const tr of rows) {
@@ -338,7 +339,7 @@ function finish(pool, file, kind) {
         });
     }
     const out = { updated: new Date().toISOString().slice(0, 10), count: arr.length, kind: kind, items: arr };
-    writeJson(path.join(DATA, file), out);
+    writeJson(path.join(DATA_REF, file), out);
     const bySrc = {};
     for (const e of arr) bySrc[e.src] = (bySrc[e.src] || 0) + 1;
     console.log('完成 ' + file + '：' + arr.length + ' 条 ' + JSON.stringify(bySrc));

@@ -25,7 +25,7 @@ createApp({
         /* 侧边栏（admin/sidebar.js）Tab 点击：无刷新切换 */
         window.addEventListener('admin:tab', (e) => { if (e && e.detail) switchTab(e.detail); });
         const vows = ref([]);
-        // 特性库（traits-data.json），用于：① 特性候选池 ② 保存精灵时双向同步特性 ↔ 精灵关联
+        // 特性库（game/traits-data.json），用于：① 特性候选池 ② 保存精灵时双向同步特性 ↔ 精灵关联
         const traits = ref([]);
         const showModal = ref(false);
         const isEdit = ref(false);
@@ -950,7 +950,7 @@ createApp({
         };
 
         // 同步到多个仓库
-        /* ———— 天地图鉴 Tab：四个类别的中文名与说明可自定义（存数据仓库 realm-data.json） ———— */
+        /* ———— 天地图鉴 Tab：四个类别的中文名与说明可自定义（存数据仓库 game/realm-data.json） ———— */
         const REALM_KEYS = [
             { key: 'legendary', icon: 'fa-solid fa-crown', color: '#d4a017' },
             { key: 'mythical', icon: 'fa-solid fa-cloud-moon', color: '#b678e0' },
@@ -1035,7 +1035,7 @@ createApp({
                 for (const repo of repos) {
                     await GitHubSync.uploadFile(
                         config.value.token, config.value.owner, repo,
-                        'realm-data.json', jsonString, 'Admin Panel: Update realm data', false
+                        'game/realm-data.json', jsonString, 'Admin Panel: Update realm data', false
                     );
                 }
                 if (window.VowmonStore) VowmonStore.markSynced('realm');
@@ -1069,7 +1069,7 @@ createApp({
                 // 先取云端当前版本做 diff（文件不存在 = 首次同步，视为空）
                 let remoteBag = null;
                 try {
-                    remoteBag = await GitHubSync.downloadJson(config.value.token, config.value.owner, firstRepo, 'vow-data.json');
+                    remoteBag = await GitHubSync.downloadJson(config.value.token, config.value.owner, firstRepo, 'game/vow-data.json');
                 } catch (e) {
                     throw e;   // Token / 网络错误直接中止，不做盲传
                 }
@@ -1097,7 +1097,7 @@ createApp({
                 for (let repo of repos) {
                     await GitHubSync.uploadFile(
                         config.value.token, config.value.owner, repo,
-                        'vow-data.json', jsonString, 'Admin Panel: Update vow data', false
+                        'game/vow-data.json', jsonString, 'Admin Panel: Update vow data', false
                     );
                 }
 
@@ -1127,8 +1127,8 @@ createApp({
 
             isSyncing.value = true;
             try {
-                const bag = await GitHubSync.downloadJson(config.value.token, config.value.owner, repo, 'vow-data.json');
-                if (!bag || !Array.isArray(bag.vows)) throw new Error('仓库里没有 vow-data.json，或字段不是 vows 数组');
+                const bag = await GitHubSync.downloadJson(config.value.token, config.value.owner, repo, 'game/vow-data.json');
+                if (!bag || !Array.isArray(bag.vows)) throw new Error('仓库里没有 game/vow-data.json，或字段不是 vows 数组');
 
                 // 弹出差异预览：每条修改可单独勾选是否覆盖本机
                 const res = await VowmonDiff.review({
@@ -1156,7 +1156,7 @@ createApp({
                 else if (window.VowmonStore) VowmonStore.save('vows', { vows: vows.value });
                 // 顺带刷新特性库（保持精灵 ↔ 特性关联一致）
                 try {
-                    const tbag = await GitHubSync.downloadJson(config.value.token, config.value.owner, repo, 'traits-data.json');
+                    const tbag = await GitHubSync.downloadJson(config.value.token, config.value.owner, repo, 'game/traits-data.json');
                     if (tbag && Array.isArray(tbag.traits)) {
                         traits.value = tbag.traits.map(t => ({
                             ...t,

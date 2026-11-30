@@ -624,7 +624,7 @@ createApp({
             isSyncing.value = true;
             try {
                 // 先取云端当前版本做差异预览（文件不存在 = 首次同步，视为空）
-                const remoteBag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repos[0], 'items-data.json');
+                const remoteBag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repos[0], 'game/items-data.json');
                 const res = await VowmonDiff.review({
                     mode: 'push',
                     sourceLabel: '本机草稿',
@@ -653,7 +653,7 @@ createApp({
 
                 for (const repo of repos) {
                     await GitHubSync.uploadFile(
-                        cfg.token, cfg.owner, repo, 'items-data.json',
+                        cfg.token, cfg.owner, repo, 'game/items-data.json',
                         content, 'update items data'
                     );
                 }
@@ -715,8 +715,8 @@ createApp({
             }
             isSyncing.value = true;
             try {
-                const bag = await GitHubSync.downloadJson(config.value.token, config.value.owner, repo, 'items-data.json');
-                if (!bag || !Array.isArray(bag.items)) throw new Error('仓库里没有 items-data.json，或字段不是 items 数组');
+                const bag = await GitHubSync.downloadJson(config.value.token, config.value.owner, repo, 'game/items-data.json');
+                if (!bag || !Array.isArray(bag.items)) throw new Error('仓库里没有 game/items-data.json，或字段不是 items 数组');
 
                 // 弹出差异预览：每条修改可单独勾选是否覆盖本机
                 const res = await VowmonDiff.review({

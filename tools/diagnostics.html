@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/style.css?v=20261128d">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261130d" defer></script>
+    <script src="../js/navbar.js?v=20261201a" defer></script>
     <style>
         :root{--accent:#1971c2;--ink:#243044;--ink-2:#4a5872;--ink-3:#8593ad;--line:#e4e9f2}
         *{box-sizing:border-box;margin:0;padding:0}
@@ -50,7 +50,7 @@
 
     <section class="sec">
         <h2><i class="fa-solid fa-gauge-high"></i> 线路测速</h2>
-        <div class="sub">对 vow-data.json 发起带随机参数的请求（戳穿缓存），记录总耗时。单位毫秒，越小越好。</div>
+        <div class="sub">对 game/vow-data.json 发起带随机参数的请求（戳穿缓存），记录总耗时。单位毫秒，越小越好。</div>
         <button class="btn" @click="run" :disabled="running">{{ running?'测试中…':'开始测试' }}</button>
         <table>
             <tr><th>线路</th><th>URL</th><th>状态</th><th>耗时</th><th>备注</th></tr>
@@ -104,9 +104,9 @@ createApp({
             } catch (e) { return '无'; }
         });
         const lines = [
-            { name: 'CF 反代', url: 'https://vowmon.pages.dev/data/vow-data.json', note: '前台默认线路，60s 边缘缓存' },
-            { name: 'jsDelivr', url: 'https://cdn.jsdelivr.net/gh/luo029/vowmon_data@main/vow-data.json', note: '兜底线路，约 12h 缓存' },
-            { name: 'raw GitHub', url: 'https://raw.githubusercontent.com/luo029/vowmon_data/main/vow-data.json', note: '源站，国内可能很慢/超时' }
+            { name: 'CF 反代', url: 'https://vowmon.pages.dev/data/game/vow-data.json', note: '前台默认线路，60s 边缘缓存' },
+            { name: 'jsDelivr', url: 'https://cdn.jsdelivr.net/gh/luo029/vowmon_data@main/game/vow-data.json', note: '兜底线路，约 12h 缓存' },
+            { name: 'raw GitHub', url: 'https://raw.githubusercontent.com/luo029/vowmon_data/main/game/vow-data.json', note: '源站，国内可能很慢/超时' }
         ];
         const test = (line) => {
             const url = line.url + '?_=' + Date.now() + Math.random().toString(36).slice(2);

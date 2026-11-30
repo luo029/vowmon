@@ -74,7 +74,7 @@
         }
     </style>
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261130d" defer></script>
+    <script src="../js/navbar.js?v=20261201a" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
 </head>
 <body>
@@ -138,7 +138,7 @@
 <script src="../js/site-config.js?v=20261127a"></script>
 <script src="../js/type-config.js?v=20261126s"></script>
 <script src="../js/vowmon-utils.js?v=20261126s"></script>
-<script src="../js/data-loader.js?v=20261129c"></script>
+<script src="../js/data-loader.js?v=20261201a"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
 VowmonData.ready(['vows']).then(function () {
@@ -150,7 +150,7 @@ VowmonData.ready(['vows']).then(function () {
                 vows.value = VowmonUtils.normalizeAll((data && data.vows) || allVowsData);
             });
 
-            /* 四大分组（键名固定；中文名与说明存 realm-data.json，后台「天地图鉴」Tab 可自定义，改文案不用动代码） */
+            /* 四大分组（键名固定；中文名与说明存 game/realm-data.json，后台「天地图鉴」Tab 可自定义，改文案不用动代码） */
             const DEFT_LABELS = { legendary: '权柄精灵', mythical: '遥世精灵', starter: '伙伴精灵', late: '晚熟精灵' };
             const DEFT_DESCS = {
                 legendary: '能够执掌世界规则的精灵。它们是天地秩序的基石，力量稳定而宏大，在世界的记载里拥有明确的名号与定位。',

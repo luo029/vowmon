@@ -447,7 +447,7 @@
 <script src="../js/type-config.js?v=20261126s"></script>
 <script src="../js/four-source-meta.js?v=20261130d"></script>
 <script src="../js/site-config.js?v=20261130d"></script>
-<script src="../js/navbar.js?v=20261130d" defer></script>
+<script src="../js/navbar.js?v=20261201a" defer></script>
 <script>
     const { createApp, ref, computed, onMounted, watch } = Vue;
 
@@ -512,7 +512,7 @@
         let lastErr = '';
         for (const base of bases) {
             try {
-                const res = await fetch(base + '/inspiration-skills.json?_=' + Date.now(), { cache: 'no-store' });
+                const res = await fetch(base + '/reference/inspiration-skills.json?_=' + Date.now(), { cache: 'no-store' });
                 if (!res.ok) { lastErr = base + ' HTTP ' + res.status; continue; }
                 const obj = await res.json();
                 if (obj && Array.isArray(obj.items)) return obj;

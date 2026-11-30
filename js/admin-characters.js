@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    数据链路（与 admin-individuals 一致）：
      编辑 -> VowmonStore.save('characters', { characters }) 写本机镜像（前台立即生效）
-          -> 点「一键同步」把 characters-data.json 推到 GitHub 数据仓库
+          -> 点「一键同步」把 book/characters-data.json 推到 GitHub 数据仓库
      前台 characters.html 读取生效。
    人物持有精灵通过 vowIds 引用御兽精灵档案的 id。
    注意：模板里用到的每个方法/状态都必须在 setup 的 return 里
@@ -18,7 +18,7 @@ const FACTION_COLORS = {
 };
 const AVATAR_COLORS = ['#d69e2e', '#2b6cb0', '#38a169', '#7F77DD', '#d4537e', '#0F6E56', '#e24b4a', '#5c6bc0'];
 
-/* 势力/分组默认值：人物数据里没存时使用（存进 characters-data.json 后以数据为准） */
+/* 势力/分组默认值：人物数据里没存时使用（存进 book/characters-data.json 后以数据为准） */
 const DEFT_FACTIONS = [
     { name: '九牧联盟', color: '#2b6cb0' },
     { name: '荒野', color: '#2f855a' }
@@ -124,7 +124,7 @@ const app = createApp({
         const individuals = ref([]);
         const isSyncing = ref(false);
 
-        /* --------------------------------- 势力 / 分组 / 默认字段模板（存在 characters-data.json 里，随人物一起同步） */
+        /* --------------------------------- 势力 / 分组 / 默认字段模板（存在 book/characters-data.json 里，随人物一起同步） */
         const factions = ref(normalizeOrgList(null, DEFT_FACTIONS));
         const groups = ref(normalizeOrgList(null, DEFT_GROUPS));
         /* 默认字段模板：勾选「默认」的字段名，新建人物自动带出 */
@@ -603,7 +603,7 @@ const app = createApp({
             isSyncing.value = true;
             try {
                 // 先取云端当前版本做差异预览（文件不存在 = 首次同步，视为空）
-                const remoteBag = await GitHubSync.downloadJson(config.value.token, config.value.owner, targetRepos()[0], 'characters-data.json');
+                const remoteBag = await GitHubSync.downloadJson(config.value.token, config.value.owner, targetRepos()[0], 'book/characters-data.json');
                 const res = await VowmonDiff.review({
                     mode: 'push',
                     sourceLabel: '本机草稿',
@@ -623,7 +623,7 @@ const app = createApp({
 
                 const content = JSON.stringify({ characters: res.sections[0].merged, factions: factions.value, groups: groups.value, fieldTemplates: fieldTemplates.value }, null, 1) + '\n';
                 for (const repo of targetRepos()) {
-                    await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, 'characters-data.json', content, 'update characters data');
+                    await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, 'book/characters-data.json', content, 'update characters data');
                 }
                 // 全选（完整同步）才清「未同步」标记
                 if (res.all && window.VowmonStore) VowmonStore.markSynced('characters');
@@ -647,8 +647,8 @@ const app = createApp({
             }
             isSyncing.value = true;
             try {
-                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'characters-data.json');
-                if (!bag || !Array.isArray(bag.characters)) throw new Error('仓库里没有 characters-data.json，或字段不是 characters 数组');
+                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'book/characters-data.json');
+                if (!bag || !Array.isArray(bag.characters)) throw new Error('仓库里没有 book/characters-data.json，或字段不是 characters 数组');
 
                 // 弹出差异预览：每条修改可单独勾选是否覆盖本机
                 const res = await VowmonDiff.review({

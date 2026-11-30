@@ -1,9 +1,9 @@
 /* ==========================================================================
    Vowmon Wiki 后台 —— 页面内容管理（双模式：可视化 + 列表编辑）
    --------------------------------------------------------------------------
-   数据链路（两种模式共用同一份 lore-data.json）：
+   数据链路（两种模式共用同一份 book/lore-data.json）：
      编辑文本块 -> VowmonStore.save('lore', data) 写入本机镜像（前台立即生效）
-                -> 点「一键同步」把 lore-data.json 推到 GitHub 数据仓库
+                -> 点「一键同步」把 book/lore-data.json 推到 GitHub 数据仓库
                 -> 前台 lore-apply.js 把 JSON 里的 html 覆盖到 [data-lore] 元素
 
    可视化模式：iframe 渲染真实前台页面，点击 [data-lore] 文本块就地编辑
@@ -355,7 +355,7 @@ const app = createApp({
             return true;
         };
 
-        // 一键同步：把 lore-data.json 推到数据仓库
+        // 一键同步：把 book/lore-data.json 推到数据仓库
         // 正在编辑时先自动保存当前块，而不是静默撤销（否则改了等于白改，还误以为同步了）
         //
         // 【三方合并防回滚】一键同步推的是整个本机镜像。若镜像里某些块落后于仓库
@@ -376,7 +376,7 @@ const app = createApp({
                 try { lastPush = JSON.parse(localStorage.getItem('vowmon_lore_lastpush') || 'null'); } catch (err) { lastPush = null; }
                 let remoteNow = null;
                 try {
-                    remoteNow = await GitHubSync.downloadJson(cfg.token, cfg.owner, repos[0], 'lore-data.json');
+                    remoteNow = await GitHubSync.downloadJson(cfg.token, cfg.owner, repos[0], 'book/lore-data.json');
                 } catch (err) {
                     throw err;   // Token / 网络错误直接中止
                 }
@@ -425,7 +425,7 @@ const app = createApp({
                 const upload = { pages: res.sections[0].merged, blocks: res.sections[1].merged };
                 const content = JSON.stringify(upload, null, 1) + '\n';
                 for (const repo of repos) {
-                    await GitHubSync.uploadFile(cfg.token, cfg.owner, repo, 'lore-data.json', content, 'update page content');
+                    await GitHubSync.uploadFile(cfg.token, cfg.owner, repo, 'book/lore-data.json', content, 'update page content');
                 }
                 try { localStorage.setItem('vowmon_lore_lastpush', JSON.stringify(upload)); } catch (err) { /* ignore */ }
                 // 全选（完整同步）才清「未同步」标记
@@ -456,9 +456,9 @@ const app = createApp({
             }
             isSyncing.value = true;
             try {
-                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'lore-data.json');
+                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'book/lore-data.json');
                 if (!bag || !bag.blocks || typeof bag.blocks !== 'object') {
-                    throw new Error('仓库里没有 lore-data.json，或数据格式不对');
+                    throw new Error('仓库里没有 book/lore-data.json，或数据格式不对');
                 }
 
                 // 弹出差异预览：按页面 / 文本块粒度勾选要拉取的内容
@@ -519,7 +519,7 @@ const app = createApp({
 
             /* 旧本机草稿可能缺「势力版图」整页：从数据仓库补齐，不影响已有编辑 */
             if (!Object.keys(data.value.blocks || {}).some(k => k.indexOf('factions.') === 0)) {
-                fetch('https://vowmon.pages.dev/data/lore-data.json', { cache: 'no-store' })
+                fetch('https://vowmon.pages.dev/data/book/lore-data.json', { cache: 'no-store' })
                     .then(r => r.ok ? r.json() : null)
                     .then(bag => {
                         if (!bag || !bag.blocks) return;

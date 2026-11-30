@@ -311,7 +311,7 @@
             css.rel = 'stylesheet'; css.href = ROOT + 'css/global-search.css?v=20261128';
             document.head.appendChild(css);
             var js = document.createElement('script');
-            js.id = 'gsScript'; js.src = ROOT + 'js/global-search.js?v=20261128';
+            js.id = 'gsScript'; js.src = ROOT + 'js/global-search.js?v=20261201a';
             document.head.appendChild(js);
         }
     }

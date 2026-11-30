@@ -166,7 +166,7 @@
         }
     </style>
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261130d" defer></script>
+    <script src="../js/navbar.js?v=20261201a" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
 </head>
 <body>
@@ -395,7 +395,7 @@
 <script src="../js/type-config.js?v=20261126s"></script>
 <script src="../js/site-config.js?v=20261127a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
-<script src="../js/data-loader.js?v=20261129c"></script>
+<script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/card-export.js?v=20261126s"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
@@ -495,7 +495,7 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
                 return AVATAR_PALETTE[h % AVATAR_PALETTE.length];
             };
-            /* 联盟配色：优先用后台「势力管理」配置的颜色（随 characters-data.json 同步），没配置的按名字取稳定色 */
+            /* 联盟配色：优先用后台「势力管理」配置的颜色（随 book/characters-data.json 同步），没配置的按名字取稳定色 */
             const FACTION_COLORS = { '九牧联盟': '#2b6cb0', '荒野': '#2f855a' };
             const dynFactionColor = (f) => {
                 try {

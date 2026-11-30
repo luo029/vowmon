@@ -1,8 +1,8 @@
 /* ==========================================================================
    Vowmon Wiki —— 权柄看板规则（力 · 位 · 权）唯一来源
    --------------------------------------------------------------------------
-   数据来自「世界观 · 等级体系 / 血脉 / 御兽师图鉴」正典（lore-data.json），
-   这里只是把规则结构化为可交互数据；世界观正文仍以 lore-data.json 为准。
+   数据来自「世界观 · 等级体系 / 血脉 / 御兽师图鉴」正典（book/lore-data.json），
+   这里只是把规则结构化为可交互数据；世界观正文仍以 book/lore-data.json 为准。
    暴露 window.AuthorityConfig：LAWS / RANKS / CYCLE / MECHANISMS / isAuthorityEvent
    ========================================================================== */
 (function () {
@@ -23,7 +23,7 @@
         }
     ];
 
-    // 精灵八阶 ↔ 御兽师八阶 ↔ 掌权权限（rank / stage name 与 stages-data.json 对齐）
+    // 精灵八阶 ↔ 御兽师八阶 ↔ 掌权权限（rank / stage name 与 game/stages-data.json 对齐）
     var RANKS = [
         { stage: '初灵', level: '1-15', trainer: '初生', title: '—', authority: '无权限',
           power: '基础觉醒：掌握本能技能，纯看数值。', note: '一阶一界，先有【位】再修【力】。' },

@@ -5,8 +5,8 @@
      编辑 -> 自动存草稿 localStorage（vowmon_intel_draft）
           -> VowmonStore.save('intelStory' / 'intelSources') 写本机镜像（前台 story 立即生效）
           -> 「一键同步」把改动推到 vowmon_data 仓库（按月分文件）
-   正式文件：intel-story.json / intel-sources.json /
-             intel-boards-YYYY-MM.json / intel-dm-YYYY-MM.json
+   正式文件：intel/story.json / intel/sources.json /
+             intel/boards/YYYY-MM.json / intel/dm/YYYY-MM.json
    注意：这里只存事实（日期、文本、兑现状态），在线/档位/剩余天数全部由
         js/intel-core.js 的 IntelState 现算，前台与本页共用同一套口径。
    ========================================================================== */
@@ -514,12 +514,12 @@ const app = createApp({
         function buildJobs() {
             const list = [
                 {
-                    file: 'intel-story.json', label: '情报日历', kind: 'map', remoteField: 'story',
+                    file: 'intel/story.json', label: '情报日历', kind: 'map', remoteField: 'story',
                     local: { start: story.value.start, current: story.value.current },
                     wrap: function (m) { return { story: m }; }
                 },
                 {
-                    file: 'intel-sources.json', label: '信源名单', kind: 'array', remoteField: 'sources',
+                    file: 'intel/sources.json', label: '信源名单', kind: 'array', remoteField: 'sources',
                     local: sources.value.map(normalizeSource),
                     key: function (s) { return s.id; },
                     name: function (s) { return s.name || s.id; },
@@ -532,13 +532,13 @@ const app = createApp({
                 const dd = (pack.dm && pack.dm.days) || {};
                 if (Object.keys(bd).length) {
                     list.push({
-                        file: 'intel-boards-' + mk + '.json', label: '四板块 ' + mk, kind: 'map', remoteField: 'days',
+                        file: 'intel/boards/' + mk + '.json', label: '四板块 ' + mk, kind: 'map', remoteField: 'days',
                         local: bd, wrap: function (m) { return { month: mk, days: m }; }
                     });
                 }
                 if (Object.keys(dd).length) {
                     list.push({
-                        file: 'intel-dm-' + mk + '.json', label: '私信 ' + mk, kind: 'map', remoteField: 'days',
+                        file: 'intel/dm/' + mk + '.json', label: '私信 ' + mk, kind: 'map', remoteField: 'days',
                         local: dd, wrap: function (m) { return { month: mk, days: m }; }
                     });
                 }
@@ -607,7 +607,7 @@ const app = createApp({
                     if (content === oldContent) continue;
                     touched[jobs[i].file] = true;
                     for (const repo of targetRepos()) {
-                        await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, jobs[i].file, content, 'update intel ' + jobs[i].file.replace('intel-', '').replace('.json', ''));
+                        await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, jobs[i].file, content, 'update ' + jobs[i].file);
                     }
                 }
                 if (window.VowmonStore) {
@@ -663,16 +663,16 @@ const app = createApp({
                     const j = jobs[i];
                     const merged = res.sections[i].merged;
                     const name = j.file;
-                    if (name === 'intel-story.json') {
+                    if (name === 'intel/story.json') {
                         story.value = Object.assign({ start: '2333-03-01', current: '2333-03-01' }, merged);
-                    } else if (name === 'intel-sources.json') {
+                    } else if (name === 'intel/sources.json') {
                         sources.value = (merged || []).map(normalizeSource);
-                    } else if (/^intel-boards-/.test(name)) {
-                        const mk = name.replace('intel-boards-', '').replace('.json', '');
+                    } else if (/^intel\/boards\/.+\.json$/.test(name)) {
+                        const mk = name.replace('intel/boards/', '').replace('.json', '');
                         const pack = ensureMonth(mk);
                         pack.boards.days = merged || {};
-                    } else if (/^intel-dm-/.test(name)) {
-                        const mk = name.replace('intel-dm-', '').replace('.json', '');
+                    } else if (/^intel\/dm\/.+\.json$/.test(name)) {
+                        const mk = name.replace('intel/dm/', '').replace('.json', '');
                         const pack = ensureMonth(mk);
                         pack.dm.days = merged || {};
                     }

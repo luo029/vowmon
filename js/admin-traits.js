@@ -338,7 +338,7 @@ const app = createApp({
 
             try {
                 // 先取云端当前版本做差异预览（文件不存在 = 首次同步，视为空）
-                const remoteBag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repos[0], 'traits-data.json');
+                const remoteBag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repos[0], 'game/traits-data.json');
                 const res = await VowmonDiff.review({
                     mode: 'push',
                     sourceLabel: '本机草稿',
@@ -359,7 +359,7 @@ const app = createApp({
                 const content = JSON.stringify({ traits: res.sections[0].merged }, null, 4) + '\n';
                 for (const repo of repos) {
                     await GitHubSync.uploadFile(
-                        cfg.token, cfg.owner, repo, 'traits-data.json',
+                        cfg.token, cfg.owner, repo, 'game/traits-data.json',
                         content, 'update traits data'
                     );
                 }
@@ -437,8 +437,8 @@ const app = createApp({
             }
             isSyncing.value = true;
             try {
-                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'traits-data.json');
-                if (!bag || !Array.isArray(bag.traits)) throw new Error('仓库里没有 traits-data.json，或字段不是 traits 数组');
+                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'game/traits-data.json');
+                if (!bag || !Array.isArray(bag.traits)) throw new Error('仓库里没有 game/traits-data.json，或字段不是 traits 数组');
 
                 // 弹出差异预览：每条修改可单独勾选是否覆盖本机
                 const res = await VowmonDiff.review({

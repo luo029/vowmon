@@ -87,7 +87,7 @@
 
 26. **"能构造 URL 的绝不请求接口，能引用的绝不下载"**——赛尔号图片用 `Special:FilePath` 构造 302 直链、洛克图片直接引用源站 URL，零图片请求零落盘。
 27. `_tools` 体积要小："不应该每只精灵一个 html？不应该变成一个数据文件类似 json 这样么……精灵图片不要下载放在本地，直接引用网站上的图片就可以！你这样文件太大了！"→ 缓存目录全部进 `.gitignore`，用完即删，线上仓库只有 JSON。
-28. 数据 JSON 不希望太大：inspiration-skills.json 曾 7.6MB，已瘦身到 4.8MB（learners 截 80、去冗余字段、截断超长文本）。**新增数据文件前先想体积**。
+28. 数据 JSON 不希望太大：reference/inspiration-skills.json 曾 7.6MB，已瘦身到 4.8MB（learners 截 80、去冗余字段、截断超长文本）。**新增数据文件前先想体积**。
 29. 会问"数据会上传 GitHub 吗？我不希望文件太大"——要如实报告文件体积。
 
 **验收习惯**
@@ -123,37 +123,39 @@
 | 仓库 | 本地路径 | 内容 | 谁读 |
 |---|---|---|---|
 | `vowmon` | D:/novels/vowmon | HTML/CSS/JS + `functions/` + `_tools/` 生成器，**禁止放数据**（`data/` 目录已删除） | CF Pages / GH Pages |
-| `vowmon_data` | D:/novels/vowmon_data | 仓库根目录 23 个 JSON（唯一数据源；含情报系统 5 个） | 前台运行时拉取、后台读写 |
+| `vowmon_data` | D:/novels/vowmon_data | 按 `game/` / `book/` / `intel/` / `reference/` 四个目录存放 23 个 JSON（唯一数据源；含情报系统 5 个） | 前台运行时拉取、后台读写 |
 | `vowmon_imgs` | — | `sprites/{编号}.png`、`sprites/{编号}_s.png`（异色）、`items/{id}.png` | 前台经 `/img/*` 反代 |
 
 数据仓库文件清单（**新增文件必须同步进本清单**）：前 13 个走 `data-loader.js`（含情报的 story / sources），后 7 个是外部参考数据仅供 `tools/daily-pokemon.html` 直接 fetch、**不走 data-loader**；另有一对「每月一换」的情报文件（boards / dm），由 `js/intel-data.js` 按需 fetch，**也不进 loader**。
 
+目录约定：`game/` 放图鉴与玩法基础数据，`book/` 放书内档案与正文，`intel/` 放情报系统（月度文件进 `intel/boards/`、`intel/dm/`），`reference/` 放外部参考与灵感库。新增文件按用途进目录，不要把 JSON 堆回根目录；`functions/data/[[path]].js` 已支持多级路径并做目录穿越校验。
+
 | 文件 | 结构 | 全局变量 | 内容 |
 |---|---|---|---|
-| `vow-data.json` | `{vows[]}` | `allVowsData` | 精灵种族（图鉴） |
-| `skills-data.json` | `{skills[]}` | `allSkillsData` | 技能 |
-| `traits-data.json` | `{traits[]}` | `allTraitsData` | 特性 |
-| `items-data.json` | `{kinds,groups,categories,currencies,items}` | `allItemsData` 等 | 物品（当前 items 为空数组，结构保留） |
-| `natures-data.json` | `{natures[],stats}` | `allNaturesData` | 25 性格（宝可梦口径，只读，后台不覆盖） |
-| `stages-data.json` | `{stages[]}` | `allStagesData` | 阶段境界八阶表（可后台自定义） |
-| `individuals-data.json` | `{individuals[],fieldTemplates[]}` | `allIndividualsData` | 书内御兽精灵个体 |
-| `characters-data.json` | `{characters[],factions,groups,fieldTemplates[]}` | `allCharactersData` | 书内御兽人物 |
-| `bloodline-skills-data.json` | `{skills[],families{}}` | — | 血脉技能（如「本心一击」）+ 族群技能包 |
-| `lore-data.json` | `{pages[],blocks{}}` | `allLoreBlocks` | 世界观五页正文文本块（键 `页.c序`，362 块） |
-| `realm-data.json` | `{labels{},descs{}}` | — | 天地图鉴四类精灵定位的名称与描述 |
-| `intel-story.json` | `{story{start,current}}` | `allIntelStoryData` | 情报系统故事日（当前日决定前台一切状态） |
-| `intel-sources.json` | `{sources[]}` | `allIntelSourcesData` | 信源名单（`battle[]` 对战日期、avatar、speciesId、muted） |
-| `intel-boards-2333-03.json` | `{month,days{日期:{板块{档位{text,used,note}}}}}` | — | 每月板块（**不走 loader**，`intel-data.js` 按需取） |
-| `intel-dm-2333-03.json` | `{month,days{日期:[{from,text,slot}]}}` | — | 每月私信（同上；2333-02 也有一份旧消息示例） |
-| `pokemon-data.json` | `{pokemon[],count}` | — | 宝可梦参考（1025 只，PokeAPI；特性/进化链/**tags 分类标签**） |
-| `rock-data.json` | `{pets[],count}` | — | 洛克王国世界（644 只，rocokingdomworld.org；六维种族值 hp/atk/mag/def/res/spe） |
-| `aoqi-data.json` | `{pets[],count}` | — | 奥奇传说（1606 只，100bt；普通技/超杀技+特效/特长/成长故事） |
-| `seer-data.json` | `{pets[],count}` | — | 赛尔号（4978 只，biligame BWIKI SMW；六维 sa/sd/**专属魂印 2171 条/专属刻印 2539 条**/进化链 2262 条） |
-| `inspiration-abilities.json` | `{items[],count,kind:'ability'}` | — | 每日特性库 2460 条（pk284/rk224/se魂印1943/aq9），每条含 desc + learners |
-| `inspiration-skills.json` | `{items[],count,kind:'skill'}` | — | 每日技能库 10263 条（pk920/rk586/se6000/aq2757），每条含参数 + learners；洛克 579 / 586 条含 Biligame 官方效果、原生物攻/魔攻/防御/状态类别、威力与能耗；`reference/all-skills.html` 直接只读该文件，不落仓库 |
-| `myth-data.json` | `{updated,regions[],pantheons[],deities[]}` | `MYTH_DATA` | 神话原型 2937 条 / 306 神系 / 10 区域，供 `mythology.html`、`mythology-tree.html`、`daily-pokemon.html` 运行时读取 |
+| `game/vow-data.json` | `{vows[]}` | `allVowsData` | 精灵种族（图鉴） |
+| `game/skills-data.json` | `{skills[]}` | `allSkillsData` | 技能 |
+| `game/traits-data.json` | `{traits[]}` | `allTraitsData` | 特性 |
+| `game/items-data.json` | `{kinds,groups,categories,currencies,items}` | `allItemsData` 等 | 物品（当前 items 为空数组，结构保留） |
+| `game/natures-data.json` | `{natures[],stats}` | `allNaturesData` | 25 性格（宝可梦口径，只读，后台不覆盖） |
+| `game/stages-data.json` | `{stages[]}` | `allStagesData` | 阶段境界八阶表（可后台自定义） |
+| `book/individuals-data.json` | `{individuals[],fieldTemplates[]}` | `allIndividualsData` | 书内御兽精灵个体 |
+| `book/characters-data.json` | `{characters[],factions,groups,fieldTemplates[]}` | `allCharactersData` | 书内御兽人物 |
+| `game/bloodline-skills-data.json` | `{skills[],families{}}` | — | 血脉技能（如「本心一击」）+ 族群技能包 |
+| `book/lore-data.json` | `{pages[],blocks{}}` | `allLoreBlocks` | 世界观五页正文文本块（键 `页.c序`，362 块） |
+| `game/realm-data.json` | `{labels{},descs{}}` | — | 天地图鉴四类精灵定位的名称与描述 |
+| `intel/story.json` | `{story{start,current}}` | `allIntelStoryData` | 情报系统故事日（当前日决定前台一切状态） |
+| `intel/sources.json` | `{sources[]}` | `allIntelSourcesData` | 信源名单（`battle[]` 对战日期、avatar、speciesId、muted） |
+| `intel/boards/2333-03.json` | `{month,days{日期:{板块{档位{text,used,note}}}}}` | — | 每月板块（**不走 loader**，`intel-data.js` 按需取） |
+| `intel/dm/2333-03.json` | `{month,days{日期:[{from,text,slot}]}}` | — | 每月私信（同上；2333-02 也有一份旧消息示例） |
+| `reference/pokemon-data.json` | `{pokemon[],count}` | — | 宝可梦参考（1025 只，PokeAPI；特性/进化链/**tags 分类标签**） |
+| `reference/rock-data.json` | `{pets[],count}` | — | 洛克王国世界（644 只，rocokingdomworld.org；六维种族值 hp/atk/mag/def/res/spe） |
+| `reference/aoqi-data.json` | `{pets[],count}` | — | 奥奇传说（1606 只，100bt；普通技/超杀技+特效/特长/成长故事） |
+| `reference/seer-data.json` | `{pets[],count}` | — | 赛尔号（4978 只，biligame BWIKI SMW；六维 sa/sd/**专属魂印 2171 条/专属刻印 2539 条**/进化链 2262 条） |
+| `reference/inspiration-abilities.json` | `{items[],count,kind:'ability'}` | — | 每日特性库 2460 条（pk284/rk224/se魂印1943/aq9），每条含 desc + learners |
+| `reference/inspiration-skills.json` | `{items[],count,kind:'skill'}` | — | 每日技能库 10263 条（pk920/rk586/se6000/aq2757），每条含参数 + learners；洛克 579 / 586 条含 Biligame 官方效果、原生物攻/魔攻/防御/状态类别、威力与能耗；`reference/all-skills.html` 直接只读该文件，不落仓库 |
+| `reference/myth-data.json` | `{updated,regions[],pantheons[],deities[]}` | `MYTH_DATA` | 神话原型 2937 条 / 306 神系 / 10 区域，供 `mythology.html`、`mythology-tree.html`、`daily-pokemon.html` 运行时读取 |
 
-体积参考（用户对体积敏感）：`inspiration-skills.json` 4.87MB、`seer-data.json` 4.2MB、`myth-data.json` 1.18MB、`aoqi-data.json` 1.1MB、`inspiration-abilities.json` 1.15MB、其余都在 0.6MB 以内。**新增数据先瘦身再提交**（§10.0）。
+体积参考（用户对体积敏感）：`reference/inspiration-skills.json` 4.87MB、`reference/seer-data.json` 4.2MB、`reference/myth-data.json` 1.18MB、`reference/aoqi-data.json` 1.1MB、`reference/inspiration-abilities.json` 1.15MB、其余都在 0.6MB 以内。**新增数据先瘦身再提交**（§10.0）。
 
 当前站点自有数据规模：16 精灵 / 2 技能 / 1 特性 / 25 性格 / 8 境界 / 1 个体 / 1 人物 / 18 血脉技能 / 362 文本块。**站点按千只规模设计压测过**，别担心容量，只 worry 缓存和分页（README §3）。
 
@@ -262,21 +264,21 @@ vowmon/
 | 设定一致性检查 | `tools/consistency.html` | 只读扫描等级↔阶元、进化链 taxonomy、引用、图片、region 冲突、血脉技能 | `consistency-check.js` |
 | 数据源诊断 | `tools/diagnostics.html` | CF/jsDelivr/raw 三线路测速 + 本机镜像/脏标记/动画/SW 状态 | 页内 Vue |
 | 精灵图鉴 | `dex/vowdex.html` | 卡片墙，搜索+阶数/形态/属性多选筛选，分页 30；**异色悬停轮播**（有异色的卡悬停淡入异色图不放大，关动画只显示第一张） | 页内 Vue |
-| 天地图鉴 | `dex/realm-dex.html` | 按 `realmTags`（权柄精灵/遥世精灵/伙伴精灵/晚熟精灵，文案来自 `realm-data.json`）分类的图鉴视图 | `realm-data.json` |
+| 天地图鉴 | `dex/realm-dex.html` | 按 `realmTags`（权柄精灵/遥世精灵/伙伴精灵/晚熟精灵，文案来自 `game/realm-data.json`）分类的图鉴视图 | `game/realm-data.json` |
 | 精灵列表 | `dex/list.html` | 表格视图，自定义显示列、列排序、多条件筛选；属性列用胶囊（图标+色来自 type-config） | 页内 Vue |
 | 精灵详情 | `dex/vow-detail.html?id=` | 洛克王国 wiki 风：浮动展示台（纯 transform 动画）+ 种族值条 + 资料（含出现地区 region、taxonomy 分类）+ 特性卡 + 进化链 + 系别克制卡；顶部上/下一只芯片；**异色图在主图落地后空闲预载当前一只**（只预载 1 张，避免首屏抢带宽，点「异色」近乎秒切） | 页内 Vue |
 | 技能图鉴 | `reference/skills.html` | 表格 + 四组筛选（类型/能耗/标签/系别，组内 OR 组间 AND），能耗与系别从数据自动派生，标签只显示实际用到的；技能名可点进详情；页头提供「四源技能库」入口 | `tag-config.js` |
-| 四源技能库 | `reference/all-skills.html` | 宝可梦 / 洛克 / 奥奇 / 赛尔四源技能总表（10,263 条 / 58,070 条对应精灵），按来源、技能类别筛选 + 全字段搜索 + 表头排序 + 50 条分页；详情弹窗列完整效果与全部对应精灵，点精灵名反查技能。**属性尊重各游戏原生体系**（PK 十八系；RK 普通/地/翼/幻/机械/武/萌/幽/光 + 官方图标；SE 复合属性拆成原子胶囊；AQ 无元素属性显示「—」），不是一律套十八系；洛克技能类别保留原生「物攻/魔攻/防御/状态」，579/586 条有 Biligame 官方效果与威力/能耗；桌面大字号表格，手机改为大字号卡片列表。**只 fetch 远端 `inspiration-skills.json`，仓库不存数据副本**；CF → jsDelivr → raw 三路兜底；导航入口在「工具 → 查询与计算」 | 页内 Vue + `js/four-source-meta.js` + 远端 `inspiration-skills.json` |
-| 四源特性库 | `reference/all-traits.html` | 四源特性总表（2,460 条 / 5,200 条对应精灵），按来源筛选 + 名称/效果/精灵名搜索 + 名称/来源/精灵数排序 + 50 条分页；详情弹窗含官方特性图标、完整效果、隐藏标记数、全部精灵 chips，点精灵名反查特性。手机端大字号卡片列表。**只 fetch 远端 `inspiration-abilities.json`，仓库不落副本**；导航入口在「工具 → 查询与计算」 | 页内 Vue + 远端 `inspiration-abilities.json` |
-| 技能详情 | `reference/skill-detail.html?id=` | 左列技能卡+学习方式统计，右列可学精灵网格（全部/自学/技能石 Tab，`learners[]` / `stoneLearners[]`） | `skills-data.json` |
+| 四源技能库 | `reference/all-skills.html` | 宝可梦 / 洛克 / 奥奇 / 赛尔四源技能总表（10,263 条 / 58,070 条对应精灵），按来源、技能类别筛选 + 全字段搜索 + 表头排序 + 50 条分页；详情弹窗列完整效果与全部对应精灵，点精灵名反查技能。**属性尊重各游戏原生体系**（PK 十八系；RK 普通/地/翼/幻/机械/武/萌/幽/光 + 官方图标；SE 复合属性拆成原子胶囊；AQ 无元素属性显示「—」），不是一律套十八系；洛克技能类别保留原生「物攻/魔攻/防御/状态」，579/586 条有 Biligame 官方效果与威力/能耗；桌面大字号表格，手机改为大字号卡片列表。**只 fetch 远端 `reference/inspiration-skills.json`，仓库不存数据副本**；CF → jsDelivr → raw 三路兜底；导航入口在「工具 → 查询与计算」 | 页内 Vue + `js/four-source-meta.js` + 远端 `reference/inspiration-skills.json` |
+| 四源特性库 | `reference/all-traits.html` | 四源特性总表（2,460 条 / 5,200 条对应精灵），按来源筛选 + 名称/效果/精灵名搜索 + 名称/来源/精灵数排序 + 50 条分页；详情弹窗含官方特性图标、完整效果、隐藏标记数、全部精灵 chips，点精灵名反查特性。手机端大字号卡片列表。**只 fetch 远端 `reference/inspiration-abilities.json`，仓库不落副本**；导航入口在「工具 → 查询与计算」 | 页内 Vue + 远端 `reference/inspiration-abilities.json` |
+| 技能详情 | `reference/skill-detail.html?id=` | 左列技能卡+学习方式统计，右列可学精灵网格（全部/自学/技能石 Tab，`learners[]` / `stoneLearners[]`） | `game/skills-data.json` |
 | 特性大全 | `reference/traits.html` | 表格 + 按属性筛选，列出拥有者（`pokemons[]` / `hiddenPokemons[]`）；页头提供「四源特性库」入口 | `trait-table` 子组件 |
-| 性格大全 | `reference/natures.html` | 25 性格 5×5 速查矩阵 + 卡片（中/日/英文 + ±10% 修正）；数据只读 | `natures-data.json` |
+| 性格大全 | `reference/natures.html` | 25 性格 5×5 速查矩阵 + 卡片（中/日/英文 + ±10% 修正）；数据只读 | `game/natures-data.json` |
 | 物品图鉴 | `reference/items.html?id=` | 列表+详情同页；大类 Tab 自动显隐；图标有图用图，无图用 FA 图标+色 | `item-config.js` |
 | 克制计算器 | `reference/calculator.html` | 防守面/进攻面 + 18×18 全表 | `type-chart.js` |
 | 打击面计算器 | `reference/coverage.html` | 最多 5 属性组合覆盖 171 种属性组合的分档报告 | `type-chart.js` |
-| 神话原型库 | `reference/mythology.html` | 306 个神系 / 2937 个神祇与传说原型，含山海经分卷、聊斋、子不语、搜神记、志怪母题与少数民族创世；按区域、神系、关键词、**使用状态（全部 / 未用 / 已用）**筛选；已用徽标与详情「已用于」面板读精灵 `origin`、人物 `origin` / `原型` / `customFields`；详情实时调中文维基（精确词条优先，英文兜底，1200 字摘录 + 原文链接）。**只存索引，不存典籍原文；网页摘录只缓存在当前页面**；神话数据运行时从远端 `myth-data.json` 读取（CF → jsDelivr → raw 三路兜底），仓库不保存 16 个 myth JS | `js/myth-data-loader.js` + `myth-usage.js` |
+| 神话原型库 | `reference/mythology.html` | 306 个神系 / 2937 个神祇与传说原型，含山海经分卷、聊斋、子不语、搜神记、志怪母题与少数民族创世；按区域、神系、关键词、**使用状态（全部 / 未用 / 已用）**筛选；已用徽标与详情「已用于」面板读精灵 `origin`、人物 `origin` / `原型` / `customFields`；详情实时调中文维基（精确词条优先，英文兜底，1200 字摘录 + 原文链接）。**只存索引，不存典籍原文；网页摘录只缓存在当前页面**；神话数据运行时从远端 `reference/myth-data.json` 读取（CF → jsDelivr → raw 三路兜底），仓库不保存 16 个 myth JS | `js/myth-data-loader.js` + `myth-usage.js` |
 | 神话神谱 | `reference/mythology-tree.html` | 按「原初 / 至高 / 自然 / 文明 / 冥界 / 英雄 / 精怪」七层查看单个神系；含创世档案、至高神、谱系结构、神系切换与搜索 | `js/myth-tree-meta.js` + `myth-tree.js` |
-| 血脉图鉴 | `reference/bloodlines.html` | 世界观页：先天/后天血脉、四大血脉之石（lore CMS 管理） | `lore-data.json` |
+| 血脉图鉴 | `reference/bloodlines.html` | 世界观页：先天/后天血脉、四大血脉之石（lore CMS 管理） | `book/lore-data.json` |
 | 等级体系 | `world/ranks.html` | 世界观页：力位权三律、八阶对照表、权柄循环（lore CMS，120 块） | 同上 |
 | 御兽师图鉴 | `world/trainers.html` | 三维立身、御兽师等级表、契约反噬、修炼三法、御兽天赋（lore CMS，87 块） | 同上 |
 | 势力版图 | `world/factions.html` | 联盟制度、九牧地区、权职体系、三大协会、荒野警示（lore CMS，43 块） | 同上 |
@@ -286,14 +288,14 @@ vowmon/
 
 **神话原型库口径（2026-11-30）**：
 
-- **数据源**：`myth-data.json` 是唯一数据源，`js/myth-data-loader.js` 按 CF → jsDelivr → raw 三路兜底拉取，加载成功才挂 Vue；`reference/mythology.html`、`mythology-tree.html`、`tools/daily-pokemon.html` 均已去掉本地 16 个 myth JS。本地改神话数据只能改 `vowmon_data/myth-data.json`，不要往站点仓库加回数据副本。
+- **数据源**：`reference/myth-data.json` 是唯一数据源，`js/myth-data-loader.js` 按 CF → jsDelivr → raw 三路兜底拉取，加载成功才挂 Vue；`reference/mythology.html`、`mythology-tree.html`、`tools/daily-pokemon.html` 均已去掉本地 16 个 myth JS。本地改神话数据只能改 `vowmon_data/reference/myth-data.json`，不要往站点仓库加回数据副本。
 - **使用记录**：`js/myth-usage.js` 只认带「神话 / 神話 / myth」标记的 origin；兼容精灵 `origin`、人物 `origin` / `prototype` / `原型`，以及人物 `customFields` 里标签含「原型 / 取材 / origin」的字段。具体神名优先，只写神系名时只记到 `byPantheon`，不会把整系神祇标成已用。
 - **页面**：`reference/mythology.html` 通过 `data-loader.js` 的 `softReady(['vows', 'characters'])` 读 `allVowsData` / `allCharactersData`；保存后 `onChange` 自动重扫。已用筛选按条目 id 计，同名跨神系的重复条目会同时标记。
 - **网页资料**：详情打开时按 `d.name` 先查中文维基精确词条（`action=query&titles=…&redirects=1`），失败再走搜索；中文无结果才用 `d.en` 查英文维基。API 用 `exchars=1200`、`explaintext=1`，前端去章节标题、按句分段、保留原文链接；结果只写 `webCache`（按神祇 id 缓存），不写仓库、不增加神话数据体积。
 - **交互约束**：神系下拉仍用 `js/vow-select.js` 的 `vow-select`，不要改回原生 `<select>`；手机端点外部收起必须在 390px 下复测。
 
 **世界观五页是数据驱动的**：正文里带 `data-lore="页.c序"` 的元素被 `js/lore-apply.js` 用
-`lore-data.json` 的 html 覆盖（失败兜底用 HTML 内置文本，永不白屏）。**改文案不需要改代码**——
+`book/lore-data.json` 的 html 覆盖（失败兜底用 HTML 内置文本，永不白屏）。**改文案不需要改代码**——
 去后台「页面内容」编辑；**改页面结构**才需要重跑 `_tools/lore_gen.py`（extend 合并模式，勿用 --fresh）。
 
 **情报系统口径（2026-11-29 定稿，改代码前先对齐）**：
@@ -303,7 +305,7 @@ vowmon/
 - 四板块是**世界频道自带的固定栏目**（系统默认，不是李德自己选/自定义），**长期就这四个**，不新增；每板块三条，三档按**范围**分：榜首=世界级、大爆=地区级、热门=主角身边；三条必须是**三件不同的事**（不是一件事三档）。板块每天 **23:50** 更新，23:50 后才算「今天」；消息是**总结句**，不带说话人、不带情绪。四板块各用一套底色区分；调教手册默认可见，不再按契约状态上锁。
 - 私信不是对话：是对方自己的心声/言语被频道截下来的一段，不是写给主角的话。与主角**正经对战过就算**（不论输赢、不看等级），只有主角能看见；**7 天没交手即断线**，7 天内连续对战日的个数 = 每天条数（1→3 封顶），断线重连要重新一天一档刷；条数上限 3/天。旧消息保留（按日期分组显示年-月-日，不显示时；私信箱与线程同）。火花/热度 = 该信源已记录的对战日期条数，后台增删对战日即时改变。不搞死者回声、不做距离延迟、不做「在线人数与精神力挂钩」。
 - 数据只存**事实**：`battle[]` 日期数组、消息文本、兑现状态；在线/剩余/档位全部 `IntelState.status(source, 当前故事日)` 现算。后台改「对战日期」即按新日期重算，不要另存 state。
-- 文件布局：`intel-story.json` / `intel-sources.json` 走 data-loader（key `intelStory` / `intelSources`）；`intel-boards-年-月.json` / `intel-dm-年-月.json` **不进 loader**，`js/intel-data.js` 按需 fetch（`functions/data` 只放行根目录 `*.json`，所以**平铺命名，不要建子目录**）。草稿在 `localStorage['vowmon_intel_draft']`，前台 `?preview=1` 读它预览；已读/UI 开关在 `vowmon_intel_ui`。
+- 文件布局：`intel/story.json` / `intel/sources.json` 走 data-loader（key `intelStory` / `intelSources`）；`intel/boards/年-月.json` / `intel/dm/年-月.json` **不进 loader**，`js/intel-data.js` 按需 fetch（`functions/data` 已放行 `game/book/intel/reference` 多级目录下的 `*.json`，路径必须逐段合法、禁止目录穿越）。草稿在 `localStorage['vowmon_intel_draft']`，前台 `?preview=1` 读它预览；已读/UI 开关在 `vowmon_intel_ui`。
 
 **导航**：唯一来源 `js/navbar.js` 的 `NAV` 数组（ROOT 前缀按 pathname 自动判断子目录）；
 后台侧栏唯一来源 `admin/sidebar.js`。当前导航里共有 **3 个 `soon: true` 占位**：**精灵果实页**（挂在物品图鉴下）、**十八生态界页**（挂在元域演化史下）、**地图**（一级菜单 `key: 'map'`）。**四源技能库 / 四源特性库**在「工具 → 查询与计算」下，`ACTIVE_MAP` 均映射 `tools`；改这两页入口时不要往「图鉴 → 技能图鉴」再挂子项。
@@ -354,14 +356,14 @@ return 清单；`v-for` 与 `v-if` 不能同元素（用 `<template>` 包裹）�
 | `category-config.js` | 技能分类（物理/特殊/变化）图标颜色 |
 | `tag-config.js` | 技能标签内置库 23 个 + hash 兜底配色 |
 | `item-config.js` | 物品大类/分组配置 |
-| `stage-config.js` | `StageConfig.bands()/stageName(level)/stageColor(name)`；数据 `stages-data.json`，缺省回退内置八阶表 |
+| `stage-config.js` | `StageConfig.bands()/stageName(level)/stageColor(name)`；数据 `game/stages-data.json`，缺省回退内置八阶表 |
 | `vowmon-utils.js` | 前台数据规整 normalizeAll（补齐缺字段防脏数据崩页） |
 | `dialog.js` | `VowmonDialog`（confirm/alert/prompt/toast；禁系统弹窗；`vowmon:modal-close` 事件） |
 | `diff-modal.js` | `VowmonDiff.review({mode:'push'|'pull', sections})` → Promise；每条差异可勾选（见 §7） |
 | `github-api.js` | GitHubSync（uploadFile/downloadJson/listDirectory——1000 条静默截断已用 Trees API 兜底） |
 | `image-utils.js` | 上传前压缩/等比缩放/统一 PNG |
 | `common-ui.js` | 后台通用 UI + 应用 `.no-anim`（后台不加载 navbar） |
-| `lore-apply.js` | 用 lore-data.json 覆盖 `[data-lore]` 元素，发 `vowmon:lore-applied` |
+| `lore-apply.js` | 用 book/lore-data.json 覆盖 `[data-lore]` 元素，发 `vowmon:lore-applied` |
 | `battle-engine.js` | 对战引擎纯逻辑（rng 注入可测），见 §4 battle 行 |
 | `authority-config.js` | 权柄看板/阶元路径规则（三律、八阶权限、循环五步、三大机制）唯一来源 |
 | `bloodline-config.js` | 血脉共鸣规则（四条后天血脉、血脉口诀）唯一来源 |
@@ -467,7 +469,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 
 - 新增 JSON 前先估算体积；超过 1MB 就想瘦身手段：learners/拥有者名单截断（前端只显示前 80）、
   去冗余字段（如 learners 里的 src）、超长描述截断、同名条目合并。
-- `inspiration-skills.json` 从 7.6MB 瘦到 4.8MB 的手段就是上面三条，可复用。
+- `reference/inspiration-skills.json` 从 7.6MB 瘦到 4.8MB 的手段就是上面三条，可复用。
 - 生成器的临时 HTML/JSON 一律放 `_tools/.xx-cache/`（点开头），**当天同步加进 .gitignore**。
 
 ### 10.1 四个参考数据源速览
@@ -481,7 +483,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 
 ### 10.2 生成器逐个说明（_tools/gen-*.mjs）
 
-**gen-pokemon-data.mjs**（→ pokemon-data.json）
+**gen-pokemon-data.mjs**（→ reference/pokemon-data.json）
 - 抓 PokeAPI species+pokemon（缓存 `_tools/.pokemon-cache/species-*` 与 `pokemon-*`，中断重跑只抓缺的）。
 - evolution_chain 端点建 540 条链映射 → 每只 `evo[]`（链上全部成员 id，按进化顺序）。
 - 特性：ability 端点缓存（284 个），中文名查表，`abilities:[{name,hidden}]`。
@@ -491,14 +493,14 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
   **绝不能用 growth_rate==='slow' 判定大器晚成——传说宝可梦同样是 slow（奈克洛兹玛事故）**。
 - PokeAPI 语言代码是小写 `zh-hans`；图鉴版本字段取 `scarlet` 单版本。
 
-**gen-rock-data.mjs**（→ rock-data.json）
+**gen-rock-data.mjs**（→ reference/rock-data.json）
 - 列表页 `/zh/pokedex/` data-* 属性 + 详情页 `/zh/pokedex/{slug}`。
 - 立绘锚定 `data-spirit-art` 属性（正则会误抓系别小图标）。
 - 种族值标签带点（M.ATK/M.DEF）注意正则行首锚定的 alternation 要覆盖。
 - 3 只地区形态（地鼠/遁鼠/遁地鼠）源站页面**本身没有六维表**（只公布 Total）——stats 空是诚实数据，
   前端有兜底提示，别试图"补抓"。
 
-**gen-aoqi-data.mjs**（→ aoqi-data.json）
+**gen-aoqi-data.mjs**（→ reference/aoqi-data.json）
 - 列表页单页全量 3547 条去重 1606；**真实图在 `dsrc` 属性**（src 是 loading28.gif 懒加载占位）。
 - 详情页**三种版式自适应**：`aoqi__table01` 旧大表 / `tujianTable` 新表 / 无 class 手写表；
   tableRows 同时抓 `<td>` 和 `<th>`（新版表行标签在 th）。
@@ -506,7 +508,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 - `html.indexOf('精灵名')` 会命中 meta description——要遍历 table 找表头。
 - clean() 必须补全 HTML 实体：&middot;/希腊字母 αβγπ/&hellip;（机甲小诺α是正经名字，不是乱码）。
 
-**gen-seer-data.mjs**（→ seer-data.json）
+**gen-seer-data.mjs**（→ reference/seer-data.json）
 - SMW 结构化属性：`api.php?action=parse&text={{#ask:[[分类:精灵]]|?序号|…}}`，limit 上限 1000，
   offset 分页，**4.5s 间隔防 WAF**；5 请求拿全 4978 只。
 - **ask 参数必须写在 `{{#ask:…}}` 花括号内部**：把 |limit 追加到 `}}` 之后会静默失效（默认 limit=50，只拿到 50 条——要数行数才能发现）。
@@ -522,7 +524,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
   刻印 = `[[分类:刻印]][[专属精灵::+]]` + `?专属精灵`（取值就是精灵数字序号）。
 - wiki 的「技能名称」属性存的是序号文本——技能名用**效果第一小句截 10 字**做可读名。
 
-**gen-inspire-extra.mjs**（→ inspiration-abilities.json + inspiration-skills.json）
+**gen-inspire-extra.mjs**（→ reference/inspiration-abilities.json + reference/inspiration-skills.json）
 - 宝可梦：ability/move 端点缓存（`_tools/.pokemon-cache/ability-*/move-*`）；move 可学精灵用
   `learned_by_pokemon`（不是 `pokemon` 字段），**截 80**（前端只显示 80）。
 - 洛克：`/abilities/` 与 `/skills/` 页面**内嵌 `<script type="application/json">` 完整数据**
@@ -531,7 +533,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
   按原生属性映射后用 `type|name` 合并；7 条技能在 Biligame 当前技能表未收录，desc 为空属正常。
 - 赛尔：技能 SMW 属性名是 `技能序号/技能名称/技能类型/技能属性/技能效果/威力/次数/先制/命中率`，
   **不是** `ID/名称/效果`；归属精灵不在 SMW → learners 空（前端显示暂无名单）；desc 截 200 字控体积。
-- 奥奇：从 aoqi-data.json 直接提取，不新增请求。
+- 奥奇：从 reference/aoqi-data.json 直接提取，不新增请求。
 - **finish() 去重规则**：按 `src|name` 合并 learners，**但赛尔技能名是效果摘要易重名 → se 技能改按 id
   去重**（否则 6000 合成 1279）；统一给 learners 去掉冗余 src 字段（模板只用 name/id/hidden/lv）。
 
@@ -587,7 +589,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 | 文档说图片缓存 1 小时，换图却半小时不变 | `functions/img` 实际是 `CACHE_TTL=604800`（7 天 immutable），README 写错 | 文档已改成 7 天；换图改 `imgVer` 或加 `?v=` |
 | 文档说"后台别传 fresh"，打开后台却每次转圈 | 7 个后台脚本实际传了 `{fresh:true}` | 文档已按现状重写（要秒开就不传，要最新就传） |
 | 文档里的后台路径 `admin-reference/xxx` 打不开 | 目录树是重组前的旧结构 | 已全部改为平铺的 `admin/admin-xxx.html` |
-| 按文档算境界（升灵 16-36）与站内推导不符 | README 写 16-36/37-50，`stages-data.json` 是 16-35/36-50 | 以数据文件为准；文档已修正 |
+| 按文档算境界（升灵 16-36）与站内推导不符 | README 写 16-36/37-50，`game/stages-data.json` 是 16-35/36-50 | 以数据文件为准；文档已修正 |
 | 新页跑不进手机审计 | `audit-mobile.mjs` 的 PAGES 是手写清单，新增页不会自动加入 | 新增页面当天补进 PAGES（49 页现已齐全，含 memo / memo-archive / admin-intel / mythology / mythology-tree / all-skills / all-traits）；审计读 `innerText` 判「未编译模板」时要排除 `#vowmon-boot` 加载遮罩，否则数据没回来时会误报 |
 | 数据回来前闪一下 `{{ }}` 未编译模板 | `[v-cloak]{display:none}` 原先只写在 `css/admin.css`，前台只引 `style.css` 的页面没有这条规则 | `css/style.css` 已补全局 `[v-cloak]{display:none!important}`；新页 `#app` 建议直接加 `v-cloak`（Vue 挂载后会自动摘掉，不会把页面藏死） |
 | 同款组件在不同页行为不一致 | 10 个页面引的是 `vue@3` 裸版本（会随 CDN 漂移），其余页锁 `3.5.13` | 全站统一锁 `vue@3.5.13/dist/vue.global.prod.js`，新增页照抄这条 |
@@ -596,10 +598,10 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 
 ## 12. 御兽世界设定观（世界观正典）
 
-> **重要概念区分**：**御兽精灵（individuals-data.json 的个体）** 才是书里正式存在的精灵，权柄 / 血脉 / 契约状态等只属于个体；**精灵图鉴（vow-data.json）** 只是种族图谱，展示所有可能的精灵，不承载个体属性。两者靠 `speciesId` 关联。做功能时先想清楚数据属于哪一层——把权柄挂在图鉴种族上是概念错误（曾发生过，现已修正）。
+> **重要概念区分**：**御兽精灵（book/individuals-data.json 的个体）** 才是书里正式存在的精灵，权柄 / 血脉 / 契约状态等只属于个体；**精灵图鉴（game/vow-data.json）** 只是种族图谱，展示所有可能的精灵，不承载个体属性。两者靠 `speciesId` 关联。做功能时先想清楚数据属于哪一层——把权柄挂在图鉴种族上是概念错误（曾发生过，现已修正）。
 
 > 以下内容是**小说的世界观设定**，站点的数据结构、页面、文案全部围绕它构建。
-> 正文原文存于 `lore-data.json`（362 块），本节是结构化摘要 + AI 理解用的解读。
+> 正文原文存于 `book/lore-data.json`（362 块），本节是结构化摘要 + AI 理解用的解读。
 
 ### 12.1 世界基础：元域与三律
 
@@ -619,7 +621,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 ### 12.2 等级体系：八阶双轨（精灵 ↔ 御兽师一一对应）
 
 **形态不变原则**：高阶精灵形态不变（蟋蟀永远是蟋蟀），变的是权限、法则与技能特效。
-数据落点：`stages-data.json`（可后台自定义），默认八阶 `js/stage-config.js`。
+数据落点：`game/stages-data.json`（可后台自定义），默认八阶 `js/stage-config.js`。
 
 | 精灵阶元 | 精灵等级 | 御兽师阶元 | 御兽师等级 | 核心表现 | 掌权权限 |
 |---|---|---|---|---|---|
@@ -690,7 +692,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 
 **血脉口诀**：先天锁主系，后天四选一；石为钥，血为门，共鸣起，形态变。
 **血脉不渡克制**：血脉给形态与技能，不给克制关系——火系精灵有水血脉，照样被水克。
-数据落点：`bloodline-skills-data.json`（skills + families 族群技能包），后台 admin-bloodline-skills。
+数据落点：`game/bloodline-skills-data.json`（skills + families 族群技能包），后台 admin-bloodline-skills。
 个体字段：`bloodline`（血脉类型）、`bloodlineSkill`、`bloodlineAttr`。
 
 ### 12.5 势力版图：联盟治世
@@ -703,7 +705,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
   训练家，攀登终点）｜**太宰**（地区四大承相合称）｜**首座**（各属性最强枢座，一属性一座，
   十八系各争其位）｜**大君**（同时兼任政治+军事最高者）。
 - **三大协会**：精灵协会 / 御兽师协会 / 学术协会。
-- 数据落点：`characters-data.json` 的 factions/groups 自定义列表 + `characters[].faction`。
+- 数据落点：`book/characters-data.json` 的 factions/groups 自定义列表 + `characters[].faction`。
 
 ### 12.6 十八生态界演化史（world/lore.html，传世石板）
 
@@ -718,7 +720,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 
 ### 12.7 天地图鉴：精灵定位四类
 
-`realm-data.json`（页面 `dex/realm-dex.html`，后台在 admin/index 的「天地图鉴」Tab）：
+`game/realm-data.json`（页面 `dex/realm-dex.html`，后台在 admin/index 的「天地图鉴」Tab）：
 
 | 定位 | 含义 |
 |---|---|
@@ -731,11 +733,11 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 
 ### 12.8 书内档案（数据模型对应）
 
-- **御兽精灵个体**（individuals-data.json）：`id / nickname(选填，空回退种族名) / speciesId(引图鉴) /
+- **御兽精灵个体**（book/individuals-data.json）：`id / nickname(选填，空回退种族名) / speciesId(引图鉴) /
   gender / personality(习性，自由文本) / traits / skills[{name,level}] / bloodline / bloodlineSkill /
   bloodlineAttr / level(→StageConfig 推导境界) / ownerId(引人物) / items / experience / notes /
   contractDate / contractChapter / milestones + 自定义属性`。
-- **御兽人物**（characters-data.json）：`id / name / title / faction / money(联盟币) / inventory /
+- **御兽人物**（book/characters-data.json）：`id / name / title / faction / money(联盟币) / inventory /
   bio / position / background / personality / appearance / relations / strength / birthplace /
   vowIds(持有个体) / milestones + 自定义属性`。
 - **术语注意**：`nature`=性格（图鉴 25 性格，影响种族值 ±10%）；`personality`=习性（自由描述）。
@@ -796,7 +798,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 3. 用户在谈某个页面 → 查 §4/§5 表格定位文件，再读对应 HTML/JS。
 4. 用户在谈数据不对 → 先分清是**站点代码**还是 **vowmon_data 数据**的问题；再分清是**站点自有数据**
    还是**外部参考数据**（外部参考数据改 `_tools/gen-*.mjs` 重跑，见 §10；注意生成前 `git pull --rebase`）。
-5. 用户在谈世界观/写小说 → 查 §12；改世界观正文走后台 admin-lore 或直接编辑 lore-data.json
+5. 用户在谈世界观/写小说 → 查 §12；改世界观正文走后台 admin-lore 或直接编辑 book/lore-data.json
    （注意三方合并快照 `vowmon_lore_lastpush` 只在用户浏览器里，改仓库不会冲突）。
 6. 改完 → 本地 `dev-server.py` + 相关 test 脚本验证（或按用户授权跳过）→ 升 `?v=` →
    commit+push（两仓分别推）→ 追加工作日志（自己 `agents/<agent>/` + `CHANGELOG.md` 一行）→ 报告用户。

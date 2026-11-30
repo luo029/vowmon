@@ -49,7 +49,7 @@
 
 * 后台 `admin/admin-intel.html`：唯一录入入口。故事日、板块、信源、私信、同步都在这里。
 
-* 数据 `D:\novels\vowmon_data\intel-*.json`：前台真正读的东西。
+* 数据 `D:\novels\vowmon_data\intel\`：前台真正读的东西（story / sources / boards / dm）。
 
 **四个板块永远只有这四个：**
 
@@ -87,13 +87,13 @@
 | --------------------------------------------- | ---------------------- |
 | `D:\novels\vowmon`                            | 站点代码仓库（**内容生成不要改这里**）  |
 | `D:\novels\vowmon_data`                       | 数据仓库，所有 json 在这里       |
-| `D:\novels\vowmon_data\intel-story.json`      | 故事起点 / 当前故事日           |
-| `D:\novels\vowmon_data\intel-sources.json`    | 信源名单（打过的人 / 精灵 + 对战日期） |
-| `D:\novels\vowmon_data\intel-boards-年-月.json` | 每月四板块 × 三档             |
-| `D:\novels\vowmon_data\intel-dm-年-月.json`     | 每月私信片段                 |
-| `D:\novels\vowmon_data\characters-data.json`  | 御兽人物档案                 |
-| `D:\novels\vowmon_data\individuals-data.json` | 御兽精灵（个体）档案             |
-| `D:\novels\vowmon_data\vow-data.json`         | 精灵图鉴（种族）               |
+| `D:\novels\vowmon_data\intel\story.json`      | 故事起点 / 当前故事日           |
+| `D:\novels\vowmon_data\intel\sources.json`    | 信源名单（打过的人 / 精灵 + 对战日期） |
+| `D:\novels\vowmon_data\intel\boards\年-月.json` | 每月四板块 × 三档             |
+| `D:\novels\vowmon_data\intel\dm\年-月.json`     | 每月私信片段                 |
+| `D:\novels\vowmon_data\book\book/characters-data.json`  | 御兽人物档案                 |
+| `D:\novels\vowmon_data\book\book/individuals-data.json` | 御兽精灵（个体）档案             |
+| `D:\novels\vowmon_data\game\game/vow-data.json`         | 精灵图鉴（种族）               |
 
 线上：`https://vowmon.pages.dev/records/memo.html`
 
@@ -109,7 +109,7 @@
 
 * 精灵历：**12 个月 × 30 天 = 360 天**，日期格式 `2333-03-04`。
 
-* 主角穿越日 `2333-03-01`，当前故事日看 `intel-story.json` 的 `story.current`。
+* 主角穿越日 `2333-03-01`，当前故事日看 `intel/story.json` 的 `story.current`。
 
 * 板块每天 **23:50** 更新一次；23:50 之后写的才算「今天」。
 
@@ -180,7 +180,7 @@
 
 ## 4. 数据结构
 
-### 4.1 intel-story.json
+### 4.1 intel/story.json
 
 
 
@@ -188,7 +188,7 @@
 { "story": { "start": "2333-03-01", "current": "2333-03-04" } }
 ```
 
-### 4.2 intel-sources.json
+### 4.2 intel/sources.json
 
 
 
@@ -217,7 +217,7 @@
 
 * `id` 不能重复；人物用 `chaNNN`，精灵用 `indNNN`。
 
-### 4.3 intel-boards - 年 - 月.json
+### 4.3 intel/boards/年-月.json
 
 
 
@@ -241,7 +241,7 @@
 
 `used` 三态：`open` 未用 / `done` 已用 / `void` 作废。只在年表台账显示。
 
-### 4.4 intel-dm - 年 - 月.json
+### 4.4 intel/dm/年-月.json
 
 
 
@@ -256,7 +256,7 @@
 }
 ```
 
-`from` 必须是 `intel-sources.json` 里存在的信源 id；`slot` 只用 `早 / 午 / 晚`。
+`from` 必须是 `intel/sources.json` 里存在的信源 id；`slot` 只用 `早 / 午 / 晚`。
 
 
 
@@ -268,7 +268,7 @@
 
 
 
-1. 打开 `admin/admin-characters.html`，或直接改 `characters-data.json`。
+1. 打开 `admin/admin-characters.html`，或直接改 `book/characters-data.json`。
 
 2. 必填：`id`（`chaNNN`，不重复）、`name`、`title`；建议补 `faction`、`position`、`bio`、`personality`、`strength`、`birthplace`、`vowIds`。
 
@@ -280,9 +280,9 @@
 
 
 
-1. 先确认种族存在：`vow-data.json` 里有对应 `id`（如 `008` 浪浪獭）。没有就先加种族，再准备种族图 `sprites/编号.png`。
+1. 先确认种族存在：`game/vow-data.json` 里有对应 `id`（如 `008` 浪浪獭）。没有就先加种族，再准备种族图 `sprites/编号.png`。
 
-2. 打开 `admin/admin-individuals.html`，或改 `individuals-data.json`。
+2. 打开 `admin/admin-individuals.html`，或改 `book/individuals-data.json`。
 
 3. 必填：`id`（`indNNN`）、`nickname`（可空，空则显示种族名）、`speciesId`、`gender`、`level`、`ownerId`。
 
@@ -322,15 +322,15 @@
 
 
 
-1. `intel-boards-2333-03.json` 里加当天 4 × 3 = 12 条。
+1. `intel/boards/2333-03.json` 里加当天 4 × 3 = 12 条。
 
-2. 当天有在线的信源 → `intel-dm-2333-03.json` 加片段：
+2. 当天有在线的信源 → `intel/dm/2333-03.json` 加片段：
 
 * 连续对战 1 天 = 1 条，2 天 = 2 条，3 天及以上 = 3 条。
 
 * 每人不超过 3 条。
 
-1. 如果要推进故事日：改 `intel-story.json` 的 `current`。
+1. 如果要推进故事日：改 `intel/story.json` 的 `current`。
 
 ### 6.3 自检清单
 
@@ -339,7 +339,7 @@
 - [ ] 四个板块都有，每板块 `top / blast / hot` 都有 `text`
 - [ ] 12 条是三件不同的事，没重复句
 - [ ] 板块文案没有说话人、没有「李德」、没有第二人称
-- [ ] 私信 `from` 都在 `intel-sources.json` 里，且当天在线
+- [ ] 私信 `from` 都在 `intel/sources.json` 里，且当天在线
 - [ ] 私信没有「李德，你……」「在吗」「回我一句」这类对话格式
 - [ ] 私信没有第二人称「你」指主角；提到主角只用第三人称（那个姓李的 / 新来的 / 城南那小子）
 - [ ] 每人当天 ≤3 条，`slot` 只用早 / 午 / 晚
@@ -352,7 +352,7 @@
 
 ```
 cd D:\novels\vowmon_data
-git add intel-boards-2333-03.json intel-dm-2333-03.json intel-story.json
+git add intel/boards/2333-03.json intel/dm/2333-03.json intel/story.json
 git commit -m "intel: 2333-03-05 板块与私信"
 git push origin main
 ```
@@ -425,7 +425,7 @@ git push origin main
 
 ## 8. 给 AI 的启动指令（可直接复制）
 
-你是《御兽：只有我能看到世界频道？》情报台的内容生成器。先完整读 `D:\novels\vowmon\INTEL-README.md`，再读 `D:\novels\vowmon_data\intel-story.json`、`intel-sources.json`、当月 `intel-boards-*.json`、`intel-dm-*.json`。只改 `vowmon_data` 里的数据，不改 `D:\novels\vowmon` 的代码。按现有 schema 生成，四板块固定、三档各一条。
+你是《御兽：只有我能看到世界频道？》情报台的内容生成器。先完整读 `D:\novels\vowmon\INTEL-README.md`，再读 `D:\novels\vowmon_data\intel\story.json`、`intel/sources.json`、当月 `intel/boards/年-月.json`、`intel/dm/年-月.json`。只改 `vowmon_data` 里的数据，不改 `D:\novels\vowmon` 的代码。按现有 schema 生成，四板块固定、三档各一条。
 
 **三条不能错：**
 

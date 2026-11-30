@@ -3,14 +3,14 @@
    --------------------------------------------------------------------------
    数据链路（与 admin-lore / admin-skills 一致）：
      编辑 -> VowmonStore.save('individuals', { individuals }) 写本机镜像（前台立即生效）
-          -> 点「一键同步」把 individuals-data.json 推到 GitHub 数据仓库
+          -> 点「一键同步」把 book/individuals-data.json 推到 GitHub 数据仓库
      前台 individuals.html 读取生效。
    等级八阶默认：初灵1-15 / 升灵16-35 / 族尊36-50 / 基座51-60 /
              灵相61-70 / 律冠71-89 / 元灵90-99 / 元100起（不封顶）
    —— 阶段表已可在后台「阶段境界管理」自定义，见 js/stage-config.js
    字段说明：
      nickname  昵称（选填！很多精灵直接拿种族名当称呼）
-     nature    性格（图鉴性格，影响种族值成长倾向，数据来自 natures-data.json）
+     nature    性格（图鉴性格，影响种族值成长倾向，数据来自 game/natures-data.json）
      personality 习性（自由描述这只精灵的脾气，与「性格」是两回事）
      traits    特性（可从图鉴特性搜索选择，也可自由输入）
      skills    技能 + 熟练度（皆传模式迅疾/刚猛是出手时选的，档案里不存）
@@ -155,7 +155,7 @@ const app = createApp({
         const traitInput = ref('');
         const itemsInput = ref('');
 
-        /* ------------------------------------ 自定义属性（含默认字段模板，模板存 individuals-data.json） */
+        /* ------------------------------------ 自定义属性（含默认字段模板，模板存 book/individuals-data.json） */
         const fieldTemplates = ref([]);
         const addCustomField = (label) => { form.value.customFields.push({ label: String(label || '').trim(), value: '' }); };
         const removeCustomField = (i) => { form.value.customFields.splice(i, 1); };
@@ -280,7 +280,7 @@ const app = createApp({
         const lvColorOf = (lv) => (LV_META[lv] || {}).color || '#90a4ae';
         const lvDescOf = (lv) => (LV_META[lv] || {}).desc || '';
 
-        /* 图鉴特性（traits-data.json）；图鉴性格（natures-data.json，影响种族值） */
+        /* 图鉴特性（game/traits-data.json）；图鉴性格（game/natures-data.json，影响种族值） */
         const allTraits = (typeof allTraitsData !== 'undefined' && Array.isArray(allTraitsData)) ? allTraitsData : [];
         const traitNames = allTraits.map(t => String(t.name || '')).filter(Boolean);
         const allNatures = (typeof allNaturesData !== 'undefined' && Array.isArray(allNaturesData)) ? allNaturesData : [];
@@ -612,7 +612,7 @@ const app = createApp({
             isSyncing.value = true;
             try {
                 // 先取云端当前版本做差异预览（文件不存在 = 首次同步，视为空）
-                const remoteBag = await GitHubSync.downloadJson(config.value.token, config.value.owner, targetRepos()[0], 'individuals-data.json');
+                const remoteBag = await GitHubSync.downloadJson(config.value.token, config.value.owner, targetRepos()[0], 'book/individuals-data.json');
                 const res = await VowmonDiff.review({
                     mode: 'push',
                     sourceLabel: '本机草稿',
@@ -632,7 +632,7 @@ const app = createApp({
 
                 const content = JSON.stringify({ individuals: res.sections[0].merged, fieldTemplates: fieldTemplates.value }, null, 1) + '\n';
                 for (const repo of targetRepos()) {
-                    await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, 'individuals-data.json', content, 'update individuals data');
+                    await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, 'book/individuals-data.json', content, 'update individuals data');
                 }
                 // 全选（完整同步）才清「未同步」标记
                 if (res.all && window.VowmonStore) VowmonStore.markSynced('individuals');
@@ -656,8 +656,8 @@ const app = createApp({
             }
             isSyncing.value = true;
             try {
-                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'individuals-data.json');
-                if (!bag || !Array.isArray(bag.individuals)) throw new Error('仓库里没有 individuals-data.json，或字段不是 individuals 数组');
+                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'book/individuals-data.json');
+                if (!bag || !Array.isArray(bag.individuals)) throw new Error('仓库里没有 book/individuals-data.json，或字段不是 individuals 数组');
 
                 // 弹出差异预览：每条修改可单独勾选是否覆盖本机
                 const res = await VowmonDiff.review({

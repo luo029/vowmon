@@ -10,13 +10,13 @@
 
     var ROOT = /\/(admin|dex|reference|world|records|battle|tools)\//.test(window.location.pathname) ? '../' : '';
     var DATA_FILES = [
-        { key: 'vows', file: 'vow-data.json' },
-        { key: 'skills', file: 'skills-data.json' },
-        { key: 'traits', file: 'traits-data.json' },
-        { key: 'items', file: 'items-data.json' },
-        { key: 'individuals', file: 'individuals-data.json' },
-        { key: 'characters', file: 'characters-data.json' },
-        { key: 'lore', file: 'lore-data.json' }
+        { key: 'vows', file: 'game/vow-data.json' },
+        { key: 'skills', file: 'game/skills-data.json' },
+        { key: 'traits', file: 'game/traits-data.json' },
+        { key: 'items', file: 'game/items-data.json' },
+        { key: 'individuals', file: 'book/individuals-data.json' },
+        { key: 'characters', file: 'book/characters-data.json' },
+        { key: 'lore', file: 'book/lore-data.json' }
     ];
     var CATS = [
         { key: 'all', label: '全部' }, { key: 'vow', label: '精灵' }, { key: 'skill', label: '技能' },

@@ -1,7 +1,7 @@
 /**
  * 页面内容替换器（世界观文本块 CMS 化的渲染端）
  *
- * 数据来自数据仓库的 lore-data.json（经 data-loader 加载进 window.allLoreBlocks）：
+ * 数据来自数据仓库的 book/lore-data.json（经 data-loader 加载进 window.allLoreBlocks）：
  *   { "pages": [...], "blocks": { "ranks.c1": { "label": "…", "html": "…" } } }
  *
  * 页面里带 data-lore="页.序" 属性的元素，其 innerHTML 会被 JSON 里的 html 覆盖；

@@ -194,7 +194,7 @@ createApp({
         };
 
         /* ---------------------------------------------------- 可学会精灵选择 */
-        // 精灵池（来自 vow-data.json），支持按属性筛选 + 勾选 + 全选/取消全选
+        // 精灵池（来自 game/vow-data.json），支持按属性筛选 + 勾选 + 全选/取消全选
         const vows = ref([]);
         const learnerFilter = ref('');   // '' = 全部属性；否则为属性名
         const learnerSearch = ref('');   // 按名称/编号搜索
@@ -372,7 +372,7 @@ createApp({
 
             try {
                 // 先取云端当前版本做差异预览（文件不存在 = 首次同步，视为空）
-                const remoteBag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repos[0], 'skills-data.json');
+                const remoteBag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repos[0], 'game/skills-data.json');
                 const res = await VowmonDiff.review({
                     mode: 'push',
                     sourceLabel: '本机草稿',
@@ -393,7 +393,7 @@ createApp({
                 const content = JSON.stringify({ skills: res.sections[0].merged }, null, 4) + '\n';
                 for (const repo of repos) {
                     await GitHubSync.uploadFile(
-                        cfg.token, cfg.owner, repo, 'skills-data.json',
+                        cfg.token, cfg.owner, repo, 'game/skills-data.json',
                         content, 'update skills data'
                     );
                 }
@@ -468,8 +468,8 @@ createApp({
             }
             isSyncing.value = true;
             try {
-                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'skills-data.json');
-                if (!bag || !Array.isArray(bag.skills)) throw new Error('仓库里没有 skills-data.json，或字段不是 skills 数组');
+                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'game/skills-data.json');
+                if (!bag || !Array.isArray(bag.skills)) throw new Error('仓库里没有 game/skills-data.json，或字段不是 skills 数组');
 
                 // 弹出差异预览：每条修改可单独勾选是否覆盖本机
                 const res = await VowmonDiff.review({

@@ -447,10 +447,10 @@
                     <div><h2>数据与备份</h2><p>正式数据在 vowmon_data 仓库；草稿只存本机，同步后才上正式前台。</p></div>
                 </div>
                 <div class="file-grid">
-                    <div class="file"><b>intel-story.json</b><span>故事日 · 起点 / 当前</span></div>
-                    <div class="file"><b>intel-sources.json</b><span>信源名单 · 对战日期</span></div>
-                    <div class="file"><b>intel-boards-年-月.json</b><span>每月四板块</span></div>
-                    <div class="file"><b>intel-dm-年-月.json</b><span>每月私信片段</span></div>
+                    <div class="file"><b>intel/story.json</b><span>故事日 · 起点 / 当前</span></div>
+                    <div class="file"><b>intel/sources.json</b><span>信源名单 · 对战日期</span></div>
+                    <div class="file"><b>intel/boards/年-月.json</b><span>每月四板块</span></div>
+                    <div class="file"><b>intel/dm/年-月.json</b><span>每月私信片段</span></div>
                 </div>
                 <div class="toolbar" style="margin-bottom:0">
                     <span class="state" :class="dirty ? 'off' : 'on'">{{ dirty ? '本机有未同步修改' : '本机与上次保存一致' }}</span>
@@ -513,15 +513,15 @@
 </div>
 
 <script src="../js/site-config.js?v=20261126h"></script>
-<script src="../js/data-loader.js?v=20261129f"></script>
+<script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/intel-core.js?v=20261129f"></script>
-<script src="../js/intel-data.js?v=20261129f"></script>
+<script src="../js/intel-data.js?v=20261201a"></script>
 <script src="../js/audit-log.js?v=20261128"></script>
 <script src="../js/github-api.js?v=20261127b"></script>
 <script src="../js/common-ui.js?v=20261126s"></script>
 <script src="../js/dialog.js?v=20261126s"></script>
 <script src="../js/diff-modal.js?v=20261128"></script>
-<script src="../js/admin-intel.js?v=20261129i"></script>
+<script src="../js/admin-intel.js?v=20261201a"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

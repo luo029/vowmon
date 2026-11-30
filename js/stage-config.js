@@ -3,11 +3,11 @@
    --------------------------------------------------------------------------
    之前八阶表硬编码在 admin-individuals.js / records/individuals.html /
    records/characters.html 三处，改一次要同步三处；现在统一走这里：
-     数据：数据仓库 stages-data.json { stages: [{name, min, max, color}] }
+     数据：数据仓库 game/stages-data.json { stages: [{name, min, max, color}] }
            （max 为 null 表示不封顶，如「元 100 → ∞」）
      后台：admin/admin-stages.html 可自定义境界个数/名字/区间/颜色
      读取：window.StageConfig.bands() / stageName(level) / stageColor(name)
-   未配置 stages-data.json 或数据为空时，回退到 DEFAULT_STAGES（八阶默认表）。
+   未配置 game/stages-data.json 或数据为空时，回退到 DEFAULT_STAGES（八阶默认表）。
    用法：页面 VowmonData.ready(['stages', ...]) 之后再取数/挂载 Vue。
    ========================================================================== */
 (function () {

@@ -1,9 +1,11 @@
 /**
  * 数据 CDN 代理（Cloudflare Pages Functions）
  *
- *   站点地址 /data/vow-data.json
- *     -> 源站 raw.githubusercontent.com/luo029/vowmon_data/main/vow-data.json
- *     -> 失败时回退 cdn.jsdelivr.net/gh/luo029/vowmon_data@main/vow-data.json
+ *   站点地址 /data/game/vow-data.json
+ *     -> 源站 raw.githubusercontent.com/luo029/vowmon_data/main/game/vow-data.json
+ *     -> 失败时回退 cdn.jsdelivr.net/gh/luo029/vowmon_data@main/game/vow-data.json
+ *
+ * 数据仓库按用途分目录（game/book/intel/reference），代理支持多级子目录。
  *
  * 为什么需要它：
  *  1. 站点仓库不再保存数据，数据只在 vowmon_data 里；前台从这里读，走 CF 边缘缓存，
@@ -17,7 +19,7 @@ const UPSTREAMS = [
 ];
 
 const CACHE_TTL = 60; // 秒
-const ALLOWED = /^[A-Za-z0-9._-]+\.json$/; // 只放行仓库根目录下的 json 文件
+const ALLOWED = /^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*\.json$/; // 放行多级目录下的 json，禁止空段 / 点号开头 / 目录穿越
 
 function fail(msg, status = 404) {
     return new Response(msg, {

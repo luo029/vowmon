@@ -42,7 +42,7 @@
     }
 
     async function fetchOne(base) {
-        var res = await fetch(base + '/myth-data.json?_=' + Date.now(), { cache: 'no-store' });
+        var res = await fetch(base + '/reference/myth-data.json?_=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error(base + ' HTTP ' + res.status);
         var data = await res.json();
         if (!data || !Array.isArray(data.deities) || !Array.isArray(data.pantheons)) {

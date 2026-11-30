@@ -2,10 +2,10 @@
    Vowmon Wiki —— 情报系统 · 取数层
    --------------------------------------------------------------------------
    数据都在 vowmon_data 仓库（站点不存数据）：
-     intel-story.json              { story: { start, current, contracted } }
-     intel-sources.json            { sources: [ { id, name, kind, avatar, speciesId, battle[], muted } ] }
-     intel-boards-2333-03.json     { month, days: { '2333-03-01': { gossip:{top,blast,hot}, ... } } }
-     intel-dm-2333-03.json         { month, days: { '2333-03-01': [ { from, text, slot } ] } }
+     intel/story.json              { story: { start, current, contracted } }
+     intel/sources.json            { sources: [ { id, name, kind, avatar, speciesId, battle[], muted } ] }
+     intel/boards/2333-03.json     { month, days: { '2333-03-01': { gossip:{top,blast,hot}, ... } } }
+     intel/dm/2333-03.json         { month, days: { '2333-03-01': [ { from, text, slot } ] } }
 
    取数顺序：本机草稿（预览）→ 本站 /data 反代 → jsDelivr → raw.githubusercontent。
    story / sources 由 data-loader 统一加载（key: intelStory / intelSources）；
@@ -57,9 +57,9 @@
         return next();
     }
 
-    /* 月份辅助：'2333-03' -> 文件名 */
-    function boardsFile(month) { return 'intel-boards-' + month + '.json'; }
-    function dmFile(month) { return 'intel-dm-' + month + '.json'; }
+    /* 月份辅助：'2333-03' -> 目录内的月份文件 */
+    function boardsFile(month) { return 'intel/boards/' + month + '.json'; }
+    function dmFile(month) { return 'intel/dm/' + month + '.json'; }
 
     function emptyMonth(month) { return { month: month, days: {} }; }
 

@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    数据链路（与其它后台页一致）：
      编辑 -> VowmonStore.save('stages', { stages }) 写本机镜像（前台立刻生效）
-          -> 点「一键同步」把 stages-data.json 推到 GitHub 数据仓库
+          -> 点「一键同步」把 game/stages-data.json 推到 GitHub 数据仓库
    读取方：js/stage-config.js（StageConfig.bands / stageName / stageColor），
      admin-individuals、records/individuals、records/characters 全走它，
      改这里一处，前台三处自动跟着变。
@@ -139,7 +139,7 @@ const app = createApp({
             isSyncing.value = true;
             try {
                 // 先取云端当前版本做差异预览（文件不存在 = 首次同步，视为空）
-                const remoteBag = await GitHubSync.downloadJson(config.value.token, config.value.owner, targetRepos()[0], 'stages-data.json');
+                const remoteBag = await GitHubSync.downloadJson(config.value.token, config.value.owner, targetRepos()[0], 'game/stages-data.json');
                 const res = await VowmonDiff.review({
                     mode: 'push',
                     sourceLabel: '本机草稿',
@@ -159,7 +159,7 @@ const app = createApp({
 
                 const content = JSON.stringify({ stages: res.sections[0].merged }, null, 1) + '\n';
                 for (const repo of targetRepos()) {
-                    await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, 'stages-data.json', content, 'update stages data');
+                    await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, 'game/stages-data.json', content, 'update stages data');
                 }
                 // 全选（完整同步）才清「未同步」标记
                 if (res.all && window.VowmonStore) VowmonStore.markSynced('stages');
@@ -183,8 +183,8 @@ const app = createApp({
             }
             isSyncing.value = true;
             try {
-                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'stages-data.json');
-                if (!bag || !Array.isArray(bag.stages)) throw new Error('仓库里没有 stages-data.json，或字段不是 stages 数组');
+                const bag = await GitHubSync.downloadJson(cfg.token, cfg.owner, repo, 'game/stages-data.json');
+                if (!bag || !Array.isArray(bag.stages)) throw new Error('仓库里没有 game/stages-data.json，或字段不是 stages 数组');
 
                 // 弹出差异预览：每条修改可单独勾选是否覆盖本机
                 const res = await VowmonDiff.review({

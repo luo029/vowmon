@@ -1,6 +1,6 @@
 /* ==========================================================================
    Vowmon Wiki 后台 —— 血脉技能管理
-   数据源：vowmon_data/bloodline-skills-data.json  { skills: [{id,name,type,note}] }
+   数据源：vowmon_data/game/bloodline-skills-data.json  { skills: [{id,name,type,note}] }
    编辑 → VowmonStore.save('bloodlineSkills')  → 一键同步推仓库
    ========================================================================== */
 const { createApp, ref, computed, onMounted } = Vue;
@@ -156,7 +156,7 @@ const app = createApp({
             isSyncing.value = true;
             try {
                 // 先取云端当前版本做差异预览（文件不存在 = 首次同步，视为空）
-                const remoteBag = await GitHubSync.downloadJson(config.value.token, config.value.owner, targetRepos()[0], 'bloodline-skills-data.json');
+                const remoteBag = await GitHubSync.downloadJson(config.value.token, config.value.owner, targetRepos()[0], 'game/bloodline-skills-data.json');
                 const res = await VowmonDiff.review({
                     mode: 'push',
                     sourceLabel: '本机草稿',
@@ -173,7 +173,7 @@ const app = createApp({
 
                 const content = JSON.stringify({ skills: res.sections[0].merged, families: res.sections[1].merged }, null, 1) + '\n';
                 for (const repo of targetRepos()) {
-                    await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, 'bloodline-skills-data.json', content, 'update bloodline skills data');
+                    await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, 'game/bloodline-skills-data.json', content, 'update bloodline skills data');
                 }
                 // 全选（完整同步）才清「未同步」标记
                 if (res.all && window.VowmonStore) VowmonStore.markSynced('bloodlineSkills');
@@ -191,8 +191,8 @@ const app = createApp({
             }
             isSyncing.value = true;
             try {
-                const bag = await GitHubSync.downloadJson(config.value.token, config.value.owner, repo, 'bloodline-skills-data.json');
-                if (!bag || !Array.isArray(bag.skills)) throw new Error('仓库里没有 bloodline-skills-data.json 或字段不是 skills 数组');
+                const bag = await GitHubSync.downloadJson(config.value.token, config.value.owner, repo, 'game/bloodline-skills-data.json');
+                if (!bag || !Array.isArray(bag.skills)) throw new Error('仓库里没有 game/bloodline-skills-data.json 或字段不是 skills 数组');
 
                 // 弹出差异预览：每条修改可单独勾选是否覆盖本机
                 const res = await VowmonDiff.review({

@@ -2,14 +2,18 @@
  * 数据加载器（站点与数据解耦的唯一入口）
  *
  * 站点仓库（vowmon）只放网站本体，**不再保存任何数据**；
- * 所有数据都在数据仓库（vowmon_data）里，以 JSON 存放：
+ * 所有数据都在数据仓库（vowmon_data）里，按用途分目录，以 JSON 存放：
  *
- *   vow-data.json      精灵
- *   skills-data.json   技能
- *   traits-data.json   特性
- *   items-data.json    物品
- *   natures-data.json  性格
- *   stages-data.json   阶段境界（等级 → 境界名/颜色）
+ *   game/vow-data.json      精灵
+ *   game/skills-data.json   技能
+ *   game/traits-data.json   特性
+ *   game/items-data.json    物品
+ *   game/natures-data.json  性格
+ *   game/stages-data.json   阶段境界（等级 → 境界名/颜色）
+ *   book/individuals-data.json  书内御兽精灵个体
+ *   book/characters-data.json   书内御兽人物
+ *   intel/story.json            情报故事日
+ *   reference/myth-data.json    神话原型（单独 loader 读取）
  *
  * 用法（页面里）：
  *   VowmonData.ready(['vows']).then(function () { ... 数据到位后再挂载 Vue ... });
@@ -33,19 +37,19 @@
     // keys：JSON 里的字段名 → 要赋值的全局变量名
     const FILES = {
         vows: {
-            file: 'vow-data.json', label: '精灵',
+            file: 'game/vow-data.json', label: '精灵',
             keys: { vows: 'allVowsData' }
         },
         skills: {
-            file: 'skills-data.json', label: '技能',
+            file: 'game/skills-data.json', label: '技能',
             keys: { skills: 'allSkillsData' }
         },
         traits: {
-            file: 'traits-data.json', label: '特性',
+            file: 'game/traits-data.json', label: '特性',
             keys: { traits: 'allTraitsData' }
         },
         items: {
-            file: 'items-data.json', label: '物品',
+            file: 'game/items-data.json', label: '物品',
             keys: {
                 kinds: 'itemKindsData',
                 groups: 'itemGroupsData',
@@ -55,27 +59,27 @@
             }
         },
         natures: {
-            file: 'natures-data.json', label: '性格',
+            file: 'game/natures-data.json', label: '性格',
             keys: { natures: 'allNaturesData', stats: 'natureStats' }
         },
         // 血脉技能（每个属性一技，后台可维护）
         bloodlineSkills: {
-            file: 'bloodline-skills-data.json', label: '血脉技能',
+            file: 'game/bloodline-skills-data.json', label: '血脉技能',
             keys: { skills: 'allBloodlineSkillsData', families: 'allBloodlineFamiliesData' }
         },
         // 书内档案：御兽精灵（书中个体，与图鉴的「种族」分开存）
         individuals: {
-            file: 'individuals-data.json', label: '御兽精灵',
+            file: 'book/individuals-data.json', label: '御兽精灵',
             keys: { individuals: 'allIndividualsData' }
         },
         // 阶段境界（等级 → 境界名/颜色），后台 admin-stages 可自定义；读取走 js/stage-config.js
         stages: {
-            file: 'stages-data.json', label: '阶段境界',
+            file: 'game/stages-data.json', label: '阶段境界',
             keys: { stages: 'allStagesData' }
         },
         // 书内档案：御兽人物（书中角色，持有精灵 / 物品栏 / 存款）
         characters: {
-            file: 'characters-data.json', label: '御兽人物',
+            file: 'book/characters-data.json', label: '御兽人物',
             keys: {
                 characters: 'allCharactersData',
                 factions: 'allCharFactions',
@@ -85,22 +89,22 @@
         // 页面内容（世界观四页的文本块）：blocks 是「页.序 → {label, html}」的扁平映射，
         // 前台 js/lore-apply.js 拿它替换 [data-lore] 元素的内容
         lore: {
-            file: 'lore-data.json', label: '页面内容',
+            file: 'book/lore-data.json', label: '页面内容',
             keys: { pages: 'allLorePages', blocks: 'allLoreBlocks' }
         },
         // 天地图鉴：四个类别（legendary/mythical/starter/late）的中文名与说明，后台可自定义
         realm: {
-            file: 'realm-data.json', label: '天地图鉴',
+            file: 'game/realm-data.json', label: '天地图鉴',
             keys: { labels: 'allRealmLabels', descs: 'allRealmDescs' }
         },
         // 情报系统：故事日（起点/当前/是否已契约）+ 信源名单（对战日期决定在线与档位）
         // 板块与私信按月分文件，体积小、按需取，不进这里（见 js/intel-data.js）
         intelStory: {
-            file: 'intel-story.json', label: '情报日历',
+            file: 'intel/story.json', label: '情报日历',
             keys: { story: 'allIntelStoryData' }
         },
         intelSources: {
-            file: 'intel-sources.json', label: '情报信源',
+            file: 'intel/sources.json', label: '情报信源',
             keys: { sources: 'allIntelSourcesData' }
         }
     };
