@@ -12,26 +12,12 @@
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
     <link rel="stylesheet" href="../css/mythology.css?v=20261130j">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <script src="../js/site-config.js?v=20261130d"></script>
     <script src="../js/data-loader.js?v=20261130a"></script>
     <script src="../js/myth-usage.js?v=20261130a"></script>
     <script src="../js/vow-select.js?v=20261130b"></script>
     <script src="../js/navbar.js?v=20261130d" defer></script>
-    <script src="../js/myth-data.js?v=20261130a"></script>
-    <script src="../js/myth-data-cn.js?v=20261130c"></script>
-    <script src="../js/myth-data-in.js?v=20261130c"></script>
-    <script src="../js/myth-data-world.js?v=20261130c"></script>
-    <script src="../js/myth-data-cn2.js?v=20261130d"></script>
-    <script src="../js/myth-data-classic.js?v=20261130f"></script>
-    <script src="../js/myth-data-more.js?v=20261130e"></script>
-    <script src="../js/myth-data-world2.js?v=20261130b"></script>
-    <script src="../js/myth-data-world3.js?v=20261130b"></script>
-    <script src="../js/myth-data-shanhai.js?v=20261130b"></script>
-    <script src="../js/myth-data-world4.js?v=20261130a"></script>
-    <script src="../js/myth-data-world5.js?v=20261130a"></script>
-    <script src="../js/myth-data-cn3.js?v=20261130c"></script>
-    <script src="../js/myth-data-in2.js?v=20261130c"></script>
-    <script src="../js/myth-data-cn4.js?v=20261130c"></script>
-    <script src="../js/myth-data-in3.js?v=20261130c"></script>
+    <script src="../js/myth-data-loader.js?v=20261130e"></script>
 </head>
 <body class="myth-body">
 <div class="myth-bg" aria-hidden="true"></div>
@@ -273,10 +259,16 @@
 </main>
 
 <script>
-(function () {
+(async function () {
     'use strict';
 
-    var DATA = window.MYTH_DATA || { regions: [], pantheons: [], deities: [], updated: '' };
+    var DATA;
+    try {
+        DATA = window.MythData ? await window.MythData.load() : window.MYTH_DATA;
+    } catch (e) {
+        DATA = window.MYTH_DATA;
+    }
+    DATA = DATA || { regions: [], pantheons: [], deities: [], updated: '' };
     var SOURCES = [
         { name: 'Godchecker', url: 'https://www.godchecker.com/', desc: '近 4000 位神祇、灵体与神话生物，按全球神系索引；本页大部分神系的延伸阅读入口。' },
         { name: 'Encyclopedia Mythica', url: 'https://www.pantheon.org/', desc: '11,420 篇神话、民俗与宗教条目，希腊 1,605 篇、罗马 571 篇、北欧 762 篇、毛利 1,210 篇。' },

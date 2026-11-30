@@ -105,6 +105,29 @@ console.log('洛克特性 + 技能（内嵌 JSON）…');
             .find(x => x[1].length > 100000);
         return m ? JSON.parse(m[1]).data : null;
     };
+    const rocoCatalog = async () => {
+        const res = await fetch('https://wiki.biligame.com/nrc/%E6%8A%80%E8%83%BD%E7%AD%9B%E9%80%89', { headers: { 'User-Agent': 'vowmon-wiki-data-gen' } });
+        const html = await res.text();
+        const clean = s => String(s || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&middot;/g, '·').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+        const rows = [...html.matchAll(/<tr class="nrc-skill-table-row"([\s\S]*?)<\/tr>/g)].map(m => m[0]);
+        const out = {};
+        for (const r of rows) {
+            const attrs = {};
+            for (const m of r.matchAll(/data-skill-catalog-([a-z-]+)="([^"]*)"/g)) attrs[m[1]] = m[2];
+            const nameM = r.match(/class="nrc-skill-table-name"[^>]*>([\s\S]*?)<\/a>/);
+            const descM = r.match(/class="nrc-skill-table-description"[^>]*>([\s\S]*?)<\/td>/);
+            const catM = r.match(/class="nrc-skill-table-category"[^>]*>([\s\S]*?)<\/td>/);
+            const nums = [...r.matchAll(/class="nrc-skill-table-number"[^>]*data-sort-value="([^"]*)"[^>]*>([\s\S]*?)<\/td>/g)];
+            if (!nameM || !attrs.type) continue;
+            out[attrs.type + '|' + clean(nameM[1])] = {
+                category: clean(catM ? catM[1] : ''),
+                energy: Number(nums[0] ? nums[0][1] : 0),
+                power: Number(nums[1] ? nums[1][1] : 0),
+                desc: clean(descM ? descM[1] : '')
+            };
+        }
+        return out;
+    };
     {
         const d = await embedded('https://rocokingdomworld.org/abilities/');
         const spiritById = {};
@@ -121,6 +144,7 @@ console.log('洛克特性 + 技能（内嵌 JSON）…');
     }
     {
         const d = await embedded('https://rocokingdomworld.org/skills/');
+        const catalog = await rocoCatalog();
         const learnerMap = {};   // skillId -> [{name, lv}]
         for (const sp of (d.spirits || [])) {
             for (const row of (sp.skills || [])) {
@@ -130,14 +154,18 @@ console.log('洛克特性 + 技能（内嵌 JSON）…');
             }
         }
         const typeZh = { Normal: '一般', Fire: '火', Water: '水', Electric: '电', Grass: '草', Ice: '冰', Fighting: '格斗', Poison: '毒', Ground: '地面', Flying: '飞行', Psychic: '超能力', Bug: '虫', Rock: '岩石', Ghost: '幽灵', Dragon: '龙', Dark: '恶', Steel: '钢', Fairy: '妖精' };
+        const wikiType = { '一般': '普通', '地面': '地', '飞行': '翼', '超能力': '幻', '钢': '机械', '格斗': '武', '妖精': '萌', '幽灵': '幽', 'Light': '光' };
         for (const s of (d.skills || [])) {
+            const name = s.names.zh || s.names.en || s.id;
+            const rec = catalog[(wikiType[typeZh[s.type]] || typeZh[s.type] || s.type) + '|' + name] || {};
             skillPool.push({
-                id: 'rk-' + s.id, src: 'rk', name: s.names.zh || s.names.en || s.id, en: s.names.en || '',
+                id: 'rk-' + s.id, src: 'rk', name: name, en: s.names.en || '',
                 type: typeZh[s.type] || s.type || '', icon: s.icon ? 'https://rocokingdomworld.org' + s.icon : '',
-                desc: '', learners: learnerMap[s.id] || []
+                desc: rec.desc || '', cat: rec.category || '', power: rec.power > 0 ? rec.power : '', pp: rec.energy >= 0 ? rec.energy : '',
+                learners: learnerMap[s.id] || []
             });
         }
-        console.log('  洛克技能 ' + (d.skills || []).length + ' 条');
+        console.log('  洛克技能 ' + (d.skills || []).length + ' 条（Biligame 效果 ' + (d.skills || []).filter(s => catalog[(wikiType[typeZh[s.type]] || typeZh[s.type] || s.type) + '|' + (s.names.zh || s.names.en || s.id)]).length + ' 条）');
     }
 }
 

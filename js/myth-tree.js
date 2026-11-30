@@ -1,7 +1,13 @@
-(function () {
+(async function () {
     'use strict';
 
-    var DATA = window.MYTH_DATA || { regions: [], pantheons: [], deities: [] };
+    var DATA;
+    try {
+        DATA = window.MythData ? await window.MythData.load() : window.MYTH_DATA;
+    } catch (e) {
+        DATA = window.MYTH_DATA;
+    }
+    DATA = DATA || { regions: [], pantheons: [], deities: [] };
     var TIERS = window.MYTH_TREE_TIERS || [];
     var RANKS = window.MYTH_TREE_RANKS || {};
     var LORE = window.MYTH_TREE_LORE || {};

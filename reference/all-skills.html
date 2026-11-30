@@ -420,7 +420,7 @@
                 <div class="modal-info">
                     <div class="info-box"><div class="k">威力</div><div class="v">{{ detail.power || '—' }}</div></div>
                     <div class="info-box"><div class="k">命中</div><div class="v">{{ detail.acc || '—' }}</div></div>
-                    <div class="info-box"><div class="k">PP / 次数</div><div class="v">{{ detail.pp || '—' }}</div></div>
+                    <div class="info-box"><div class="k">PP / 能耗</div><div class="v">{{ detail.pp !== '' && detail.pp != null ? detail.pp : '—' }}</div></div>
                     <div class="info-box"><div class="k">数据源</div><div class="v">{{ detail.srcLabel }}</div></div>
                 </div>
 
@@ -446,6 +446,7 @@
 
 <script src="../js/type-config.js?v=20261126s"></script>
 <script src="../js/four-source-meta.js?v=20261130d"></script>
+<script src="../js/site-config.js?v=20261130d"></script>
 <script src="../js/navbar.js?v=20261130d" defer></script>
 <script>
     const { createApp, ref, computed, onMounted, watch } = Vue;
@@ -453,7 +454,7 @@
     const PAGE_SIZE = 50;
     const FS = window.VowmonFourSource;
     const SOURCE_META = FS.SOURCE_META;
-    const CAT_ORDER = ['物理', '特殊', '变化', '普通技', '超杀技', '未标注'];
+    const CAT_ORDER = ['物理', '特殊', '变化', '物攻', '魔攻', '防御', '状态', '普通技', '超杀技', '未标注'];
     const MOBILE_SORTS = [
         { key: 'name', label: '名称' },
         { key: 'src', label: '来源' },
@@ -465,6 +466,9 @@
     function normalizeCat(s) {
         if (s.src === 'aq') return s.type === '超杀技' ? '超杀技' : '普通技';
         const c = String(s.cat || '').trim();
+        if (s.src === 'rk') {
+            if (c === '物攻' || c === '魔攻' || c === '防御' || c === '状态') return c;
+        }
         if (c.includes('物理')) return '物理';
         if (c.includes('特殊')) return '特殊';
         if (c.includes('变化') || c.includes('属性')) return '变化';

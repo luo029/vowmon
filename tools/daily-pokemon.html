@@ -10,22 +10,6 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
     <script src="../js/navbar.js?v=20261130d" defer></script>
-    <script src="../js/myth-data.js?v=20261130a"></script>
-    <script src="../js/myth-data-cn.js?v=20261130c"></script>
-    <script src="../js/myth-data-in.js?v=20261130c"></script>
-    <script src="../js/myth-data-world.js?v=20261130c"></script>
-    <script src="../js/myth-data-cn2.js?v=20261130d"></script>
-    <script src="../js/myth-data-classic.js?v=20261130f"></script>
-    <script src="../js/myth-data-more.js?v=20261130e"></script>
-    <script src="../js/myth-data-world2.js?v=20261130b"></script>
-    <script src="../js/myth-data-world3.js?v=20261130b"></script>
-    <script src="../js/myth-data-shanhai.js?v=20261130b"></script>
-    <script src="../js/myth-data-world4.js?v=20261130a"></script>
-    <script src="../js/myth-data-world5.js?v=20261130a"></script>
-    <script src="../js/myth-data-cn3.js?v=20261130c"></script>
-    <script src="../js/myth-data-in2.js?v=20261130c"></script>
-    <script src="../js/myth-data-cn4.js?v=20261130c"></script>
-    <script src="../js/myth-data-in3.js?v=20261130c"></script>
     <style>
         :root{--accent:#e8a013;--accent-2:#f6c453;--ink:#3d3222;--ink-2:#5c5142;--ink-3:#98917f;--line:#eee5d2;--card:#fffdf7}
         *{box-sizing:border-box;margin:0;padding:0}
@@ -909,8 +893,7 @@ createApp({
             });
         }
 
-        function normalizeMyth() {
-            const data = window.MYTH_DATA;
+        function normalizeMyth(data) {
             if (!data || !Array.isArray(data.deities)) return [];
             const regionMap = {
                 'europe': '欧洲', 'west-asia': '西亚', 'africa': '非洲', 'south-asia': '南亚',
@@ -950,20 +933,21 @@ createApp({
 
         async function loadData() {
             state.value = 'loading'; errMsg.value = '';
-            const [pk, rk, aq, se, abData, skData] = await Promise.all([
+            const [pk, rk, aq, se, abData, skData, mythData] = await Promise.all([
                 fetchSource('pokemon-data.json'),
                 fetchSource('rock-data.json'),
                 fetchSource('aoqi-data.json'),
                 fetchSource('seer-data.json'),
                 fetchSource('inspiration-abilities.json'),
-                fetchSource('inspiration-skills.json')
+                fetchSource('inspiration-skills.json'),
+                fetchSource('myth-data.json').catch(() => null)
             ]);
             const pets = [];
             if (pk) { pets.push(...normalizePk(pk)); srcMeta.value.pk.count = (pk.pokemon || []).length; }
             if (rk) { pets.push(...normalizeRk(rk)); srcMeta.value.rk.count = (rk.pets || []).length; }
             if (aq) { pets.push(...normalizeAq(aq)); srcMeta.value.aq.count = (aq.pets || []).length; }
             if (se) { pets.push(...normalizeSeer(se)); srcMeta.value.se.count = (se.pets || []).length; }
-            const myth = normalizeMyth();
+            const myth = normalizeMyth(mythData);
             if (myth.length) { pets.push(...myth); srcMeta.value.my.count = myth.length; }
             if (!pets.length) {
                 state.value = 'error';
