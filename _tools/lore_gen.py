@@ -16,8 +16,8 @@
 import json, io, os, sys
 from bs4 import BeautifulSoup
 
-ROOT = r"D:/novels/vowmon"
-DATA_REPO = r"D:/novels/vowmon_data"
+ROOT = r"D:/Code/vowmon"
+DATA_REPO = r"D:/Code/vowmon_data"
 OUT = os.path.join(ROOT, "_lore-data.json")
 FRESH = "--fresh" in sys.argv
 

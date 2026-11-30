@@ -1,5 +1,5 @@
 /**
- * 生成赛尔号数据 -> D:/novels/vowmon_data/reference/seer-data.json
+ * 生成赛尔号数据 -> D:/Code/vowmon_data/reference/seer-data.json
  *
  * 数据源：wiki.biligame.com/seer（赛尔号 BWIKI，MediaWiki + Semantic MediaWiki）
  *   - 精灵数据全部在 SMW 页面属性里（序号/属性/性别/身高/体重/六维种族值/总能力值/简介/外号/进化链）
@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const OUT = 'D:/novels/vowmon_data/reference/seer-data.json';
+const OUT = 'D:/Code/vowmon_data/reference/seer-data.json';
 const CACHE = path.resolve('_tools/.seer-cache');
 const API = 'https://wiki.biligame.com/seer/api.php';
 const PAGE = 1000;          // SMW 单次上限

@@ -1,5 +1,5 @@
 /**
- * 生成宝可梦参考数据 -> D:/novels/vowmon_data/reference/pokemon-data.json
+ * 生成宝可梦参考数据 -> D:/Code/vowmon_data/reference/pokemon-data.json
  *
  * 数据源：PokeAPI（https://pokeapi.co），免费无需密钥。
  * 每个 species 抓两个接口：
@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const OUT = 'D:/novels/vowmon_data/reference/pokemon-data.json';
+const OUT = 'D:/Code/vowmon_data/reference/pokemon-data.json';
 const CACHE = path.resolve('_tools/.pokemon-cache');
 const API = 'https://pokeapi.co/api/v2';
 const CONCURRENCY = 12;

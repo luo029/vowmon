@@ -1,5 +1,5 @@
 /**
- * 生成「每日灵感」特性库 / 技能库 -> D:/novels/vowmon_data/reference/
+ * 生成「每日灵感」特性库 / 技能库 -> D:/Code/vowmon_data/reference/
  *   reference/inspiration-abilities.json  特性卡（四源）
  *   reference/inspiration-skills.json     技能卡（四源）
  *
@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DATA = 'D:/novels/vowmon_data';
+const DATA = 'D:/Code/vowmon_data';
 const DATA_REF = path.join(DATA, 'reference');
 const PK_CACHE = path.resolve('_tools/.pokemon-cache');
 const SE_CACHE = path.resolve('_tools/.seer-skill-cache');

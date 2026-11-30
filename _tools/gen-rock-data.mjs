@@ -1,5 +1,5 @@
 /**
- * 生成洛克王国数据 -> D:/novels/vowmon_data/reference/rock-data.json
+ * 生成洛克王国数据 -> D:/Code/vowmon_data/reference/rock-data.json
  *
  * 数据源：rocokingdomworld.org（洛克王国世界图鉴，静态 SSR HTML，对爬虫友好）
  *   - 列表页 /zh/pokedex/：每只精灵的编号/中英文名/属性(带官方色)/图片/种族值总和/家族/阶位
@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const OUT = 'D:/novels/vowmon_data/reference/rock-data.json';
+const OUT = 'D:/Code/vowmon_data/reference/rock-data.json';
 const LIST_URL = 'https://rocokingdomworld.org/zh/pokedex/';
 const CACHE = path.resolve('_tools/.rock-cache');
 const CONCURRENCY = 10;
