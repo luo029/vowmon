@@ -176,7 +176,11 @@
         var other = mode === 'push' ? rmap : lmap;
         for (i = 0; i < srcA.length; i++) {
             var e = srcA[i];
-            if (!other[e.key]) push('added', e.key, e.value, undefined);
+            if (!other[e.key]) {
+                // added：push 时新增项属于本机，pull 时新增项属于云端
+                if (mode === 'push') push('added', e.key, e.value, undefined);
+                else push('added', e.key, undefined, e.value);
+            }
             else if (!same(e.value, other[e.key].value)) push('modified', e.key, lmap[e.key].value, rmap[e.key].value);
         }
         // removed：本段里「对方独有」的（值放到它真正所属的那一侧）
