@@ -528,7 +528,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 - 洛克：`/abilities/` 与 `/skills/` 页面**内嵌 `<script type="application/json">` 完整数据**
   （traits 224 含描述+spiritIds、skills 586、spirits 的 skills=[[技能id,'skills',等级]]）——无需逐页抓。
   技能效果/类别/威力/能耗另抓 Biligame `模块:PetData/SkillCatalog` 对应的「技能筛选」表（579/586 条匹配），
-  按原生属性映射后用 `type|name` 合并；7 条旧技能源站已下架，desc 为空属正常。
+  按原生属性映射后用 `type|name` 合并；7 条技能在 Biligame 当前技能表未收录，desc 为空属正常。
 - 赛尔：技能 SMW 属性名是 `技能序号/技能名称/技能类型/技能属性/技能效果/威力/次数/先制/命中率`，
   **不是** `ID/名称/效果`；归属精灵不在 SMW → learners 空（前端显示暂无名单）；desc 截 200 字控体积。
 - 奥奇：从 aoqi-data.json 直接提取，不新增请求。
