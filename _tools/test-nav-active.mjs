@@ -26,7 +26,14 @@ await send('Runtime.enable'); await send('Page.enable');
 let fail = 0;
 for (const p of PAGES) {
   await send('Page.navigate', { url: `${BASE}/${p}` });
-  await sleep(8000);
+  await sleep(800);
+  // 等 navbar.js 注入完成再查高亮，冷启动/慢网不误报
+  for (let i = 0; i < 120; i++) {
+    const hasNav = await send('Runtime.evaluate', { expression: `document.querySelectorAll('.nav-links a').length > 5`, returnByValue: true });
+    if (hasNav.result?.result?.value === true) break;
+    await sleep(250);
+  }
+  await sleep(300);
   const r = await send('Runtime.evaluate', {
     expression: `JSON.stringify({ active: [...document.querySelectorAll('.nav-links > a.active, .nav-links .nav-item > a.active')].map(a => a.innerText.replace(/[▾\\s]/g,'')).join('|'), nav: document.querySelectorAll('.nav-links a').length })`,
     returnByValue: true
