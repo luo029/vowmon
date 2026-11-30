@@ -67,7 +67,9 @@
                             { label: '精灵对比', href: 'dex/compare.html' },
                             { label: '地区形态', href: 'dex/region-forms.html' }
                         ] },
-                        { label: '技能图鉴', href: 'reference/skills.html' },
+                        { label: '技能图鉴', href: 'reference/skills.html', subs: [
+                            { label: '四源技能库', href: 'reference/all-skills.html' }
+                        ] },
                         { label: '特性大全', href: 'reference/traits.html' },
                         { label: '性格大全', href: 'reference/natures.html' },
                         { label: '物品图鉴', href: 'reference/items.html', subs: [
@@ -131,6 +133,7 @@
         'vow-detail.html': 'dex',
         'list.html': 'dex',
         'skills.html': 'dex',
+        'all-skills.html': 'dex',
         'skill-detail.html': 'dex',
         'traits.html': 'dex',
         'natures.html': 'dex',

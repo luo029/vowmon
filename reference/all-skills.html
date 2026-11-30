@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>Vowmon Wiki - 四源技能库</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        [v-cloak] { display: none !important; }
+        body {
+            font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+            background: #f4f7f9; color: #263244; min-height: 100vh;
+        }
+        .font-num { font-family: 'Inter Variable', 'Inter', -apple-system, 'Segoe UI', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; letter-spacing: .01em; }
+
+        .page { max-width: 1320px; margin: 0 auto; padding: 28px 20px 56px; }
+        .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+        .eyebrow { font-size: 11px; font-weight: 900; letter-spacing: .18em; color: #c06b22; margin-bottom: 8px; }
+        .hero h1 { font-size: 32px; line-height: 1.15; font-weight: 900; color: #172033; display: flex; align-items: center; gap: 12px; }
+        .hero h1 .head-icon { width: 42px; height: 42px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(145deg, #ee8d32, #d24e1f); box-shadow: 0 8px 18px rgba(210,78,31,.24); font-size: 19px; flex-shrink: 0; }
+        .hero p { margin-top: 9px; color: #718096; font-size: 14px; font-weight: 600; line-height: 1.75; max-width: 720px; }
+        .hero-stats { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+        .stat-pill { background: #fff; border: 1px solid #e6edf4; border-radius: 12px; padding: 9px 13px; min-width: 92px; box-shadow: 0 4px 12px rgba(45,55,72,.04); }
+        .stat-pill b { display: block; font-size: 17px; line-height: 1.15; color: #1f2a3d; font-weight: 900; }
+        .stat-pill span { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 800; color: #a0aec0; letter-spacing: .03em; }
+
+        .data-note { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: #8a98a8; font-weight: 600; margin: -4px 0 18px; }
+        .data-note i { color: #2f9e79; }
+
+        .filters { background: linear-gradient(135deg, #fffdf8 0%, #fffaf2 100%); border: 1px solid #f6dfc1; border-radius: 20px; padding: 19px 21px 17px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(187,110,30,.05); }
+        .search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+        .search-box { position: relative; flex: 1; max-width: 620px; }
+        .search-box > i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #d06a1f; font-size: 14px; pointer-events: none; }
+        .search-box input { width: 100%; padding: 13px 43px 13px 42px; border: 1.5px solid #f2dcc0; border-radius: 13px; outline: none; background: #fff; color: #263244; font-size: 14px; font-weight: 700; font-family: inherit; transition: border-color .15s, box-shadow .15s; }
+        .search-box input::placeholder { color: #b5bfca; font-weight: 600; }
+        .search-box input:focus { border-color: #ef9a45; box-shadow: 0 0 0 4px rgba(239,154,69,.18); }
+        .search-clear { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: none; border-radius: 50%; background: #edf2f7; color: #718096; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+        .search-clear:hover { background: #e2e8f0; color: #2d3748; }
+        .search-hint { font-size: 12px; color: #a3aebc; font-weight: 600; white-space: nowrap; }
+        .clear-all { border: 1px solid #f0c495; background: #fff; color: #c66a22; border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .clear-all:hover { background: #fff7ed; }
+        .clear-all i { margin-right: 4px; }
+        .filter-row { display: flex; align-items: flex-start; gap: 11px; margin-top: 11px; }
+        .filter-label { min-width: 63px; padding-top: 7px; color: #80664c; font-size: 12px; font-weight: 900; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+        .filter-label i { color: #d5782c; font-size: 11px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #eadcc9; border-radius: 999px; background: #fff; color: #68533e; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; transition: transform .12s, border-color .12s, box-shadow .12s; }
+        .chip:hover { transform: translateY(-1px); border-color: #efad68; box-shadow: 0 3px 8px rgba(213,120,44,.08); }
+        .chip.active { color: #fff; background: #d97229; border-color: #d97229; box-shadow: 0 3px 10px rgba(217,114,41,.22); }
+        .chip .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .chip .badge { font-size: 10.5px; font-weight: 900; color: #9b8066; background: #f8f1e7; border-radius: 999px; padding: 1px 6px; }
+        .chip.active .badge { color: #fff; background: rgba(255,255,255,.24); }
+        .chip.src { padding-left: 8px; }
+        .chip .src-mark { width: 17px; height: 17px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 9px; font-weight: 900; flex-shrink: 0; }
+
+        .list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 2px 10px; }
+        .list-title { font-size: 15px; font-weight: 900; color: #273448; display: flex; align-items: center; gap: 8px; }
+        .list-title i { color: #d5782c; }
+        .list-count { font-size: 12px; color: #8b98a8; font-weight: 700; }
+        .sort-note { font-size: 11.5px; color: #9ba8b6; font-weight: 600; }
+
+        .table-wrap { background: #fff; border: 1px solid #e6edf4; border-radius: 16px; overflow: auto; box-shadow: 0 4px 16px rgba(45,55,72,.04); }
+        .skill-table { width: 100%; min-width: 1040px; border-collapse: collapse; }
+        .skill-table thead { background: #283548; color: #fff; }
+        .skill-table th { padding: 13px 12px; text-align: left; font-size: 12px; font-weight: 900; letter-spacing: .03em; white-space: nowrap; }
+        .skill-table th.sortable { cursor: pointer; user-select: none; }
+        .skill-table th.sortable:hover { color: #ffd08a; }
+        .skill-table th .sort-mark { display: inline-block; min-width: 11px; margin-left: 3px; color: #8fa0b5; font-size: 10px; }
+        .skill-table th.sortable.on .sort-mark { color: #ffc36b; }
+        .skill-table td { padding: 12px; border-bottom: 1px solid #eef3f8; vertical-align: middle; font-size: 12.5px; color: #4a5568; background: #fff; }
+        .skill-table tbody tr:last-child td { border-bottom: none; }
+        .skill-table tbody tr:hover td { background: #fbfdff; }
+        .skill-table .name-col { min-width: 190px; }
+        .skill-table .src-col { width: 94px; }
+        .skill-table .type-col { width: 106px; }
+        .skill-table .cat-col { width: 92px; }
+        .skill-table .power-col { width: 66px; }
+        .skill-table .learners-col { width: 230px; }
+        .skill-table .effect-col { min-width: 260px; }
+
+        .name-btn { display: block; max-width: 100%; border: none; background: none; padding: 0; text-align: left; color: #203047; font-size: 13px; font-weight: 900; cursor: pointer; font-family: inherit; line-height: 1.45; }
+        .name-btn:hover { color: #b95a18; }
+        .name-btn .open-ico { margin-left: 5px; font-size: 10px; color: #aab6c4; }
+        .name-sub { display: block; margin-top: 2px; color: #a1adba; font-size: 10.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+        .src-badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 9px; color: #fff; font-size: 11px; font-weight: 900; white-space: nowrap; }
+        .type-pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 8px 3px 5px; font-size: 11px; font-weight: 800; color: #fff; white-space: nowrap; max-width: 100%; }
+        .type-pill i { width: 15px; height: 15px; border-radius: 50%; background: rgba(255,255,255,.18); display: inline-flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; }
+        .type-pill .txt { overflow: hidden; text-overflow: ellipsis; }
+        .type-empty { color: #b2bdc9; font-weight: 700; }
+        .cat-text { font-size: 12px; font-weight: 800; color: #57677a; white-space: nowrap; }
+        .power-text { font-size: 14px; font-weight: 900; color: #2d4056; }
+        .power-text.none { color: #b9c4cf; font-weight: 700; font-size: 12px; }
+        .learners-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+        .learners-count { border: none; background: #fff7ed; color: #b9601d; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 900; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .learners-count:hover { background: #ffedd5; }
+        .learners-count.empty { color: #9aa6b3; background: #f4f7fa; cursor: default; }
+        .learner-preview { max-width: 210px; color: #7c8b9b; font-size: 10.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .effect-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #637386; font-size: 12px; line-height: 1.55; }
+        .effect-text.empty { color: #b6c0cb; }
+        .empty-state { padding: 56px 20px; text-align: center; color: #94a3b8; font-weight: 700; }
+        .empty-state i { display: block; font-size: 30px; margin-bottom: 10px; }
+        .loading-state { padding: 80px 20px; text-align: center; color: #7d8b9c; font-weight: 700; }
+        .loading-state .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #ffe5c8; border-top-color: #e27b2b; border-radius: 50%; animation: spin .8s linear infinite; margin-bottom: 14px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error-state { padding: 40px 22px; text-align: center; color: #b24d3b; font-weight: 700; }
+        .error-state button { margin-top: 14px; border: 1px solid #e7b8ad; background: #fff; color: #b24d3b; padding: 8px 16px; border-radius: 999px; font-weight: 800; cursor: pointer; font-family: inherit; }
+        .pager { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+        .page-btn { border: 1px solid #e1e9f1; background: #fff; color: #53677d; border-radius: 9px; padding: 8px 13px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; }
+        .page-btn:hover:not(:disabled) { border-color: #e0a15c; color: #b95a18; background: #fffaf4; }
+        .page-btn:disabled { opacity: .4; cursor: default; }
+        .page-info { color: #8391a1; font-size: 12px; font-weight: 700; }
+        .page-info b { color: #415269; font-weight: 900; }
+
+        .modal-mask { position: fixed; inset: 0; z-index: 3000; background: rgba(20,30,45,.58); display: flex; align-items: center; justify-content: center; padding: 18px; }
+        .skill-modal { width: min(760px, 100%); max-height: 88vh; overflow: auto; background: #fff; border-radius: 20px; box-shadow: 0 24px 80px rgba(15,26,42,.28); animation: modalIn .16s ease-out; }
+        @keyframes modalIn { from { transform: translateY(8px) scale(.98); opacity: .5; } to { transform: none; opacity: 1; } }
+        .modal-head { padding: 20px 22px 16px; border-bottom: 1px solid #eef2f7; display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+        .modal-head h2 { font-size: 20px; line-height: 1.3; font-weight: 900; color: #172033; }
+        .modal-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
+        .modal-close { width: 34px; height: 34px; border: 1px solid #e8eef4; background: #f8fafc; border-radius: 10px; color: #718096; cursor: pointer; flex-shrink: 0; font-size: 15px; }
+        .modal-close:hover { background: #edf2f7; color: #2d3748; }
+        .modal-body { padding: 18px 22px 24px; }
+        .modal-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 18px; }
+        .info-box { border: 1px solid #eef2f6; background: #f8fafc; border-radius: 11px; padding: 10px 12px; }
+        .info-box .k { color: #9aa7b4; font-size: 10.5px; font-weight: 900; letter-spacing: .04em; }
+        .info-box .v { margin-top: 4px; color: #34465c; font-size: 13px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .modal-effect { border: 1px solid #edf1f6; border-radius: 13px; background: #fbfcfe; padding: 13px 14px; margin-bottom: 20px; }
+        .modal-effect .k { color: #9aa7b4; font-size: 10.5px; font-weight: 900; letter-spacing: .04em; margin-bottom: 6px; }
+        .modal-effect .v { color: #4d5f74; font-size: 13px; line-height: 1.8; white-space: pre-line; word-break: break-word; }
+        .learners-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .learners-title h3 { color: #273448; font-size: 15px; font-weight: 900; }
+        .learners-title .hint { color: #9aa7b4; font-size: 11px; font-weight: 600; }
+        .learner-grid { display: flex; flex-wrap: wrap; gap: 7px; max-height: 280px; overflow: auto; padding: 2px 2px 4px; }
+        .learner-chip { border: 1px solid #e6edf4; background: #fff; color: #4c6178; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .learner-chip:hover { border-color: #e5a45f; background: #fff8f0; color: #b95a18; }
+        .learner-chip .lv { margin-left: 4px; color: #9aabbc; font-size: 10px; font-weight: 800; }
+        .no-learners { padding: 14px; border: 1px dashed #dce6ef; border-radius: 12px; color: #96a4b4; font-size: 12px; font-weight: 600; text-align: center; }
+
+        @media (max-width: 900px) {
+            .page { padding: 22px 14px 42px; }
+            .hero { flex-direction: column; align-items: flex-start; gap: 14px; }
+            .hero h1 { font-size: 26px; }
+            .hero-stats { justify-content: flex-start; }
+            .stat-pill { min-width: 86px; padding: 8px 11px; }
+            .search-row { flex-wrap: wrap; }
+            .search-hint { display: none; }
+            .filter-row { flex-direction: column; gap: 7px; }
+            .filter-label { padding-top: 0; }
+            .modal-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .skill-table { min-width: 900px; }
+        }
+        @media (max-width: 640px) {
+            .hero h1 .head-icon { width: 36px; height: 36px; font-size: 16px; border-radius: 11px; }
+            .hero p { font-size: 12.5px; }
+            .stat-pill b { font-size: 15px; }
+            .list-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+            .sort-note { display: none; }
+            .modal-mask { padding: 8px; }
+            .skill-modal { max-height: 94vh; border-radius: 16px; }
+            .modal-head, .modal-body { padding-left: 15px; padding-right: 15px; }
+            .modal-info { gap: 7px; }
+            .learners-title .hint { display: none; }
+            .learner-grid { max-height: 36vh; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app" v-cloak>
+    <div id="site-navbar"></div>
+
+    <main class="page">
+        <header class="hero">
+            <div>
+                <div class="eyebrow">REFERENCE · SKILL ARCHIVE</div>
+                <h1><span class="head-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>四源技能库</h1>
+                <p>把宝可梦、洛克王国、奥奇传说、赛尔号的技能收在一张表里。技能效果、属性和可学精灵都能直接看；点精灵名可以反查它还会哪些技能。</p>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-pill"><b class="font-num">{{ fmt(skills.length) }}</b><span>技能条目</span></div>
+                <div class="stat-pill"><b class="font-num">{{ activeSourceCount }}</b><span>数据源</span></div>
+                <div class="stat-pill"><b class="font-num">{{ fmt(learnerTotal) }}</b><span>精灵关联</span></div>
+            </div>
+        </header>
+
+        <div class="data-note"><i class="fa-solid fa-cloud-arrow-down"></i> 数据从 vowmon_data 远端实时读取，不在本站仓库保存副本{{ updated ? ' · 更新于 ' + updated : '' }}</div>
+
+        <section class="filters" v-if="state === 'ready'">
+            <div class="search-row">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input v-model="searchText" type="search" placeholder="搜技能名、效果、属性，或精灵名，例如：十万伏特 / 皮卡丘">
+                    <button v-if="searchText" class="search-clear" @click="searchText = ''" title="清空搜索"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <span class="search-hint">支持按可学精灵反查</span>
+                <button class="clear-all" v-if="hasFilter" @click="clearFilters"><i class="fa-solid fa-rotate-left"></i> 清空筛选</button>
+            </div>
+
+            <div class="filter-row">
+                <div class="filter-label"><i class="fa-solid fa-layer-group"></i>数据源</div>
+                <div class="chips">
+                    <button class="chip" :class="{active: !sourceFilter}" @click="sourceFilter = ''">全部 <span class="badge">{{ fmt(skills.length) }}</span></button>
+                    <button class="chip src" v-for="s in sourceOptions" :key="s.key" :class="{active: sourceFilter === s.key}" @click="sourceFilter = s.key">
+                        <span class="src-mark" :style="{background: s.color}">{{ s.short }}</span>{{ s.label }} <span class="badge">{{ fmt(s.count) }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-row">
+                <div class="filter-label"><i class="fa-solid fa-shapes"></i>技能类型</div>
+                <div class="chips">
+                    <button class="chip" :class="{active: !catFilter}" @click="catFilter = ''">全部 <span class="badge">{{ fmt(skills.length) }}</span></button>
+                    <button class="chip" v-for="c in categoryOptions" :key="c.key" :class="{active: catFilter === c.key}" @click="catFilter = c.key">{{ c.key }} <span class="badge">{{ fmt(c.count) }}</span></button>
+                </div>
+            </div>
+        </section>
+
+        <div v-if="state === 'loading'" class="loading-state"><span class="spinner"></span><div>正在拉取四源技能数据…</div></div>
+        <div v-else-if="state === 'error'" class="error-state">
+            <i class="fa-solid fa-cloud-bolt" style="font-size:28px; margin-bottom:8px; display:block"></i>
+            {{ errorMsg || '技能数据加载失败' }}
+            <div><button @click="loadSkills">重新加载</button></div>
+        </div>
+
+        <template v-else>
+            <div class="list-head">
+                <div class="list-title"><i class="fa-solid fa-list"></i>技能列表 <span class="list-count">当前 {{ fmt(filtered.length) }} 条</span></div>
+                <div class="sort-note">点表头可排序；点技能名或精灵数量查看详情</div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="skill-table">
+                    <thead>
+                        <tr>
+                            <th class="name-col sortable" :class="{on: sortKey === 'name'}" @click="sortBy('name')">技能名称<span class="sort-mark">{{ sortMark('name') }}</span></th>
+                            <th class="src-col sortable" :class="{on: sortKey === 'src'}" @click="sortBy('src')">来源<span class="sort-mark">{{ sortMark('src') }}</span></th>
+                            <th class="type-col">属性</th>
+                            <th class="cat-col sortable" :class="{on: sortKey === 'cat'}" @click="sortBy('cat')">类别<span class="sort-mark">{{ sortMark('cat') }}</span></th>
+                            <th class="power-col sortable" :class="{on: sortKey === 'power'}" @click="sortBy('power')">威力<span class="sort-mark">{{ sortMark('power') }}</span></th>
+                            <th class="learners-col sortable" :class="{on: sortKey === 'learners'}" @click="sortBy('learners')">对应精灵<span class="sort-mark">{{ sortMark('learners') }}</span></th>
+                            <th class="effect-col">效果</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(s, idx) in pageSkills" :key="s.id + '-' + idx">
+                            <td>
+                                <button class="name-btn" @click="openDetail(s)">{{ s.name }}<i class="fa-solid fa-up-right-and-down-left-from-center open-ico"></i></button>
+                                <span class="name-sub" v-if="s.en || s.id">{{ s.en || s.id }}</span>
+                            </td>
+                            <td><span class="src-badge" :style="{background: s.srcColor}">{{ s.srcShort }} · {{ s.srcLabel }}</span></td>
+                            <td>
+                                <span v-if="s.attr" class="type-pill" :style="{background: s.typeColor}"><i :class="s.typeIcon"></i><span class="txt">{{ s.attr }}</span></span>
+                                <span v-else class="type-empty">—</span>
+                            </td>
+                            <td><span class="cat-text">{{ s.cat }}</span></td>
+                            <td><span class="power-text" :class="{none: !s.power}">{{ s.power || '—' }}</span></td>
+                            <td>
+                                <div class="learners-cell">
+                                    <button v-if="s.learners.length" class="learners-count" @click="openDetail(s)">{{ fmt(s.learners.length) }} 只</button>
+                                    <span v-else class="learners-count empty">暂无记录</span>
+                                    <span v-if="s.learners.length" class="learner-preview">{{ s.learnerPreview }}</span>
+                                </div>
+                            </td>
+                            <td><span class="effect-text" :class="{empty: !s.desc}">{{ s.desc ? short(s.desc, 92) : '暂无效果描述' }}</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div v-if="!pageSkills.length" class="empty-state"><i class="fa-solid fa-magnifying-glass"></i>没有符合条件的技能，换个词或清空筛选试试</div>
+            </div>
+
+            <div class="pager" v-if="pageCount > 1">
+                <button class="page-btn" :disabled="page === 1" @click="goPage(1)">首页</button>
+                <button class="page-btn" :disabled="page === 1" @click="goPage(page - 1)"><i class="fa-solid fa-chevron-left"></i> 上一页</button>
+                <span class="page-info">第 <b>{{ page }}</b> / {{ pageCount }} 页 · 每页 {{ PAGE_SIZE }} 条</span>
+                <button class="page-btn" :disabled="page === pageCount" @click="goPage(page + 1)">下一页 <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="page-btn" :disabled="page === pageCount" @click="goPage(pageCount)">末页</button>
+            </div>
+        </template>
+    </main>
+
+    <div v-if="detail" class="modal-mask" @click.self="closeDetail">
+        <article class="skill-modal">
+            <header class="modal-head">
+                <div>
+                    <h2>{{ detail.name }}</h2>
+                    <div class="modal-sub">
+                        <span class="src-badge" :style="{background: detail.srcColor}">{{ detail.srcShort }} · {{ detail.srcLabel }}</span>
+                        <span v-if="detail.attr" class="type-pill" :style="{background: detail.typeColor}"><i :class="detail.typeIcon"></i><span class="txt">{{ detail.attr }}</span></span>
+                        <span class="cat-text">{{ detail.cat }}</span>
+                    </div>
+                </div>
+                <button class="modal-close" @click="closeDetail" title="关闭"><i class="fa-solid fa-xmark"></i></button>
+            </header>
+            <div class="modal-body">
+                <div class="modal-info">
+                    <div class="info-box"><div class="k">威力</div><div class="v">{{ detail.power || '—' }}</div></div>
+                    <div class="info-box"><div class="k">命中</div><div class="v">{{ detail.acc || '—' }}</div></div>
+                    <div class="info-box"><div class="k">PP / 次数</div><div class="v">{{ detail.pp || '—' }}</div></div>
+                    <div class="info-box"><div class="k">数据源</div><div class="v">{{ detail.srcLabel }}</div></div>
+                </div>
+
+                <div class="modal-effect">
+                    <div class="k">技能效果</div>
+                    <div class="v">{{ detail.desc || '源站暂无这条技能的效果描述。' }}</div>
+                </div>
+
+                <div class="learners-title">
+                    <h3><i class="fa-solid fa-paw" style="color:#c7792d;margin-right:5px"></i>对应精灵 <span class="list-count">{{ fmt(detail.learners.length) }} 只</span></h3>
+                    <span class="hint">点任意一只，反查它还会哪些技能</span>
+                </div>
+                <div v-if="detail.learners.length" class="learner-grid">
+                    <button class="learner-chip" v-for="(l, i) in detail.learners" :key="l.name + '-' + i" @click="searchLearner(l.name)">
+                        {{ l.name }}<span v-if="l.lv != null" class="lv">Lv.{{ l.lv }}</span>
+                    </button>
+                </div>
+                <div v-else class="no-learners">这条技能在源站没有登记可学精灵。</div>
+            </div>
+        </article>
+    </div>
+</div>
+
+<script src="../js/type-config.js?v=20261126s"></script>
+<script src="../js/navbar.js?v=20261130c" defer></script>
+<script>
+    const { createApp, ref, computed, onMounted, watch } = Vue;
+
+    const PAGE_SIZE = 50;
+    const SOURCE_META = {
+        pk: { key: 'pk', label: '宝可梦', short: 'PK', color: '#d48a0b', order: 0 },
+        rk: { key: 'rk', label: '洛克王国', short: 'RK', color: '#3b82f6', order: 1 },
+        aq: { key: 'aq', label: '奥奇传说', short: 'AQ', color: '#8b5cf6', order: 2 },
+        se: { key: 'se', label: '赛尔号', short: 'SE', color: '#0ea5e9', order: 3 }
+    };
+    const CAT_ORDER = ['物理', '特殊', '变化', '普通技', '超杀技', '未标注'];
+
+    function typeMeta(attr) {
+        const raw = String(attr || '').trim();
+        const text = raw.replace(/系$/, '');
+        const types = Array.isArray(typeData) ? typeData : [];
+        let hit = null;
+        /* 赛尔号是复合属性（光飞行系等），按命中的第一个站内属性取色；不认识的属性保持中性灰。 */
+        hit = types.find(t => text.includes(t.name)) || null;
+        if (!hit && text.includes('普通')) hit = types.find(t => t.name === '一般');
+        if (!hit && text.includes('超能')) hit = types.find(t => t.name === '超能力');
+        return {
+            color: hit ? hit.color : '#94a3b8',
+            icon: hit ? hit.icon : 'fa-solid fa-wand-magic-sparkles'
+        };
+    }
+
+    function normalizeCat(s) {
+        if (s.src === 'aq') return s.type === '超杀技' ? '超杀技' : '普通技';
+        const c = String(s.cat || '').trim();
+        if (c.includes('物理')) return '物理';
+        if (c.includes('特殊')) return '特殊';
+        if (c.includes('变化') || c.includes('属性')) return '变化';
+        return '未标注';
+    }
+
+    function normalizeSkill(s) {
+        const srcKey = SOURCE_META[s.src] ? s.src : 'pk';
+        const meta = SOURCE_META[srcKey];
+        const isAq = srcKey === 'aq';
+        const attr = isAq ? '' : String(s.type || '').trim();
+        const tm = typeMeta(attr);
+        const learners = (Array.isArray(s.learners) ? s.learners : [])
+            .map(l => ({ name: String((l && l.name) || (l && l.id) || '').trim(), lv: l && l.lv != null ? l.lv : null }))
+            .filter(l => l.name);
+        const powerNum = Number(s.power);
+        const desc = String(s.desc || '').trim();
+        const preview = learners.slice(0, 2).map(l => l.name).join('、');
+        return {
+            ...s,
+            src: srcKey,
+            srcLabel: meta.label,
+            srcShort: meta.short,
+            srcColor: meta.color,
+            attr,
+            typeColor: tm.color,
+            typeIcon: tm.icon,
+            cat: normalizeCat(s),
+            power: Number.isFinite(powerNum) && powerNum > 0 ? powerNum : '',
+            desc,
+            learners,
+            learnerPreview: learners.length > 2 ? preview + ' 等 ' + learners.length + ' 只' : preview,
+            searchBlob: [s.name, s.en, attr, s.cat, desc, meta.label, ...learners.map(l => l.name)].join(' ').toLowerCase()
+        };
+    }
+
+    async function fetchSkillData() {
+        const cfg = window.VOWMON_SITE_CONFIG || {};
+        const bases = [
+            String(cfg.dataCdnBase || '').replace(/\/+$/, ''),
+            'https://cdn.jsdelivr.net/gh/luo029/vowmon_data@main',
+            'https://raw.githubusercontent.com/luo029/vowmon_data/main'
+        ].filter(Boolean);
+        let lastErr = '';
+        for (const base of bases) {
+            try {
+                const res = await fetch(base + '/inspiration-skills.json?_=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) { lastErr = base + ' HTTP ' + res.status; continue; }
+                const obj = await res.json();
+                if (obj && Array.isArray(obj.items)) return obj;
+                lastErr = base + ' 数据格式异常';
+            } catch (e) {
+                lastErr = String((e && e.message) || e);
+            }
+        }
+        throw new Error(lastErr || '无法读取技能数据');
+    }
+
+    createApp({
+        setup() {
+            const state = ref('loading');
+            const errorMsg = ref('');
+            const skills = ref([]);
+            const updated = ref('');
+            const searchText = ref('');
+            const sourceFilter = ref('');
+            const catFilter = ref('');
+            const sortKey = ref('name');
+            const sortOrder = ref('asc');
+            const page = ref(1);
+            const detail = ref(null);
+
+            const fmt = (n) => Number(n || 0).toLocaleString('zh-CN');
+            const short = (text, n) => {
+                const s = String(text || '').replace(/\s+/g, ' ').trim();
+                return s.length > n ? s.slice(0, n - 1) + '…' : s;
+            };
+            const sourceOptions = computed(() => {
+                const count = new Map();
+                skills.value.forEach(s => count.set(s.src, (count.get(s.src) || 0) + 1));
+                return ['pk', 'rk', 'aq', 'se'].map(k => ({ ...SOURCE_META[k], count: count.get(k) || 0 }));
+            });
+            const activeSourceCount = computed(() => sourceOptions.value.filter(s => s.count > 0).length);
+            const learnerTotal = computed(() => skills.value.reduce((n, s) => n + s.learners.length, 0));
+            const categoryOptions = computed(() => {
+                const count = new Map();
+                skills.value.forEach(s => count.set(s.cat, (count.get(s.cat) || 0) + 1));
+                return CAT_ORDER.filter(k => count.get(k) > 0).map(k => ({ key: k, count: count.get(k) || 0 }));
+            });
+            const hasFilter = computed(() => !!(searchText.value.trim() || sourceFilter.value || catFilter.value));
+
+            const filtered = computed(() => {
+                const q = searchText.value.trim().toLowerCase();
+                return skills.value.filter(s => {
+                    if (sourceFilter.value && s.src !== sourceFilter.value) return false;
+                    if (catFilter.value && s.cat !== catFilter.value) return false;
+                    return !q || s.searchBlob.includes(q);
+                });
+            });
+
+            const sorted = computed(() => {
+                const list = filtered.value.slice();
+                const key = sortKey.value;
+                const dir = sortOrder.value === 'desc' ? -1 : 1;
+                const numeric = key === 'power' || key === 'learners';
+                const sourceSeq = ['pk', 'rk', 'aq', 'se'];
+                const catSeq = CAT_ORDER;
+                return list.sort((a, b) => {
+                    let cmp = 0;
+                    if (key === 'learners') cmp = a.learners.length - b.learners.length;
+                    else if (key === 'power') cmp = (Number(a.power) || 0) - (Number(b.power) || 0);
+                    else if (key === 'src') cmp = sourceSeq.indexOf(a.src) - sourceSeq.indexOf(b.src);
+                    else if (key === 'cat') cmp = catSeq.indexOf(a.cat) - catSeq.indexOf(b.cat);
+                    else cmp = String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN');
+                    if (cmp === 0 && key !== 'name') cmp = String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN');
+                    return cmp * dir;
+                });
+            });
+
+            const pageCount = computed(() => Math.max(1, Math.ceil(sorted.value.length / PAGE_SIZE)));
+            const pageSkills = computed(() => sorted.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE));
+            const sortMark = (key) => {
+                if (sortKey.value !== key) return '↕';
+                return sortOrder.value === 'asc' ? '↑' : '↓';
+            };
+            const sortBy = (key) => {
+                if (sortKey.value !== key) { sortKey.value = key; sortOrder.value = 'asc'; }
+                else if (sortOrder.value === 'asc') sortOrder.value = 'desc';
+                else { sortKey.value = 'name'; sortOrder.value = 'asc'; }
+            };
+            const goPage = (n) => { page.value = Math.min(Math.max(1, Number(n) || 1), pageCount.value); };
+            const clearFilters = () => { searchText.value = ''; sourceFilter.value = ''; catFilter.value = ''; };
+            const openDetail = (s) => { detail.value = s; };
+            const closeDetail = () => { detail.value = null; };
+            const searchLearner = (name) => {
+                searchText.value = name;
+                sourceFilter.value = '';
+                catFilter.value = '';
+                detail.value = null;
+                page.value = 1;
+            };
+
+            watch([searchText, sourceFilter, catFilter, sortKey, sortOrder], () => { page.value = 1; });
+
+            async function loadSkills() {
+                state.value = 'loading';
+                errorMsg.value = '';
+                try {
+                    const data = await fetchSkillData();
+                    const rows = (data.items || []).map(normalizeSkill).filter(s => s.name);
+                    if (!rows.length) throw new Error('技能数据为空');
+                    skills.value = rows;
+                    updated.value = String(data.updated || '');
+                    state.value = 'ready';
+                    page.value = 1;
+                } catch (e) {
+                    errorMsg.value = String((e && e.message) || e);
+                    state.value = 'error';
+                }
+            }
+
+            onMounted(loadSkills);
+
+            return {
+                PAGE_SIZE, state, errorMsg, skills, updated, searchText, sourceFilter, catFilter,
+                sortKey, sortOrder, page, detail, fmt, short, sourceOptions, activeSourceCount, learnerTotal,
+                categoryOptions, hasFilter, filtered, pageSkills, pageCount, sortMark, sortBy, goPage,
+                clearFilters, openDetail, closeDetail, searchLearner, loadSkills
+            };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>

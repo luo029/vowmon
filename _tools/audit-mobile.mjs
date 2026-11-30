@@ -10,7 +10,7 @@ const PAGES = [
     'dex/vowdex.html', 'dex/list.html', 'dex/vow-detail.html?id=068', 'dex/realm-dex.html', 'dex/compare.html', 'dex/region-forms.html',
     'records/individuals.html', 'records/characters.html', 'records/timeline.html',
     'records/memo.html', 'records/memo-archive.html',
-    'reference/skills.html', 'reference/skill-detail.html', 'reference/traits.html', 'reference/natures.html',
+    'reference/skills.html', 'reference/all-skills.html', 'reference/skill-detail.html', 'reference/traits.html', 'reference/natures.html',
     'reference/items.html', 'reference/bloodlines.html', 'reference/bloodline-sim.html',
     'reference/mythology.html', 'reference/mythology-tree.html',
     'reference/calculator.html', 'reference/coverage.html',

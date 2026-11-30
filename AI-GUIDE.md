@@ -150,7 +150,7 @@
 | `aoqi-data.json` | `{pets[],count}` | — | 奥奇传说（1606 只，100bt；普通技/超杀技+特效/特长/成长故事） |
 | `seer-data.json` | `{pets[],count}` | — | 赛尔号（4978 只，biligame BWIKI SMW；六维 sa/sd/**专属魂印 2171 条/专属刻印 2539 条**/进化链 2262 条） |
 | `inspiration-abilities.json` | `{items[],count,kind:'ability'}` | — | 每日特性库 2460 条（pk284/rk224/se魂印1943/aq9），每条含 desc + learners |
-| `inspiration-skills.json` | `{items[],count,kind:'skill'}` | — | 每日技能库 10263 条（pk920/rk586/se6000/aq2757），每条含参数 + learners |
+| `inspiration-skills.json` | `{items[],count,kind:'skill'}` | — | 每日技能库 10263 条（pk920/rk586/se6000/aq2757），每条含参数 + learners；`reference/all-skills.html` 直接只读该文件，不落仓库 |
 
 体积参考（用户对体积敏感）：`inspiration-skills.json` 4.8MB、`seer-data.json` 4.2MB、`aoqi-data.json` 1.1MB、`inspiration-abilities.json` 1.15MB、其余都在 0.6MB 以内。**新增数据先瘦身再提交**（§10.0）。
 
@@ -264,7 +264,8 @@ vowmon/
 | 天地图鉴 | `dex/realm-dex.html` | 按 `realmTags`（权柄精灵/遥世精灵/伙伴精灵/晚熟精灵，文案来自 `realm-data.json`）分类的图鉴视图 | `realm-data.json` |
 | 精灵列表 | `dex/list.html` | 表格视图，自定义显示列、列排序、多条件筛选；属性列用胶囊（图标+色来自 type-config） | 页内 Vue |
 | 精灵详情 | `dex/vow-detail.html?id=` | 洛克王国 wiki 风：浮动展示台（纯 transform 动画）+ 种族值条 + 资料（含出现地区 region、taxonomy 分类）+ 特性卡 + 进化链 + 系别克制卡；顶部上/下一只芯片；**异色图在主图落地后空闲预载当前一只**（只预载 1 张，避免首屏抢带宽，点「异色」近乎秒切） | 页内 Vue |
-| 技能图鉴 | `reference/skills.html` | 表格 + 四组筛选（类型/能耗/标签/系别，组内 OR 组间 AND），能耗与系别从数据自动派生，标签只显示实际用到的；技能名可点进详情 | `tag-config.js` |
+| 技能图鉴 | `reference/skills.html` | 表格 + 四组筛选（类型/能耗/标签/系别，组内 OR 组间 AND），能耗与系别从数据自动派生，标签只显示实际用到的；技能名可点进详情；页头提供「四源技能库」入口 | `tag-config.js` |
+| 四源技能库 | `reference/all-skills.html` | 宝可梦 / 洛克 / 奥奇 / 赛尔四源技能总表（10,263 条 / 58,070 条对应精灵），按来源、技能类型筛选 + 全字段搜索 + 表头排序 + 50 条分页；详情弹窗列完整效果与全部对应精灵，点精灵名反查技能。**只 fetch 远端 `inspiration-skills.json`，仓库不存数据副本**；CF → jsDelivr → raw 三路兜底 | 页内 Vue + 远端 `inspiration-skills.json` |
 | 技能详情 | `reference/skill-detail.html?id=` | 左列技能卡+学习方式统计，右列可学精灵网格（全部/自学/技能石 Tab，`learners[]` / `stoneLearners[]`） | `skills-data.json` |
 | 特性大全 | `reference/traits.html` | 表格 + 按属性筛选，列出拥有者（`pokemons[]` / `hiddenPokemons[]`） | `trait-table` 子组件 |
 | 性格大全 | `reference/natures.html` | 25 性格 5×5 速查矩阵 + 卡片（中/日/英文 + ±10% 修正）；数据只读 | `natures-data.json` |
@@ -425,7 +426,7 @@ CF Pages 会把 `*.html` 308 到无扩展名路径——**所有 isActive 判断
 语法检查   node --check js/xxx.js
 绑定审计   抽 HTML 内 <script> 用 new Function 验语法 + 三向核对（模板绑定 vs return 清单 vs 定义），
            $event 是 Vue 内置、v-for 局部变量是合法缺失——脚本模板见 .doubao/memory/agents/doubao-main/2026-11-28.md
-渲染断言   node _tools/assert-render.mjs http://127.0.0.1:8765 local   （46 项断言，47 页里除 404 全在内）
+渲染断言   node _tools/assert-render.mjs http://127.0.0.1:8765 local   （47 项断言，48 页里除 404 全在内）
 后台弹窗   node _tools/test-admin-modal.mjs http://127.0.0.1:8765 local （6 项）
 侧栏       node _tools/test-sidebar.mjs （11 项，含操作审计页）
 diff 弹窗  node _tools/test-diff-logic.js（合并单测 15 项）
@@ -433,7 +434,7 @@ diff 弹窗  node _tools/test-diff-logic.js（合并单测 15 项）
            node _tools/test-diff-modal-mobile.mjs（390/360px 移动端 6 项）
 对战引擎   node _tools/test-battle.mjs
 异色预载   node _tools/test-shiny-preload.mjs（图片基址指本地 1×1 fixture，测"点击前已预载/秒切/只预载1张"）
-手机审计   node _tools/audit-mobile.mjs（47 页 × 390/360px，检查横溢/未编译模板，结果写 _tools/mobile-audit.json）
+手机审计   node _tools/audit-mobile.mjs（48 页 × 390/360px，检查横溢/未编译模板，结果写 _tools/mobile-audit.json）
            新增页面要手动补进 audit-mobile.mjs 的 PAGES（清单是手写的，不会自动发现）
 功能 E2E   node _tools/test-site-e2e.mjs（21 项：筛选/排序/异色/Ctrl+K/个体源/血脉默认/审计等）
 lore 结构  python _tools/lore_gen.py（extend 合并模式重编号；--fresh 全量重编号慎用）
@@ -581,7 +582,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 | 文档说"后台别传 fresh"，打开后台却每次转圈 | 7 个后台脚本实际传了 `{fresh:true}` | 文档已按现状重写（要秒开就不传，要最新就传） |
 | 文档里的后台路径 `admin-reference/xxx` 打不开 | 目录树是重组前的旧结构 | 已全部改为平铺的 `admin/admin-xxx.html` |
 | 按文档算境界（升灵 16-36）与站内推导不符 | README 写 16-36/37-50，`stages-data.json` 是 16-35/36-50 | 以数据文件为准；文档已修正 |
-| 新页跑不进手机审计 | `audit-mobile.mjs` 的 PAGES 是手写清单，新增页不会自动加入 | 新增页面当天补进 PAGES（47 页现已齐全，含 memo / memo-archive / admin-intel / mythology / mythology-tree）；审计读 `innerText` 判「未编译模板」时要排除 `#vowmon-boot` 加载遮罩，否则数据没回来时会误报 |
+| 新页跑不进手机审计 | `audit-mobile.mjs` 的 PAGES 是手写清单，新增页不会自动加入 | 新增页面当天补进 PAGES（48 页现已齐全，含 memo / memo-archive / admin-intel / mythology / mythology-tree / all-skills）；审计读 `innerText` 判「未编译模板」时要排除 `#vowmon-boot` 加载遮罩，否则数据没回来时会误报 |
 | 数据回来前闪一下 `{{ }}` 未编译模板 | `[v-cloak]{display:none}` 原先只写在 `css/admin.css`，前台只引 `style.css` 的页面没有这条规则 | `css/style.css` 已补全局 `[v-cloak]{display:none!important}`；新页 `#app` 建议直接加 `v-cloak`（Vue 挂载后会自动摘掉，不会把页面藏死） |
 | 同款组件在不同页行为不一致 | 10 个页面引的是 `vue@3` 裸版本（会随 CDN 漂移），其余页锁 `3.5.13` | 全站统一锁 `vue@3.5.13/dist/vue.global.prod.js`，新增页照抄这条 |
 

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const BASE = process.argv[2] || 'http://127.0.0.1:8765';
 const PORT = 9257, CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PAGES = ['/', 'dex/vowdex', 'dex/realm-dex', 'dex/vow-detail?id=068', 'dex/list',
-  'reference/skills', 'reference/skill-detail?id=s008', 'reference/traits', 'reference/items',
+  'reference/skills', 'reference/all-skills', 'reference/skill-detail?id=s008', 'reference/traits', 'reference/items',
   'reference/natures', 'reference/calculator', 'reference/coverage',
   'reference/mythology', 'reference/mythology-tree', 'tools/daily-pokemon',
   'world/ranks', 'world/trainers', 'world/factions', 'reference/bloodlines', 'world/lore',
