@@ -8,6 +8,12 @@ Vowmon（契约精灵）的非官方设定 Wiki 与数据工具站。
 
 ---
 
+## 更新日志（2026-11-30）
+
+- **神话原型与随机精灵卡片全部远端化**：新增 `vowmon_data/myth-data.json`（2937 条神祇 / 306 神系 / 10 区域），`reference/mythology.html`、`reference/mythology-tree.html`、`tools/daily-pokemon.html` 统一通过 `js/myth-data-loader.js` 或页内 `fetchSource()` 在运行时读取，走 CF → jsDelivr → raw 三路兜底；站点仓库删除 16 个本地 `js/myth-data*.js`，不再保留数据副本。
+- **洛克技能补齐效果描述**：原 `rocokingdomworld.org/skills/` 内嵌 JSON 只有 `id / 名字 / 属性 / 图标`，没有效果字段；改为合并 Biligame `模块:PetData/SkillCatalog` 技能表。586 条中 579 条已有官方效果、威力、能耗，类别保留原生「物攻 / 魔攻 / 防御 / 状态」；7 条在 Biligame 当前表未收录，保持空白不编造。
+- **顺带修复**：`reference/all-skills.html` 补引 `js/site-config.js`，数据优先走本站 `/data` 反代，不再默认回退到 jsDelivr 旧缓存。
+
 ## 更新日志（2026-11-28）
 
 集中一轮改造：**概念修正 + 全站美化 + 移动端适配 + 审计测试**。线上无缓存强刷实测 30/30 页面通过，零残留 bug。
@@ -297,7 +303,7 @@ vowmon/
 **2026-11-25 之后新增的前台页面**（上面的条目是早期页面，下面这批是后续陆续加的，详细说明见 AI-GUIDE §4）：
 
 - **天地图鉴 dex/realm-dex.html**：按 `realmTags` 分四类定位（权柄 / 遥世 / 伙伴 / 晚熟）浏览图鉴，四类的中文名与说明来自 `realm-data.json`（后台「天地图鉴」Tab 可改）。
-- **神话原型库 reference/mythology.html**：306 神系 / 2937 个原型的索引与再创作页。支持区域 / 神系 / 关键词 / **使用状态（全部 / 未用 / 已用）** 四组筛选；卡片上的「已用」徽标与详情里的「已用于」面板，来自精灵 `origin`、人物 `origin` / `原型` / 自定义属性中名为「原型」的字段，写法为 `神话-宙斯`、`神话-希腊神话-宙斯` 等。打开详情时实时调取中文维基百科：先按词条名精确取，没有再搜索；中文没有则回退英文维基，最多 1200 字摘录，自动分段并保留原文链接。网页结果只缓存在当前页面，不写入数据仓库。神系筛选仍使用自绘 `vow-select`，不换回原生 `<select>`。
+- **神话原型库 reference/mythology.html**：306 神系 / 2937 个原型的索引与再创作页。支持区域 / 神系 / 关键词 / **使用状态（全部 / 未用 / 已用）** 四组筛选；卡片上的「已用」徽标与详情里的「已用于」面板，来自精灵 `origin`、人物 `origin` / `原型` / 自定义属性中名为「原型」的字段，写法为 `神话-宙斯`、`神话-希腊神话-宙斯` 等。打开详情时实时调取中文维基百科：先按词条名精确取，没有再搜索；中文没有则回退英文维基，最多 1200 字摘录，自动分段并保留原文链接。网页结果只缓存在当前页面，不写入数据仓库。神系筛选仍使用自绘 `vow-select`，不换回原生 `<select>`。神话数据运行时从远端 `myth-data.json` 读取（`js/myth-data-loader.js`，CF → jsDelivr → raw），仓库不保存 16 个本地 myth JS。
 - **精灵对比 dex/compare.html**：任选两只精灵并排对比六维雷达图、总和、属性、身高体重。
 - **地区形态对照 dex/region-forms.html**：按进化链 / 物种聚合，再按 `region` 筛选并排看不同地区形态。
 - **故事时间线 records/timeline.html**：把个体与人物档案里的 `milestones` 按章节串成时间线，支持按事件分类筛选。
@@ -540,7 +546,8 @@ VowmonData.ready(['vows']).then(function () { createApp({...}).mount('#app'); })
 | `rock-data.json`        | 洛克王国世界参考数据（644 只，rocokingdomworld.org 抓取，含属性官方色/六维种族值 生命·物攻·魔攻·物防·魔防·速度/图鉴描述/进化链）。`node _tools/gen-rock-data.mjs` 重新生成                            |
 | `aoqi-data.json`        | 奥奇传说参考数据（1606 只本体，aoqi.100bt.com 抓取：立绘 `dsrc` 直链 + 详情页图鉴大表三种版式自适应解析 → 属性/特长/普通技/超杀技/身高体重/爱好/成长故事/进化阶段名，技能 1574 只、成长故事 904 只、属性 253 只——新版页面属性由 JS 动态渲染抓不到）。`node _tools/gen-aoqi-data.mjs` 重新生成                                 |
 | `seer-data.json`        | 赛尔号参考数据（wiki.biligame.com/seer 的 SMW 结构化属性批量查询 → 属性/六维种族值+总能力值/身高体重/简介/外号/进化链 + **专属魂印**（`分类:魂印` 批量 ask，`?相关精灵` 关联精灵序号，2171 条）+ **专属刻印**（`分类:刻印` 且 `专属精灵::+` 批量 ask，2539 条），魂印/刻印图标引用 `文件:魂印-{图标}.png`/`文件:刻印-{ID}.png` 的 Special:FilePath 直链）。`node _tools/gen-seer-data.mjs` 重新生成（biligame 有 WAF，脚本自带 4.5s 限速与 3 分钟退避；ask 参数必须写在 `{{#ask:…}}` 花括号内，写在外面 limit 失效只剩 50 条）                                 |
-| `inspiration-abilities.json` / `inspiration-skills.json` | **每日灵感**特性库/技能库（四源：宝可梦特性/技能来自 PokeAPI 缓存+`/move`；洛克 224 特性+586 技能来自 `/abilities/` `/skills/` 内嵌 JSON；赛尔号魂印/技能来自 SMW；奥奇特长/技能来自 aoqi-data）。每条含名称、详细描述、属性/威力等参数、**可学/拥有精灵名单**（可点名跳精灵卡）。`node _tools/gen-inspire-extra.mjs` 重新生成（赛尔号 WAF 被拦时自动降级跳过，缓存续抓） |
+| `inspiration-abilities.json` / `inspiration-skills.json` | **每日灵感**特性库/技能库（四源：宝可梦特性/技能来自 PokeAPI 缓存+`/move`；洛克 224 特性+586 技能来自 `/abilities/` `/skills/` 内嵌 JSON，技能效果另合并 Biligame `模块:PetData/SkillCatalog`；赛尔号魂印/技能来自 SMW；奥奇特长/技能来自 aoqi-data）。每条含名称、详细描述、属性/威力等参数、**可学/拥有精灵名单**（可点名跳精灵卡）。`node _tools/gen-inspire-extra.mjs` 重新生成（赛尔号 WAF 被拦时自动降级跳过，缓存续抓） |
+| `myth-data.json`        | 神话原型唯一数据源：`{updated,regions[],pantheons[],deities[]}`，2937 条 / 306 神系 / 10 区域，约 1.18MB。**不走 data-loader**：`mythology.html` / `mythology-tree.html` 由 `js/myth-data-loader.js` 读取，`daily-pokemon.html` 直接 fetch；三页均不保存本地副本 |
 
 **情报系统口径（改数据前先看这段）**：精灵历 **12 个月 × 30 天 = 360 天**，主角穿越日为 **2333-03-01**；板块每天 **23:50** 更新一次，23:50 之后写的才算「今天」，每条是一句总结、不写说话人，三档必须是三件不同的事。**私信不是对话**：内容是那个人自己的心声/言语被世界频道截下来的一段，不是他写给主角的话。私信只截「当下」：和主角正经对战过就通一条线（输赢都算），一天一条、**上限 3 条**，**7 天不交手即断线**，重连后要从 1 条重新刷；旧的私信仍保留在历史日期里。私信按天记年月日（不记时），线程与私信箱都按日期分组显示。**火花数 = 信源的对战日期条数**（加一条 +1、删一条 −1，断线不清零），前台好友列表的在线判定同样只看最新对战日期。在线 / 剩余天数 / 档位都是前端按「对战日期 + 当前故事日」现算，不要在数据里手写状态。
 
