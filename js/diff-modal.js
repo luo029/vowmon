@@ -121,6 +121,7 @@
         if (!Array.isArray(data)) return list;
         var keyFn = typeof section.key === 'function' ? section.key : function (x) { return x && (x.id !== undefined ? x.id : x.name); };
         data.forEach(function (item) {
+            if (item === null || item === undefined) return;
             var k = keyFn(item);
             if (k === undefined || k === null || k === '') k = '(no-key)';
             list.push({ key: String(k), value: item });
@@ -129,6 +130,7 @@
     }
 
     function nameOf(section, value) {
+        if (value === null || value === undefined) return '（未命名）';
         if (typeof section.name === 'function') return String(section.name(value) || '（未命名）');
         if (section.kind === 'map') return '（值）';
         return String((value && (value.name || value.nickname || value.id)) || '（未命名）');
