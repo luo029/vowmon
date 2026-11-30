@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-把本地精灵立绘目录直推到 vowmon_imgs 仓库（不走后台网页）。
+把本地精灵立绘目录直推到 vowmon_imgs 仓库，并核对 vowmon_data 里的图片引用。
 
 约定：
 - 本地源目录：D:\\novels\\vowmon_imgs（根目录 PNG 为成品；`废稿/` 子目录不上传）。
-- 仓库工作副本：D:\\novels\\vowmon_imgs\\.repo（SSH 克隆，提交后 push 到 main）。
+- 图片仓库工作副本：D:\\novels\\vowmon_imgs\\.repo（SSH 克隆，提交后 push 到 main）。
+- 数据仓库本地克隆：D:\\novels\\vowmon_data（game/vow-data.json）。
 - 压缩：等比缩放到 512 长边，居中放进 512 透明方图，保留透明背景（与后台上传口径一致）。
 - 命名归一：编号 <100 保留三位前导零（001/066），>=100 去前导零（278/401/498），
   后缀（_s、_2 等）原样保留。
 
+数据侧核对（只补空缺，不改写已有引用、不新建精灵条目）：
+- 主图缺 image → 补 sprites/<编号>.png；已有别的路径 → 报冲突，不覆盖。
+- 异色缺 shiny 路径 → 追加 sprites/<编号>_s.png；条目不存在 → 列出待图鉴对话新建。
+
 用法：
-  python _tools/sync-sprites.py          # 压缩 + 提交 + 推送
+  python _tools/sync-sprites.py          # 推图 + 核对并补齐数据引用 + 推送
   python _tools/sync-sprites.py --check  # 只预览，不提交不推送
 """
 
@@ -29,6 +34,8 @@ SRC_DIR = r"D:\novels\vowmon_imgs"
 REPO_DIR = os.path.join(SRC_DIR, ".repo")
 SPRITES_DIR = os.path.join(REPO_DIR, "sprites")
 MANIFEST = os.path.join(SRC_DIR, ".sync-manifest.json")
+DATA_REPO = r"D:\novels\vowmon_data"
+DATA_FILE = os.path.join("game", "vow-data.json")
 SIZE = 512
 BRANCH = "main"
 
@@ -62,12 +69,24 @@ def compress_to_png(src_path: str) -> bytes:
     return buf.getvalue()
 
 
-def git(*args: str) -> str:
-    r = subprocess.run(["git", "-C", REPO_DIR, *args],
+def git(repo_dir: str, *args: str) -> str:
+    r = subprocess.run(["git", "-C", repo_dir, *args],
                        capture_output=True, text=True, encoding="utf-8")
     if r.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)} 失败：{r.stderr.strip()}")
     return r.stdout.strip()
+
+
+def parse_sprite(name: str):
+    """从仓库文件名解析 (编号int, 种类)；种类: main / shiny / other。无法解析返回 None。"""
+    stem = os.path.splitext(name)[0]
+    m = re.match(r"^0*(\d+)(?:_(s\d*))?(?:_(.+))?$", stem)
+    if not m:
+        return None
+    num = int(m.group(1))
+    suffix = m.group(2) or ""
+    kind = "shiny" if suffix.lower().startswith("s") else "main"
+    return num, kind
 
 
 def sha256_file(path: str) -> str:
@@ -91,6 +110,73 @@ def load_manifest() -> dict:
 def save_manifest(manifest: dict) -> None:
     with open(MANIFEST, "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=2, sort_keys=True)
+
+
+def reconcile_data(names: list, dry: bool) -> dict:
+    """核对数据仓库里的图片引用：只补空缺，不覆盖已有引用、不新建条目。"""
+    report = {"main_added": [], "shiny_added": [], "conflicts": [], "missing": []}
+    if not os.path.isdir(DATA_REPO):
+        report["conflicts"].append(f"未找到数据仓库目录 {DATA_REPO}，跳过数据核对")
+        return report
+
+    data_path = os.path.join(DATA_REPO, DATA_FILE)
+    if not os.path.exists(data_path):
+        report["conflicts"].append(f"未找到 {DATA_FILE}，跳过数据核对")
+        return report
+
+    dirty = git(DATA_REPO, "status", "--porcelain").strip()
+    if dirty:
+        report["conflicts"].append("数据仓库有未提交改动，为避免覆盖，跳过数据核对（请先处理本地改动）")
+        return report
+
+    if not dry:
+        git(DATA_REPO, "pull", "--rebase", "origin", BRANCH)
+
+    with open(data_path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    vows = data.get("vows", [])
+    by_id = {}
+    for v in vows:
+        try:
+            by_id[int(str(v.get("id", "")))] = v
+        except ValueError:
+            continue
+
+    for name in sorted(names):
+        parsed = parse_sprite(name)
+        if not parsed:
+            continue
+        num, kind = parsed
+        path = "sprites/" + name
+        vow = by_id.get(num)
+        if not vow:
+            report["missing"].append(f"{num}（{path}）：数据条目不存在，需图鉴侧新建")
+            continue
+
+        if kind == "main":
+            cur = vow.get("image") or ""
+            if not cur:
+                vow["image"] = path
+                report["main_added"].append(path)
+            elif cur != path:
+                report["conflicts"].append(f"{num}: 主图已是 {cur}，未覆盖 -> {path}")
+        elif kind == "shiny":
+            arr = vow.setdefault("shiny", [])
+            if path not in arr:
+                arr.append(path)
+                report["shiny_added"].append(path)
+
+    changed = report["main_added"] or report["shiny_added"]
+    if changed and not dry:
+        with open(data_path, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=4)
+            fh.write("\n")
+        git(DATA_REPO, "add", DATA_FILE)
+        git(DATA_REPO, "commit", "-m",
+            f"data: 补齐图片引用 主图{len(report['main_added'])} 异色{len(report['shiny_added'])}")
+        git(DATA_REPO, "push", "origin", BRANCH)
+
+    return report
 
 
 def main() -> int:
@@ -148,18 +234,32 @@ def main() -> int:
 
     if dry:
         print("\n--check 预览模式，未提交未推送。")
-        return 0
+    else:
+        save_manifest(manifest)
+        if new or changed:
+            git(REPO_DIR, "add", "sprites")
+            git(REPO_DIR, "commit", "-m", f"sync sprites: +{len(new)} ~{len(changed)}")
+            git(REPO_DIR, "push", "origin", BRANCH)
+            print(f"\n图片已提交并推送到 {BRANCH}：新增 {len(new)}，变更 {len(changed)}。")
+        else:
+            print("\n图片没有需要同步的变更。")
 
-    save_manifest(manifest)
+    # 数据侧核对：补缺失的 image / shiny 引用
+    rep = reconcile_data(list(locals.keys()), dry)
+    print("\n数据引用核对：")
+    if rep["main_added"]:
+        print("  补主图:", ", ".join(rep["main_added"]))
+    if rep["shiny_added"]:
+        print("  补异色:", ", ".join(rep["shiny_added"]))
+    if rep["missing"]:
+        print("  条目缺失（需图鉴侧新建）:", "; ".join(rep["missing"]))
+    if rep["conflicts"]:
+        print("  需人工确认:", "; ".join(rep["conflicts"]))
+    if not (rep["main_added"] or rep["shiny_added"] or rep["missing"] or rep["conflicts"]):
+        print("  全部已对齐，无缺失引用。")
 
-    if not (new or changed):
-        print("\n没有需要同步的图片。")
-        return 0
-
-    git("add", "sprites")
-    git("commit", "-m", f"sync sprites: +{len(new)} ~{len(changed)}")
-    git("push", "origin", BRANCH)
-    print(f"\n已提交并推送到 {BRANCH}：新增 {len(new)}，变更 {len(changed)}。")
+    if dry:
+        print("\n--check 预览模式，未提交未推送。")
     return 0
 
 
