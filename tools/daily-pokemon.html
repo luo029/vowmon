@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261130c" defer></script>
+    <script src="../js/navbar.js?v=20261130d" defer></script>
     <script src="../js/myth-data.js?v=20261130a"></script>
     <script src="../js/myth-data-cn.js?v=20261130c"></script>
     <script src="../js/myth-data-in.js?v=20261130c"></script>
@@ -327,7 +327,7 @@
 
         <!-- 每日特性卡 -->
         <section class="sec">
-            <h2><i class="fa-solid fa-sparkles"></i> 每日特性
+            <h2><i class="fa-solid fa-gem"></i> 每日特性
                 <span style="font-size:11px;color:var(--ink-3);font-weight:600;margin-left:6px">来自五源 · {{ abCount }} 条 · 点精灵名可跳它的卡</span>
             </h2>
             <div class="toolbar">
@@ -338,7 +338,7 @@
                 <div class="ex-icon">
                     <img v-if="showRef && ability.icon" :src="ability.icon" alt="" @error="$event.target.style.display='none'">
                     <span v-else-if="!showRef" style="color:#c9b98d;font-weight:800">?</span>
-                    <i v-else class="fa-solid fa-sparkles" style="color:#c9b98d"></i>
+                    <i v-else class="fa-solid fa-gem" style="color:#c9b98d"></i>
                     <span class="ex-src" :style="{background:srcMeta[ability.src].color}">{{ srcMeta[ability.src].label }}</span>
                 </div>
                 <div class="ex-body">

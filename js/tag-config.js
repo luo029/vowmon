@@ -44,7 +44,7 @@ const TAG_STORAGE_KEY = 'vowmon_tags_library';
 // 自定义标签自动分配的图标池与配色池
 const AUTO_TAG_ICONS = [
     'fa-solid fa-tag', 'fa-solid fa-star', 'fa-solid fa-fire', 'fa-solid fa-bolt',
-    'fa-solid fa-heart', 'fa-solid fa-shield', 'fa-solid fa-sword', 'fa-solid fa-sparkles',
+    'fa-solid fa-heart', 'fa-solid fa-shield', 'fa-solid fa-sword', 'fa-solid fa-award',
     'fa-solid fa-magic', 'fa-solid fa-gem', 'fa-solid fa-wind', 'fa-solid fa-seedling'
 ];
 const AUTO_TAG_COLORS = [

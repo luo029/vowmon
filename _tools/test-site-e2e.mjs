@@ -28,7 +28,14 @@ const fails = [];
 const ok = (cond, msg) => { console.log((cond ? '✓ ' : '✗ ') + msg); if (!cond) fails.push(msg); };
 async function open(page, wait = 3000) {
     await send('Page.navigate', { url: BASE + '/' + page });
-    await sleep(wait);
+    const path = new URL(BASE + '/' + page).pathname;
+    await sleep(Math.min(wait, 1200));
+    // 数据页等 #vowmon-boot 消失再测，避免把「数据还没回来」误判成功能坏
+    for (let i = 0; i < 120; i++) {
+        if (await ev(`location.pathname.endsWith(${JSON.stringify(path)}) && document.readyState === 'complete' && !document.querySelector('#vowmon-boot')`)) break;
+        await sleep(250);
+    }
+    await sleep(300);
 }
 
 // 1. 图鉴：系别折叠筛选

@@ -16,6 +16,7 @@ const CASES = [
   ['reference/items.html', `document.body.innerText.length`, 60],
   ['reference/skills.html', `document.querySelectorAll('tbody tr').length`, 1],
   ['reference/all-skills.html', `document.querySelectorAll('.skill-table tbody tr').length`, 10],
+  ['reference/all-traits.html', `document.querySelectorAll('.trait-table tbody tr').length`, 10],
   ['reference/traits.html', `document.querySelectorAll('tbody tr, .trait-card').length`, 1],
   ['reference/natures.html', `document.querySelectorAll('tbody tr, .nature-card').length`, 10],
   ['reference/bloodlines.html', `document.body.innerText.length`, 800],

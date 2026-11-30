@@ -27,6 +27,9 @@
         .hero h1 .head-icon { width: 42px; height: 42px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(145deg, #ee8d32, #d24e1f); box-shadow: 0 8px 18px rgba(210,78,31,.24); font-size: 19px; flex-shrink: 0; }
         .hero p { margin-top: 9px; color: #718096; font-size: 14px; font-weight: 600; line-height: 1.75; max-width: 720px; }
         .hero-stats { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+        .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
+        .hero-link { display: inline-flex; align-items: center; gap: 6px; color: #2f6fa8; background: #fff; border: 1px solid #dce8f2; border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 800; text-decoration: none; }
+        .hero-link:hover { border-color: #9fc3df; background: #f5faff; }
         .stat-pill { background: #fff; border: 1px solid #e6edf4; border-radius: 12px; padding: 9px 13px; min-width: 92px; box-shadow: 0 4px 12px rgba(45,55,72,.04); }
         .stat-pill b { display: block; font-size: 17px; line-height: 1.15; color: #1f2a3d; font-weight: 900; }
         .stat-pill span { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 800; color: #a0aec0; letter-spacing: .03em; }
@@ -143,11 +146,51 @@
         .learner-chip .lv { margin-left: 4px; color: #9aabbc; font-size: 10px; font-weight: 800; }
         .no-learners { padding: 14px; border: 1px dashed #dce6ef; border-radius: 12px; color: #96a4b4; font-size: 12px; font-weight: 600; text-align: center; }
 
+        /* ---------- 可读性：整体放大一档 ---------- */
+        .hero p { font-size: 15px; line-height: 1.8; max-width: 760px; }
+        .data-note { font-size: 13px; margin-top: -2px; }
+        .chip { font-size: 13px; padding: 8px 13px; }
+        .chip .badge { font-size: 11px; }
+        .filter-label { font-size: 13px; }
+        .search-box input { font-size: 15px; padding-top: 15px; padding-bottom: 15px; }
+        .search-hint { font-size: 13px; }
+        .clear-all { font-size: 13px; padding: 9px 15px; }
+        .list-title { font-size: 17px; }
+        .list-count { font-size: 13px; }
+        .sort-note { font-size: 13px; }
+        .skill-table { min-width: 1120px; }
+        .skill-table .name-col { min-width: 220px; }
+        .skill-table .type-col { width: 160px; }
+        .skill-table .learners-col { width: 240px; }
+        .skill-table .effect-col { min-width: 300px; }
+        .skill-table th { font-size: 13.5px; padding: 15px 13px; }
+        .skill-table td { font-size: 14px; padding: 14px 13px; }
+        .name-btn { font-size: 15.5px; line-height: 1.5; }
+        .name-sub { font-size: 11.5px; max-width: 220px; }
+        .src-badge { font-size: 12px; padding: 4px 10px; }
+        .type-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+        .type-pill { font-size: 12.5px; padding: 4px 9px 4px 6px; }
+        .type-pill img { width: 15px; height: 15px; object-fit: contain; flex-shrink: 0; }
+        .cat-text { font-size: 13px; }
+        .power-text { font-size: 15px; }
+        .learners-count { font-size: 12px; padding: 4px 9px; }
+        .learner-preview { font-size: 12px; max-width: 220px; }
+        .effect-text { font-size: 13.5px; line-height: 1.65; }
+        .page-btn { font-size: 13px; padding: 10px 15px; }
+        .page-info { font-size: 13px; }
+        .modal-head h2 { font-size: 23px; }
+        .modal-info .v { font-size: 14.5px; }
+        .modal-effect .v { font-size: 14.5px; line-height: 1.85; }
+        .learner-chip { font-size: 12.5px; padding: 7px 12px; }
+
+        .mobile-sort, .mobile-list { display: none; }
+
         @media (max-width: 900px) {
             .page { padding: 22px 14px 42px; }
             .hero { flex-direction: column; align-items: flex-start; gap: 14px; }
             .hero h1 { font-size: 26px; }
             .hero-stats { justify-content: flex-start; }
+            .hero-side { align-items: flex-start; width: 100%; }
             .stat-pill { min-width: 86px; padding: 8px 11px; }
             .search-row { flex-wrap: wrap; }
             .search-hint { display: none; }
@@ -169,6 +212,38 @@
             .learners-title .hint { display: none; }
             .learner-grid { max-height: 36vh; }
         }
+
+        /* ---------- 手机端：表格换成原生卡片，不再横向拖 ---------- */
+        @media (max-width: 760px) {
+            .table-wrap, .sort-note { display: none; }
+            .hero p { font-size: 14.5px; line-height: 1.8; }
+            .data-note { font-size: 12.5px; line-height: 1.65; }
+            .filters { padding: 15px 14px 14px; border-radius: 16px; }
+            .search-row { gap: 8px; }
+            .search-box { max-width: none; }
+            .search-box input { font-size: 15px; padding: 14px 40px 14px 40px; }
+            .chip { font-size: 13px; padding: 8px 12px; }
+            .filter-row { margin-top: 13px; }
+            .mobile-sort { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 2px 12px; }
+            .ms-label { font-size: 12.5px; color: #80664c; font-weight: 900; margin-right: 2px; }
+            .ms-chip { border: 1px solid #eadcc9; background: #fff; color: #68533e; border-radius: 999px; padding: 7px 11px; font-family: inherit; font-size: 12.5px; font-weight: 800; }
+            .ms-chip.active { color: #fff; background: #d97229; border-color: #d97229; }
+            .mobile-list { display: flex; flex-direction: column; gap: 10px; }
+            .m-card { background: #fff; border: 1px solid #e6edf4; border-radius: 16px; padding: 15px 15px 13px; box-shadow: 0 4px 14px rgba(45,55,72,.04); cursor: pointer; }
+            .m-card:active { background: #fdfbf8; }
+            .m-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 9px; }
+            .m-name { min-width: 0; flex: 1; font-size: 17px; line-height: 1.45; font-weight: 900; color: #203047; word-break: break-word; }
+            .m-src { flex-shrink: 0; }
+            .m-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+            .m-tag { display: inline-flex; align-items: center; border-radius: 999px; background: #f4f7fa; color: #5c6f84; padding: 4px 9px; font-size: 12px; font-weight: 800; }
+            .m-effect { margin-top: 10px; color: #53677e; font-size: 14px; line-height: 1.72; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+            .m-effect.empty { color: #a9b4bf; }
+            .m-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #eef3f8; font-size: 12.5px; color: #8797a8; }
+            .m-count { flex-shrink: 0; color: #b9601d; font-weight: 900; }
+            .m-preview { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+            .m-empty { padding: 44px 18px; text-align: center; color: #94a3b8; font-weight: 700; background: #fff; border: 1px solid #e6edf4; border-radius: 16px; }
+            .page-info { flex-basis: 100%; text-align: center; order: 10; }
+        }
     </style>
 </head>
 <body>
@@ -183,10 +258,13 @@
                 <h1><span class="head-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>四源技能库</h1>
                 <p>把宝可梦、洛克王国、奥奇传说、赛尔号的技能收在一张表里。技能效果、属性和可学精灵都能直接看；点精灵名可以反查它还会哪些技能。</p>
             </div>
-            <div class="hero-stats">
-                <div class="stat-pill"><b class="font-num">{{ fmt(skills.length) }}</b><span>技能条目</span></div>
-                <div class="stat-pill"><b class="font-num">{{ activeSourceCount }}</b><span>数据源</span></div>
-                <div class="stat-pill"><b class="font-num">{{ fmt(learnerTotal) }}</b><span>精灵关联</span></div>
+            <div class="hero-side">
+                <div class="hero-stats">
+                    <div class="stat-pill"><b class="font-num">{{ fmt(skills.length) }}</b><span>技能条目</span></div>
+                    <div class="stat-pill"><b class="font-num">{{ activeSourceCount }}</b><span>数据源</span></div>
+                    <div class="stat-pill"><b class="font-num">{{ fmt(learnerTotal) }}</b><span>精灵关联</span></div>
+                </div>
+                <a class="hero-link" href="all-traits.html"><i class="fa-solid fa-gem"></i> 四源特性库</a>
             </div>
         </header>
 
@@ -196,7 +274,7 @@
             <div class="search-row">
                 <div class="search-box">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input v-model="searchText" type="search" placeholder="搜技能名、效果、属性，或精灵名，例如：十万伏特 / 皮卡丘">
+                    <input v-model="searchText" type="search" placeholder="搜技能名、效果、属性或精灵名">
                     <button v-if="searchText" class="search-clear" @click="searchText = ''" title="清空搜索"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <span class="search-hint">支持按可学精灵反查</span>
@@ -235,6 +313,11 @@
                 <div class="sort-note">点表头可排序；点技能名或精灵数量查看详情</div>
             </div>
 
+            <div class="mobile-sort">
+                <span class="ms-label">排序</span>
+                <button v-for="o in MOBILE_SORTS" :key="o.key" class="ms-chip" :class="{active: sortKey === o.key}" @click="sortBy(o.key)">{{ o.label }} {{ sortMark(o.key) }}</button>
+            </div>
+
             <div class="table-wrap">
                 <table class="skill-table">
                     <thead>
@@ -256,7 +339,12 @@
                             </td>
                             <td><span class="src-badge" :style="{background: s.srcColor}">{{ s.srcShort }} · {{ s.srcLabel }}</span></td>
                             <td>
-                                <span v-if="s.attr" class="type-pill" :style="{background: s.typeColor}"><i :class="s.typeIcon"></i><span class="txt">{{ s.attr }}</span></span>
+                                <span v-if="s.attrs.length" class="type-pills">
+                                    <span v-for="(a, ai) in s.attrs" :key="a.text + ai" class="type-pill" :style="{background: a.color}">
+                                        <img v-if="a.image" :src="a.image" alt="" @error="$event.target.style.display='none'">
+                                        <i v-else :class="a.icon"></i><span class="txt">{{ a.text }}</span>
+                                    </span>
+                                </span>
                                 <span v-else class="type-empty">—</span>
                             </td>
                             <td><span class="cat-text">{{ s.cat }}</span></td>
@@ -273,6 +361,31 @@
                     </tbody>
                 </table>
                 <div v-if="!pageSkills.length" class="empty-state"><i class="fa-solid fa-magnifying-glass"></i>没有符合条件的技能，换个词或清空筛选试试</div>
+            </div>
+
+            <div class="mobile-list">
+                <article class="m-card" v-for="(s, idx) in pageSkills" :key="'m-' + s.id + '-' + idx" @click="openDetail(s)">
+                    <div class="m-top">
+                        <span class="m-name">{{ s.name }}</span>
+                        <span class="src-badge m-src" :style="{background: s.srcColor}">{{ s.srcShort }} · {{ s.srcLabel }}</span>
+                    </div>
+                    <div class="m-meta">
+                        <span v-if="s.attrs.length" class="type-pills">
+                            <span v-for="(a, ai) in s.attrs" :key="'ma-' + a.text + ai" class="type-pill" :style="{background: a.color}">
+                                <img v-if="a.image" :src="a.image" alt="" @error="$event.target.style.display='none'">
+                                <i v-else :class="a.icon"></i><span class="txt">{{ a.text }}</span>
+                            </span>
+                        </span>
+                        <span class="m-tag">{{ s.cat }}</span>
+                        <span v-if="s.power" class="m-tag">威力 {{ s.power }}</span>
+                    </div>
+                    <p class="m-effect" :class="{empty: !s.desc}">{{ s.desc ? short(s.desc, 120) : '源站暂无效果描述' }}</p>
+                    <div class="m-foot">
+                        <span class="m-count">{{ s.learners.length ? fmt(s.learners.length) + ' 只对应精灵' : '暂无对应精灵' }}</span>
+                        <span v-if="s.learners.length" class="m-preview">{{ s.learnerPreview }}</span>
+                    </div>
+                </article>
+                <div v-if="!pageSkills.length" class="m-empty"><i class="fa-solid fa-magnifying-glass"></i> 没有符合条件的技能</div>
             </div>
 
             <div class="pager" v-if="pageCount > 1">
@@ -292,7 +405,12 @@
                     <h2>{{ detail.name }}</h2>
                     <div class="modal-sub">
                         <span class="src-badge" :style="{background: detail.srcColor}">{{ detail.srcShort }} · {{ detail.srcLabel }}</span>
-                        <span v-if="detail.attr" class="type-pill" :style="{background: detail.typeColor}"><i :class="detail.typeIcon"></i><span class="txt">{{ detail.attr }}</span></span>
+                        <span v-if="detail.attrs.length" class="type-pills">
+                            <span v-for="(a, ai) in detail.attrs" :key="a.text + ai" class="type-pill" :style="{background: a.color}">
+                                <img v-if="a.image" :src="a.image" alt="" @error="$event.target.style.display='none'">
+                                <i v-else :class="a.icon"></i><span class="txt">{{ a.text }}</span>
+                            </span>
+                        </span>
                         <span class="cat-text">{{ detail.cat }}</span>
                     </div>
                 </div>
@@ -327,33 +445,22 @@
 </div>
 
 <script src="../js/type-config.js?v=20261126s"></script>
-<script src="../js/navbar.js?v=20261130c" defer></script>
+<script src="../js/four-source-meta.js?v=20261130d"></script>
+<script src="../js/navbar.js?v=20261130d" defer></script>
 <script>
     const { createApp, ref, computed, onMounted, watch } = Vue;
 
     const PAGE_SIZE = 50;
-    const SOURCE_META = {
-        pk: { key: 'pk', label: '宝可梦', short: 'PK', color: '#d48a0b', order: 0 },
-        rk: { key: 'rk', label: '洛克王国', short: 'RK', color: '#3b82f6', order: 1 },
-        aq: { key: 'aq', label: '奥奇传说', short: 'AQ', color: '#8b5cf6', order: 2 },
-        se: { key: 'se', label: '赛尔号', short: 'SE', color: '#0ea5e9', order: 3 }
-    };
+    const FS = window.VowmonFourSource;
+    const SOURCE_META = FS.SOURCE_META;
     const CAT_ORDER = ['物理', '特殊', '变化', '普通技', '超杀技', '未标注'];
-
-    function typeMeta(attr) {
-        const raw = String(attr || '').trim();
-        const text = raw.replace(/系$/, '');
-        const types = Array.isArray(typeData) ? typeData : [];
-        let hit = null;
-        /* 赛尔号是复合属性（光飞行系等），按命中的第一个站内属性取色；不认识的属性保持中性灰。 */
-        hit = types.find(t => text.includes(t.name)) || null;
-        if (!hit && text.includes('普通')) hit = types.find(t => t.name === '一般');
-        if (!hit && text.includes('超能')) hit = types.find(t => t.name === '超能力');
-        return {
-            color: hit ? hit.color : '#94a3b8',
-            icon: hit ? hit.icon : 'fa-solid fa-wand-magic-sparkles'
-        };
-    }
+    const MOBILE_SORTS = [
+        { key: 'name', label: '名称' },
+        { key: 'src', label: '来源' },
+        { key: 'cat', label: '类别' },
+        { key: 'power', label: '威力' },
+        { key: 'learners', label: '精灵数' }
+    ];
 
     function normalizeCat(s) {
         if (s.src === 'aq') return s.type === '超杀技' ? '超杀技' : '普通技';
@@ -367,9 +474,7 @@
     function normalizeSkill(s) {
         const srcKey = SOURCE_META[s.src] ? s.src : 'pk';
         const meta = SOURCE_META[srcKey];
-        const isAq = srcKey === 'aq';
-        const attr = isAq ? '' : String(s.type || '').trim();
-        const tm = typeMeta(attr);
+        const attrs = FS.attrs(srcKey, s.type, s.icon);
         const learners = (Array.isArray(s.learners) ? s.learners : [])
             .map(l => ({ name: String((l && l.name) || (l && l.id) || '').trim(), lv: l && l.lv != null ? l.lv : null }))
             .filter(l => l.name);
@@ -382,15 +487,14 @@
             srcLabel: meta.label,
             srcShort: meta.short,
             srcColor: meta.color,
-            attr,
-            typeColor: tm.color,
-            typeIcon: tm.icon,
+            attrs,
+            attrText: attrs.map(a => a.text).join(' · '),
             cat: normalizeCat(s),
             power: Number.isFinite(powerNum) && powerNum > 0 ? powerNum : '',
             desc,
             learners,
             learnerPreview: learners.length > 2 ? preview + ' 等 ' + learners.length + ' 只' : preview,
-            searchBlob: [s.name, s.en, attr, s.cat, desc, meta.label, ...learners.map(l => l.name)].join(' ').toLowerCase()
+            searchBlob: [s.name, s.en, s.type, attrs.map(a => a.text).join(' '), s.cat, desc, meta.label, ...learners.map(l => l.name)].join(' ').toLowerCase()
         };
     }
 
@@ -522,7 +626,7 @@
             onMounted(loadSkills);
 
             return {
-                PAGE_SIZE, state, errorMsg, skills, updated, searchText, sourceFilter, catFilter,
+                PAGE_SIZE, MOBILE_SORTS, state, errorMsg, skills, updated, searchText, sourceFilter, catFilter,
                 sortKey, sortOrder, page, detail, fmt, short, sourceOptions, activeSourceCount, learnerTotal,
                 categoryOptions, hasFilter, filtered, pageSkills, pageCount, sortMark, sortBy, goPage,
                 clearFilters, openDetail, closeDetail, searchLearner, loadSkills

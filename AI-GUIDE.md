@@ -265,9 +265,10 @@ vowmon/
 | 精灵列表 | `dex/list.html` | 表格视图，自定义显示列、列排序、多条件筛选；属性列用胶囊（图标+色来自 type-config） | 页内 Vue |
 | 精灵详情 | `dex/vow-detail.html?id=` | 洛克王国 wiki 风：浮动展示台（纯 transform 动画）+ 种族值条 + 资料（含出现地区 region、taxonomy 分类）+ 特性卡 + 进化链 + 系别克制卡；顶部上/下一只芯片；**异色图在主图落地后空闲预载当前一只**（只预载 1 张，避免首屏抢带宽，点「异色」近乎秒切） | 页内 Vue |
 | 技能图鉴 | `reference/skills.html` | 表格 + 四组筛选（类型/能耗/标签/系别，组内 OR 组间 AND），能耗与系别从数据自动派生，标签只显示实际用到的；技能名可点进详情；页头提供「四源技能库」入口 | `tag-config.js` |
-| 四源技能库 | `reference/all-skills.html` | 宝可梦 / 洛克 / 奥奇 / 赛尔四源技能总表（10,263 条 / 58,070 条对应精灵），按来源、技能类型筛选 + 全字段搜索 + 表头排序 + 50 条分页；详情弹窗列完整效果与全部对应精灵，点精灵名反查技能。**只 fetch 远端 `inspiration-skills.json`，仓库不存数据副本**；CF → jsDelivr → raw 三路兜底 | 页内 Vue + 远端 `inspiration-skills.json` |
+| 四源技能库 | `reference/all-skills.html` | 宝可梦 / 洛克 / 奥奇 / 赛尔四源技能总表（10,263 条 / 58,070 条对应精灵），按来源、技能类型筛选 + 全字段搜索 + 表头排序 + 50 条分页；详情弹窗列完整效果与全部对应精灵，点精灵名反查技能。**属性尊重各游戏原生体系**（PK 十八系；RK 普通/地/翼/幻/机械/武/萌/幽/光 + 官方图标；SE 复合属性拆成原子胶囊；AQ 无元素属性显示「—」），不是一律套十八系；桌面大字号表格，手机改为大字号卡片列表。**只 fetch 远端 `inspiration-skills.json`，仓库不存数据副本**；CF → jsDelivr → raw 三路兜底；导航入口在「工具 → 查询与计算」 | 页内 Vue + `js/four-source-meta.js` + 远端 `inspiration-skills.json` |
+| 四源特性库 | `reference/all-traits.html` | 四源特性总表（2,460 条 / 5,200 条对应精灵），按来源筛选 + 名称/效果/精灵名搜索 + 名称/来源/精灵数排序 + 50 条分页；详情弹窗含官方特性图标、完整效果、隐藏标记数、全部精灵 chips，点精灵名反查特性。手机端大字号卡片列表。**只 fetch 远端 `inspiration-abilities.json`，仓库不落副本**；导航入口在「工具 → 查询与计算」 | 页内 Vue + 远端 `inspiration-abilities.json` |
 | 技能详情 | `reference/skill-detail.html?id=` | 左列技能卡+学习方式统计，右列可学精灵网格（全部/自学/技能石 Tab，`learners[]` / `stoneLearners[]`） | `skills-data.json` |
-| 特性大全 | `reference/traits.html` | 表格 + 按属性筛选，列出拥有者（`pokemons[]` / `hiddenPokemons[]`） | `trait-table` 子组件 |
+| 特性大全 | `reference/traits.html` | 表格 + 按属性筛选，列出拥有者（`pokemons[]` / `hiddenPokemons[]`）；页头提供「四源特性库」入口 | `trait-table` 子组件 |
 | 性格大全 | `reference/natures.html` | 25 性格 5×5 速查矩阵 + 卡片（中/日/英文 + ±10% 修正）；数据只读 | `natures-data.json` |
 | 物品图鉴 | `reference/items.html?id=` | 列表+详情同页；大类 Tab 自动显隐；图标有图用图，无图用 FA 图标+色 | `item-config.js` |
 | 克制计算器 | `reference/calculator.html` | 防守面/进攻面 + 18×18 全表 | `type-chart.js` |
@@ -303,7 +304,7 @@ vowmon/
 - 文件布局：`intel-story.json` / `intel-sources.json` 走 data-loader（key `intelStory` / `intelSources`）；`intel-boards-年-月.json` / `intel-dm-年-月.json` **不进 loader**，`js/intel-data.js` 按需 fetch（`functions/data` 只放行根目录 `*.json`，所以**平铺命名，不要建子目录**）。草稿在 `localStorage['vowmon_intel_draft']`，前台 `?preview=1` 读它预览；已读/UI 开关在 `vowmon_intel_ui`。
 
 **导航**：唯一来源 `js/navbar.js` 的 `NAV` 数组（ROOT 前缀按 pathname 自动判断子目录）；
-后台侧栏唯一来源 `admin/sidebar.js`。当前导航里共有 **3 个 `soon: true` 占位**：**精灵果实页**（挂在物品图鉴下）、**十八生态界页**（挂在元域演化史下）、**地图**（一级菜单 `key: 'map'`）。
+后台侧栏唯一来源 `admin/sidebar.js`。当前导航里共有 **3 个 `soon: true` 占位**：**精灵果实页**（挂在物品图鉴下）、**十八生态界页**（挂在元域演化史下）、**地图**（一级菜单 `key: 'map'`）。**四源技能库 / 四源特性库**在「工具 → 查询与计算」下，`ACTIVE_MAP` 均映射 `tools`；改这两页入口时不要往「图鉴 → 技能图鉴」再挂子项。
 
 ---
 
@@ -344,7 +345,8 @@ return 清单；`v-for` 与 `v-if` 不能同元素（用 `<template>` 包裹）�
 | `site-config.js` | `imgCdnBase` / `dataCdnBase` / 全局 `imgVer`（图片 URL 版本号，注意必须透传到 out 对象） |
 | `navbar.js` | 全站导航唯一来源（NAV 数组 + ROOT 前缀 + 动效开关 + 搜索跳转 + isActive 补 .html——CF 会 308 去扩展名） |
 | `admin/sidebar.js` | 后台侧栏唯一来源（14 个页面入口 / 16 行含 3 个分组标题；`.html` 补齐；data-tab 仅 index 页拦截；**每个后台页都要挂 `.side-nav` + 引这个脚本**） |
-| `type-config.js` | 18 属性图标/颜色唯一来源 |
+| `type-config.js` | 本家 18 属性图标/颜色唯一来源 |
+| `four-source-meta.js` | 四源外来属性元数据：PK/RK/AQ/SE 原生命名、配色与图标；`splitSeer` 拆复合系；不用于本家属性 |
 | `css/type-filter.css` + `css/global-search.css` | 折叠式系别筛选（vowdex/list/skills/traits 四页共用，18 系别默认收起可搜索）+ Ctrl/⌘+K 搜索面板样式 |
 | `type-chart.js` | 18×18 克制表 + `getTypeMultiplier` / `getComboMultiplier` |
 | `category-config.js` | 技能分类（物理/特殊/变化）图标颜色 |
@@ -426,7 +428,7 @@ CF Pages 会把 `*.html` 308 到无扩展名路径——**所有 isActive 判断
 语法检查   node --check js/xxx.js
 绑定审计   抽 HTML 内 <script> 用 new Function 验语法 + 三向核对（模板绑定 vs return 清单 vs 定义），
            $event 是 Vue 内置、v-for 局部变量是合法缺失——脚本模板见 .doubao/memory/agents/doubao-main/2026-11-28.md
-渲染断言   node _tools/assert-render.mjs http://127.0.0.1:8765 local   （47 项断言，48 页里除 404 全在内）
+渲染断言   node _tools/assert-render.mjs http://127.0.0.1:8765 local   （48 项断言，49 页里除 404 全在内）
 后台弹窗   node _tools/test-admin-modal.mjs http://127.0.0.1:8765 local （6 项）
 侧栏       node _tools/test-sidebar.mjs （11 项，含操作审计页）
 diff 弹窗  node _tools/test-diff-logic.js（合并单测 15 项）
@@ -434,7 +436,7 @@ diff 弹窗  node _tools/test-diff-logic.js（合并单测 15 项）
            node _tools/test-diff-modal-mobile.mjs（390/360px 移动端 6 项）
 对战引擎   node _tools/test-battle.mjs
 异色预载   node _tools/test-shiny-preload.mjs（图片基址指本地 1×1 fixture，测"点击前已预载/秒切/只预载1张"）
-手机审计   node _tools/audit-mobile.mjs（48 页 × 390/360px，检查横溢/未编译模板，结果写 _tools/mobile-audit.json）
+手机审计   node _tools/audit-mobile.mjs（49 页 × 390/360px，检查横溢/未编译模板，结果写 _tools/mobile-audit.json）
            新增页面要手动补进 audit-mobile.mjs 的 PAGES（清单是手写的，不会自动发现）
 功能 E2E   node _tools/test-site-e2e.mjs（21 项：筛选/排序/异色/Ctrl+K/个体源/血脉默认/审计等）
 lore 结构  python _tools/lore_gen.py（extend 合并模式重编号；--fresh 全量重编号慎用）
@@ -582,7 +584,7 @@ iframe 检查 _tools/test-admin-modal.html?page=xxx.html 结果写 document.titl
 | 文档说"后台别传 fresh"，打开后台却每次转圈 | 7 个后台脚本实际传了 `{fresh:true}` | 文档已按现状重写（要秒开就不传，要最新就传） |
 | 文档里的后台路径 `admin-reference/xxx` 打不开 | 目录树是重组前的旧结构 | 已全部改为平铺的 `admin/admin-xxx.html` |
 | 按文档算境界（升灵 16-36）与站内推导不符 | README 写 16-36/37-50，`stages-data.json` 是 16-35/36-50 | 以数据文件为准；文档已修正 |
-| 新页跑不进手机审计 | `audit-mobile.mjs` 的 PAGES 是手写清单，新增页不会自动加入 | 新增页面当天补进 PAGES（48 页现已齐全，含 memo / memo-archive / admin-intel / mythology / mythology-tree / all-skills）；审计读 `innerText` 判「未编译模板」时要排除 `#vowmon-boot` 加载遮罩，否则数据没回来时会误报 |
+| 新页跑不进手机审计 | `audit-mobile.mjs` 的 PAGES 是手写清单，新增页不会自动加入 | 新增页面当天补进 PAGES（49 页现已齐全，含 memo / memo-archive / admin-intel / mythology / mythology-tree / all-skills / all-traits）；审计读 `innerText` 判「未编译模板」时要排除 `#vowmon-boot` 加载遮罩，否则数据没回来时会误报 |
 | 数据回来前闪一下 `{{ }}` 未编译模板 | `[v-cloak]{display:none}` 原先只写在 `css/admin.css`，前台只引 `style.css` 的页面没有这条规则 | `css/style.css` 已补全局 `[v-cloak]{display:none!important}`；新页 `#app` 建议直接加 `v-cloak`（Vue 挂载后会自动摘掉，不会把页面藏死） |
 | 同款组件在不同页行为不一致 | 10 个页面引的是 `vue@3` 裸版本（会随 CDN 漂移），其余页锁 `3.5.13` | 全站统一锁 `vue@3.5.13/dist/vue.global.prod.js`，新增页照抄这条 |
 
