@@ -3,7 +3,7 @@
 Vowmon（契约精灵）的非官方设定 Wiki 与数据工具站。  
 纯静态站点，Vue 3 CDN 版驱动，GitHub Pages / Cloudflare Pages 托管。
 
-> **AI 速读入口**：站点 AI 手册是 [AI-GUIDE.md](AI-GUIDE.md)（项目速览 + 逐页手册 +
+> **AI 速读入口**：站点 AI 手册在本地 `D:\Code\vowmon\docs\AI-GUIDE.md`（不随站点仓库上传；项目速览 + 逐页手册 +
 > 御兽世界设定观 + 踩坑史 + 参考资料），新会话/新模型请先读它再读本文。
 
 ## 0. 本地运行（站点）
@@ -20,7 +20,7 @@ python D:\Code\vowmon\site\_tools\dev-server.py
 
 ## 更新日志（2026-12-01）
 
-- **站点文档整理**：跨仓本地工作区说明已移到外层本地总纲 `D:\Code\vowmon\vowmon_wiki_readme.md`（本地专用、不上传）；本站 README 只保留站点运行与功能说明。
+- **站点文档整理**：跨仓本地工作区说明已移到外层本地总纲 `D:\Code\vowmon\vowmon_wiki_readme.md`（本地专用、不上传）；`AI-GUIDE.md` 已整体移到 `D:\Code\vowmon\docs\AI-GUIDE.md`，本站仓库不再包含；本站 README 只保留站点运行与功能说明。
 - **数据仓库按用途分目录**：`vowmon_data` 拆为 `game/`（图鉴与玩法基础数据）、`book/`（书内档案与正文）、`intel/`（情报系统，月度文件进 `boards/`、`dm/`）、`reference/`（外部参考与灵感库）。`/data` 反代已支持多级目录，前后台所有取数、同步、生成器和测试路径同步切换。
 - **修复添加精灵弹窗下拉**：弹窗内点击其他表单项或空白处时，出现地区、阶数、形态、可骑乘等下拉统一正常收回。
 
@@ -36,7 +36,7 @@ python D:\Code\vowmon\site\_tools\dev-server.py
 
 ### 改了什么
 
-- **概念修正（最重要）**：权柄 / 血脉 / 契约状态只属于**书内御兽精灵（个体 individuals）**，不再挂到图鉴种族（vow）上。图鉴只负责种族外形与基础资料。详见 [AI-GUIDE.md §11](AI-GUIDE.md)。
+- **概念修正（最重要）**：权柄 / 血脉 / 契约状态只属于**书内御兽精灵（个体 individuals）**，不再挂到图鉴种族（vow）上。图鉴只负责种族外形与基础资料。详见本地 `D:\Code\vowmon\docs\AI-GUIDE.md` §11。
 - **10 个新页面**：权柄看板、阶元路径、血脉共鸣模拟器、地区形态对照、故事时间线、设定一致性检查、全局搜索（Ctrl/⌘+K）、精灵对比器、数据源诊断、后台操作审计。
 - **性能**：异色图空闲预载（点「异色」从等 15 秒下载变成 5ms 秒切）；图片上传自动生成 WebP，反代优先返回；PWA Service Worker 离线缓存。
 - **视觉**：导航两级下拉（档案改名、工具 FA 图标统一）、首页三组卡片 + 统计条 + 快速搜索、系别筛选折叠、后台侧栏三组、后台审计日志。
@@ -107,7 +107,6 @@ vowmon/
 ├── index.html                  # 首页
 ├── 404.html                    # 404 兜底页
 ├── README.md                   # 本文件（功能手册 + 开发规范）
-├── AI-GUIDE.md                 # 给 AI 的总纲（速览 / 逐页手册 / 世界观 / 踩坑史）
 ├── .nojekyll                   # 让 GitHub Pages 跳过 Jekyll 处理
 ├── _headers                    # Cloudflare Pages 响应头（静态资源缓存策略）
 ├── _routes.json                # Cloudflare Pages：只让 /img/* 进 Functions
