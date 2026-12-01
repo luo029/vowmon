@@ -4,7 +4,7 @@
 把本地精灵立绘目录直推到 vowmon_imgs 仓库，并核对 vowmon_data 里的图片引用。
 
 约定：
-- 本地源目录：默认外层聚合目录下的 imgs（根目录 PNG 为成品；`废稿/` 不上传，图片仓库 .gitignore 默认忽略）；可用 VOWMON_IMGS_REPO 覆盖。
+- 本地源目录：默认外层聚合目录下的 `imgs/src/`（1536 成品；`drafts/` 旧稿不上传，图片仓库 .gitignore 默认忽略）；可用 VOWMON_IMGS_REPO 覆盖仓库根。
 - 图片仓库工作副本：就是 imgs 根目录（不再使用 .repo）；脚本只把 512 图写进 sprites/ 再提交。
 - 数据仓库本地克隆：默认外层聚合目录下的 datas（game/vow-data.json）；可用 VOWMON_DATA_REPO 覆盖。
 - 压缩：等比缩放到 512 长边，居中放进 512 透明方图，保留透明背景（与后台上传口径一致）。
@@ -34,6 +34,7 @@ import repo_paths
 
 SRC_DIR = str(repo_paths.IMGS_REPO)
 REPO_DIR = SRC_DIR
+SOURCE_DIR = os.path.join(SRC_DIR, "src")
 SPRITES_DIR = os.path.join(SRC_DIR, "sprites")
 MANIFEST = os.path.join(SRC_DIR, ".sync-manifest.json")
 DATA_REPO = str(repo_paths.DATA_REPO)
@@ -41,8 +42,8 @@ DATA_FILE = os.path.join("game", "vow-data.json")
 SIZE = 512
 BRANCH = "main"
 
-# 根目录下这些子目录一律不当成成品上传（废稿由图片仓库 .gitignore 再兜底）
-SKIP_DIRS = {"废稿", ".repo", ".git", "sprites"}
+# 根目录下这些子目录一律不当成成品上传（drafts 由图片仓库 .gitignore 再兜底）
+SKIP_DIRS = {"drafts", ".repo", ".git", "sprites", "src"}
 
 
 def repo_name(name: str) -> str:
@@ -183,13 +184,14 @@ def reconcile_data(names: list, dry: bool) -> dict:
 
 def main() -> int:
     dry = "--check" in sys.argv
+    os.makedirs(SOURCE_DIR, exist_ok=True)
     os.makedirs(SPRITES_DIR, exist_ok=True)
     manifest = load_manifest()
 
-    # 本地成品：仅源目录根层 PNG
+    # 本地成品：仅 src/ 一层 PNG
     locals = {}
-    for f in os.listdir(SRC_DIR):
-        p = os.path.join(SRC_DIR, f)
+    for f in os.listdir(SOURCE_DIR):
+        p = os.path.join(SOURCE_DIR, f)
         if not os.path.isfile(p) or not f.lower().endswith(".png"):
             continue
         locals[repo_name(f)] = p
@@ -221,7 +223,7 @@ def main() -> int:
             new.append(name)
         manifest[name] = {"sha": h}
 
-    # 仓库里有、本地根目录没有的图（不自动删，仅列出来人工确认）
+    # 仓库里有、本地 src/ 没有的图（不自动删，仅列出来人工确认）
     locals_set = set(locals)
     orphans = sorted(f for f in os.listdir(SPRITES_DIR)
                       if f.lower().endswith(".png") and f not in locals_set)
