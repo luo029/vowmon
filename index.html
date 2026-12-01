@@ -3,16 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <script>
+        (function () {
+            var mode = 'auto';
+            try {
+                var saved = localStorage.getItem('vowmon-theme');
+                if (saved === 'light' || saved === 'dark' || saved === 'auto') mode = saved;
+            } catch (e) { /* localStorage 不可用时按 auto */ }
+            var dark = mode === 'auto'
+                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+                : mode === 'dark';
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme-mode', mode);
+        })();
+    </script>
+    <link rel="stylesheet" href="css/theme/tokens.css?v=20261202">
+    <link rel="stylesheet" href="css/theme/base.css?v=20261202">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <title>Vowmon Wiki - 首页</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261128d">
-    <link rel="stylesheet" href="css/navbar.css?v=20261128c">
-    <script src="js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="css/responsive.css?v=20261126s">
+    <link rel="stylesheet" href="css/style.css?v=20261202">
+    <link rel="stylesheet" href="css/navbar.css?v=20261202">
+    <script src="js/navbar.js?v=20261202" defer></script>
+    <link rel="stylesheet" href="css/responsive.css?v=20261202">
 </head>
 <body>
 <div id="app">
@@ -72,6 +88,6 @@
         </div>
     </main>
 </div>
-<script src="js/type-config.js?v=20261126s"></script>
+<script src="js/type-config.js?v=20261202"></script>
 </body>
 </html>

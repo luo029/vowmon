@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Vowmon Wiki 全站主题兜底 —— 只放基础层，不写页面业务样式
+   --------------------------------------------------------------------------
+   作用：让已经接入 theme 的页面有统一底色 / 文字，也保证还没改造的内页
+   在暗色下不出现整块白底黑字。页面具体卡片、列表、面板仍由各自 CSS 负责。
+   ========================================================================== */
+
+html {
+    color-scheme: light;
+    background: var(--bg-page, var(--bg-card));
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+body {
+    background: var(--bg-page, var(--bg-card));
+    color: var(--text-main, var(--text-sub));
+}
+
+::selection {
+    background: var(--accent-weak, var(--bg-soft));
+    color: var(--text-main, var(--text-sub));
+}
+
+html {
+    scrollbar-color: var(--border, var(--border-soft)) var(--bg-page, var(--bg-card));
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-page, var(--bg-card));
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border, var(--border-soft));
+    border: 2px solid var(--bg-page, var(--bg-card));
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted, var(--text-sub));
+}
+
+/* 主容器：首页用 .main-container，内页多数用 .container */
+.main-container,
+.container {
+    background: var(--bg-card, var(--bg-page));
+    color: var(--text-main, var(--text-sub));
+}
+
+/* 通用卡片 / 面板兜底，只给底色和边框，不覆盖各页自己的布局 */
+.card,
+.panel,
+.modal,
+.modal-content,
+.summary-card,
+.stat,
+[class*="-card"] {
+    background: var(--bg-card, var(--bg-page));
+    color: var(--text-main, var(--text-sub));
+    border-color: var(--border-soft, var(--border));
+}
+
+/* 表格基础：文字、边框走语义色，避免暗色下白底黑字 */
+table {
+    color: var(--text-main, var(--text-sub));
+    border-color: var(--border, var(--border-soft));
+}
+
+th,
+td {
+    border-color: var(--border-soft, var(--border));
+}
+
+/* 输入控件基础 */
+input,
+select,
+textarea,
+.input,
+.search-field {
+    background: var(--bg-soft, var(--bg-card));
+    color: var(--text-main, var(--text-sub));
+    border-color: var(--border, var(--border-soft));
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted, var(--text-sub));
+}
+
+/* 弹窗遮罩 */
+.modal-overlay {
+    background: var(--overlay, transparent);
+}
+
+/* 还没逐页改造的内页：暗色下先把 .container 里的字和表格拉回可读 */
+html[data-theme="dark"] .container :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--text-main, var(--text-sub));
+}
+
+html[data-theme="dark"] .container :where(p, li, td, th) {
+    color: var(--text-sub, var(--text-main));
+}
+
+html[data-theme="dark"] .container :where(th, td) {
+    background-color: var(--bg-card, var(--bg-page));
+    border-color: var(--border-soft, var(--border));
+}
+
+/* 未改造内页的常见白色块：筛选区、表格壳、工具栏、分页、切换条 */
+html[data-theme="dark"] .container :where(.filter-area, .toolbar, .search-box, .checkbox-group, .table-wrapper, .pagination, .page-controls) {
+    background: var(--bg-card, var(--bg-page));
+    border-color: var(--border, var(--border-soft));
+    color: var(--text-main, var(--text-sub));
+}
+
+html[data-theme="dark"] .container .table-wrapper {
+    background: var(--bg-card, var(--bg-page));
+}
+
+html[data-theme="dark"] .container :where(thead) {
+    background: var(--bg-soft, var(--bg-card));
+    color: var(--text-sub, var(--text-muted));
+}
+
+html[data-theme="dark"] .container :where(.search-box input) {
+    background: var(--bg-soft, var(--bg-card));
+    color: var(--text-main, var(--text-sub));
+    border-color: var(--border, var(--border-soft));
+}
+
+html[data-theme="dark"] .container :where(.view-toggle) {
+    background: var(--bg-soft, var(--bg-card));
+}
+
+html[data-theme="dark"] .container .view-toggle a:not(.active) {
+    background: transparent;
+    color: var(--text-sub, var(--text-muted));
+}
+
+html[data-theme="dark"] .container .view-toggle a.active {
+    background: var(--bg-card, var(--bg-page));
+    color: var(--text-main, var(--text-sub));
+}
+
+html[data-theme="dark"] .container :where(.filter-btn, .type-btn-icon, .col-btn, .page-btn, .tf-trigger, .tf-item):not(.active):not(.on) {
+    background: var(--bg-card, var(--bg-page)) !important;
+    color: var(--text-main, var(--text-sub)) !important;
+    border-color: var(--border, var(--border-soft)) !important;
+}
+
+html[data-theme="dark"] .container :where(select, .select-display, .filter-select, .tf-search, .tf-panel) {
+    background: var(--bg-soft, var(--bg-card)) !important;
+    color: var(--text-main, var(--text-sub)) !important;
+    border-color: var(--border, var(--border-soft)) !important;
+}
+
+html[data-theme="dark"] .container :where(.filter-title, .filter-label, .header .count) {
+    color: var(--text-main, var(--text-sub));
+}
+
+html[data-theme="dark"] .container :where(.filter-tip) {
+    color: var(--text-muted, var(--text-sub));
+}

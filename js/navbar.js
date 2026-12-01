@@ -24,6 +24,9 @@
     /* ---------------------------------------------------------------- 配置 */
 
     var SITE_NAME = 'Vowmon Wiki';
+    var THEME_KEY = 'vowmon-theme';
+    var THEME_MODES = ['light', 'dark', 'auto'];
+    var themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
     // 站点根前缀：页面在 admin/ 或 dex/reference/world/records 子目录里时，链接从站点根出发需加 ../。
     var ROOT = /\/(admin|dex|reference|world|records|battle|tools)\//.test(window.location.pathname) ? '../' : '';
@@ -207,6 +210,49 @@
         return ACTIVE_MAP[currentFile()] || '';
     }
 
+    function readTheme() {
+        try {
+            var saved = localStorage.getItem(THEME_KEY);
+            if (THEME_MODES.indexOf(saved) >= 0) return saved;
+        } catch (e) { /* localStorage 不可用时按 auto */ }
+        return 'auto';
+    }
+
+    function resolveTheme(mode) {
+        if (mode === 'auto') {
+            return themeMedia && themeMedia.matches ? 'dark' : 'light';
+        }
+        return mode === 'dark' ? 'dark' : 'light';
+    }
+
+    function syncThemeButtons(mode) {
+        var buttons = document.querySelectorAll('.theme-option');
+        for (var i = 0; i < buttons.length; i++) {
+            buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme-mode') === mode ? 'true' : 'false');
+        }
+    }
+
+    function applyTheme(mode, persist) {
+        var valid = THEME_MODES.indexOf(mode) >= 0 ? mode : 'auto';
+        if (persist) {
+            try { localStorage.setItem(THEME_KEY, valid); } catch (e) { /* 忽略隐私模式写入失败 */ }
+        }
+        var resolved = resolveTheme(valid);
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.setAttribute('data-theme-mode', valid);
+        syncThemeButtons(valid);
+        return resolved;
+    }
+
+    function onSystemThemeChange() {
+        if (readTheme() === 'auto') applyTheme('auto', false);
+    }
+
+    if (themeMedia) {
+        if (themeMedia.addEventListener) themeMedia.addEventListener('change', onSystemThemeChange);
+        else if (themeMedia.addListener) themeMedia.addListener(onSystemThemeChange);
+    }
+
     function isAnimOn() {
         return localStorage.getItem('vowmon_anim_on') !== 'false';
     }
@@ -285,6 +331,11 @@
             LOGO_SVG + '<span>' + esc(SITE_NAME) + '</span></a>' +
             '<nav class="nav-links" id="siteNavLinks" aria-label="主导航">' + items + '</nav>' +
             '<div class="nav-actions">' +
+            '<div class="theme-switch" role="group" aria-label="主题切换">' +
+            '<button type="button" class="theme-option" data-theme-mode="light" aria-label="切换浅色主题" aria-pressed="false">浅色</button>' +
+            '<button type="button" class="theme-option" data-theme-mode="dark" aria-label="切换深色主题" aria-pressed="false">深色</button>' +
+            '<button type="button" class="theme-option" data-theme-mode="auto" aria-label="跟随系统主题" aria-pressed="false">自动</button>' +
+            '</div>' +
             '<a href="javascript:void(0)" class="anim-toggle" id="siteAnimToggle" role="button" tabindex="0">✨ 动效：开</a>' +
             '<button type="button" class="search-icon" id="siteSearchBtn" aria-label="打开搜索">' + SEARCH_SVG + '</button>' +
             '<button type="button" class="nav-toggle" id="siteNavToggle" aria-label="打开菜单" aria-expanded="false">' + MENU_SVG + '</button>' +
@@ -356,6 +407,15 @@
         var searchInput = document.getElementById('siteSearchInput');
         var searchGo = document.getElementById('siteSearchGo');
         var animBtn = document.getElementById('siteAnimToggle');
+        var themeBtns = document.querySelectorAll('.theme-option');
+
+        for (var ti = 0; ti < themeBtns.length; ti++) {
+            (function (btn) {
+                btn.addEventListener('click', function () {
+                    applyTheme(btn.getAttribute('data-theme-mode'), true);
+                });
+            })(themeBtns[ti]);
+        }
 
         if (animBtn) {
             animBtn.addEventListener('click', function (e) {
@@ -454,6 +514,7 @@
         host.innerHTML = buildHtml(activeKey());
         bind();
         applyAnim();
+        applyTheme(readTheme(), false);
     }
 
     window.VowmonNav = {
@@ -463,6 +524,14 @@
         config: NAV
     };
 
+    window.VowmonTheme = {
+        get: readTheme,
+        resolved: function () { return resolveTheme(readTheme()); },
+        set: function (mode) { return applyTheme(mode, true); },
+        apply: function (mode) { return applyTheme(mode, false); }
+    };
+
+    applyTheme(readTheme(), false);
     applyAnim();
 
     // 页面内开关（list / vowdex 页面自己的动效按钮）改动后，同步导航按钮文字
@@ -470,6 +539,7 @@
     // 其他标签页切换开关时，本页立刻跟上（body class + 按钮文字）
     window.addEventListener('storage', function (e) {
         if (!e.key || e.key === 'vowmon_anim_on') applyAnim();
+        if (!e.key || e.key === 'vowmon-theme') applyTheme(readTheme(), false);
     });
 
     if (document.readyState === 'loading') {
