@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 
-const BASE = process.argv[2] || 'http://127.0.0.1:8791';
+const BASE = process.argv[2] || 'http://127.0.0.1:8797';
 const PORT = 9275;
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, '--disable-gpu', '--no-first-run',
