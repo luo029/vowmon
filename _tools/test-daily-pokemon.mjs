@@ -3,7 +3,8 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8797';
-const PORT = 9313;
+// 动态端口：写死端口时连续跑会因上一次 Chrome 的 TIME_WAIT 起不来，导致全部断言假失败
+const PORT = 9300 + Math.floor(Math.random() * 500);
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, '--disable-gpu', '--no-first-run',
     '--window-size=1200,900', '--user-data-dir=' + fs.mkdtempSync('C:/Windows/Temp/cdpdaily-'), 'about:blank'], { stdio: 'ignore' });
@@ -36,8 +37,9 @@ for (let i = 0; i < 70; i++) {
     await sleep(500);
     if (await ev(`document.querySelectorAll('.seg-opt').length`) >= 5) break;
 }
-// 本用例只验证 PokeAPI 口径：先关掉神话原型，避免随机到没有六维的主角
-await setSrc('神话原型', false);
+// 本用例只验证 PokeAPI 口径：显式关掉其余四源，避免随机到洛克/奥奇/赛尔/神话后
+// 六维行数或官方立绘断言失败（localStorage 可能带着上一轮遗留的开关状态）
+for (const label of ['神话原型', '洛克王国', '奥奇传说', '赛尔号']) await setSrc(label, false);
 await setSrc('宝可梦', true);
 let name = '';
 for (let i = 0; i < 70; i++) {
