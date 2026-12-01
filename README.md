@@ -14,13 +14,13 @@ python D:\Code\vowmon\site\_tools\dev-server.py
 
 - 默认端口 `8797`，启动后访问 `http://127.0.0.1:8797/`。
 - 站点只负责页面、交互、Cloudflare Functions 和后台；数据与图片分别由 `/data/*`、`/img/*` 在运行时读取。
-- 三仓总览、缓存位置和跨仓路径规则属于本地工作区说明，不在本站 README 内维护。
+- 三仓总览、缓存位置和跨仓路径规则属于本地工作区说明，统一见 `D:\Code\vowmon\docs\WORKSPACE.md`，不在本站 README 内维护。
 
 ---
 
 ## 更新日志（2026-12-01）
 
-- **站点文档整理**：跨仓本地工作区说明已移到外层本地总纲 `D:\Code\vowmon\vowmon_wiki_readme.md`（本地专用、不上传）；`AI-GUIDE.md` 已移到 `D:\Code\vowmon\docs\AI-GUIDE.md`，`INTEL-README.md` 已移到 `D:\Code\vowmon\docs\INTEL-README.md`，本站仓库不再包含这两份；本站 README 只保留站点运行与功能说明。
+- **站点文档整理**：跨仓本地工作区说明已移到本地总纲 `D:\Code\vowmon\docs\WORKSPACE.md`（本地专用、不上传）；`AI-GUIDE.md` 已移到 `D:\Code\vowmon\docs\AI-GUIDE.md`，`INTEL-README.md` 已移到 `D:\Code\vowmon\docs\INTEL-README.md`，本站仓库不再包含这两份；本站 README 只保留站点运行与功能说明。
 - **数据仓库按用途分目录**：`vowmon_data` 拆为 `game/`（图鉴与玩法基础数据）、`book/`（书内档案与正文）、`intel/`（情报系统，月度文件进 `boards/`、`dm/`）、`reference/`（外部参考与灵感库）。`/data` 反代已支持多级目录，前后台所有取数、同步、生成器和测试路径同步切换。
 - **修复添加精灵弹窗下拉**：弹窗内点击其他表单项或空白处时，出现地区、阶数、形态、可骑乘等下拉统一正常收回。
 
