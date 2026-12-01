@@ -36,7 +36,7 @@ const FRAME_CSS = [
 
 const FALLBACK_FILES = {
     ranks: 'world/ranks.html',
-    bloodlines: 'world/bloodlines.html',
+    bloodlines: 'reference/bloodlines.html',
     trainers: 'world/trainers.html',
     factions: 'world/factions.html',
     lore: 'world/lore.html'
@@ -119,7 +119,11 @@ const app = createApp({
 
         function pageFile(id) {
             const p = data.value.pages.find(x => x.id === id);
-            return (p && p.file) ? p.file : (FALLBACK_FILES[id] || id + '.html');
+            const file = (p && p.file) ? p.file : (FALLBACK_FILES[id] || id + '.html');
+            // bloodlines 的实际页面在 reference/ 下；lore-data 里只写了文件名，
+            // 不再靠 _redirects 301 兜底，可视化 iframe 直接拼正确路径
+            if (id === 'bloodlines' && file.indexOf('/') === -1) return FALLBACK_FILES.bloodlines;
+            return file;
         }
 
         /* ------------------------------------------------------------- 模式切换 */
@@ -134,8 +138,8 @@ const app = createApp({
             activePage.value = id;
             const keys = Object.keys(data.value.blocks).filter(k => k.indexOf(id + '.') === 0);
             if (!keys.some(k => k === activeKey.value)) activeKey.value = keys.length ? keys[0] : '';
-            // lore 页都在 world/ 下（数据里 page.file 只写文件名），这里补全目录，
-            // 否则会去请求 /ranks.html 再靠 _redirects 301 兜底——多一跳，子路径部署还会 404
+            // 数据里 page.file 只写文件名：world/ 四页补全 world/，bloodlines 已由 pageFile() 指到 reference/。
+            // 不靠 _redirects 301 兜底——多一跳，子路径部署还会 404
             const file = pageFile(id);
             iframeSrc.value = '../' + (file.indexOf('/') === -1 ? 'world/' + file : file);
         };

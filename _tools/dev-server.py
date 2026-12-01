@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 本地开发服务器：完整模拟 Cloudflare Pages 的路由行为。
-用法：python _tools/dev-server.py [端口，默认 8000]
+用法：python _tools/dev-server.py [端口，默认 8797]
 
 模拟的能力（与线上 vowmon.pages.dev 一致）：
 1. _redirects 规则（301 跳转，保留 query）——旧地址/带 .html 旧地址自动跳新位置
@@ -17,7 +17,7 @@ import sys
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8797
 
 REDIRECTS = {}
 _rules = os.path.join(ROOT, '_redirects')

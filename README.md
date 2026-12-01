@@ -12,7 +12,7 @@ Vowmon（契约精灵）的非官方设定 Wiki 与数据工具站。
 python D:\Code\vowmon\site\_tools\dev-server.py
 ```
 
-- 默认端口 `8797`，启动后访问 `http://127.0.0.1:8797/`。
+- 默认端口 `8797`（脚本默认值，无需带参），启动后访问 `http://127.0.0.1:8797/`。
 - 站点只负责页面、交互、Cloudflare Functions 和后台；数据与图片分别由 `/data/*`、`/img/*` 在运行时读取。
 - 三仓总览、缓存位置和跨仓路径规则属于本地工作区说明，统一见 `D:\Code\vowmon\docs\WORKSPACE.md`，不在本站 README 内维护。
 
@@ -27,7 +27,7 @@ python D:\Code\vowmon\site\_tools\dev-server.py
 ## 更新日志（2026-11-30）
 
 - **神话原型与随机精灵卡片全部远端化**：新增 `vowmon_data/reference/myth-data.json`（2937 条神祇 / 306 神系 / 10 区域），`reference/mythology.html`、`reference/mythology-tree.html`、`tools/daily-pokemon.html` 统一通过 `js/myth-data-loader.js` 或页内 `fetchSource()` 在运行时读取，走 CF → jsDelivr → raw 三路兜底；站点仓库删除 16 个本地 `js/myth-data*.js`，不再保留数据副本。
-- **洛克技能补齐效果描述**：原 `rocokingdomworld.org/skills/` 内嵌 JSON 只有 `id / 名字 / 属性 / 图标`，没有效果字段；改为合并 Biligame `模块:PetData/SkillCatalog` 技能表。586 条中 579 条已有官方效果、威力、能耗，类别保留原生「物攻 / 魔攻 / 防御 / 状态」；7 条在 Biligame 当前表未收录，保持空白不编造。
+- **洛克技能补齐效果描述**：原 `rocokingdomworld.org/skills/` 内嵌 JSON 只有 `id / 名字 / 属性 / 图标`，没有效果字段；改为合并 Biligame `模块:PetData/SkillCatalog` 技能表。586 条中 579 条有官方效果（其中 358 条有威力、534 条有能耗），类别保留原生「物攻 / 魔攻 / 防御 / 状态」；7 条在 Biligame 当前表未收录，保持空白不编造。
 - **顺带修复**：`reference/all-skills.html` 补引 `js/site-config.js`，数据优先走本站 `/data` 反代，不再默认回退到 jsDelivr 旧缓存。
 
 ## 更新日志（2026-11-28）
@@ -38,12 +38,12 @@ python D:\Code\vowmon\site\_tools\dev-server.py
 
 - **概念修正（最重要）**：权柄 / 血脉 / 契约状态只属于**书内御兽精灵（个体 individuals）**，不再挂到图鉴种族（vow）上。图鉴只负责种族外形与基础资料。详见本地 `D:\Code\vowmon\docs\AI-GUIDE.md` §11。
 - **10 个新页面**：权柄看板、阶元路径、血脉共鸣模拟器、地区形态对照、故事时间线、设定一致性检查、全局搜索（Ctrl/⌘+K）、精灵对比器、数据源诊断、后台操作审计。
-- **性能**：异色图空闲预载（点「异色」从等 15 秒下载变成 5ms 秒切）；图片上传自动生成 WebP，反代优先返回；PWA Service Worker 离线缓存。
+- **性能**：异色图空闲预载（点「异色」从等 15 秒下载变成 5ms 秒切）；图片上传只输出 PNG（反代保留 webp 探测分支，仓库无 webp 文件，实际回落 PNG）；PWA Service Worker 离线缓存。
 - **视觉**：导航两级下拉（档案改名、工具 FA 图标统一）、首页三组卡片 + 统计条 + 快速搜索、系别筛选折叠、后台侧栏三组、后台审计日志。
 - **移动端**：全站 49 页 × 390/360px 审计，零横向溢出；安全区适配、触控目标 ≥ 20px。
 - **每日精灵灵感**（`tools/daily-pokemon.html`）：**五源合一卡 + 每日特性卡 + 每日技能卡**——宝可梦 1025 只 / 洛克王国世界 644 只 / 奥奇传说 1606 只 / 赛尔号 4978 只 / 神话原型 2937 条，卡片顶部有数据源开关（决定三个随机池），卡片下方标注「出自」来源。各源自适配独有内容：宝可梦特性（含隐藏标记）、奥奇普通技/超杀技/成长故事、赛尔号**专属魂印/专属刻印**（图标直链 + 效果文本）+ 六维种族值/外号/简介，神话原型给出神系/地区/原型介绍，共同项含中文名/属性（洛克用源站官方色）/地区/种族值/进化链可视化/最新世代图鉴介绍；**特性库** 2,460 条、**技能库** 10,263 条，每条带「哪些精灵拥有/能学会」名单，点名字可跳精灵卡。配随机灵感提示（特性改编、专属印记等按源自适应）帮助原创誓约精灵；可开「盲盒模式」隐藏参考只看提示；「排除已参照」读取图鉴 vow 的【原型】字段自动剔除已写过的精灵。数据由 `_tools/gen-{pokemon,rock,aoqi,seer}-data.mjs` + `_tools/gen-inspire-extra.mjs` 一次性抓取（不接 AI、不实时调外部站点，图片全部引用源站 URL 不落盘），纯静态可复现。
 - **同步安全**：push/pull 差异预览弹窗（每条可勾选）+ 三方合并防回滚；审计快照可恢复。
-- **全站体检**（同日晚）：逐页渲染 / 手机审计 / 交互 E2E 跑完后修了 5 个真 bug（未编译模板闪现、Vue 版本漂移、审计页缺侧栏、lore iframe 路径靠 301 兜底、lore 死块），另补 1 处漏版本号、修了 5 个测试脚本自身的误报，见下表 16–21。
+- **全站体检**（同日晚）：逐页渲染 / 手机审计 / 交互 E2E 跑完后修了 5 个真 bug（未编译模板闪现、Vue 版本漂移、审计页缺侧栏、lore iframe 路径靠 301 兜底、lore 死块），另补 1 处漏版本号，详见下表 #16–#23；测试脚本误报的修复不在这张表里。
 
 ### 问题 → 修复前后对照
 
@@ -61,7 +61,7 @@ python D:\Code\vowmon\site\_tools\dev-server.py
 | 10 | 18 个系别按钮铺满首屏                     | 折叠面板，默认收起、可搜索                      |
 | 11 | 图鉴下拉三列 20 项过密                    | 两列 11 主项 + 9 小字副链接                 |
 | 12 | 后台侧栏 13 项平铺                      | 三组：图鉴数据 / 书内档案 / 内容与系统             |
-| 13 | 首页「世界观」卡片是空链接                    | 补全 4 组入口 + 统计条 + Ctrl+K 搜索         |
+| 13 | 首页「世界观」卡片是空链接                    | 补全三组入口（15 张卡）+ 统计条 + Ctrl+K 搜索  |
 | 14 | 同步可能把云端修复回滚成旧值                   | 三方合并 + 差异逐条勾选                      |
 | 15 | 后台改了内容点别处静默还原                    | 点别处自动保存，Esc 才还原                    |
 | 16 | 10 个前台页数据加载前闪 `{{ }}` 未编译模板          | `v-cloak` 隐藏规则补进 `style.css`（原先只在 admin.css 里） |
@@ -106,10 +106,11 @@ node _tools/test-diff-modal.mjs        差异弹窗 E2E
 vowmon/
 ├── index.html                  # 首页
 ├── 404.html                    # 404 兜底页
+├── favicon.ico                 # 站点图标（index.html 显式引用）
 ├── README.md                   # 本文件（功能手册 + 开发规范）
 ├── .nojekyll                   # 让 GitHub Pages 跳过 Jekyll 处理
 ├── _headers                    # Cloudflare Pages 响应头（静态资源缓存策略）
-├── _routes.json                # Cloudflare Pages：只让 /img/* 进 Functions
+├── _routes.json                # Cloudflare Pages：让 /img/* 与 /data/* 进 Functions
 ├── _redirects                  # 旧地址 301 跳转（2026-11-26 目录重组前的老链接）
 ├── manifest.webmanifest        # PWA 清单（只在前台注册 sw.js）
 ├── sw.js                       # PWA Service Worker
@@ -145,7 +146,7 @@ vowmon/
 │   ├── mythology.html          # 神话原型库（306 神系 / 2937 个原型；已用标记 + 详情网页资料）
 │   └── mythology-tree.html     # 神话神谱（按原初 / 至高 / 自然 / 文明 / 冥界 / 英雄 / 精怪七层排序）
 │
-├── world/                      # 世界观页（正文全部走 lore CMS，改文案不用改代码）
+├── world/                      # 世界观页（ranks/trainers/factions/lore 四页正文走 lore CMS；ranks-path/authority 为例外）
 │   ├── ranks.html              # 等级体系（力位权三律 + 八阶对照表）
 │   ├── ranks-path.html         # 阶元路径（等级轴联动精灵八阶 / 御兽师八阶 / 权限）
 │   ├── authority.html          # 权柄看板（权柄沙盘选书内个体 + 循环五步 + 三大机制）
@@ -158,7 +159,7 @@ vowmon/
 │   └── rules.html              # 对战规则说明（伤害公式 / 能力阶 / 异常 / 天气场地 / 先制）
 │
 ├── tools/
-│   ├── daily-pokemon.html      # 每日精灵灵感（精灵 / 特性 / 技能三卡，五源合一，见 §10）
+│   ├── daily-pokemon.html      # 每日精灵灵感（精灵 / 特性 / 技能三卡，五源合一，见 docs/AI-GUIDE.md §10）
 │   ├── consistency.html        # 设定一致性检查（只读扫描引用 / 等级 / 进化链 / 图片）
 │   └── diagnostics.html        # 数据源诊断（CF / jsDelivr / raw 三线路测速 + 本机状态）
 │
@@ -180,6 +181,8 @@ vowmon/
 ├── css/                        # 所有样式
 │   ├── style.css               # 前台统一样式
 │   ├── navbar.css              # 全站导航栏样式（唯一来源）
+│   ├── mythology.css           # 神话原型库样式
+│   ├── myth-tree.css           # 神话神谱样式
 │   ├── common-ui.css           # 通用组件样式（弹窗、表单、选择器）
 │   ├── dialog.css              # 自定义弹窗 / 轻提示样式（配套 js/dialog.js）
 │   ├── diff-modal.css          # 同步差异预览弹窗样式（配套 js/diff-modal.js）
@@ -189,7 +192,7 @@ vowmon/
 │   ├── admin.css               # 后台布局样式
 │   └── responsive.css          # 全站移动端适配（必须最后引入，唯一来源）
 │
-├── js/                         # 所有脚本（全清单见 §6 对照表与 AI-GUIDE §6）
+├── js/                         # 所有脚本（全清单见 `docs/AI-GUIDE.md` §6）
 │   ├── data-loader.js          # 数据加载器（唯一取数入口，见 §2）
 │   ├── site-config.js          # imgCdnBase / dataCdnBase / imgVer
 │   ├── navbar.js               # 全站导航内容与交互（唯一来源）
@@ -206,7 +209,7 @@ vowmon/
 │   ├── consistency-check.js    # 一致性检查纯逻辑（可在 Node 跑）
 │   ├── vowmon-utils.js         # 前台数据规整（normalizeAll / total）
 │   ├── github-api.js           # GitHub API 封装（含 1000 条上限兜底）
-│   ├── image-utils.js          # 图片上传前处理：压缩 / 等比缩放 / PNG + WebP
+│   ├── image-utils.js          # 图片上传前处理：压缩 / 等比缩放 / 只输出 PNG
 │   ├── dialog.js               # 自定义弹窗 + 轻提示（替代 alert/confirm）
 │   ├── diff-modal.js           # 同步差异预览（VowmonDiff.review）
 │   ├── common-ui.js            # 后台通用 UI + 应用 .no-anim
@@ -223,13 +226,13 @@ vowmon/
 │   ├── myth-usage.js          # 神话原型使用记录：读取精灵 / 人物「神话-名字」origin，标记已用
 │   ├── myth-tree-meta.js       # 神话神谱七层定义、主神校订与创世档案
 │   ├── myth-tree.js            # 神话神谱页逻辑
-│   └── admin*.js               # 各后台页逻辑（admin / admin-skills / … 共 12 个）
+│   └── admin*.js               # 各后台页逻辑（admin / admin-skills / … 共 11 个）
 │
 ├── functions/                  # Cloudflare Pages Functions
 │   ├── data/[[path]].js        # /data/* 反代 vowmon_data 的 JSON（缓存 60s）
-│   └── img/[[path]].js         # /img/*  反代 vowmon_imgs 的图片（优先 WebP，缓存 7 天）
+│   └── img/[[path]].js         # /img/*  反代 vowmon_imgs 的图片（探测 webp、无则 PNG，缓存 7 天）
 │
-└── _tools/                     # 本地测试脚本 + 外部参考数据生成器（见 §9 / §10）
+└── _tools/                     # 本地测试脚本 + 外部参考数据生成器（见 docs/AI-GUIDE.md §9 / §10）
 ```
 
 **引用路径举例**（根目录页面（`index.html` / `404.html`）用裸前缀，子目录页面（`dex/`、`reference/`、`world/`、`records/`、`battle/`、`tools/`）统一加 `../`，后台页面在 `admin/` 里同样加 `../` 前缀）：
@@ -266,7 +269,7 @@ vowmon/
 
 ### 1.05.1 前台页面（给访客看的）
 
-- **首页 index.html**：站点门面。一张 Hero 横幅介绍「Vowmon Wiki」，下面两张入口卡片分别导向「查阅图鉴」和「研究工具」。
+- **首页 index.html**：站点门面。一张 Hero 横幅介绍「Vowmon Wiki」，下面是三组入口卡（图鉴与资料 / 世界观 / 研究工具，共 15 张卡），配统计条、快捷链接与 Ctrl+K 搜索。
 - **精灵图鉴 dex/vowdex.html**：以卡片墙的形式展示所有精灵，每张卡片有立绘、编号、名字、属性图标和六维能力。**点击卡片跳 `dex/vow-detail.html?id={精灵id}` 查看详情**。适合快速浏览、按形态翻页。支持：
   - 按名称 / 编号搜索；
   - 按「精灵阶数」「精灵形态」「属性」多选筛选（同组可多选，不同组同时满足）；
@@ -310,7 +313,7 @@ vowmon/
   - **卡片**：左侧是图标（有图片用图片，没有则用图标字体 + 主题色），右侧是名称与两行描述，整卡可点。
   - **详情**：面包屑（← 物品图鉴 / 分组）→ 大标题 → 详情卡（左大图标，右侧从上到下为「细分类 → 描述 → 分割线 → 获取方式（可多条，带定位点小图标）」）→ **继续看看**（同分组的其它物品优先，最多 4 条）。
 - **属性克制计算器 reference/calculator.html**：查属性相克的工具。分「防守面」（某属性的精灵怕什么、抗什么）和「进攻面」（某属性的技能打谁翻倍、打谁减半），底部可展开 **18×18 完整克制表**。
-- **元域演化史 world/lore.html**（导航「图鉴 → 世界观 → 元域演化史」）：世界观史诗阅读页，**纯静态、不拉数据**。深色星空卷轴风格（CSS 渐变星点，无背景图、无循环动画），正文按「传世石板」分章呈现（创世录四章 + 终章）。约定：
+- **元域演化史 world/lore.html**（导航「图鉴 → 世界观 → 元域演化史」）：世界观史诗阅读页，**正文数据驱动**：45 个 `data-lore` 块由 `js/lore-apply.js` 用 `book/lore-data.json` 覆盖（失败兜底用 HTML 内置文本）。深色星空卷轴风格（CSS 渐变星点，无背景图、无循环动画），正文按「传世石板」分章呈现（创世录四章 + 终章）。约定：
   - 正文里的 `【X】` 关键词由页面脚本自动渲染成胶囊：十八属性（含简称 `岩`→岩石、`地`→地面，颜色/图标取自 `js/type-config.js`）用属性色 pill；概念词（元 / 元域 / 力 / 位 / 权 / 蛇）用紫金「神秘」pill。**以后往正文里加新 `【属性】` 无需改代码**，加新概念词要在页面脚本 `metaWords` 里补。
   - 「隐藏石板」章节默认模糊锁定，点「触摸石板」解锁（纯 CSS blur 过渡）。
   - 章节卡片滚动进入视口时淡入（IntersectionObserver），受 `vowmon_anim_on` 控制：关闭时直接全部显示，不留 opacity:0。
@@ -332,7 +335,7 @@ vowmon/
 - **数据源诊断 tools/diagnostics.html**：CF 反代 / jsDelivr / raw 三线路测速，外加本机镜像、脏标记、动画开关、SW 注册状态。
 - **四源技能库 reference/all-skills.html**：宝可梦 / 洛克王国 / 奥奇传说 / 赛尔号四源技能总表，共 **10,263 条**（pk 920 / rk 586 / aq 2757 / se 6000），覆盖 **58,070 条**「技能—精灵」对应关系。按来源、技能类别筛选，支持技能名 / 效果 / 原生属性 / 精灵名搜索与表头排序，每页 50 条；详情弹窗显示完整效果和全部对应精灵，点精灵名可反查它会的技能。**属性按各游戏原生体系显示**：宝可梦沿用十八系；洛克改用「普通 / 地 / 翼 / 幻 / 机械 / 武 / 萌 / 幽 / 光」并显示官方属性图标；赛尔号把「光飞行系」这类复合属性拆成多个原子胶囊；奥奇没有元素属性则显示「—」，类别列保留普通技 / 超杀技。洛克技能的类别、效果、威力、能耗已从 Biligame 技能表补齐（579 / 586 条有官方效果，7 条在 Biligame 当前技能表未收录），类别列保留原生物攻 / 魔攻 / 防御 / 状态。手机端不再横向拖表格，改为大字号卡片列表。数据只在运行时从 `data/reference/inspiration-skills.json` 远端读取（CF → jsDelivr → raw 三路兜底），**页面和仓库都不保存技能 JSON**；导航入口在「工具 → 查询与计算 → 四源技能库」。
 - **四源特性库 reference/all-traits.html**：四源特性总表 **2,460 条**（pk 284 / rk 224 / aq 9 / se 1943），覆盖 **5,200 条**「特性—精灵」对应关系；支持特性名 / 效果 / 精灵名搜索、来源筛选、名称 / 来源 / 精灵数排序、50 条分页。详情弹窗显示特性图标（赛尔魂印取官方图）、完整效果、隐藏特性标记数和全部对应精灵，点精灵名反查它还拥有哪些特性；手机端同样改为卡片列表。数据只从 `data/reference/inspiration-abilities.json` 远端读取，仓库不落副本；导航入口在「工具 → 查询与计算 → 四源特性库」。
-- **每日精灵灵感 tools/daily-pokemon.html**：全站最重的一页——每日精灵卡 / 每日特性卡 / 每日技能卡三卡，五源（宝可梦 1025 / 洛克 644 / 奥奇 1606 / 赛尔 4978 / 神话原型 2937）合一随机池，另配特性库 2460 条、技能库 10263 条。不走 data-loader，直接 fetch 七个参考 JSON（含 `reference/myth-data.json`），细节见 §10 与 AI-GUIDE §10。
+- **每日精灵灵感 tools/daily-pokemon.html**：全站最重的一页——每日精灵卡 / 每日特性卡 / 每日技能卡三卡，五源（宝可梦 1025 / 洛克 644 / 奥奇 1606 / 赛尔 4978 / 神话原型 2937）合一随机池，另配特性库 2460 条、技能库 10263 条。不走 data-loader，直接 fetch 七个参考 JSON（含 `reference/myth-data.json`），细节见 `docs/AI-GUIDE.md` §10。
 - **情报台专用手册**：`D:\Code\vowmon\docs\INTEL-README.md`，给任何 AI / 接手者看的设定、数据结构、生成流程、新建人物 / 精灵与内容灵感；只动数据，不动代码。
 - **每日备忘录 records/memo.html**：小说《御兽：只有我能看到世界频道？》的情报系统前台。左侧「世界频道」是全图生灵的言语/心声流，**故意糊成一片**（主角李德精神力不够，读不清）；右侧是频道自带的四个固定板块（今日吃瓜 / 每日大赛 / 宝藏资源 / 调教手册，不是李德自己选的），每板块三条【榜首】（全图）/【大爆】（地区）/【热门】（身边），每天 23:50 更新；下半分「好友列表 / 私信箱」两个页签：好友列表只列还在线的人，每人一个**热度火花**（🔥+数字，正经对战一次 +1、永久叠加；七天不交手火苗熄灭，数字保留），点人看线程；私信箱把所有好友发来的消息按日期倒序汇总，点哪条就切到那个人的线程。私信里每条都写明年月日（不写时），跨天有日期分隔。**没有头像的人不拿首字母冒充头像**：灰色人形占位，看起来就是"没设头像"；「头像」开关关掉时全部回到这个占位。输入框永远是灰的。四板块各用一套底色区分，四块默认全部可见（调教手册不再需要先契约精灵才解锁）。日期按故事日走（默认最新，可前后翻 / 跳转），支持 `?date=` 与 `?preview=1`（读本机草稿）。
 - **世界大事年表 records/memo-archive.html**：把每天的四板块 × 三档钉成台账。逐日视图可翻页、按板块 / 档位 / 关键词筛选（都是可点的胶囊按钮），可开「只看榜首」「兑现台账」（未用 / 已用 / 作废 + 备注）；总览按月折叠，一天一张小卡，可点回逐日。跨日重复句会标「重」。
@@ -455,7 +458,7 @@ vowmon/
 - **属性颜色/图标**：只在 `js/type-config.js` 维护，禁止在页面里写死色值。
 - **技能分类图标/颜色**：只在 `js/category-config.js` 维护（`categoryData` 数组 + `getCategoryIcon` / `getCategoryColor`，图标用 Font Awesome，无需图片资源），前台 `reference/skills.html` 与后台 `admin/admin-skills.html` 都引用它，禁止在页面里写死分类图标或色值。
 - **技能标签**：内置库在 `js/tag-config.js` 的 `BUILTIN_TAG_DATA`，完整可变库在 `localStorage['vowmon_tags_library']`（由后台技能管理的标签选择器维护）。`getTagLibrary()` / `saveTagLibrary()` / `makeCustomTag()` 负责读写，`getTagInfo` / `getTagIcon` / `getTagColor` 实时查询并支持未知标签的 hash 兜底。图标用 Font Awesome，无需图片资源。
-- **弹窗组件**：**全部 11 个后台页面**（`admin/index.html`、`admin-skills`、`admin-traits`、`admin-items`、`admin-bloodline-skills`、`admin-individuals`、`admin-characters`、`admin-stages`、`admin-images`、`admin-lore`、`admin-audit`）都必须同时引入 `css/admin.css` 和 `css/common-ui.css`，否则弹窗、表单、选择器会没有样式；带同步/拉取入口的页面还要引入 `css/diff-modal.css`。
+- **弹窗组件**：**全部 12 个后台页面**（`admin/index.html`、`admin-skills`、`admin-traits`、`admin-items`、`admin-bloodline-skills`、`admin-individuals`、`admin-characters`、`admin-stages`、`admin-images`、`admin-lore`、`admin-audit`、`admin-intel`）都必须同时引入 `css/admin.css` 和 `css/common-ui.css`，否则弹窗、表单、选择器会没有样式；带同步/拉取入口的页面还要引入 `css/diff-modal.css`。
 - **自定义弹窗（替代系统 alert / confirm）**：统一由 `js/dialog.js` + `css/dialog.css` 提供（全局 `window.VowmonDialog`，样式类名前缀 `vdlg-`）。删除确认、校验提示、同步结果全部走它，**禁止再用系统 `alert()` / `confirm()` / `prompt()`**。  
   |  |  |  
   | --- | --- |
@@ -469,7 +472,7 @@ vowmon/
 - **表格列宽**：`admin/admin-items.html` 的物品表是 `table-layout: fixed`，`width` 对 `th` / `td` 按 border-box 计算（含左右各 16px 内边距）。列宽给小了，`text-overflow: ellipsis` 会把内容裁成「…」——典型现象是图标列显示「星…」、操作列按钮只剩「…」。图标列 78px（42px 图标框 + 内边距）、操作列 176px 并加 `.col-actions` 放开裁切，改列宽时按这个算。
 - **后台搜索框**：图片管理工具栏统一用 `.search-field`（放大镜图标 + 内嵌清空按钮，清空按钮 `v-if` 只在有内容时出现）与 `.filter-select`（`appearance: none` + SVG 箭头），两者都是 40px 高 / 11px 圆角。不要再退回 `input-with-btn` + 独立 `btn` 的写法，也不要出现**没有任何样式的默认 `<select>`**（固定几个选项的筛选可以继续用 `<select class="filter-select">`，选项多/要搜索的用 `vow-select`）。
 - **物品大类 / 分组**：只在 `js/item-config.js` 维护（`itemKinds` + `itemGroups` + `normalizeItemKind` / `getItemGroupIcon` / `getItemGroupColor`）。前台 `reference/items.html` 的 Tab 与筛选胶囊、后台 `admin/admin-items.html` 的下拉都引用它，禁止在页面里写死分组名或配色；数据里没用到的分组不会显示。
-- **图片上传**：所有「选本地文件 → 传到图片仓库」的入口都必须先过 `js/image-utils.js` 的 `ImageUtils.compressToPng(file, size)`，不要直接读 `FileReader` 原图上传。它负责等比缩放、输出 PNG、返回 `{ base64, blob, bytes, canvasSize }`；尺寸上限取 `localStorage['vowmon_sync_config'].imgSize`（缺省 512）。引入顺序：`github-api.js` → `image-utils.js` → `common-ui.js` → 页面脚本。
+- **图片上传**：所有「选本地文件 → 传到图片仓库」的入口都必须先过 `js/image-utils.js` 的 `ImageUtils.compressToPng(file, size)`，不要直接读 `FileReader` 原图上传。它负责等比缩放、输出 PNG、返回 `{ base64, blob, width, height, canvasSize, bytes }`；尺寸上限取 `localStorage['vowmon_sync_config'].imgSize`（缺省 512）。引入顺序：`github-api.js` → `image-utils.js` → `common-ui.js` → 页面脚本。
 - **图片命名**：仓库里的精灵图只按编号命名——主图 `sprites/{编号}.png`，异色 `sprites/{编号}_s.png` / `_s2` / `_s3`；物品图标存 `items/{id}.png`。禁止再用原文件名或原后缀（jpg/webp 会与压缩后的 PNG 不一致）。
 - **主图 / 异色图要分清**：图片管理页的「设为精灵图」和「上传图片」弹窗里都有「存到哪个位置」开关——`主图（替换原图）` 写 `vow.image`，`异色图（追加）` 写 `vow.shiny[]`（数组，不占编号）。文件名带 `_s` / `_s2` 的图会**自动预选「异色图」**，避免一按就把主图覆盖掉。判断函数是 `js/admin-images.js` 的 `looksShiny(path)`。
 - **图片仓库列举**：任何「列出仓库里有哪些图」的地方都必须走 `GitHubSync.listDirectory()`，不要自己写 `fetch` 打 Contents API —— 它内部已经处理了 1000 条静默截断（超限自动切 Git Trees API，见 [§3.1](#31-图片仓库的-1000-条上限)）。
@@ -489,7 +492,7 @@ vowmon/
   - **后台页不加载 `navbar.js`**，改由 `js/common-ui.js` 读取并应用 `.no-anim`。
   - 切换开关时统一 `window.dispatchEvent(new CustomEvent('vowmon:anim-changed', { detail: { on } }))` 广播，页内开关（图鉴 / 列表页）与导航栏按钮互相监听；同时监听 `storage` 事件做跨标签页同步。**不要再各写一套私有状态**——曾经因为不广播，关掉动效后图鉴的异色轮播定时器还在跑。
   - 关掉时还必须主动清掉 JS 定时器（`dex/vowdex.html` 的异色轮播 `stopShiny()`），CSS 规则管不了 `setInterval`。
-- **后台加载策略（现状：多数页强制回源）**：后台页调 `VowmonData.ready([...])` 时，**7 个页面传了 `{ fresh: true }`**——`admin.js`（精灵 `vows` + `traits`）、`admin-skills.js`（`skills` + `vows`）、`admin-items.js`、`admin-images.js`（`vows`）、`admin-individuals.js`（8 个 key）、`admin-characters.js`、`admin-stages.js`。传了 fresh 就**一定等网络**并显示「正在加载数据…」遮罩，好处是打开即最新，代价是首屏慢一档（后台标签页还会因为定时器节流看起来像卡住）。
+- **后台加载策略（现状：多数页强制回源）**：后台页调 `VowmonData.ready([...])` 时，**8 个页面传了 `{ fresh: true }`**——`admin.js`（精灵 `vows` + `traits`）、`admin-skills.js`（`skills` + `vows`）、`admin-items.js`、`admin-images.js`（`vows`）、`admin-individuals.js`（8 个 key）、`admin-characters.js`、`admin-stages.js`、`admin-intel.js`（5 个 key）。传了 fresh 就**一定等网络**并显示「正在加载数据…」遮罩，好处是打开即最新，代价是首屏慢一档（后台标签页还会因为定时器节流看起来像卡住）。
   - 只有 `admin-traits.js`、`admin-bloodline-skills.js` **不传 fresh**，走「本机镜像优先」：`data-loader.js` 在「非 fresh 且请求的所有 key 都有本机镜像」时会跳过遮罩，秒开 + 后台静默对账。
   - 改页面时要明确选一种：想要秒开就去掉 `fresh: true`（需要最新数据点顶栏「从仓库拉取」）；想要打开即最新就保留。**两种都可以，但别在文档里写「一律不要传 fresh」而与代码相反**。
   - 无论哪种，`localStorage` 草稿**永远优先于**远端，别改成远端优先（会丢未同步修改）。
@@ -549,7 +552,7 @@ VowmonData.ready(['vows']).then(function () { createApp({...}).mount('#app'); })
 **后台怎么读写**：
 
 - 编辑 → 写 `localStorage` 草稿 → 点「一键同步」把 JSON 推到数据仓库对应子目录（`game/` / `book/` / `intel/`）；
-- 打开后台时的取数方式分两种（清单见 §1.2「后台加载策略」）：**传了 `fresh` 的页**（精灵 / 技能 / 物品 / 图片 / 个体 / 人物 / 阶段）直接强制回源、用远端数据渲染；**没传的页**（特性 / 血脉技能）先用本机镜像秒开，再带 `?_=时间戳` 静默回源对账（戳穿 60 秒边缘缓存）。两种方式下，本机未同步的草稿都不会被覆盖——`data-loader.js` 检测到 `vowmon_dirty_keys` 里有该 key 就不回写镜像；
+- 打开后台时的取数方式分两种（清单见 §1.2「后台加载策略」）：**传了 `fresh` 的页**（精灵 / 技能 / 物品 / 图片 / 个体 / 人物 / 阶段 / 情报）直接强制回源、用远端数据渲染；**没传的页**（特性 / 血脉技能）先用本机镜像秒开，再带 `?_=时间戳` 静默回源对账（戳穿 60 秒边缘缓存）。两种方式下，本机未同步的草稿都不会被覆盖——`data-loader.js` 检测到 `vowmon_dirty_keys` 里有该 key 就不回写镜像；
 - 想用远端覆盖本机，点顶栏的「从仓库拉取」（会弹确认框）。
 
 **JSON 结构**（每份是一个对象，字段名与全局变量一一对应）：
@@ -559,11 +562,11 @@ VowmonData.ready(['vows']).then(function () { createApp({...}).mount('#app'); })
 | `game/vow-data.json`         | `vows` → `allVowsData`                                                                                                                            |
 | `game/skills-data.json`      | `skills` → `allSkillsData`                                                                                                                        |
 | `game/traits-data.json`      | `traits` → `allTraitsData`                                                                                                                        |
-| `game/items-data.json`       | `kinds` → `itemKindsData`、`groups` → `itemGroupsData`、`categories` → `itemCategoriesData`、`currencies` → `itemCurrenciesData`、`items` → `allItemsData`                                |
+| `game/items-data.json`       | `kinds` → `itemKindsData`、`groups` → `itemGroupsData`、`categories` → `itemCategoriesData`、`items` → `allItemsData`（`currencies` 仅后台内存，仓库文件当前无该键）                                |
 | `game/natures-data.json`     | `natures` → `allNaturesData`、`stats` → `natureStats`                                                                                              |
 | `game/stages-data.json`      | `stages` → `allStagesData`（阶段境界八阶表，`{name,min,max,color}`，`max:null` 不封顶；读取走 `js/stage-config.js`）                                              |
 | `book/individuals-data.json` | `individuals` → `allIndividualsData`（书内档案：御兽精灵个体）                                                                                                 |
-| `book/characters-data.json`  | `characters` → `allCharactersData`、`factions` → `allCharFactions`、`groups` → `allCharGroups`（书内档案：御兽人物）                                              |
+| `book/characters-data.json`  | `characters` → `allCharactersData`（书内档案：御兽人物；`factions/groups/fieldTemplates` 仅后台内存，仓库文件当前无这些键）                                              |
 | `game/bloodline-skills-data.json` | `skills` → `allBloodlineSkillsData`、`families` → `allBloodlineFamiliesData`（血脉技能 + 族群技能包）                                                     |
 | `book/lore-data.json`        | `pages` → `allLorePages`、`blocks` → `allLoreBlocks`（页面内容文本块，键为 `页.序`）                                                                        |
 | `game/realm-data.json`       | `labels` → `allRealmLabels`、`descs` → `allRealmDescs`（天地图鉴四类定位的中文名与说明）                                                                  |
@@ -574,7 +577,7 @@ VowmonData.ready(['vows']).then(function () { createApp({...}).mount('#app'); })
 | `reference/pokemon-data.json`     | 宝可梦参考数据（1025 只，由 PokéAPI 一次性抓取生成，含进化链 + 284 个特性中文名/隐藏标记）。**不走 data-loader**：仅供 `tools/daily-pokemon.html` 每日灵感页直接 fetch，更新用 `node _tools/gen-pokemon-data.mjs` 重新生成 |
 | `reference/rock-data.json`        | 洛克王国世界参考数据（644 只，rocokingdomworld.org 抓取，含属性官方色/六维种族值 生命·物攻·魔攻·物防·魔防·速度/图鉴描述/进化链）。`node _tools/gen-rock-data.mjs` 重新生成                            |
 | `reference/aoqi-data.json`        | 奥奇传说参考数据（1606 只本体，aoqi.100bt.com 抓取：立绘 `dsrc` 直链 + 详情页图鉴大表三种版式自适应解析 → 属性/特长/普通技/超杀技/身高体重/爱好/成长故事/进化阶段名，技能 1574 只、成长故事 904 只、属性 253 只——新版页面属性由 JS 动态渲染抓不到）。`node _tools/gen-aoqi-data.mjs` 重新生成                                 |
-| `reference/seer-data.json`        | 赛尔号参考数据（wiki.biligame.com/seer 的 SMW 结构化属性批量查询 → 属性/六维种族值+总能力值/身高体重/简介/外号/进化链 + **专属魂印**（`分类:魂印` 批量 ask，`?相关精灵` 关联精灵序号，2171 条）+ **专属刻印**（`分类:刻印` 且 `专属精灵::+` 批量 ask，2539 条），魂印/刻印图标引用 `文件:魂印-{图标}.png`/`文件:刻印-{ID}.png` 的 Special:FilePath 直链）。`node _tools/gen-seer-data.mjs` 重新生成（biligame 有 WAF，脚本自带 4.5s 限速与 3 分钟退避；ask 参数必须写在 `{{#ask:…}}` 花括号内，写在外面 limit 失效只剩 50 条）                                 |
+| `reference/seer-data.json`        | 赛尔号参考数据（wiki.biligame.com/seer 的 SMW 结构化属性批量查询 → 属性/六维种族值+总能力值/身高体重/简介/外号/进化链 + **专属魂印**（`分类:魂印` 批量 ask，`？相关精灵` 关联精灵序号，引用 2175 条 / 按图标去重 2143 条）+ **专属刻印**（`分类:刻印` 且 `专属精灵::+` 批量 ask，引用 2547 条 / 按图标去重 2539 条），魂印/刻印图标引用 `文件:魂印-{图标}.png`/`文件:刻印-{ID}.png` 的 Special:FilePath 直链）。`node _tools/gen-seer-data.mjs` 重新生成（biligame 有 WAF，脚本自带 4.5s 限速与 3 分钟退避；ask 参数必须写在 `{{#ask:…}}` 花括号内，写在外面 limit 失效只剩 50 条）                                 |
 | `reference/inspiration-abilities.json` / `reference/inspiration-skills.json` | **每日灵感**特性库/技能库（四源：宝可梦特性/技能来自 PokeAPI 缓存+`/move`；洛克 224 特性+586 技能来自 `/abilities/` `/skills/` 内嵌 JSON，技能效果另合并 Biligame `模块:PetData/SkillCatalog`；赛尔号魂印/技能来自 SMW；奥奇特长/技能来自 aoqi-data）。每条含名称、详细描述、属性/威力等参数、**可学/拥有精灵名单**（可点名跳精灵卡）。`node _tools/gen-inspire-extra.mjs` 重新生成（赛尔号 WAF 被拦时自动降级跳过，缓存续抓） |
 | `reference/myth-data.json`        | 神话原型唯一数据源：`{updated,regions[],pantheons[],deities[]}`，2937 条 / 306 神系 / 10 区域，约 1.18MB。**不走 data-loader**：`mythology.html` / `mythology-tree.html` 由 `js/myth-data-loader.js` 读取，`daily-pokemon.html` 直接 fetch；三页均不保存本地副本 |
 
@@ -671,8 +674,7 @@ GitHub **Contents API 对单个目录最多只返回 1000 个条目**，超出�
 
 | 平台                        | 地址                                                                                                                   | 发布方式                                                                                                                                             |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cloudflare Pages（**主站**）  | <https://vowmon.pages.dev/（主地址，分享/收藏用这个）><br />别名：<https://vowmon.keeptrue.ren/（自定义域名，到期不影响主站）>                      | GitHub Actions（`.github/workflows/deploy-cloudflare.yml`）或本地 `wrangler pages deploy`；`vowmon.keeptrue.ren` 是新网 DNS 上的 CNAME → `vowmon.pages.dev` |
-| Cloudflare Pages（裸地址）     | <https://vowmon.pages.dev/>                                                                                          | 同上，和上面是同一个项目                                                                                                                                     |
+| Cloudflare Pages（**主站**）  | <https://vowmon.pages.dev/>（主地址，分享/收藏用这个）<br />别名：<https://vowmon.keeptrue.ren/>、<https://keeptrue.ren/vowmon/>（子路径，根路径是旧站「养真斋」；到期不影响主站） | GitHub Actions（`.github/workflows/deploy-cloudflare.yml`）或本地 `wrangler pages deploy`；`vowmon.keeptrue.ren` 是新网 DNS 上的 CNAME → `vowmon.pages.dev` |
 | GitHub Pages（**备用镜像**，保留） | 裸地址 `luo029.github.io/vowmon/`；当前经自定义域名 301，keeptrue.ren 到期后需在 Settings → Pages 删除域名即可直连。图片/数据基址均指向 pages.dev，镜像完整可用 | 仓库 Settings → Pages → Deploy from a branch：`main` / `(root)`，**push 即发布**                                                                        |
 
 前两个是同一个 Pages 项目、同一份构建产物，只是域名不同。
@@ -716,9 +718,9 @@ GitHub **Contents API 对单个目录最多只返回 1000 个条目**，超出�
 
 - **只在第一次回源**，之后由 CF 边缘节点直接返回（响应头 `CF-Cache-Status: HIT`），国内访问不再依赖 GitHub 的连通性；
 - 缓存 **7 天**（`CACHE_TTL = 604800`，`immutable`）。后台覆盖上传同名图片后不会自动变，要立刻看到新图有两条路：① 改 `js/site-config.js` 的 `imgVer`（全站生效，推荐）；② 在图片地址后面加 `?v=任意值` 破缓存（缓存键带 query，但只对带了 query 的这个 URL 有效）；
-- **WebP 优先**：函数先试同名 `.webp`（后台上传时由 `js/image-utils.js` 生成，体积约为 PNG 的 1/6），存在就返回 WebP，不存在回落原图。响应头 `x-img-format` / `x-img-source` 会标出来自哪个源；
+- **WebP 探测分支（实际回落 PNG）**：函数仍先试同名 `.webp`，但后台 `js/image-utils.js` 已不生成 WebP，图片仓也没有 webp 文件，实际永远回落原 PNG。响应头 `x-img-format` / `x-img-source` 会标出来自哪个源；
 - 只代理图片后缀（png/jpg/webp/gif/svg/avif/bmp/ico），并且拦掉 `..` 路径，不会变成通用代理；
-- `_routes.json` 把 Functions 的触发范围限制成 `/img/*`，其余静态文件不消耗函数调用额度（免费额度 10 万次/天）；
+- `_routes.json` 把 Functions 的触发范围限制成 `/img/*` 与 `/data/*`，其余静态文件不消耗函数调用额度（免费额度 10 万次/天）；
 - 前台取值在 `js/site-config.js` 的 `imgCdnBase`。想换回 jsDelivr 直连，改成 `https://cdn.jsdelivr.net/gh/luo029/vowmon_imgs@main` 即可；后台「同步配置」里的 `imgCdnBase` 优先级更高，只影响你自己这台浏览器。
 
 ### 4.4 一键发布流程

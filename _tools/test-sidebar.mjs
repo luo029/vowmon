@@ -1,7 +1,7 @@
 // 后台侧边栏高亮检查：每页 active 项应与当前页对应
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-const BASE = process.argv[2] || 'http://127.0.0.1:8765';
+const BASE = process.argv[2] || 'http://127.0.0.1:8797';
 const PORT = 9251, CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PAGES = ['admin/index.html', 'admin/admin-skills.html', 'admin/admin-traits.html', 'admin/admin-items.html',
   'admin/admin-images.html', 'admin/admin-lore.html', 'admin/admin-individuals.html', 'admin/admin-characters.html',

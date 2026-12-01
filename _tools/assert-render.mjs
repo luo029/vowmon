@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 
-const BASE = process.argv[2] || 'http://127.0.0.1:8765';
+const BASE = process.argv[2] || 'http://127.0.0.1:8797';
 const TAG = process.argv[3] || 'local';
 const PORT = 9239;
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';

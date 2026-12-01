@@ -1,7 +1,7 @@
 // 导航高亮检查：每个前台页顶部导航应有 active 项
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-const BASE = process.argv[2] || 'http://127.0.0.1:8765';
+const BASE = process.argv[2] || 'http://127.0.0.1:8797';
 const PORT = 9257, CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PAGES = ['/', 'dex/vowdex', 'dex/realm-dex', 'dex/vow-detail?id=068', 'dex/list',
   'reference/skills', 'reference/all-skills', 'reference/all-traits', 'reference/skill-detail?id=s008', 'reference/traits', 'reference/items',
