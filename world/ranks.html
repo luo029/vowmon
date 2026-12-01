@@ -10,18 +10,18 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <style>
         :root {
-            --accent: #4c6ef5;
-            --accent-soft: #edf1fe;
-            --accent-deep: #3b5bdb;
-            --ink: #243044;
-            --ink-2: #4a5872;
-            --ink-3: #8593ad;
-            --line: #e4e9f2;
+            --accent: var(--info);
+            --accent-soft: var(--info-weak);
+            --accent-deep: var(--info-strong);
+            --ink: var(--text-main);
+            --ink-2: var(--text-sub);
+            --ink-3: var(--text-muted);
+            --line: var(--border);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-            background: #f6f8fc;
+            background: var(--bg-subtle);
             color: var(--ink-2);
             min-height: 100vh;
             overflow-x: hidden;
@@ -32,30 +32,30 @@
         /* ---------------- 页首横幅 ---------------- */
         .banner {
             position: relative; overflow: hidden;
-            background: linear-gradient(135deg, #3b5bdb 0%, #4c6ef5 55%, #7048e8 100%);
-            border-radius: 22px; padding: 40px 38px 36px; color: #fff;
-            box-shadow: 0 14px 38px rgba(76,110,245,.28);
+            background: linear-gradient(135deg, var(--info-strong) 0%, var(--info) 55%, var(--rank-purple-deep) 100%);
+            border-radius: 22px; padding: 40px 38px 36px; color: var(--text-inverse);
+            box-shadow: 0 14px 38px color-mix(in srgb, var(--rank-blue) 28%, transparent);
         }
         .banner::after {
             content: ''; position: absolute; right: -70px; top: -70px;
             width: 240px; height: 240px; border-radius: 50%;
-            background: rgba(255,255,255,.1); pointer-events: none;
+            background: color-mix(in srgb, var(--on-strong) 10%, transparent); pointer-events: none;
         }
         .banner::before {
             content: ''; position: absolute; right: 40px; bottom: -90px;
             width: 190px; height: 190px; border-radius: 50%;
-            background: rgba(255,255,255,.08); pointer-events: none;
+            background: color-mix(in srgb, var(--on-strong) 8%, transparent); pointer-events: none;
         }
         .banner-tag {
             display: inline-flex; align-items: center; gap: 8px;
             font-size: 12px; font-weight: 800; letter-spacing: .3em; text-indent: .3em;
-            background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35);
+            background: color-mix(in srgb, var(--on-strong) 16%, transparent); border: 1px solid color-mix(in srgb, var(--on-strong) 35%, transparent);
             padding: 6px 15px; border-radius: 999px;
         }
         .banner h1 { margin-top: 16px; font-size: 38px; font-weight: 900; letter-spacing: .1em; }
         .banner .banner-sub { margin-top: 10px; font-size: 14px; font-weight: 700; letter-spacing: .12em; opacity: .88; }
         .banner .banner-desc { margin-top: 18px; max-width: 640px; font-size: 13.5px; line-height: 2; opacity: .9; }
-        .banner .banner-desc b { color: #ffe066; font-weight: 800; }
+        .banner .banner-desc b { color: var(--rank-gold); font-weight: 800; }
 
         /* ---------------- 分区标题 ---------------- */
         .sec { margin-top: 38px; }
@@ -63,32 +63,32 @@
         .sec-no {
             width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 15px; font-weight: 900; color: #fff;
+            font-size: 15px; font-weight: 900; color: var(--text-inverse);
             background: linear-gradient(135deg, var(--accent), var(--accent-deep));
-            box-shadow: 0 4px 12px rgba(76,110,245,.3);
+            box-shadow: 0 4px 12px color-mix(in srgb, var(--rank-blue) 30%, transparent);
         }
         .sec-head h2 { font-size: 20px; font-weight: 900; color: var(--ink); letter-spacing: .06em; }
         .sec-head .sec-en { font-size: 11px; font-weight: 800; letter-spacing: .22em; color: var(--ink-3); margin-left: 2px; }
         .sec-head .sec-rule { flex: 1; height: 1px; background: var(--line); }
 
         .card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
-            padding: 24px 26px; box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
+            padding: 24px 26px; box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent);
         }
 
         /* ---------------- 三律 ---------------- */
         .law-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
         .law-card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
             padding: 22px 20px; position: relative; overflow: hidden;
-            box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent);
         }
         .law-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--law-color, var(--accent)); }
         .law-icon {
             width: 46px; height: 46px; border-radius: 13px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 20px; color: #fff; background: var(--law-color, var(--accent));
-            box-shadow: 0 5px 14px var(--law-shadow, rgba(76,110,245,.35));
+            font-size: 20px; color: var(--text-inverse); background: var(--law-color, var(--accent));
+            box-shadow: 0 5px 14px var(--law-shadow, color-mix(in srgb, var(--rank-blue) 35%, transparent));
         }
         .law-card h3 { margin-top: 14px; font-size: 17px; font-weight: 900; color: var(--ink); }
         .law-card h3 small { font-size: 11px; font-weight: 800; letter-spacing: .18em; color: var(--ink-3); margin-left: 8px; }
@@ -98,7 +98,7 @@
         /* ---------------- 状态组合 ---------------- */
         .combo-row { display: flex; gap: 12px; flex-wrap: wrap; }
         .combo {
-            flex: 1; min-width: 200px; background: #fff; border: 1px solid var(--line);
+            flex: 1; min-width: 200px; background: var(--bg-card); border: 1px solid var(--line);
             border-radius: 14px; padding: 16px 18px;
         }
         .combo .combo-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 900; color: var(--ink); }
@@ -109,7 +109,7 @@
         .cycle { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 8px; }
         .cycle-step {
             flex: 1; min-width: 118px; text-align: center;
-            background: var(--accent-soft); border: 1px solid #d6defc; border-radius: 12px;
+            background: var(--accent-soft); border: 1px solid var(--purple-border); border-radius: 12px;
             padding: 14px 10px;
         }
         .cycle-step .step-no { font-size: 11px; font-weight: 900; letter-spacing: .15em; color: var(--accent-deep); }
@@ -120,34 +120,34 @@
         .mech-rows { margin-top: 16px; display: grid; gap: 10px; }
         .mech-row {
             display: flex; gap: 12px; align-items: flex-start;
-            background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px;
         }
         .mech-row i { color: var(--accent); font-size: 15px; margin-top: 4px; flex-shrink: 0; }
         .mech-row .mech-txt { font-size: 13.5px; line-height: 1.95; color: var(--ink-2); }
         .mech-row .mech-txt b { color: var(--ink); }
 
         /* ---------------- 表格 ---------------- */
-        .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; isolation: isolate; }
+        .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-card); isolation: isolate; }
         table.rank-table { width: 100%; border-collapse: collapse; min-width: 760px; }
         .rank-table thead { background: var(--accent-soft); }
-        .rank-table th { padding: 13px 16px; text-align: left; font-size: 12.5px; font-weight: 900; letter-spacing: .1em; color: var(--accent-deep); white-space: nowrap; border-bottom: 1px solid #d6defc; }
-        .rank-table td { padding: 13px 16px; font-size: 13.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.8; background: #fff; }
+        .rank-table th { padding: 13px 16px; text-align: left; font-size: 12.5px; font-weight: 900; letter-spacing: .1em; color: var(--accent-deep); white-space: nowrap; border-bottom: 1px solid var(--purple-border); }
+        .rank-table td { padding: 13px 16px; font-size: 13.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.8; background: var(--bg-card); }
         .rank-table tbody tr:last-child td { border-bottom: 0; }
-        .rank-table tbody tr:hover td { background: #f8faff; }
+        .rank-table tbody tr:hover td { background: var(--info-weak); }
         .rank-table td.center, .rank-table th.center { text-align: center; }
         .tier-badge {
             display: inline-flex; align-items: center; gap: 7px;
             padding: 4px 13px; border-radius: 999px;
-            font-size: 13px; font-weight: 900; color: #fff; white-space: nowrap;
-            box-shadow: 0 3px 10px rgba(36,48,68,.18);
+            font-size: 13px; font-weight: 900; color: var(--text-inverse); white-space: nowrap;
+            box-shadow: 0 3px 10px color-mix(in srgb, var(--shadow-color) 18%, transparent);
         }
         .tier-lv { font-size: 11px; font-weight: 800; opacity: .88; }
         .taxon {
             display: inline-block; font-size: 12.5px; font-weight: 900;
             color: var(--accent-deep); background: var(--accent-soft);
-            border: 1px solid #d6defc; border-radius: 7px; padding: 2px 10px;
+            border: 1px solid var(--purple-border); border-radius: 7px; padding: 2px 10px;
         }
-        .perm-yes { color: #e8590c; font-weight: 800; }
+        .perm-yes { color: var(--rank-orange-deep); font-weight: 800; }
         .perm-no { color: var(--ink-3); font-weight: 600; }
         .table-note { margin-top: 12px; font-size: 12.5px; color: var(--ink-3); line-height: 2; font-weight: 600; }
         .table-note b { color: var(--ink-2); }
@@ -155,19 +155,19 @@
         /* ---------------- 逐阶详解 ---------------- */
         .tier-list { display: grid; gap: 14px; }
         .tier-card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
             padding: 20px 24px; border-left: 4px solid var(--tier-color, var(--accent));
-            box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent);
         }
         .tier-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .tier-top h3 { font-size: 17px; font-weight: 900; color: var(--ink); letter-spacing: .04em; }
         .tier-top .taxon-tag { font-size: 11.5px; font-weight: 900; color: var(--accent-deep); background: var(--accent-soft); border-radius: 999px; padding: 3px 11px; }
-        .tier-top .trainer-tag { font-size: 12px; font-weight: 800; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; background: #fbfcfe; }
+        .tier-top .trainer-tag { font-size: 12px; font-weight: 800; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; background: var(--bg-card); }
         .tier-rows { margin-top: 12px; display: grid; gap: 8px; }
         .tier-row {
             display: flex; gap: 10px; align-items: flex-start;
             font-size: 13px; line-height: 1.9; color: var(--ink-2);
-            background: #fbfcfe; border-radius: 10px; padding: 10px 14px;
+            background: var(--bg-card); border-radius: 10px; padding: 10px 14px;
         }
         .tier-row b.label {
             flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
@@ -180,34 +180,34 @@
         /* ---------------- 铁律 ---------------- */
         .iron-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .iron-card {
-            background: #fff8e6; border: 1px solid #f3d9a4; border-radius: 16px; padding: 22px 24px;
+            background: var(--warning-weak); border: 1px solid var(--warning-border); border-radius: 16px; padding: 22px 24px;
         }
-        .iron-card h3 { display: flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 900; color: #8a5a00; }
-        .iron-card p { margin-top: 10px; font-size: 13px; line-height: 2; color: #7c6335; }
-        .iron-card p b { color: #5c4200; }
+        .iron-card h3 { display: flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 900; color: var(--rank-yellow-deep); }
+        .iron-card p { margin-top: 10px; font-size: 13px; line-height: 2; color: var(--rank-orange-deep); }
+        .iron-card p b { color: var(--warning-strong); }
 
         /* ---------------- 原型参照 ---------------- */
         .proto-chip {
             display: inline-flex; align-items: center; gap: 7px;
             margin-top: 12px; font-size: 11.5px; font-weight: 800;
-            color: #9a6700; background: #fff9db; border: 1px dashed #e0b45c;
+            color: var(--rank-yellow-deep); background: var(--warning-weak); border: 1px dashed var(--rank-gold-deep);
             border-radius: 999px; padding: 4px 13px; line-height: 1.6;
         }
         .proto-note {
             display: flex; gap: 10px; align-items: flex-start;
-            margin-top: 14px; background: #fff9db; border: 1px dashed #e0b45c;
+            margin-top: 14px; background: var(--warning-weak); border: 1px dashed var(--rank-gold-deep);
             border-radius: 12px; padding: 13px 16px;
-            font-size: 12.5px; line-height: 1.95; color: #8a6d1f; font-weight: 600;
+            font-size: 12.5px; line-height: 1.95; color: var(--rank-yellow-deep); font-weight: 600;
         }
-        .proto-note i { color: #d4a017; margin-top: 3px; flex-shrink: 0; }
+        .proto-note i { color: var(--rank-gold-deep); margin-top: 3px; flex-shrink: 0; }
 
         /* ---------------- 相关设定 ---------------- */
         .related { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 38px; }
         .related a {
             display: inline-flex; align-items: center; gap: 9px;
             font-size: 13.5px; font-weight: 800; color: var(--accent-deep); text-decoration: none;
-            border: 1px solid #d6defc; border-radius: 999px;
-            padding: 10px 22px; background: #fff;
+            border: 1px solid var(--purple-border); border-radius: 999px;
+            padding: 10px 22px; background: var(--bg-card);
             transition: border-color .2s ease, background .2s ease;
         }
         .related a:hover { border-color: var(--accent); background: var(--accent-soft); }
@@ -231,8 +231,8 @@
             .tier-card { padding: 18px 16px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202b">
+    <script src="../js/navbar.js?v=20261202b" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
 </head>
 <body>
@@ -259,17 +259,17 @@
             <span class="sec-rule"></span>
         </div>
         <div class="law-grid">
-            <div class="law-card" style="--law-color:#4c6ef5; --law-shadow:rgba(76,110,245,.35)">
+            <div class="law-card" style="--law-color:var(--info); --law-shadow:color-mix(in srgb, var(--rank-blue) 35%, transparent)">
                 <div class="law-icon"><i class="fa-solid fa-fist-raised"></i></div>
                 <h3 data-lore="ranks.c111">力 <small>战力</small></h3>
                 <p data-lore="ranks.c3">精灵自身的<b>数值面板与技能</b>，是纯粹的实力。有【力】不需要争夺，修炼就能增长。</p>
             </div>
-            <div class="law-card" style="--law-color:#12b886; --law-shadow:rgba(18,184,134,.35)">
+            <div class="law-card" style="--law-color:var(--rank-green); --law-shadow:color-mix(in srgb, var(--success) 35%, transparent)">
                 <div class="law-icon"><i class="fa-solid fa-mountain-sun"></i></div>
                 <h3 data-lore="ranks.c112">位 <small>生态位</small></h3>
                 <p data-lore="ranks.c4">精灵在<b>生态界中占据的位置</b>。多数情况是先占据生态位，才有相应的【力】，之后才谈得上争夺【权】。</p>
             </div>
-            <div class="law-card" style="--law-color:#e8590c; --law-shadow:rgba(232,89,12,.3)">
+            <div class="law-card" style="--law-color:var(--rank-orange-deep); --law-shadow:color-mix(in srgb, var(--rank-orange-deep) 30%, transparent)">
                 <div class="law-icon"><i class="fa-solid fa-crown"></i></div>
                 <h3 data-lore="ranks.c113">权 <small>权柄</small></h3>
                 <p data-lore="ranks.c5">生态界的<b>「唯一管理员账号」</b>：对应的精灵全服只有一只，只能通过战斗争夺。掌权者可以修改规则、给下位精灵增幅。</p>
@@ -286,15 +286,15 @@
         </div>
         <div class="card">
             <div class="combo-row">
-                <div class="combo" style="--combo-color:#4c6ef5">
+                <div class="combo" style="--combo-color:var(--info)">
                     <div class="combo-title" data-lore="ranks.c6"><span class="dot"></span>【力】【位】</div>
                     <p data-lore="ranks.c7">常态。被御兽师正常契约，随时带在身边。</p>
                 </div>
-                <div class="combo" style="--combo-color:#e8590c">
+                <div class="combo" style="--combo-color:var(--rank-orange-deep)">
                     <div class="combo-title" data-lore="ranks.c8"><span class="dot"></span>【力】【位】【权】</div>
                     <p data-lore="ranks.c9">最强形态。但御兽师根本承受不住，见下方循环。</p>
                 </div>
-                <div class="combo" style="--combo-color:#9c36b5">
+                <div class="combo" style="--combo-color:var(--rank-purple)">
                     <div class="combo-title" data-lore="ranks.c10"><span class="dot"></span>仅【力】</div>
                     <p data-lore="ranks.c11">最稀少：拥有升灵的形态、等级、数值，【位】却是初灵甚至没有。</p>
                 </div>
@@ -346,56 +346,56 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td data-lore="ranks.c27"><span class="tier-badge" style="background:linear-gradient(135deg,#94a3b8,#64748b)">初灵 <span class="tier-lv">1-15</span></span></td>
+                        <td data-lore="ranks.c27"><span class="tier-badge" style="background:linear-gradient(135deg,var(--text-faint),var(--text-sub))">初灵 <span class="tier-lv">1-15</span></span></td>
                         <td class="center"><span class="taxon">种</span></td>
                         <td data-lore="ranks.c29">初生 1-15</td>
                         <td data-lore="ranks.c30">基础觉醒：掌握本能技能，纯看数值。</td>
                         <td class="perm-no" data-lore="ranks.c31">无权限</td>
                     </tr>
                     <tr>
-                        <td data-lore="ranks.c32"><span class="tier-badge" style="background:linear-gradient(135deg,#4dabf7,#1971c2)">升灵 <span class="tier-lv">16-35</span></span></td>
+                        <td data-lore="ranks.c32"><span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-blue),var(--rank-blue-deep))">升灵 <span class="tier-lv">16-35</span></span></td>
                         <td class="center"><span class="taxon">属</span></td>
                         <td data-lore="ranks.c34">精英 16-35</td>
                         <td data-lore="ranks.c35">形态跃迁：完成进化，技能体系成型。</td>
                         <td class="perm-no" data-lore="ranks.c36">无权限</td>
                     </tr>
                     <tr>
-                        <td data-lore="ranks.c37"><span class="tier-badge" style="background:linear-gradient(135deg,#51cf66,#2f9e44)">族尊 <span class="tier-lv">36-50</span></span></td>
+                        <td data-lore="ranks.c37"><span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-green),var(--rank-green-deep))">族尊 <span class="tier-lv">36-50</span></span></td>
                         <td class="center"><span class="taxon">科</span></td>
                         <td data-lore="ranks.c39">职业 36-50</td>
                         <td data-lore="ranks.c40">种群之主：统御同科，技能产生共鸣。</td>
                         <td class="perm-yes" data-lore="ranks.c41">同族借力</td>
                     </tr>
                     <tr>
-                        <td data-lore="ranks.c42"><span class="tier-badge" style="background:linear-gradient(135deg,#fcc419,#e67700)">基座 <span class="tier-lv">51-60</span></span></td>
+                        <td data-lore="ranks.c42"><span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-yellow),var(--rank-yellow-deep))">基座 <span class="tier-lv">51-60</span></span></td>
                         <td class="center"><span class="taxon">目</span></td>
                         <td data-lore="ranks.c44">枢座 51-60</td>
                         <td data-lore="ranks.c45">生命支点：统合多科特征，技能绝对特效。</td>
                         <td class="perm-yes" data-lore="ranks.c46">修改技能特效</td>
                     </tr>
                     <tr>
-                        <td data-lore="ranks.c47"><span class="tier-badge" style="background:linear-gradient(135deg,#ff922b,#e8590c)">灵相 <span class="tier-lv">61-70</span></span></td>
+                        <td data-lore="ranks.c47"><span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-orange),var(--rank-orange-deep))">灵相 <span class="tier-lv">61-70</span></span></td>
                         <td class="center"><span class="taxon">纲</span></td>
                         <td data-lore="ranks.c49">承相 61-70</td>
                         <td data-lore="ranks.c50">自然之踪：行为与现象的极致概念。</td>
                         <td class="perm-yes" data-lore="ranks.c51">修改环境规则</td>
                     </tr>
                     <tr>
-                        <td data-lore="ranks.c52"><span class="tier-badge" style="background:linear-gradient(135deg,#f06595,#c2255c)">律冠 <span class="tier-lv">71-89</span></span></td>
+                        <td data-lore="ranks.c52"><span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-pink),var(--rank-pink-deep))">律冠 <span class="tier-lv">71-89</span></span></td>
                         <td class="center"><span class="taxon">门</span></td>
                         <td data-lore="ranks.c54">司律 71-89</td>
                         <td data-lore="ranks.c55">生态化身：生态界的外在表现。</td>
                         <td class="perm-yes" data-lore="ranks.c56">反转全图克制</td>
                     </tr>
                     <tr>
-                        <td data-lore="ranks.c57"><span class="tier-badge" style="background:linear-gradient(135deg,#9775fa,#6741d9)">元灵 <span class="tier-lv">90-99</span></span></td>
+                        <td data-lore="ranks.c57"><span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-purple),var(--rank-purple-deep))">元灵 <span class="tier-lv">90-99</span></span></td>
                         <td class="center"><span class="taxon">界</span></td>
                         <td data-lore="ranks.c59">掌元 90-99</td>
                         <td data-lore="ranks.c60">界主：生态界本身。</td>
                         <td class="perm-yes" data-lore="ranks.c61">重写底层法则</td>
                     </tr>
                     <tr>
-                        <td data-lore="ranks.c62"><span class="tier-badge" style="background:linear-gradient(135deg,#ffd43b,#f59f00);color:#5c4200">元 <span class="tier-lv">100</span></span></td>
+                        <td data-lore="ranks.c62"><span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-gold),var(--rank-gold-deep));color:var(--warning-strong)">元 <span class="tier-lv">100</span></span></td>
                         <td class="center"><span class="taxon">域</span></td>
                         <td>—</td>
                         <td data-lore="ranks.c64">创世神：最初精灵，已失踪。</td>
@@ -416,114 +416,114 @@
         </div>
         <div class="tier-list">
 
-            <div class="tier-card" style="--tier-color:#94a3b8">
+            <div class="tier-card" style="--tier-color:var(--text-faint)">
                 <div class="tier-top">
-                    <span class="tier-badge" style="background:linear-gradient(135deg,#94a3b8,#64748b)">初灵 1-15</span>
+                    <span class="tier-badge" style="background:linear-gradient(135deg,var(--text-faint),var(--text-sub))">初灵 1-15</span>
                     <span class="taxon-tag">种</span>
                     <span class="trainer-tag" data-lore="ranks.c67">御兽师 · 初生 1-15</span>
                 </div>
                 <div class="tier-rows">
-                    <div class="tier-row" style="--row-color:#64748b" data-lore="ranks.c68"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>底层基石。纯靠自身面板（六维）和【技能核心】打输出，打不过就是数值不够。</div>
-                    <div class="tier-row" style="--row-color:#4c6ef5" data-lore="ranks.c69"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>正常契约，随时带在身边。</div>
+                    <div class="tier-row" style="--row-color:var(--text-sub)" data-lore="ranks.c68"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>底层基石。纯靠自身面板（六维）和【技能核心】打输出，打不过就是数值不够。</div>
+                    <div class="tier-row" style="--row-color:var(--info)" data-lore="ranks.c69"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>正常契约，随时带在身边。</div>
                 </div>
             </div>
 
-            <div class="tier-card" style="--tier-color:#4dabf7">
+            <div class="tier-card" style="--tier-color:var(--rank-blue)">
                 <div class="tier-top">
-                    <span class="tier-badge" style="background:linear-gradient(135deg,#4dabf7,#1971c2)">升灵 16-35</span>
+                    <span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-blue),var(--rank-blue-deep))">升灵 16-35</span>
                     <span class="taxon-tag">属</span>
                     <span class="trainer-tag" data-lore="ranks.c70">御兽师 · 精英 16-35</span>
                 </div>
                 <div class="tier-rows">
-                    <div class="tier-row" style="--row-color:#1971c2" data-lore="ranks.c71"><b class="label"><i class="fa-solid fa-arrows-up-down"></i>形态</b>初灵到升灵会经历一次形态进化（如圆法师进化为音箱蟀）。种族值低的精灵可能没有升灵期。</div>
-                    <div class="tier-row" style="--row-color:#64748b" data-lore="ranks.c72"><b class="label"><i class="fa-solid fa-lock"></i>权限</b>无。</div>
-                    <div class="tier-row" style="--row-color:#4c6ef5" data-lore="ranks.c73"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>正常契约，随时带在身边。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-blue-deep)" data-lore="ranks.c71"><b class="label"><i class="fa-solid fa-arrows-up-down"></i>形态</b>初灵到升灵会经历一次形态进化（如圆法师进化为音箱蟀）。种族值低的精灵可能没有升灵期。</div>
+                    <div class="tier-row" style="--row-color:var(--text-sub)" data-lore="ranks.c72"><b class="label"><i class="fa-solid fa-lock"></i>权限</b>无。</div>
+                    <div class="tier-row" style="--row-color:var(--info)" data-lore="ranks.c73"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>正常契约，随时带在身边。</div>
                 </div>
             </div>
 
-            <div class="tier-card" style="--tier-color:#51cf66">
+            <div class="tier-card" style="--tier-color:var(--rank-green)">
                 <div class="tier-top">
-                    <span class="tier-badge" style="background:linear-gradient(135deg,#51cf66,#2f9e44)">族尊 36-50</span>
+                    <span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-green),var(--rank-green-deep))">族尊 36-50</span>
                     <span class="taxon-tag">科</span>
                     <span class="trainer-tag" data-lore="ranks.c74">御兽师 · 职业 36-50</span>
                 </div>
                 <div class="tier-rows">
-                    <div class="tier-row" style="--row-color:#2f9e44" data-lore="ranks.c75"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>本科目族群的绝对老大。完成最终形态进化，此后形态不再改变。</div>
-                    <div class="tier-row" style="--row-color:#64748b" data-lore="ranks.c76"><b class="label"><i class="fa-solid fa-moon"></i>无权时</b>只是一只面板极高、技能极强的散修，不影响环境。</div>
-                    <div class="tier-row" style="--row-color:#e8590c" data-lore="ranks.c77"><b class="label"><i class="fa-solid fa-crown"></i>掌权后</b>【同族借力】：它一吼，同科小弟的力量全借给它，或它把力量分给全科精灵。代价是背负整个「科」的托举重量。</div>
-                    <div class="tier-row" style="--row-color:#4c6ef5" data-lore="ranks.c78"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>解契 → 争夺科权 → 赢下后进化 / 晋位 → 主动放权给同族其他精灵 → 重新契约带走。</div>
-                    <div class="tier-row" style="--row-color:#9c36b5" data-lore="ranks.c79"><b class="label"><i class="fa-solid fa-circle-info"></i>案例</b>虫系某科族尊掌权，一声令下，周围所有虫系技能全部共鸣，形成声浪海啸。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-green-deep)" data-lore="ranks.c75"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>本科目族群的绝对老大。完成最终形态进化，此后形态不再改变。</div>
+                    <div class="tier-row" style="--row-color:var(--text-sub)" data-lore="ranks.c76"><b class="label"><i class="fa-solid fa-moon"></i>无权时</b>只是一只面板极高、技能极强的散修，不影响环境。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-orange-deep)" data-lore="ranks.c77"><b class="label"><i class="fa-solid fa-crown"></i>掌权后</b>【同族借力】：它一吼，同科小弟的力量全借给它，或它把力量分给全科精灵。代价是背负整个「科」的托举重量。</div>
+                    <div class="tier-row" style="--row-color:var(--info)" data-lore="ranks.c78"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>解契 → 争夺科权 → 赢下后进化 / 晋位 → 主动放权给同族其他精灵 → 重新契约带走。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-purple)" data-lore="ranks.c79"><b class="label"><i class="fa-solid fa-circle-info"></i>案例</b>虫系某科族尊掌权，一声令下，周围所有虫系技能全部共鸣，形成声浪海啸。</div>
                 </div>
             </div>
 
-            <div class="tier-card" style="--tier-color:#fcc419">
+            <div class="tier-card" style="--tier-color:var(--rank-yellow)">
                 <div class="tier-top">
-                    <span class="tier-badge" style="background:linear-gradient(135deg,#fcc419,#e67700)">基座 51-60</span>
+                    <span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-yellow),var(--rank-yellow-deep))">基座 51-60</span>
                     <span class="taxon-tag">目</span>
                     <span class="trainer-tag" data-lore="ranks.c80">御兽师 · 枢座 51-60</span>
                 </div>
                 <div class="tier-rows">
-                    <div class="tier-row" style="--row-color:#e67700" data-lore="ranks.c81"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>多个科的统御者，生命形态的聚合概念。形态不再改变。</div>
-                    <div class="tier-row" style="--row-color:#64748b" data-lore="ranks.c82"><b class="label"><i class="fa-solid fa-moon"></i>无权时</b>自己打架时，技能自带一种极端的「法则特效」。</div>
-                    <div class="tier-row" style="--row-color:#e8590c" data-lore="ranks.c83"><b class="label"><i class="fa-solid fa-crown"></i>掌权后</b>【修改技能 · 特效覆盖】：将自己掌握的「特效法则」强行覆盖给全境同目的精灵。</div>
-                    <div class="tier-row" style="--row-color:#4c6ef5" data-lore="ranks.c84"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>解契夺权 → 晋位基座 → 放权 → 重新契约。</div>
-                    <div class="tier-row" style="--row-color:#9c36b5" data-lore="ranks.c85"><b class="label"><i class="fa-solid fa-circle-info"></i>案例</b>火系基座定下【不灭法则】——它掌权期间，全大陆所有火系技能都变成「毒火 / 粘火」，被水浇灭后依然继续燃烧。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-yellow-deep)" data-lore="ranks.c81"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>多个科的统御者，生命形态的聚合概念。形态不再改变。</div>
+                    <div class="tier-row" style="--row-color:var(--text-sub)" data-lore="ranks.c82"><b class="label"><i class="fa-solid fa-moon"></i>无权时</b>自己打架时，技能自带一种极端的「法则特效」。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-orange-deep)" data-lore="ranks.c83"><b class="label"><i class="fa-solid fa-crown"></i>掌权后</b>【修改技能 · 特效覆盖】：将自己掌握的「特效法则」强行覆盖给全境同目的精灵。</div>
+                    <div class="tier-row" style="--row-color:var(--info)" data-lore="ranks.c84"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>解契夺权 → 晋位基座 → 放权 → 重新契约。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-purple)" data-lore="ranks.c85"><b class="label"><i class="fa-solid fa-circle-info"></i>案例</b>火系基座定下【不灭法则】——它掌权期间，全大陆所有火系技能都变成「毒火 / 粘火」，被水浇灭后依然继续燃烧。</div>
                 </div>
             </div>
 
-            <div class="tier-card" style="--tier-color:#ff922b">
+            <div class="tier-card" style="--tier-color:var(--rank-orange)">
                 <div class="tier-top">
-                    <span class="tier-badge" style="background:linear-gradient(135deg,#ff922b,#e8590c)">灵相 61-70</span>
+                    <span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-orange),var(--rank-orange-deep))">灵相 61-70</span>
                     <span class="taxon-tag">纲</span>
                     <span class="trainer-tag" data-lore="ranks.c86">御兽师 · 承相 61-70</span>
                 </div>
                 <div class="tier-rows">
-                    <div class="tier-row" style="--row-color:#e8590c" data-lore="ranks.c87"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>行为与自然现象的极致（如光合作用、燃烧行为）。形态不再改变。</div>
-                    <div class="tier-row" style="--row-color:#64748b" data-lore="ranks.c88"><b class="label"><i class="fa-solid fa-moon"></i>无权时</b>自身输出极度恐怖，但不影响外界。</div>
-                    <div class="tier-row" style="--row-color:#e8590c" data-lore="ranks.c89"><b class="label"><i class="fa-solid fa-crown"></i>掌权后</b>【修改环境 / 主场规则】：修改特定地形或天气规则，让本系精灵获得极高增幅，甚至局部反克制。</div>
-                    <div class="tier-row" style="--row-color:#4c6ef5" data-lore="ranks.c90"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>解契打地盘 → 拿下环境权 → 放权 → 重新契约。</div>
-                    <div class="tier-row" style="--row-color:#9c36b5" data-lore="ranks.c91"><b class="label"><i class="fa-solid fa-circle-info"></i>案例</b>火系灵相在火山地形打赢了水系。从此只要是火山地形或它开辟的晴天天气，全大陆火系在这里都能把水烧干——在这里，火克水。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-orange-deep)" data-lore="ranks.c87"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>行为与自然现象的极致（如光合作用、燃烧行为）。形态不再改变。</div>
+                    <div class="tier-row" style="--row-color:var(--text-sub)" data-lore="ranks.c88"><b class="label"><i class="fa-solid fa-moon"></i>无权时</b>自身输出极度恐怖，但不影响外界。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-orange-deep)" data-lore="ranks.c89"><b class="label"><i class="fa-solid fa-crown"></i>掌权后</b>【修改环境 / 主场规则】：修改特定地形或天气规则，让本系精灵获得极高增幅，甚至局部反克制。</div>
+                    <div class="tier-row" style="--row-color:var(--info)" data-lore="ranks.c90"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>解契打地盘 → 拿下环境权 → 放权 → 重新契约。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-purple)" data-lore="ranks.c91"><b class="label"><i class="fa-solid fa-circle-info"></i>案例</b>火系灵相在火山地形打赢了水系。从此只要是火山地形或它开辟的晴天天气，全大陆火系在这里都能把水烧干——在这里，火克水。</div>
                 </div>
             </div>
 
-            <div class="tier-card" style="--tier-color:#f06595">
+            <div class="tier-card" style="--tier-color:var(--rank-pink)">
                 <div class="tier-top">
-                    <span class="tier-badge" style="background:linear-gradient(135deg,#f06595,#c2255c)">律冠 71-89</span>
+                    <span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-pink),var(--rank-pink-deep))">律冠 71-89</span>
                     <span class="taxon-tag">门</span>
                     <span class="trainer-tag" data-lore="ranks.c92">御兽师 · 司律 71-89</span>
                 </div>
                 <div class="tier-rows">
-                    <div class="tier-row" style="--row-color:#c2255c" data-lore="ranks.c93"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>生态界外在表现的最高代行者（如火系的「燃烧」「热量」「爆炸」）。形态不再改变。</div>
-                    <div class="tier-row" style="--row-color:#64748b" data-lore="ranks.c94"><b class="label"><i class="fa-solid fa-moon"></i>无权时</b>自身如同一座移动的天灾，但不干涉世界法则。</div>
-                    <div class="tier-row" style="--row-color:#e8590c" data-lore="ranks.c95"><b class="label"><i class="fa-solid fa-crown"></i>掌权后</b>【修改外在表现与全图克制】（全图广播）：① 修改本系技能表现——把「燃烧」改成「爆炸」，全天下火系技能全变成爆炸；② 临时反转克制关系——火系律冠正面击败水系律冠并夺权成功，全图立刻变成火克水，直到水系律冠重新打赢。</div>
-                    <div class="tier-row" style="--row-color:#4c6ef5" data-lore="ranks.c96"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>解契 → 争夺全图法则 → 赢下后放权 → 重新契约。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-pink-deep)" data-lore="ranks.c93"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>生态界外在表现的最高代行者（如火系的「燃烧」「热量」「爆炸」）。形态不再改变。</div>
+                    <div class="tier-row" style="--row-color:var(--text-sub)" data-lore="ranks.c94"><b class="label"><i class="fa-solid fa-moon"></i>无权时</b>自身如同一座移动的天灾，但不干涉世界法则。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-orange-deep)" data-lore="ranks.c95"><b class="label"><i class="fa-solid fa-crown"></i>掌权后</b>【修改外在表现与全图克制】（全图广播）：① 修改本系技能表现——把「燃烧」改成「爆炸」，全天下火系技能全变成爆炸；② 临时反转克制关系——火系律冠正面击败水系律冠并夺权成功，全图立刻变成火克水，直到水系律冠重新打赢。</div>
+                    <div class="tier-row" style="--row-color:var(--info)" data-lore="ranks.c96"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>解契 → 争夺全图法则 → 赢下后放权 → 重新契约。</div>
                 </div>
             </div>
 
-            <div class="tier-card" style="--tier-color:#9775fa">
+            <div class="tier-card" style="--tier-color:var(--rank-purple)">
                 <div class="tier-top">
-                    <span class="tier-badge" style="background:linear-gradient(135deg,#9775fa,#6741d9)">元灵 90-99</span>
+                    <span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-purple),var(--rank-purple-deep))">元灵 90-99</span>
                     <span class="taxon-tag">界</span>
                     <span class="trainer-tag" data-lore="ranks.c97">御兽师 · 掌元 90-99</span>
                 </div>
                 <div class="tier-rows">
-                    <div class="tier-row" style="--row-color:#6741d9" data-lore="ranks.c98"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>生态界本身，即「界主 / 精灵王」。形态不再改变。</div>
-                    <div class="tier-row" style="--row-color:#64748b" data-lore="ranks.c99"><b class="label"><i class="fa-solid fa-ban"></i>无权时</b>不可被契约——即使不掌权，本身也是行走的宇宙真理。</div>
-                    <div class="tier-row" style="--row-color:#e8590c" data-lore="ranks.c100"><b class="label"><i class="fa-solid fa-crown"></i>掌权后</b>【修改底层代码 · 绝对免疫】：直接重写宇宙根目录。微调是「火能蒸发水」，大改是「火免疫水」，永久生效。</div>
-                    <div class="tier-row" style="--row-color:#4c6ef5" data-lore="ranks.c101"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>无法契约，只能作为世界观背景板或信仰。</div>
-                    <div class="tier-row" style="--row-color:#9c36b5" data-lore="ranks.c102"><b class="label"><i class="fa-solid fa-circle-info"></i>补充</b>若元灵不出手，大量低阶精灵（如全大陆火系胜率碾压水系）引发「生态界震动」，也能强制更改底层克制。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-purple-deep)" data-lore="ranks.c98"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>生态界本身，即「界主 / 精灵王」。形态不再改变。</div>
+                    <div class="tier-row" style="--row-color:var(--text-sub)" data-lore="ranks.c99"><b class="label"><i class="fa-solid fa-ban"></i>无权时</b>不可被契约——即使不掌权，本身也是行走的宇宙真理。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-orange-deep)" data-lore="ranks.c100"><b class="label"><i class="fa-solid fa-crown"></i>掌权后</b>【修改底层代码 · 绝对免疫】：直接重写宇宙根目录。微调是「火能蒸发水」，大改是「火免疫水」，永久生效。</div>
+                    <div class="tier-row" style="--row-color:var(--info)" data-lore="ranks.c101"><b class="label"><i class="fa-solid fa-user-shield"></i>御兽师</b>无法契约，只能作为世界观背景板或信仰。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-purple)" data-lore="ranks.c102"><b class="label"><i class="fa-solid fa-circle-info"></i>补充</b>若元灵不出手，大量低阶精灵（如全大陆火系胜率碾压水系）引发「生态界震动」，也能强制更改底层克制。</div>
                 </div>
             </div>
 
-            <div class="tier-card" style="--tier-color:#f59f00">
+            <div class="tier-card" style="--tier-color:var(--rank-gold-deep)">
                 <div class="tier-top">
-                    <span class="tier-badge" style="background:linear-gradient(135deg,#ffd43b,#f59f00);color:#5c4200">元 100</span>
+                    <span class="tier-badge" style="background:linear-gradient(135deg,var(--rank-gold),var(--rank-gold-deep));color:var(--warning-strong)">元 100</span>
                     <span class="taxon-tag">域</span>
                     <span class="trainer-tag" data-lore="ranks.c103">御兽师 · 无对应</span>
                 </div>
                 <div class="tier-rows">
-                    <div class="tier-row" style="--row-color:#e67700" data-lore="ranks.c104"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>创造了一切的最初精灵，即创世神【元】。自身不知所踪。</div>
-                    <div class="tier-row" style="--row-color:#e8590c" data-lore="ranks.c105"><b class="label"><i class="fa-solid fa-lock"></i>权限</b>不可达。等级上限即为 99 级元灵，100 级【元】只存在于传说之中。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-yellow-deep)" data-lore="ranks.c104"><b class="label"><i class="fa-solid fa-location-dot"></i>定位</b>创造了一切的最初精灵，即创世神【元】。自身不知所踪。</div>
+                    <div class="tier-row" style="--row-color:var(--rank-orange-deep)" data-lore="ranks.c105"><b class="label"><i class="fa-solid fa-lock"></i>权限</b>不可达。等级上限即为 99 级元灵，100 级【元】只存在于传说之中。</div>
                 </div>
             </div>
 

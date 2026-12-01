@@ -359,7 +359,7 @@
         if (window.VowmonGlobalSearch) return;
         if (!document.getElementById('gsScript')) {
             var css = document.createElement('link');
-            css.rel = 'stylesheet'; css.href = ROOT + 'css/global-search.css?v=20261128';
+            css.rel = 'stylesheet'; css.href = ROOT + 'css/global-search.css?v=20261202b';
             document.head.appendChild(css);
             var js = document.createElement('script');
             js.id = 'gsScript'; js.src = ROOT + 'js/global-search.js?v=20261201a';

@@ -10,20 +10,20 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <style>
         :root {
-            --accent: #1971c2;
-            --accent-soft: #e7f0fa;
-            --accent-deep: #14538f;
-            --gold: #d4a017;
-            --gold-soft: #fdf6e0;
-            --ink: #22344a;
-            --ink-2: #47617e;
-            --ink-3: #8598b0;
-            --line: #e2eaf3;
+            --accent: var(--rank-blue-deep);
+            --accent-soft: var(--info-weak);
+            --accent-deep: var(--info-strong);
+            --gold: var(--rank-gold-deep);
+            --gold-soft: var(--warning-weak);
+            --ink: var(--info-strong);
+            --ink-2: var(--text-sub);
+            --ink-3: var(--info);
+            --line: var(--info-weak);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-            background: #f5f8fc;
+            background: var(--bg-subtle);
             color: var(--ink-2);
             min-height: 100vh;
             overflow-x: hidden;
@@ -34,30 +34,30 @@
         /* ---------------- 页首横幅 ---------------- */
         .banner {
             position: relative; overflow: hidden;
-            background: linear-gradient(135deg, #14538f 0%, #1971c2 55%, #2f8fd8 100%);
-            border-radius: 22px; padding: 40px 38px 36px; color: #fff;
-            box-shadow: 0 14px 38px rgba(25,113,194,.28);
+            background: linear-gradient(135deg, var(--info-strong) 0%, var(--rank-blue-deep) 55%, var(--info) 100%);
+            border-radius: 22px; padding: 40px 38px 36px; color: var(--text-inverse);
+            box-shadow: 0 14px 38px color-mix(in srgb, var(--info) 28%, transparent);
         }
         .banner::after {
             content: ''; position: absolute; right: -70px; top: -70px;
             width: 240px; height: 240px; border-radius: 50%;
-            background: rgba(255,255,255,.1); pointer-events: none;
+            background: color-mix(in srgb, var(--on-strong) 10%, transparent); pointer-events: none;
         }
         .banner::before {
             content: ''; position: absolute; right: 40px; bottom: -90px;
             width: 190px; height: 190px; border-radius: 50%;
-            background: rgba(255,255,255,.08); pointer-events: none;
+            background: color-mix(in srgb, var(--on-strong) 8%, transparent); pointer-events: none;
         }
         .banner-tag {
             display: inline-flex; align-items: center; gap: 8px;
             font-size: 12px; font-weight: 800; letter-spacing: .3em; text-indent: .3em;
-            background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35);
+            background: color-mix(in srgb, var(--on-strong) 16%, transparent); border: 1px solid color-mix(in srgb, var(--on-strong) 35%, transparent);
             padding: 6px 15px; border-radius: 999px;
         }
         .banner h1 { margin-top: 16px; font-size: 38px; font-weight: 900; letter-spacing: .1em; }
         .banner .banner-sub { margin-top: 10px; font-size: 14px; font-weight: 700; letter-spacing: .12em; opacity: .88; }
         .banner .banner-desc { margin-top: 18px; max-width: 640px; font-size: 13.5px; line-height: 2; opacity: .9; }
-        .banner .banner-desc b { color: #ffd76e; font-weight: 800; }
+        .banner .banner-desc b { color: var(--rank-gold); font-weight: 800; }
 
         /* ---------------- 分区标题 ---------------- */
         .sec { margin-top: 38px; }
@@ -65,32 +65,32 @@
         .sec-no {
             width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 15px; font-weight: 900; color: #fff;
+            font-size: 15px; font-weight: 900; color: var(--text-inverse);
             background: linear-gradient(135deg, var(--accent), var(--accent-deep));
-            box-shadow: 0 4px 12px rgba(25,113,194,.3);
+            box-shadow: 0 4px 12px color-mix(in srgb, var(--info) 30%, transparent);
         }
         .sec-head h2 { font-size: 20px; font-weight: 900; color: var(--ink); letter-spacing: .06em; }
         .sec-head .sec-en { font-size: 11px; font-weight: 800; letter-spacing: .22em; color: var(--ink-3); margin-left: 2px; }
         .sec-head .sec-rule { flex: 1; height: 1px; background: var(--line); }
 
         .card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
-            padding: 24px 26px; box-shadow: 0 3px 14px rgba(34,52,74,.05);
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
+            padding: 24px 26px; box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent);
         }
 
         /* ---------------- 联盟制度 ---------------- */
         .law-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
         .law-card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
             padding: 22px 20px; position: relative; overflow: hidden;
-            box-shadow: 0 3px 14px rgba(34,52,74,.05);
+            box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent);
         }
         .law-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--law-color, var(--accent)); }
         .law-icon {
             width: 46px; height: 46px; border-radius: 13px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 20px; color: #fff; background: var(--law-color, var(--accent));
-            box-shadow: 0 5px 14px var(--law-shadow, rgba(25,113,194,.3));
+            font-size: 20px; color: var(--text-inverse); background: var(--law-color, var(--accent));
+            box-shadow: 0 5px 14px var(--law-shadow, color-mix(in srgb, var(--info) 30%, transparent));
         }
         .law-card h3 { margin-top: 14px; font-size: 17px; font-weight: 900; color: var(--ink); }
         .law-card h3 small { font-size: 11px; font-weight: 800; letter-spacing: .18em; color: var(--ink-3); margin-left: 8px; }
@@ -98,17 +98,17 @@
         .law-card p b { color: var(--law-color, var(--accent-deep)); }
 
         /* ---------------- 九牧地区 ---------------- */
-        .jiumu { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 3px 14px rgba(34,52,74,.05); }
-        .jiumu-head { background: linear-gradient(135deg, #14538f, #2f8fd8); color: #fff; padding: 26px 30px; position: relative; overflow: hidden; }
-        .jiumu-head::after { content: ''; position: absolute; right: -50px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.1); }
-        .jiumu-head .j-tag { font-size: 11px; font-weight: 800; letter-spacing: .28em; text-indent: .28em; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); padding: 5px 13px; border-radius: 999px; }
+        .jiumu { position: relative; overflow: hidden; background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent); }
+        .jiumu-head { background: linear-gradient(135deg, var(--info-strong), var(--info)); color: var(--text-inverse); padding: 26px 30px; position: relative; overflow: hidden; }
+        .jiumu-head::after { content: ''; position: absolute; right: -50px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: color-mix(in srgb, var(--on-strong) 10%, transparent); }
+        .jiumu-head .j-tag { font-size: 11px; font-weight: 800; letter-spacing: .28em; text-indent: .28em; background: color-mix(in srgb, var(--on-strong) 16%, transparent); border: 1px solid color-mix(in srgb, var(--on-strong) 35%, transparent); padding: 5px 13px; border-radius: 999px; }
         .jiumu-head h3 { margin-top: 12px; font-size: 24px; font-weight: 900; letter-spacing: .08em; }
         .jiumu-head .j-sub { margin-top: 8px; font-size: 12.5px; font-weight: 700; opacity: .88; letter-spacing: .06em; }
         .jiumu-body { padding: 22px 30px 26px; }
         .jiumu-body p { font-size: 13px; line-height: 2.05; color: var(--ink-2); margin-bottom: 10px; }
         .jiumu-body p b { color: var(--accent-deep); }
         .j-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-        .j-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--accent-deep); background: var(--accent-soft); border: 1px solid #cadcf0; padding: 6px 14px; border-radius: 999px; }
+        .j-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--accent-deep); background: var(--accent-soft); border: 1px solid var(--info-border); padding: 6px 14px; border-radius: 999px; }
         .j-chip i { font-size: 10.5px; }
 
         /* ---------------- 权职体系 ---------------- */
@@ -116,7 +116,7 @@
         .post-table th {
             background: var(--accent-soft); color: var(--accent-deep);
             font-weight: 900; text-align: left; padding: 12px 16px;
-            border-bottom: 2px solid #cadcf0; letter-spacing: .04em;
+            border-bottom: 2px solid var(--info-border); letter-spacing: .04em;
             white-space: nowrap;
         }
         .post-table td { padding: 13px 16px; border-bottom: 1px solid var(--line); color: var(--ink-2); line-height: 1.8; vertical-align: top; }
@@ -127,19 +127,19 @@
             display: inline-flex; align-items: center; font-size: 11px; font-weight: 800;
             padding: 3px 10px; border-radius: 999px; white-space: nowrap;
         }
-        .post-badge.gov { background: var(--gold-soft); color: #a3720b; border: 1px solid #ecd9a0; }
-        .post-badge.mil { background: #fcebeb; color: #a32d2d; border: 1px solid #f3c2c2; }
-        .post-badge.honor { background: var(--accent-soft); color: var(--accent-deep); border: 1px solid #cadcf0; }
+        .post-badge.gov { background: var(--gold-soft); color: var(--rank-yellow-deep); border: 1px solid var(--warning-border); }
+        .post-badge.mil { background: var(--danger-weak); color: var(--danger); border: 1px solid var(--danger-border); }
+        .post-badge.honor { background: var(--accent-soft); color: var(--accent-deep); border: 1px solid var(--info-border); }
 
-        .alias-note { margin-top: 14px; background: var(--gold-soft); border: 1px solid #ecd9a0; border-radius: 12px; padding: 14px 18px; font-size: 12.5px; line-height: 2; color: #7a5a14; }
-        .alias-note b { color: #a3720b; }
+        .alias-note { margin-top: 14px; background: var(--gold-soft); border: 1px solid var(--warning-border); border-radius: 12px; padding: 14px 18px; font-size: 12.5px; line-height: 2; color: var(--rank-yellow-deep); }
+        .alias-note b { color: var(--rank-yellow-deep); }
 
         /* ---------------- 三大协会 ---------------- */
         .assoc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
         .assoc-card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
             padding: 24px 20px; text-align: left; position: relative; overflow: hidden;
-            box-shadow: 0 3px 14px rgba(34,52,74,.05);
+            box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent);
         }
         .assoc-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--assoc-color, var(--accent)); background: var(--assoc-soft, var(--accent-soft)); }
         .assoc-card h3 { margin-top: 13px; font-size: 16px; font-weight: 900; color: var(--ink); }
@@ -148,20 +148,20 @@
         .assoc-card .assoc-duties span i { color: var(--assoc-color, var(--accent)); font-size: 9px; flex-shrink: 0; transform: translateY(-1px); }
 
         /* ---------------- 荒野提示 ---------------- */
-        .wild-note { margin-top: 30px; background: linear-gradient(135deg, #2c3e50, #34495e); border-radius: 18px; padding: 26px 30px; color: #dfe6ed; position: relative; overflow: hidden; }
-        .wild-note::after { content: ''; position: absolute; right: -40px; bottom: -70px; width: 190px; height: 190px; border-radius: 50%; background: rgba(255,255,255,.06); }
-        .wild-note h3 { font-size: 17px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 10px; }
-        .wild-note h3 i { color: #ff8787; }
+        .wild-note { margin-top: 30px; background: var(--ink-panel); border-radius: 18px; padding: 26px 30px; color: var(--channel-text); position: relative; overflow: hidden; }
+        .wild-note::after { content: ''; position: absolute; right: -40px; bottom: -70px; width: 190px; height: 190px; border-radius: 50%; background: color-mix(in srgb, var(--on-strong) 6%, transparent); }
+        .wild-note h3 { font-size: 17px; font-weight: 900; color: var(--on-strong); display: flex; align-items: center; gap: 10px; }
+        .wild-note h3 i { color: var(--accent-strong); }
         .wild-note p { margin-top: 10px; font-size: 13px; line-height: 2; }
-        .wild-note p b { color: #ff8787; }
+        .wild-note p b { color: var(--accent-strong); }
 
         /* ---------------- 相关设定 ---------------- */
         .related { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 38px; }
         .related a {
             display: inline-flex; align-items: center; gap: 9px;
             font-size: 13.5px; font-weight: 800; color: var(--accent-deep); text-decoration: none;
-            border: 1px solid #cadcf0; border-radius: 999px;
-            padding: 10px 22px; background: #fff;
+            border: 1px solid var(--info-border); border-radius: 999px;
+            padding: 10px 22px; background: var(--bg-card);
             transition: border-color .2s ease, background .2s ease;
         }
         .related a:hover { border-color: var(--accent); background: var(--accent-soft); }
@@ -187,8 +187,8 @@
             .post-table th, .post-table td { padding: 10px 10px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202b">
+    <script src="../js/navbar.js?v=20261202b" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
 </head>
 <body>
@@ -215,17 +215,17 @@
             <span class="sec-rule"></span>
         </div>
         <div class="law-grid">
-            <div class="law-card" style="--law-color:#1971c2; --law-shadow:rgba(25,113,194,.3)">
+            <div class="law-card" style="--law-color:var(--rank-blue-deep); --law-shadow:color-mix(in srgb, var(--info) 30%, transparent)">
                 <div class="law-icon"><i class="fa-solid fa-map"></i></div>
                 <h3 data-lore="factions.c6">地区划分<small>REGION</small></h3>
                 <p data-lore="factions.c7">世界按<b>地区</b>划分，每个地区都是一个独立的文明圈，拥有自己的联盟、大赛与名号体系。目前已知的主要地区为<b>九牧地区</b>。</p>
             </div>
-            <div class="law-card" style="--law-color:#d4a017; --law-shadow:rgba(212,160,23,.28)">
+            <div class="law-card" style="--law-color:var(--rank-gold-deep); --law-shadow:color-mix(in srgb, var(--rank-gold-deep) 28%, transparent)">
                 <div class="law-icon"><i class="fa-solid fa-landmark"></i></div>
                 <h3 data-lore="factions.c8">地区联盟<small>LEAGUE</small></h3>
                 <p data-lore="factions.c9">每个地区都有自己的<b>联盟</b>，统管本地区的御兽师认证、大赛举办与秩序维持。政治与军事分立：政治最高管理者为<b>盟主</b>，军事最高管理者为<b>戎枢</b>。</p>
             </div>
-            <div class="law-card" style="--law-color:#495057; --law-shadow:rgba(73,80,87,.3)">
+            <div class="law-card" style="--law-color:var(--text-sub); --law-shadow:color-mix(in srgb, var(--shadow-color) 30%, transparent)">
                 <div class="law-icon"><i class="fa-solid fa-mountain"></i></div>
                 <h3 data-lore="factions.c10">荒野<small>WILDS</small></h3>
                 <p data-lore="factions.c11">地区之外，为<b>荒野</b>——不受任何联盟管辖的法外之地，也是许多邪恶势力藏身之所。踏入荒野，联盟的保护即告终结。</p>
@@ -325,7 +325,7 @@
             <span class="sec-rule"></span>
         </div>
         <div class="assoc-grid">
-            <div class="assoc-card" style="--assoc-color:#1971c2; --assoc-soft:#e7f0fa">
+            <div class="assoc-card" style="--assoc-color:var(--rank-blue-deep); --assoc-soft:var(--info-weak)">
                 <div class="assoc-icon"><i class="fa-solid fa-paw"></i></div>
                 <h3 data-lore="factions.c39">精灵协会</h3>
                 <div class="assoc-duties">
@@ -334,7 +334,7 @@
                     <span><i class="fa-solid fa-circle"></i>联盟大赛举办方</span>
                 </div>
             </div>
-            <div class="assoc-card" style="--assoc-color:#d4a017; --assoc-soft:#fdf6e0">
+            <div class="assoc-card" style="--assoc-color:var(--rank-gold-deep); --assoc-soft:var(--warning-weak)">
                 <div class="assoc-icon"><i class="fa-solid fa-id-badge"></i></div>
                 <h3 data-lore="factions.c40">御兽师协会</h3>
                 <div class="assoc-duties">
@@ -343,7 +343,7 @@
                     <span><i class="fa-solid fa-circle"></i>定期考察</span>
                 </div>
             </div>
-            <div class="assoc-card" style="--assoc-color:#2f9e44; --assoc-soft:#e6f4ea">
+            <div class="assoc-card" style="--assoc-color:var(--rank-green-deep); --assoc-soft:var(--success-weak)">
                 <div class="assoc-icon"><i class="fa-solid fa-flask"></i></div>
                 <h3 data-lore="factions.c41">学术协会</h3>
                 <div class="assoc-duties">

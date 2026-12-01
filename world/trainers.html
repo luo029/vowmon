@@ -10,18 +10,18 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <style>
         :root {
-            --accent: #0ca678;
-            --accent-soft: #e6f7f1;
-            --accent-deep: #087f5b;
-            --ink: #243044;
-            --ink-2: #4a5872;
-            --ink-3: #8593ad;
-            --line: #e4e9f2;
+            --accent: var(--success);
+            --accent-soft: var(--success-weak);
+            --accent-deep: var(--success);
+            --ink: var(--text-main);
+            --ink-2: var(--text-sub);
+            --ink-3: var(--text-muted);
+            --line: var(--border);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-            background: #f6f8fc;
+            background: var(--bg-subtle);
             color: var(--ink-2);
             min-height: 100vh;
             overflow-x: hidden;
@@ -32,30 +32,30 @@
         /* ---------------- 页首横幅 ---------------- */
         .banner {
             position: relative; overflow: hidden;
-            background: linear-gradient(135deg, #087f5b 0%, #0ca678 55%, #15aabf 100%);
-            border-radius: 22px; padding: 40px 38px 36px; color: #fff;
-            box-shadow: 0 14px 38px rgba(12,166,120,.26);
+            background: linear-gradient(135deg, var(--success) 0%, var(--success) 55%, var(--success) 100%);
+            border-radius: 22px; padding: 40px 38px 36px; color: var(--text-inverse);
+            box-shadow: 0 14px 38px color-mix(in srgb, var(--success) 26%, transparent);
         }
         .banner::after {
             content: ''; position: absolute; right: -70px; top: -70px;
             width: 240px; height: 240px; border-radius: 50%;
-            background: rgba(255,255,255,.1); pointer-events: none;
+            background: color-mix(in srgb, var(--on-strong) 10%, transparent); pointer-events: none;
         }
         .banner::before {
             content: ''; position: absolute; right: 40px; bottom: -90px;
             width: 190px; height: 190px; border-radius: 50%;
-            background: rgba(255,255,255,.08); pointer-events: none;
+            background: color-mix(in srgb, var(--on-strong) 8%, transparent); pointer-events: none;
         }
         .banner-tag {
             display: inline-flex; align-items: center; gap: 8px;
             font-size: 12px; font-weight: 800; letter-spacing: .3em; text-indent: .3em;
-            background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35);
+            background: color-mix(in srgb, var(--on-strong) 16%, transparent); border: 1px solid color-mix(in srgb, var(--on-strong) 35%, transparent);
             padding: 6px 15px; border-radius: 999px;
         }
         .banner h1 { margin-top: 16px; font-size: 38px; font-weight: 900; letter-spacing: .1em; }
         .banner .banner-sub { margin-top: 10px; font-size: 14px; font-weight: 700; letter-spacing: .12em; opacity: .88; }
         .banner .banner-desc { margin-top: 18px; max-width: 660px; font-size: 13.5px; line-height: 2; opacity: .9; }
-        .banner .banner-desc b { color: #ffe066; font-weight: 800; }
+        .banner .banner-desc b { color: var(--rank-gold); font-weight: 800; }
 
         /* ---------------- 分区标题 ---------------- */
         .sec { margin-top: 38px; }
@@ -63,31 +63,31 @@
         .sec-no {
             width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 15px; font-weight: 900; color: #fff;
+            font-size: 15px; font-weight: 900; color: var(--text-inverse);
             background: linear-gradient(135deg, var(--accent), var(--accent-deep));
-            box-shadow: 0 4px 12px rgba(12,166,120,.3);
+            box-shadow: 0 4px 12px color-mix(in srgb, var(--success) 30%, transparent);
         }
         .sec-head h2 { font-size: 20px; font-weight: 900; color: var(--ink); letter-spacing: .06em; }
         .sec-head .sec-rule { flex: 1; height: 1px; background: var(--line); }
 
         .card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
-            padding: 24px 26px; box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
+            padding: 24px 26px; box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent);
         }
 
         /* ---------------- 三维 ---------------- */
         .dim-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
         .dim-card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
             padding: 22px 20px; position: relative; overflow: hidden;
-            box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent);
         }
         .dim-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--dim-color, var(--accent)); }
         .dim-icon {
             width: 46px; height: 46px; border-radius: 13px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 20px; color: #fff; background: var(--dim-color, var(--accent));
-            box-shadow: 0 5px 14px var(--dim-shadow, rgba(12,166,120,.3));
+            font-size: 20px; color: var(--text-inverse); background: var(--dim-color, var(--accent));
+            box-shadow: 0 5px 14px var(--dim-shadow, color-mix(in srgb, var(--success) 30%, transparent));
         }
         .dim-card h3 { margin-top: 14px; font-size: 17px; font-weight: 900; color: var(--ink); }
         .dim-card h3 small { font-size: 11px; font-weight: 800; letter-spacing: .18em; color: var(--ink-3); margin-left: 8px; }
@@ -95,25 +95,25 @@
         .dim-card p b { color: var(--dim-deep, var(--accent-deep)); }
 
         /* ---------------- 表格 ---------------- */
-        .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; isolation: isolate; }
+        .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-card); isolation: isolate; }
         table.rank-table { width: 100%; border-collapse: collapse; min-width: 720px; }
         .rank-table thead { background: var(--accent-soft); }
-        .rank-table th { padding: 13px 16px; text-align: left; font-size: 12.5px; font-weight: 900; letter-spacing: .1em; color: var(--accent-deep); white-space: nowrap; border-bottom: 1px solid #bfe8da; }
-        .rank-table td { padding: 13px 16px; font-size: 13.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.8; background: #fff; }
+        .rank-table th { padding: 13px 16px; text-align: left; font-size: 12.5px; font-weight: 900; letter-spacing: .1em; color: var(--accent-deep); white-space: nowrap; border-bottom: 1px solid var(--success-border); }
+        .rank-table td { padding: 13px 16px; font-size: 13.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.8; background: var(--bg-card); }
         .rank-table tbody tr:last-child td { border-bottom: 0; }
-        .rank-table tbody tr:hover td { background: #f7fcfa; }
+        .rank-table tbody tr:hover td { background: var(--success-weak); }
         .rank-table td.center, .rank-table th.center { text-align: center; }
         .tr-badge {
             display: inline-flex; align-items: center; gap: 7px;
             padding: 4px 13px; border-radius: 999px;
-            font-size: 13px; font-weight: 900; color: #fff; white-space: nowrap;
-            box-shadow: 0 3px 10px rgba(36,48,68,.18);
+            font-size: 13px; font-weight: 900; color: var(--text-inverse); white-space: nowrap;
+            box-shadow: 0 3px 10px color-mix(in srgb, var(--shadow-color) 18%, transparent);
         }
         .tr-lv { font-size: 11px; font-weight: 800; opacity: .88; }
         .vow-tag {
             display: inline-block; font-size: 12px; font-weight: 800;
             color: var(--accent-deep); background: var(--accent-soft);
-            border: 1px solid #bfe8da; border-radius: 999px; padding: 2px 10px; white-space: nowrap;
+            border: 1px solid var(--success-border); border-radius: 999px; padding: 2px 10px; white-space: nowrap;
         }
         .num { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--ink); }
         .table-note { margin-top: 12px; font-size: 12.5px; color: var(--ink-3); line-height: 2; font-weight: 600; }
@@ -123,7 +123,7 @@
         .rule-list { display: grid; gap: 10px; }
         .rule-row {
             display: flex; gap: 12px; align-items: flex-start;
-            background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px;
             padding: 14px 17px;
         }
         .rule-row .rule-ico {
@@ -134,39 +134,39 @@
         .rule-row .rule-txt { font-size: 13.5px; line-height: 1.95; color: var(--ink-2); }
         .rule-row .rule-txt b.label { color: var(--rule-fg, var(--accent-deep)); margin-right: 6px; }
         .rule-row .rule-txt b { color: var(--ink); }
-        .rule-row.danger { --rule-bg: #fff0f3; --rule-fg: #c2255c; border-color: #ffd3dd; background: #fffbfc; }
-        .rule-row.tip { --rule-bg: #e7f5ff; --rule-fg: #1971c2; }
+        .rule-row.danger { --rule-bg: var(--danger-weak); --rule-fg: var(--rank-pink-deep); border-color: var(--danger-border); background: var(--accent-weak); }
+        .rule-row.tip { --rule-bg: var(--info-weak); --rule-fg: var(--rank-blue-deep); }
 
         /* ---------------- 测灵 ---------------- */
         .cup-card {
             display: flex; gap: 18px; align-items: flex-start;
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
-            padding: 24px 26px; box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
+            padding: 24px 26px; box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent);
         }
         .cup-icon {
             flex-shrink: 0; width: 56px; height: 56px; border-radius: 15px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 24px; color: #fff;
-            background: linear-gradient(135deg, #7048e8, #9c36b5);
-            box-shadow: 0 6px 16px rgba(156,54,181,.3);
+            font-size: 24px; color: var(--text-inverse);
+            background: linear-gradient(135deg, var(--rank-purple-deep), var(--rank-purple));
+            box-shadow: 0 6px 16px color-mix(in srgb, var(--purple) 30%, transparent);
         }
         .cup-txt h3 { font-size: 16px; font-weight: 900; color: var(--ink); }
         .cup-txt p { margin-top: 9px; font-size: 13px; line-height: 2; color: var(--ink-2); }
-        .cup-txt p b { color: #862e9c; }
+        .cup-txt p b { color: var(--purple); }
 
         /* ---------------- 功法 ---------------- */
         .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
         .method-card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
             padding: 24px 20px; text-align: center; position: relative; overflow: hidden;
-            box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 5%, transparent);
         }
         .method-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--mc-color, var(--accent)); }
         .method-icon {
             width: 48px; height: 48px; margin: 0 auto; border-radius: 13px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 20px; color: #fff; background: var(--mc-color, var(--accent));
-            box-shadow: 0 5px 14px var(--mc-shadow, rgba(12,166,120,.3));
+            font-size: 20px; color: var(--text-inverse); background: var(--mc-color, var(--accent));
+            box-shadow: 0 5px 14px var(--mc-shadow, color-mix(in srgb, var(--success) 30%, transparent));
         }
         .method-card h3 { margin-top: 13px; font-size: 16px; font-weight: 900; color: var(--ink); letter-spacing: .06em; }
         .method-card p { margin-top: 9px; font-size: 12.5px; line-height: 1.9; color: var(--ink-2); }
@@ -181,27 +181,27 @@
         /* ---------------- 天赋 ---------------- */
         .talent-card {
             display: flex; gap: 16px; align-items: flex-start;
-            background: linear-gradient(135deg, #fff8e6, #fff4d6);
-            border: 1px solid #f3d9a4; border-radius: 16px; padding: 24px 26px;
+            background: linear-gradient(135deg, var(--warning-weak), var(--warning-weak));
+            border: 1px solid var(--warning-border); border-radius: 16px; padding: 24px 26px;
         }
         .talent-icon {
             flex-shrink: 0; width: 52px; height: 52px; border-radius: 14px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 22px; color: #8a5a00;
-            background: linear-gradient(135deg, #ffe066, #fcc419);
-            box-shadow: 0 5px 14px rgba(250,176,5,.3);
+            font-size: 22px; color: var(--rank-yellow-deep);
+            background: linear-gradient(135deg, var(--rank-gold), var(--rank-yellow));
+            box-shadow: 0 5px 14px color-mix(in srgb, var(--rank-gold) 30%, transparent);
         }
-        .talent-txt h3 { font-size: 16px; font-weight: 900; color: #8a5a00; }
-        .talent-txt p { margin-top: 9px; font-size: 13px; line-height: 2; color: #7c6335; }
-        .talent-txt p b { color: #5c4200; }
+        .talent-txt h3 { font-size: 16px; font-weight: 900; color: var(--rank-yellow-deep); }
+        .talent-txt p { margin-top: 9px; font-size: 13px; line-height: 2; color: var(--rank-orange-deep); }
+        .talent-txt p b { color: var(--warning-strong); }
 
         /* ---------------- 相关设定 ---------------- */
         .related { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 38px; }
         .related a {
             display: inline-flex; align-items: center; gap: 9px;
             font-size: 13.5px; font-weight: 800; color: var(--accent-deep); text-decoration: none;
-            border: 1px solid #bfe8da; border-radius: 999px;
-            padding: 10px 22px; background: #fff;
+            border: 1px solid var(--success-border); border-radius: 999px;
+            padding: 10px 22px; background: var(--bg-card);
             transition: border-color .2s ease, background .2s ease;
         }
         .related a:hover { border-color: var(--accent); background: var(--accent-soft); }
@@ -225,8 +225,8 @@
             .cup-card, .talent-card { padding: 20px 16px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202b">
+    <script src="../js/navbar.js?v=20261202b" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
 </head>
 <body>
@@ -253,17 +253,17 @@
             <span class="sec-rule"></span>
         </div>
         <div class="dim-grid">
-            <div class="dim-card" style="--dim-color:#e8590c; --dim-shadow:rgba(232,89,12,.3); --dim-deep:#d9480f">
+            <div class="dim-card" style="--dim-color:var(--rank-orange-deep); --dim-shadow:color-mix(in srgb, var(--rank-orange-deep) 30%, transparent); --dim-deep:var(--rank-orange-deep)">
                 <div class="dim-icon"><i class="fa-solid fa-dumbbell"></i></div>
                 <h3 data-lore="trainers.c86">肉身 <small>BODY</small></h3>
                 <p data-lore="trainers.c3">一个人<b>综合素质</b>的反映——肉体强度，基本包含了攻击、速度等。</p>
             </div>
-            <div class="dim-card" style="--dim-color:#7048e8; --dim-shadow:rgba(112,72,232,.3); --dim-deep:#6741d9">
+            <div class="dim-card" style="--dim-color:var(--rank-purple-deep); --dim-shadow:color-mix(in srgb, var(--purple) 30%, transparent); --dim-deep:var(--rank-purple-deep)">
                 <div class="dim-icon"><i class="fa-solid fa-brain"></i></div>
                 <h3 data-lore="trainers.c87">精神 <small>MIND</small></h3>
                 <p data-lore="trainers.c4">一个人的<b>灵魂强度</b>，越强越适合当御兽师，也越适合构建<b>技能核心</b>。精神提升后可同步御兽，让御兽加快技能领悟。</p>
             </div>
-            <div class="dim-card" style="--dim-color:#1971c2; --dim-shadow:rgba(25,113,194,.3); --dim-deep:#1864ab">
+            <div class="dim-card" style="--dim-color:var(--rank-blue-deep); --dim-shadow:color-mix(in srgb, var(--info) 30%, transparent); --dim-deep:var(--rank-blue-deep)">
                 <div class="dim-icon"><i class="fa-solid fa-battery-three-quarters"></i></div>
                 <h3 data-lore="trainers.c88">能量 <small>ENERGY</small></h3>
                 <p data-lore="trainers.c5">支撑御兽师通过<b>【契约】</b>催动精灵战斗的消耗能量，相当于<b>续航蓝条</b>——维持御兽空间就持续消耗，战斗时加剧。</p>
@@ -292,7 +292,7 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td data-lore="trainers.c12"><span class="tr-badge" style="background:linear-gradient(135deg,#94a3b8,#64748b)">初生 <span class="tr-lv">1-15</span></span></td>
+                        <td data-lore="trainers.c12"><span class="tr-badge" style="background:linear-gradient(135deg,var(--text-faint),var(--text-sub))">初生 <span class="tr-lv">1-15</span></span></td>
                         <td class="center" data-lore="trainers.c14">1 - 15 级</td>
                         <td class="center" data-lore="trainers.c15"><span class="vow-tag">初灵 1-15</span></td>
                         <td class="center" data-lore="trainers.c17"><span class="num">1 / 1</span></td>
@@ -300,7 +300,7 @@
                         <td class="center" data-lore="trainers.c19"><span class="num">1</span> 单位 / 时</td>
                     </tr>
                     <tr>
-                        <td data-lore="trainers.c20"><span class="tr-badge" style="background:linear-gradient(135deg,#4dabf7,#1971c2)">精英 <span class="tr-lv">16-35</span></span></td>
+                        <td data-lore="trainers.c20"><span class="tr-badge" style="background:linear-gradient(135deg,var(--rank-blue),var(--rank-blue-deep))">精英 <span class="tr-lv">16-35</span></span></td>
                         <td class="center" data-lore="trainers.c22">16 - 35 级</td>
                         <td class="center" data-lore="trainers.c23"><span class="vow-tag">升灵 16-35</span></td>
                         <td class="center" data-lore="trainers.c25"><span class="num">10 / 10</span></td>
@@ -308,7 +308,7 @@
                         <td class="center" data-lore="trainers.c27"><span class="num">10</span> 单位 / 时</td>
                     </tr>
                     <tr>
-                        <td data-lore="trainers.c28"><span class="tr-badge" style="background:linear-gradient(135deg,#51cf66,#2f9e44)">职业 <span class="tr-lv">36-50</span></span></td>
+                        <td data-lore="trainers.c28"><span class="tr-badge" style="background:linear-gradient(135deg,var(--rank-green),var(--rank-green-deep))">职业 <span class="tr-lv">36-50</span></span></td>
                         <td class="center" data-lore="trainers.c30">36 - 50 级</td>
                         <td class="center" data-lore="trainers.c31"><span class="vow-tag">族尊 36-50</span></td>
                         <td class="center" data-lore="trainers.c33"><span class="num">100 / 100</span></td>
@@ -316,7 +316,7 @@
                         <td class="center" data-lore="trainers.c35"><span class="num">100</span> 单位 / 时</td>
                     </tr>
                     <tr>
-                        <td data-lore="trainers.c36"><span class="tr-badge" style="background:linear-gradient(135deg,#fcc419,#e67700)">枢座 <span class="tr-lv">51-60</span></span></td>
+                        <td data-lore="trainers.c36"><span class="tr-badge" style="background:linear-gradient(135deg,var(--rank-yellow),var(--rank-yellow-deep))">枢座 <span class="tr-lv">51-60</span></span></td>
                         <td class="center" data-lore="trainers.c38">51 - 60 级</td>
                         <td class="center" data-lore="trainers.c39"><span class="vow-tag">基座 51-60</span></td>
                         <td class="center" data-lore="trainers.c41"><span class="num">200 / 200</span></td>
@@ -324,7 +324,7 @@
                         <td class="center" data-lore="trainers.c43"><span class="num">200</span> 单位 / 时</td>
                     </tr>
                     <tr>
-                        <td data-lore="trainers.c44"><span class="tr-badge" style="background:linear-gradient(135deg,#ff922b,#e8590c)">承相 <span class="tr-lv">61-70</span></span></td>
+                        <td data-lore="trainers.c44"><span class="tr-badge" style="background:linear-gradient(135deg,var(--rank-orange),var(--rank-orange-deep))">承相 <span class="tr-lv">61-70</span></span></td>
                         <td class="center" data-lore="trainers.c46">61 - 70 级</td>
                         <td class="center" data-lore="trainers.c47"><span class="vow-tag">灵相 61-70</span></td>
                         <td class="center" data-lore="trainers.c49"><span class="num">500 / 500</span></td>
@@ -332,7 +332,7 @@
                         <td class="center" data-lore="trainers.c51"><span class="num">500</span> 单位 / 时</td>
                     </tr>
                     <tr>
-                        <td data-lore="trainers.c52"><span class="tr-badge" style="background:linear-gradient(135deg,#f06595,#c2255c)">司律 <span class="tr-lv">71-89</span></span></td>
+                        <td data-lore="trainers.c52"><span class="tr-badge" style="background:linear-gradient(135deg,var(--rank-pink),var(--rank-pink-deep))">司律 <span class="tr-lv">71-89</span></span></td>
                         <td class="center" data-lore="trainers.c54">71 - 89 级</td>
                         <td class="center" data-lore="trainers.c55"><span class="vow-tag">律冠 71-89</span></td>
                         <td class="center" data-lore="trainers.c57"><span class="num">1,000 / 1,000</span></td>
@@ -340,7 +340,7 @@
                         <td class="center" data-lore="trainers.c59"><span class="num">1,000</span> 单位 / 时</td>
                     </tr>
                     <tr>
-                        <td data-lore="trainers.c60"><span class="tr-badge" style="background:linear-gradient(135deg,#9775fa,#6741d9)">掌元 <span class="tr-lv">90-99</span></span></td>
+                        <td data-lore="trainers.c60"><span class="tr-badge" style="background:linear-gradient(135deg,var(--rank-purple),var(--rank-purple-deep))">掌元 <span class="tr-lv">90-99</span></span></td>
                         <td class="center" data-lore="trainers.c62">90 - 99 级</td>
                         <td class="center" data-lore="trainers.c63"><span class="vow-tag">元灵 90-99</span></td>
                         <td class="center" data-lore="trainers.c65"><span class="num">3,000 / 3,000</span></td>
@@ -423,19 +423,19 @@
             <span class="sec-rule"></span>
         </div>
         <div class="method-grid">
-            <div class="method-card" style="--mc-color:#e8590c; --mc-shadow:rgba(232,89,12,.3); --mc-deep:#d9480f; --mc-soft:#fff0e3">
+            <div class="method-card" style="--mc-color:var(--rank-orange-deep); --mc-shadow:color-mix(in srgb, var(--rank-orange-deep) 30%, transparent); --mc-deep:var(--rank-orange-deep); --mc-soft:var(--warning-weak)">
                 <div class="method-icon"><i class="fa-solid fa-fist-raised"></i></div>
                 <h3 data-lore="trainers.c94">肉身锤炼法</h3>
                 <p data-lore="trainers.c78">锤炼肉体强度，抬升【肉身】上限。</p>
                 <span class="method-tier" data-lore="trainers.c95">分品级 · 对应肉身</span>
             </div>
-            <div class="method-card" style="--mc-color:#7048e8; --mc-shadow:rgba(112,72,232,.3); --mc-deep:#6741d9; --mc-soft:#f1edfc">
+            <div class="method-card" style="--mc-color:var(--rank-purple-deep); --mc-shadow:color-mix(in srgb, var(--purple) 30%, transparent); --mc-deep:var(--rank-purple-deep); --mc-soft:var(--purple-weak)">
                 <div class="method-icon"><i class="fa-solid fa-spa"></i></div>
                 <h3 data-lore="trainers.c96">精神冥想法</h3>
                 <p data-lore="trainers.c79">冥想凝练灵魂，抬升【精神】上限。</p>
                 <span class="method-tier" data-lore="trainers.c97">分品级 · 对应精神</span>
             </div>
-            <div class="method-card" style="--mc-color:#1971c2; --mc-shadow:rgba(25,113,194,.3); --mc-deep:#1864ab; --mc-soft:#e7f5ff">
+            <div class="method-card" style="--mc-color:var(--rank-blue-deep); --mc-shadow:color-mix(in srgb, var(--info) 30%, transparent); --mc-deep:var(--rank-blue-deep); --mc-soft:var(--info-weak)">
                 <div class="method-icon"><i class="fa-solid fa-fire-flame-simple"></i></div>
                 <h3 data-lore="trainers.c98">能量吸收法</h3>
                 <p data-lore="trainers.c80">吸纳天地能量，抬升【能量】上限。</p>

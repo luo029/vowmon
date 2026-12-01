@@ -9,11 +9,11 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/style.css?v=20261128d">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/intel.css?v=20261129g">
-    <link rel="stylesheet" href="../css/dialog.css?v=20261129k">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
+    <link rel="stylesheet" href="../css/style.css?v=20261202b">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202b">
+    <link rel="stylesheet" href="../css/intel.css?v=20261202b">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202b">
+    <script src="../js/navbar.js?v=20261202b" defer></script>
 </head>
 <body>
 <div id="site-navbar"></div>
@@ -54,7 +54,7 @@
     <div v-if="mode==='day'">
         <div class="arc-day-nav">
             <button class="intel-btn sm" @click="stepDay(1)" :disabled="!canPrev"><i class="fa-solid fa-chevron-left"></i> 前一天</button>
-            <span class="cur" style="font-weight:900;color:#2c3e50;font-size:15px">{{ dateLabel }}</span>
+            <span class="cur" style="font-weight:900;color:var(--text-main);font-size:15px">{{ dateLabel }}</span>
             <span class="intel-badge" v-if="curDay">第 {{ dayNo }} 天</span>
             <span class="intel-badge warn" v-else>这一天没有记录</span>
             <button class="intel-btn sm" @click="stepDay(-1)" :disabled="!canNext">后一天 <i class="fa-solid fa-chevron-right"></i></button>
@@ -62,7 +62,7 @@
             <span class="spacer"></span>
             <div class="jump">
                 <input type="text" v-model.trim="jump" placeholder="2333-03-04" @keyup.enter="doJump"
-                       style="border:1px solid #eef2f6;border-radius:8px;padding:6px 9px;font-size:12px;width:112px;font-family:inherit;color:#475569">
+                       style="border:1px solid var(--border-soft);border-radius:8px;padding:6px 9px;font-size:12px;width:112px;font-family:inherit;color:var(--text-sub)">
                 <button class="intel-btn sm" @click="doJump">跳转</button>
             </div>
         </div>
@@ -79,7 +79,7 @@
         <div class="arc-grid" v-if="curGroups.length">
             <div class="arc-board" v-for="g in curGroups" :key="g.key" :data-board="g.key">
                 <div class="ab-head">
-                    <span class="b-icon" :style="{background:'#f7f9fc',width:'22px',height:'22px',borderRadius:'7px',display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:'12px',color:'#64748b'}">
+                    <span class="b-icon" :style="{background:'var(--bg-subtle)',width:'22px',height:'22px',borderRadius:'7px',display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:'12px',color:'var(--text-sub)'}">
                         <i class="fa-solid" :class="g.icon"></i>
                     </span>
                     <span class="t">{{ g.name }}</span>
@@ -89,7 +89,7 @@
                     <div class="arc-row" v-for="r in g.rows" :key="r.tier + r.text">
                         <span class="tier" :class="r.tier">{{ r.tierName }}</span>
                         <div class="rt">
-                            <p :style="r.used==='void' ? 'text-decoration:line-through;color:#a0aec0' : ''">{{ r.text }}</p>
+                            <p :style="r.used==='void' ? 'text-decoration:line-through;color:var(--text-faint)' : ''">{{ r.text }}</p>
                             <template v-if="ledger">
                                 <span class="used" :class="r.used">{{ usedLabel(r.used) }}</span>
                                 <span class="note" v-if="r.note"> · {{ r.note }}</span>
@@ -127,11 +127,11 @@
                             <span class="d">{{ d.date }}</span>
                             <span class="badge">{{ d.rows.length }} 条</span>
                             <span class="badge" v-if="ledger && d.stat.done">已用 {{ d.stat.done }}</span>
-                            <span class="go"><a href="#" @click.prevent="openDay(d.date)" style="color:#94a3b8;text-decoration:none">去这一天 →</a></span>
+                            <span class="go"><a href="#" @click.prevent="openDay(d.date)" style="color:var(--text-faint);text-decoration:none">去这一天 →</a></span>
                         </div>
                         <div class="mm-row" v-for="r in d.rows" :key="r.boardKey + r.tier + r.text">
                             <span class="bd">{{ r.boardShort }}·{{ r.tierName }}</span>
-                            <span class="tt" :style="r.used==='void' ? 'color:#a0aec0' : ''">
+                            <span class="tt" :style="r.used==='void' ? 'color:var(--text-faint)' : ''">
                                 <s v-if="r.used==='void'">{{ r.text }}</s>
                                 <template v-else>{{ r.text }}</template>
                                 <span class="dup" v-if="r.dup" style="margin-left:5px">重</span>

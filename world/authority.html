@@ -8,28 +8,28 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/style.css?v=20261128d">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
+    <link rel="stylesheet" href="../css/style.css?v=20261202b">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202b">
+    <script src="../js/navbar.js?v=20261202b" defer></script>
     <style>
-        :root{--accent:#d9480f;--accent-soft:#fff4ed;--accent-deep:#c92a2a;--ink:#243044;--ink-2:#4a5872;--ink-3:#8593ad;--line:#e4e9f2}
+        :root{--accent:var(--rank-orange-deep);--accent-soft:var(--warning-weak);--accent-deep:var(--danger);--ink:var(--text-main);--ink-2:var(--text-sub);--ink-3:var(--text-muted);--line:var(--border)}
         *{box-sizing:border-box;margin:0;padding:0}
-        body{font-family:'Inter Variable','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','HarmonyOS Sans SC','MiSans','Source Han Sans SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:#f6f8fc;color:var(--ink-2);min-height:100vh;overflow-x:hidden}
+        body{font-family:'Inter Variable','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','HarmonyOS Sans SC','MiSans','Source Han Sans SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:var(--bg-subtle);color:var(--ink-2);min-height:100vh;overflow-x:hidden}
         .page{max-width:1100px;margin:0 auto;padding:30px 20px 80px}
-        .hero{background:linear-gradient(135deg,#fff4ed,#fff 65%);border:1px solid #ffe3d3;border-radius:20px;padding:34px 36px;margin-bottom:26px;box-shadow:0 8px 30px rgba(217,72,15,.06)}
+        .hero{background:linear-gradient(135deg,var(--warning-weak),var(--bg-card) 65%);border:1px solid var(--warning-weak);border-radius:20px;padding:34px 36px;margin-bottom:26px;box-shadow:0 8px 30px color-mix(in srgb, var(--rank-orange-deep) 6%, transparent)}
         .hero h1{font-size:30px;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:12px}
         .hero h1 i{color:var(--accent)}
         .hero p{line-height:1.9;font-size:15px;max-width:860px}
-        .hero .quote{margin-top:16px;padding:12px 16px;background:#fff;border-left:4px solid var(--accent);border-radius:8px;color:#8a4b2a;font-size:14px}
-        .sec{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-bottom:22px;box-shadow:0 2px 12px rgba(36,48,68,.03)}
+        .hero .quote{margin-top:16px;padding:12px 16px;background:var(--bg-card);border-left:4px solid var(--accent);border-radius:8px;color:var(--rank-orange-deep);font-size:14px}
+        .sec{background:var(--bg-card);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-bottom:22px;box-shadow:0 2px 12px color-mix(in srgb, var(--shadow-color) 3%, transparent)}
         .sec h2{font-size:20px;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;gap:10px}
         .sec h2 i{color:var(--accent)}
         .sub{font-size:13px;color:var(--ink-3);margin-bottom:20px;line-height:1.7}
         /* 三律 */
         .law-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-        .law{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fbfcfe;position:relative;overflow:hidden}
+        .law{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg-card);position:relative;overflow:hidden}
         .law::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
-        .law .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff;font-size:18px;margin-bottom:12px}
+        .law .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:var(--text-inverse);font-size:18px;margin-bottom:12px}
         .law h3{font-size:18px;color:var(--ink);margin-bottom:2px}
         .law h3 small{font-size:12px;color:var(--ink-3);font-weight:500;margin-left:6px}
         .law p{font-size:13px;line-height:1.8}
@@ -37,23 +37,23 @@
         .sim{display:grid;grid-template-columns:300px 1fr;gap:24px}
         .ctl{display:flex;flex-direction:column;gap:16px}
         .field label{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px}
-        .field select,.field input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--ink);background:#fff;outline:none}
+        .field select,.field input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--ink);background:var(--bg-card);outline:none}
         .field select:focus,.field input:focus{border-color:var(--accent)}
         input[type=range]{width:100%;accent-color:var(--accent)}
         .switch{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);cursor:pointer;user-select:none}
         .switch{padding:8px 0;min-height:34px}
         .switch input{width:20px;height:20px;accent-color:var(--accent)}
-        .result{border:1px solid #ffe3d3;background:linear-gradient(135deg,#fff9f5,#fff);border-radius:16px;padding:22px}
+        .result{border:1px solid var(--warning-weak);background:linear-gradient(135deg,var(--warning-weak),var(--bg-card));border-radius:16px;padding:22px}
         .result .badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-        .badge{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);color:var(--ink)}
-        .badge.hot{background:var(--accent);border-color:var(--accent);color:#fff}
+        .badge{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bg-card);border:1px solid var(--line);color:var(--ink)}
+        .badge.hot{background:var(--accent);border-color:var(--accent);color:var(--text-inverse)}
         .result h3{font-size:18px;color:var(--ink);margin:14px 0 6px}
         .result p{font-size:14px;line-height:1.85}
-        .warn{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fff4ed;border:1px solid #ffd8c2;color:#a3400d;font-size:13px;line-height:1.7}
+        .warn{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--warning-weak);border:1px solid var(--warning-border);color:var(--rank-orange-deep);font-size:13px;line-height:1.7}
         /* 循环 */
         .cycle{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-        .step{border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;background:#fbfcfe}
-        .step .n{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;margin:0 auto 10px}
+        .step{border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;background:var(--bg-card)}
+        .step .n{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--text-inverse);display:grid;place-items:center;font-weight:800;font-size:13px;margin:0 auto 10px}
         .step h4{font-size:14px;color:var(--ink);margin-bottom:6px}
         .step p{font-size:12px;line-height:1.7}
         /* 机制 */
@@ -64,15 +64,15 @@
         .mech p{font-size:13px;line-height:1.8}
         /* 史实 */
         .events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-        .ev{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px;background:#fbfcfe}
+        .ev{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px;background:var(--bg-card)}
         .ev .meta{font-size:11px;color:var(--ink-3);margin-bottom:6px;display:flex;gap:8px;flex-wrap:wrap}
         .ev h4{font-size:15px;color:var(--ink);margin-bottom:6px}
         .ev p{font-size:12px;line-height:1.7}
-        .empty{color:var(--ink-3);font-size:14px;padding:20px;text-align:center;background:#fbfcfe;border-radius:12px}
+        .empty{color:var(--ink-3);font-size:14px;padding:20px;text-align:center;background:var(--bg-card);border-radius:12px}
         /* 名录 */
         .dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-        .vcard{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#fff;cursor:pointer;transition:.18s}
-        .vcard:hover,.vcard.on{border-color:var(--accent);box-shadow:0 4px 16px rgba(217,72,15,.12);transform:translateY(-2px)}
+        .vcard{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--bg-card);cursor:pointer;transition:.18s}
+        .vcard:hover,.vcard.on{border-color:var(--accent);box-shadow:0 4px 16px color-mix(in srgb, var(--rank-orange-deep) 12%, transparent);transform:translateY(-2px)}
         .vcard img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 8px}
         .vcard .nm{font-size:13px;font-weight:700;color:var(--ink)}
         .vcard .meta{font-size:11px;color:var(--ink-3);margin-top:3px}
@@ -115,14 +115,14 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label>等级：{{ level }} <small style="font-weight:400;color:#8593ad">（{{ levelStage }}）</small></label>
+                    <label>等级：{{ level }} <small style="font-weight:400;color:var(--text-muted)">（{{ levelStage }}）</small></label>
                     <input type="range" min="1" max="100" v-model.number="level">
                 </div>
                 <label class="switch"><input type="checkbox" v-model="hasAuthority"> 当前正在掌权</label>
                 <div class="tip" v-if="authorityFromHistory && !hasAuthority" style="font-size:11px;color:var(--accent);line-height:1.6">
                     <i class="fa-solid fa-circle-info"></i> 档案里程碑显示这只精灵曾夺权且未放权；勾选上方开关可查看掌权状态下的权限。
                 </div>
-                <div v-if="selectedInd" style="border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#fbfcfe">
+                <div v-if="selectedInd" style="border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--bg-card)">
                     <img v-if="speciesOf(selectedInd).image" :src="imgUrl(speciesOf(selectedInd).image)" :alt="indName(selectedInd)" style="width:96px;height:96px;object-fit:contain">
                     <div style="font-weight:700;color:var(--ink);margin-top:6px">{{ indName(selectedInd) }}</div>
                     <div style="font-size:11px;color:var(--ink-3);margin-top:3px">种族 · {{ speciesOf(selectedInd).name || selectedInd.speciesId }} ｜ 主人 · {{ ownerName(selectedInd.ownerId) }}</div>
@@ -144,7 +144,7 @@
                     <div class="warn" v-else-if="hasAuthority">
                         <i class="fa-solid fa-circle-info"></i> 此阶元没有对应权限。掌权不会带来法则增益，只有争夺与托举的代价。
                     </div>
-                    <div class="warn" v-else style="background:#f3f7ff;border-color:#d9e4ff;color:#3b5bdb">
+                    <div class="warn" v-else style="background:var(--info-weak);border-color:var(--info-border);color:var(--info-strong)">
                         <i class="fa-solid fa-circle-info"></i> 未掌权的常态：契约只涉及【力】与【位】，战力本身不受权限限制。
                     </div>
                 </template>

@@ -11,148 +11,148 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: #f4f7f9; color: #333; min-height: 100vh; }
+        body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
         .font-num { font-family: 'Inter Variable', 'Inter', -apple-system, 'Segoe UI', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; letter-spacing: .01em; }
 
         .container { max-width: 1200px; margin: 26px auto 40px; padding: 0 20px; }
-        .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; border-bottom: 2px solid #f0f4f8; padding-bottom: 15px; }
-        .header h2 { font-size: 24px; color: #2c3e50; font-weight: 900; }
-        .header .count { font-size: 14px; color: #a0aec0; margin-left: 10px; font-weight: normal; }
+        .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; border-bottom: 2px solid var(--border-soft); padding-bottom: 15px; }
+        .header h2 { font-size: 24px; color: var(--text-main); font-weight: 900; }
+        .header .count { font-size: 14px; color: var(--text-faint); margin-left: 10px; font-weight: normal; }
 
         /* 筛选区 */
-        .filter-bar { background: #fffdf8; border: 1px solid #fcecd7; border-radius: 16px; padding: 16px 20px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .filter-bar { background: var(--warning-weak); border: 1px solid var(--warning-weak); border-radius: 16px; padding: 16px 20px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
         .filter-bar .search-box { position: relative; flex: 1; min-width: 200px; }
-        .filter-bar .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #a0aec0; font-size: 14px; }
-        .filter-bar .search-box input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid #e2e8f0; border-radius: 12px; outline: none; font-size: 14px; background: #fff; font-family: inherit; transition: border-color .2s; }
-        .filter-bar .search-box input:focus { border-color: #ff6b6b; }
-        .filter-select { padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; font-size: 13.5px; font-weight: 700; color: #4a5568; outline: none; cursor: pointer; font-family: inherit; }
-        .filter-select:focus { border-color: #ff6b6b; }
+        .filter-bar .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-faint); font-size: 14px; }
+        .filter-bar .search-box input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid var(--border); border-radius: 12px; outline: none; font-size: 14px; background: var(--bg-card); font-family: inherit; transition: border-color .2s; }
+        .filter-bar .search-box input:focus { border-color: var(--accent); }
+        .filter-select { padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); font-size: 13.5px; font-weight: 700; color: var(--info-strong); outline: none; cursor: pointer; font-family: inherit; }
+        .filter-select:focus { border-color: var(--accent); }
 
         /* 卡片墙 */
         .ind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 15px; }
-        .ind-card { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; overflow: hidden; cursor: pointer; transition: transform .2s, box-shadow .2s, border-color .2s; display: flex; flex-direction: column; }
-        .ind-card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,.08); border-color: #ff6b6b; }
-        .ind-card .ic-img { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, var(--card-c, #e2e8f0) 0%, #f7fbfe 90%); }
+        .ind-card { background: var(--bg-card); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; cursor: pointer; transition: transform .2s, box-shadow .2s, border-color .2s; display: flex; flex-direction: column; }
+        .ind-card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px color-mix(in srgb, var(--shadow-color) 8%, transparent); border-color: var(--accent); }
+        .ind-card .ic-img { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, var(--card-c, var(--border)) 0%, var(--info-weak) 90%); }
         .ind-card .ic-img img { width: 130px; height: 130px; object-fit: contain; }
-        .ind-card .ic-stage { position: absolute; top: 10px; left: 10px; font-size: 11px; font-weight: 900; color: #fff; background: var(--stage-c, #718096); padding: 3px 11px; border-radius: 999px; }
-        .ind-card .ic-level { position: absolute; top: 10px; right: 10px; font-size: 11.5px; font-weight: 900; color: #4a5568; background: rgba(255,255,255,.9); border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 999px; }
-        .ind-card .ic-body { padding: 12px 14px 14px; border-top: 1px dashed #f0f4f8; }
-        .ind-card .ic-name { font-size: 16px; font-weight: 900; color: #2d3748; display: flex; align-items: center; gap: 7px; }
-        .ind-card .ic-name .ic-gender { font-size: 11px; font-weight: 800; color: #d4537e; background: #fbeaf0; padding: 1px 8px; border-radius: 999px; }
-        .ind-card .ic-species { margin-top: 3px; font-size: 12px; color: #a0aec0; font-weight: 700; }
-        .ind-card .ic-owner { margin-top: 9px; font-size: 12px; font-weight: 800; color: #185FA5; display: flex; align-items: center; gap: 6px; }
+        .ind-card .ic-stage { position: absolute; top: 10px; left: 10px; font-size: 11px; font-weight: 900; color: var(--text-inverse); background: var(--stage-c, var(--text-muted)); padding: 3px 11px; border-radius: 999px; }
+        .ind-card .ic-level { position: absolute; top: 10px; right: 10px; font-size: 11.5px; font-weight: 900; color: var(--info-strong); background: color-mix(in srgb, var(--on-strong) 90%, transparent); border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; }
+        .ind-card .ic-body { padding: 12px 14px 14px; border-top: 1px dashed var(--border-soft); }
+        .ind-card .ic-name { font-size: 16px; font-weight: 900; color: var(--text-main); display: flex; align-items: center; gap: 7px; }
+        .ind-card .ic-name .ic-gender { font-size: 11px; font-weight: 800; color: var(--rank-pink); background: var(--danger-weak); padding: 1px 8px; border-radius: 999px; }
+        .ind-card .ic-species { margin-top: 3px; font-size: 12px; color: var(--text-faint); font-weight: 700; }
+        .ind-card .ic-owner { margin-top: 9px; font-size: 12px; font-weight: 800; color: var(--info-strong); display: flex; align-items: center; gap: 6px; }
         .ind-card .ic-owner i { font-size: 10.5px; }
         .ind-card .ic-foot { margin-top: 9px; display: flex; gap: 5px; flex-wrap: wrap; }
-        .mini-chip { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
+        .mini-chip { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: var(--text-inverse); display: inline-flex; align-items: center; gap: 4px; }
 
         /* 详情 */
         .crumb-bar { max-width: 1200px; margin: 18px auto 0; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
-        .crumb-left a { display: inline-flex; align-items: center; gap: 6px; color: #718096; text-decoration: none; font-size: 13px; font-weight: 800; padding: 8px 16px; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0; transition: color .15s, border-color .15s; }
-        .crumb-left a:hover { color: #ff6b6b; border-color: #ff6b6b; }
-        .card-share-btn { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 16px; border: 1px solid #f0c9a8; border-radius: 999px; background: #fffaf5; color: #c2410c; font-size: 13px; font-weight: 900; font-family: inherit; cursor: pointer; transition: all .15s; }
-        .card-share-btn:hover { background: #fff1e6; border-color: #e0a171; transform: translateY(-1px); }
+        .crumb-left a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 800; padding: 8px 16px; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border); transition: color .15s, border-color .15s; }
+        .crumb-left a:hover { color: var(--accent); border-color: var(--accent); }
+        .card-share-btn { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 16px; border: 1px solid var(--warning-border); border-radius: 999px; background: var(--warning-weak); color: var(--rank-orange-deep); font-size: 13px; font-weight: 900; font-family: inherit; cursor: pointer; transition: all .15s; }
+        .card-share-btn:hover { background: var(--warning-weak); border-color: var(--warning-border); transform: translateY(-1px); }
         .detail-wrap { max-width: 1200px; margin: 16px auto 40px; padding: 0 20px; display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: start; }
 
         .vow-name-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-        .vow-name-bar .id-badge { background: #2d3748; color: #fff; font-size: 13px; padding: 5px 12px; border-radius: 10px; }
-        .vow-name-bar h1 { font-size: 26px; font-weight: 900; color: #1a202c; }
-        .vow-name-bar .gender-tag { font-size: 12px; font-weight: 800; color: #d4537e; background: #fbeaf0; border-radius: 999px; padding: 4px 12px; }
+        .vow-name-bar .id-badge { background: var(--text-main); color: var(--text-inverse); font-size: 13px; padding: 5px 12px; border-radius: 10px; }
+        .vow-name-bar h1 { font-size: 26px; font-weight: 900; color: var(--text-main); }
+        .vow-name-bar .gender-tag { font-size: 12px; font-weight: 800; color: var(--rank-pink); background: var(--danger-weak); border-radius: 999px; padding: 4px 12px; }
         .rank-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; padding: 4px 13px; border-radius: 999px; white-space: nowrap; }
         .rank-pill i { font-size: 11px; }
-        .rank-pill.quan { color: #c2410c; background: #fdf1e7; border: 1px solid #f2d3b8; }
-        .rank-pill.wei { color: #7048e8; background: #f2eefd; border: 1px solid #d9cdfa; }
+        .rank-pill.quan { color: var(--rank-orange-deep); background: var(--warning-weak); border: 1px solid var(--warning-weak); }
+        .rank-pill.wei { color: var(--rank-purple-deep); background: var(--purple-weak); border: 1px solid var(--purple-border); }
         .vow-name-bar .type-icons { margin-left: auto; display: flex; gap: 6px; }
-        .type-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff; }
+        .type-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; color: var(--text-inverse); }
         .type-pill i { font-size: 10px; }
 
-        .showcase { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,.6); box-shadow: 0 12px 32px rgba(45,55,72,.14);
-            background: radial-gradient(95% 75% at 80% 8%, rgba(255,255,255,.5), transparent 58%),
-                        linear-gradient(160deg, var(--sc-c1, #bee3f8) 0%, var(--sc-c2, #e8f4fd) 55%, #f9fbfe 100%); }
+        .showcase { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--on-strong) 60%, transparent); box-shadow: 0 12px 32px color-mix(in srgb, var(--shadow-color) 14%, transparent);
+            background: radial-gradient(95% 75% at 80% 8%, color-mix(in srgb, var(--on-strong) 50%, transparent), transparent 58%),
+                        linear-gradient(160deg, var(--sc-c1, var(--info-border)) 0%, var(--sc-c2, var(--info-weak)) 55%, var(--bg-subtle) 100%); }
         .showcase .stage { position: relative; height: 330px; display: flex; align-items: center; justify-content: center; }
-        .showcase .stage img { width: 240px; height: 240px; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(45,55,72,.2)); }
+        .showcase .stage img { width: 240px; height: 240px; object-fit: contain; filter: drop-shadow(0 14px 16px color-mix(in srgb, var(--shadow-color) 20%, transparent)); }
         .showcase .stage img.float { animation: vowFloat 3.2s ease-in-out infinite; will-change: transform; }
         @keyframes vowFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-13px); } }
-        .vow-shadow { width: 120px; height: 14px; margin-top: -6px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(45,55,72,.24) 0%, transparent 68%); }
-        .showcase .level-band { position: absolute; top: 14px; left: 14px; z-index: 3; font-size: 13px; font-weight: 900; color: #fff; background: var(--stage-c, #718096); padding: 6px 16px; border-radius: 999px; box-shadow: 0 3px 10px rgba(45,55,72,.18); }
-        .showcase .owner-band { position: absolute; bottom: 14px; left: 14px; right: 14px; z-index: 3; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.88); border-radius: 14px; padding: 10px 14px; cursor: pointer; transition: box-shadow .15s, transform .15s; }
-        .showcase .owner-band:hover { box-shadow: 0 5px 14px rgba(45,55,72,.18); transform: translateY(-1px); }
-        .showcase .owner-band .ob-label { font-size: 10.5px; font-weight: 800; color: #a0aec0; letter-spacing: .1em; }
-        .showcase .owner-band .ob-name { font-size: 15px; font-weight: 900; color: #2d3748; }
-        .showcase .owner-band .ob-arrow { margin-left: auto; color: #a0aec0; font-size: 12px; }
+        .vow-shadow { width: 120px; height: 14px; margin-top: -6px; border-radius: 50%; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--shadow-color) 24%, transparent) 0%, transparent 68%); }
+        .showcase .level-band { position: absolute; top: 14px; left: 14px; z-index: 3; font-size: 13px; font-weight: 900; color: var(--text-inverse); background: var(--stage-c, var(--text-muted)); padding: 6px 16px; border-radius: 999px; box-shadow: 0 3px 10px color-mix(in srgb, var(--shadow-color) 18%, transparent); }
+        .showcase .owner-band { position: absolute; bottom: 14px; left: 14px; right: 14px; z-index: 3; display: flex; align-items: center; gap: 10px; background: color-mix(in srgb, var(--on-strong) 88%, transparent); border-radius: 14px; padding: 10px 14px; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+        .showcase .owner-band:hover { box-shadow: 0 5px 14px color-mix(in srgb, var(--shadow-color) 18%, transparent); transform: translateY(-1px); }
+        .showcase .owner-band .ob-label { font-size: 10.5px; font-weight: 800; color: var(--text-faint); letter-spacing: .1em; }
+        .showcase .owner-band .ob-name { font-size: 15px; font-weight: 900; color: var(--text-main); }
+        .showcase .owner-band .ob-arrow { margin-left: auto; color: var(--text-faint); font-size: 12px; }
 
-        .info-card { background: #fff; border: 1px solid #e8edf2; border-radius: 18px; padding: 20px 22px; margin-bottom: 16px; }
-        .info-card h2 { font-size: 16px; font-weight: 900; color: #1a202c; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
-        .info-card h2 i { color: #ff6b6b; font-size: 14px; }
+        .info-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 20px 22px; margin-bottom: 16px; }
+        .info-card h2 { font-size: 16px; font-weight: 900; color: var(--text-main); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+        .info-card h2 i { color: var(--accent); font-size: 14px; }
 
-        .personality { font-size: 14px; line-height: 2; color: #4a5568; }
+        .personality { font-size: 14px; line-height: 2; color: var(--info-strong); }
         .nature-band { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-        .nature-chip { font-size: 12.5px; font-weight: 900; color: #fff; background: #d4537e; padding: 4px 14px; border-radius: 999px; box-shadow: 0 2px 6px rgba(45,55,72,.16); }
-        .nature-desc { font-size: 12.5px; font-weight: 700; color: #2b6cb0; }
+        .nature-chip { font-size: 12.5px; font-weight: 900; color: var(--text-inverse); background: var(--rank-pink); padding: 4px 14px; border-radius: 999px; box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color) 16%, transparent); }
+        .nature-desc { font-size: 12.5px; font-weight: 700; color: var(--info); }
         /* 契约与成就经历 */
-        .ms-card { border-left: 3px solid #d4a017; padding-left: 13px; margin: 12px 0; }
+        .ms-card { border-left: 3px solid var(--rank-gold-deep); padding-left: 13px; margin: 12px 0; }
         .ms-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .ms-contract { font-size: 13.5px; font-weight: 900; color: #9c6b0e; }
-        .ms-chapter { font-size: 11px; font-weight: 900; color: #2b6cb0; background: #ebf8ff; border: 1px solid #bee3f8; padding: 2px 9px; border-radius: 999px; }
+        .ms-contract { font-size: 13.5px; font-weight: 900; color: var(--warning); }
+        .ms-chapter { font-size: 11px; font-weight: 900; color: var(--info); background: var(--info-weak); border: 1px solid var(--info-border); padding: 2px 9px; border-radius: 999px; }
         .ms-list { margin-top: 10px; position: relative; }
-        .ms-list::before { content: ''; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: #e2e8f0; }
+        .ms-list::before { content: ''; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: var(--border); }
         .ms-item { position: relative; padding: 0 0 12px 22px; }
-        .ms-item::before { content: ''; position: absolute; left: 2px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #d4a017; box-shadow: 0 0 0 3px #fff8e6; }
-        .ms-title { font-size: 13.5px; font-weight: 900; color: #2d3748; }
-        .ms-date { font-size: 11.5px; font-weight: 700; color: #a0aec0; margin-left: 8px; }
-        .ms-note { font-size: 12px; color: #718096; line-height: 1.8; margin-top: 2px; }
-        .ms-empty { font-size: 12.5px; color: #a0aec0; font-weight: 700; margin-top: 8px; }
+        .ms-item::before { content: ''; position: absolute; left: 2px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--rank-gold-deep); box-shadow: 0 0 0 3px var(--warning-weak); }
+        .ms-title { font-size: 13.5px; font-weight: 900; color: var(--text-main); }
+        .ms-date { font-size: 11.5px; font-weight: 700; color: var(--text-faint); margin-left: 8px; }
+        .ms-note { font-size: 12px; color: var(--text-muted); line-height: 1.8; margin-top: 2px; }
+        .ms-empty { font-size: 12.5px; color: var(--text-faint); font-weight: 700; margin-top: 8px; }
         .info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-        .info-box { background: #f8fafc; border: 1px solid #eef2f6; border-radius: 12px; padding: 12px 14px; }
-        .info-box .lbl { font-size: 11px; font-weight: 800; color: #a0aec0; margin-bottom: 4px; }
-        .info-box .val { font-size: 14px; font-weight: 800; color: #2d3748; word-break: break-all; }
-        .info-box .val small { font-size: 11px; color: #a0aec0; font-weight: 700; }
+        .info-box { background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; }
+        .info-box .lbl { font-size: 11px; font-weight: 800; color: var(--text-faint); margin-bottom: 4px; }
+        .info-box .val { font-size: 14px; font-weight: 800; color: var(--text-main); word-break: break-all; }
+        .info-box .val small { font-size: 11px; color: var(--text-faint); font-weight: 700; }
 
         /* 八阶进度条 */
         .lv-track-wrap { grid-column: 1 / -1; margin-top: 6px; }
         .lv-track-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
-        .lv-track-head .lt-lbl { font-size: 11px; font-weight: 800; color: #a0aec0; letter-spacing: .08em; }
-        .lv-track-head .lt-cur { font-size: 12px; font-weight: 900; color: #fff; padding: 2px 12px; border-radius: 999px; }
+        .lv-track-head .lt-lbl { font-size: 11px; font-weight: 800; color: var(--text-faint); letter-spacing: .08em; }
+        .lv-track-head .lt-cur { font-size: 12px; font-weight: 900; color: var(--text-inverse); padding: 2px 12px; border-radius: 999px; }
         .lv-track { position: relative; height: 10px; display: flex; border-radius: 999px; overflow: visible; }
         .lv-track .seg { height: 100%; position: relative; opacity: .32; transition: opacity .2s; }
         .lv-track .seg:first-child { border-radius: 999px 0 0 999px; }
         .lv-track .seg:last-child { border-radius: 0 999px 999px 0; }
         .lv-track .seg.done { opacity: 1; }
-        .lv-marker { position: absolute; top: -6px; width: 5px; height: 22px; border-radius: 4px; background: #2d3748; box-shadow: 0 2px 6px rgba(0,0,0,.35); z-index: 2; }
-        .lv-track-foot { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10px; font-weight: 800; color: #cbd5e0; }
+        .lv-marker { position: absolute; top: -6px; width: 5px; height: 22px; border-radius: 4px; background: var(--text-main); box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color) 35%, transparent); z-index: 2; }
+        .lv-track-foot { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10px; font-weight: 800; color: var(--text-faint); }
 
         /* 技能与熟练度 */
-        .skill-row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #eef2f6; margin-bottom: 8px; flex-wrap: wrap; }
+        .skill-row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-soft); margin-bottom: 8px; flex-wrap: wrap; }
         .skill-row:last-child { margin-bottom: 0; }
-        .skill-row .sk-name { font-size: 14px; font-weight: 900; color: #2d3748; min-width: 96px; }
-        .lv-chip { font-size: 11.5px; font-weight: 900; padding: 4px 13px; border-radius: 999px; color: #fff; }
+        .skill-row .sk-name { font-size: 14px; font-weight: 900; color: var(--text-main); min-width: 96px; }
+        .lv-chip { font-size: 11.5px; font-weight: 900; padding: 4px 13px; border-radius: 999px; color: var(--text-inverse); }
         .mode-chip { font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; }
-        .mode-chip.fast { background: #e1f5ee; color: #0F6E56; border: 1px solid #9FE1CB; }
-        .mode-chip.heavy { background: #fcebeb; color: #A32D2D; border: 1px solid #F7C1C1; }
-        .skill-row .sk-desc { font-size: 11.5px; color: #a0aec0; font-weight: 700; margin-left: auto; }
-        .skill-foot { margin-top: 10px; font-size: 11.5px; color: #a0aec0; line-height: 1.9; }
+        .mode-chip.fast { background: var(--success-weak); color: var(--success); border: 1px solid var(--success-border); }
+        .mode-chip.heavy { background: var(--danger-weak); color: var(--danger); border: 1px solid var(--accent-border); }
+        .skill-row .sk-desc { font-size: 11.5px; color: var(--text-faint); font-weight: 700; margin-left: auto; }
+        .skill-foot { margin-top: 10px; font-size: 11.5px; color: var(--text-faint); line-height: 1.9; }
 
         .trait-row { display: flex; flex-wrap: wrap; gap: 8px; }
-        .trait-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; color: #185FA5; background: #E6F1FB; border: 1px solid #B5D4F4; padding: 7px 16px; border-radius: 999px; }
+        .trait-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; color: var(--info-strong); background: var(--info-weak); border: 1px solid var(--info-border); padding: 7px 16px; border-radius: 999px; }
 
-        .item-row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: #fffdf6; border: 1px solid #f2e6cf; margin-bottom: 8px; font-size: 13.5px; font-weight: 800; color: #7a5a14; }
+        .item-row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--warning-weak); border: 1px solid var(--warning-border); margin-bottom: 8px; font-size: 13.5px; font-weight: 800; color: var(--rank-yellow-deep); }
         .item-row:last-child { margin-bottom: 0; }
-        .item-row i { color: #d4a017; }
-        .item-row .it-note { margin-left: auto; font-size: 11.5px; font-weight: 700; color: #a0aec0; }
+        .item-row i { color: var(--rank-gold-deep); }
+        .item-row .it-note { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--text-faint); }
 
-        .exp-block { font-size: 13.5px; line-height: 2.1; color: #4a5568; white-space: pre-line; }
-        .exp-block::first-letter { font-size: 150%; font-weight: 900; color: var(--stage-c, #718096); }
+        .exp-block { font-size: 13.5px; line-height: 2.1; color: var(--info-strong); white-space: pre-line; }
+        .exp-block::first-letter { font-size: 150%; font-weight: 900; color: var(--stage-c, var(--text-muted)); }
 
         /* 自定义属性（后台自由添加的档案字段） */
-        .cf-band { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #eef2f6; margin-bottom: 8px; }
+        .cf-band { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-soft); margin-bottom: 8px; }
         .cf-band:last-child { margin-bottom: 0; }
-        .cf-band .cf-name { flex: none; max-width: 120px; font-size: 12.5px; font-weight: 900; color: #6b4b12; background: #fdf6e3; border: 1px solid #ecdfbe; padding: 4px 12px; border-radius: 999px; word-break: break-all; }
-        .cf-band .cf-text { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; color: #4a5568; line-height: 1.9; white-space: pre-line; }
+        .cf-band .cf-name { flex: none; max-width: 120px; font-size: 12.5px; font-weight: 900; color: var(--warning-strong); background: var(--warning-weak); border: 1px solid var(--warning-weak); padding: 4px 12px; border-radius: 999px; word-break: break-all; }
+        .cf-band .cf-text { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; color: var(--info-strong); line-height: 1.9; white-space: pre-line; }
 
-        .blood-band { display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 1px solid #eef2f6; border-radius: 12px; padding: 13px 16px; }
-        .blood-band .bl-chip { font-size: 13px; font-weight: 900; color: #fff; padding: 6px 16px; border-radius: 999px; }
-        .blood-band .bl-desc { font-size: 12.5px; color: #718096; font-weight: 700; line-height: 1.8; }
+        .blood-band { display: flex; align-items: center; gap: 12px; background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 13px 16px; }
+        .blood-band .bl-chip { font-size: 13px; font-weight: 900; color: var(--text-inverse); padding: 6px 16px; border-radius: 999px; }
+        .blood-band .bl-desc { font-size: 12.5px; color: var(--text-muted); font-weight: 700; line-height: 1.8; }
 
-        .empty-state { text-align: center; color: #a0aec0; padding: 60px 20px; font-weight: 700; background: #fff; border-radius: 18px; border: 1px solid #e8edf2; max-width: 720px; margin: 40px auto; }
+        .empty-state { text-align: center; color: var(--text-faint); padding: 60px 20px; font-weight: 700; background: var(--bg-card); border-radius: 18px; border: 1px solid var(--border-soft); max-width: 720px; margin: 40px auto; }
         .empty-state i { font-size: 34px; display: block; margin-bottom: 14px; }
 
         .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
@@ -164,8 +164,8 @@
             .showcase .stage img { width: 195px; height: 195px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202b">
+    <script src="../js/navbar.js?v=20261202b" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
 </head>
 <body>
@@ -201,12 +201,12 @@
                     </div>
                     <div class="stage">
                         <img :class="{ float: isAnimOn }" v-if="speciesImage" :src="speciesImage" :alt="speciesName">
-                        <i v-else class="fa-solid fa-paw" style="font-size: 80px; color: #cbd5e0;"></i>
+                        <i v-else class="fa-solid fa-paw" style="font-size: 80px; color: var(--text-faint);"></i>
                     </div>
                     <div class="vow-shadow"></div>
                     <div class="owner-band" v-if="owner" @click="gotoCharacter(owner.id)" title="查看主人档案">
                         <span class="ob-label">主人<br>OWNER</span>
-                        <span class="ob-name">{{ owner.name }}<small style="font-size:11px; color:#a0aec0; font-weight:700;"> {{ owner.title ? '· ' + owner.title : '' }}</small></span>
+                        <span class="ob-name">{{ owner.name }}<small style="font-size:11px; color:var(--text-faint); font-weight:700;"> {{ owner.title ? '· ' + owner.title : '' }}</small></span>
                         <i class="fa-solid fa-chevron-right ob-arrow"></i>
                     </div>
                 </div>
@@ -218,14 +218,14 @@
                     <div class="info-grid">
                         <div class="info-box"><div class="lbl">种族</div><div class="val">
                             <template v-if="species">
-                                <a :href="'../dex/vow-detail.html?id=' + encodeURIComponent(species.id)" style="color:#185FA5; text-decoration:none;">{{ species.name }} №{{ species.id }}</a>
+                                <a :href="'../dex/vow-detail.html?id=' + encodeURIComponent(species.id)" style="color:var(--info-strong); text-decoration:none;">{{ species.name }} №{{ species.id }}</a>
                             </template>
                             <template v-else>{{ ind.speciesId }}（图鉴未收录）</template>
                         </div></div>
                         <div class="info-box"><div class="lbl">等级</div><div class="val font-num">Lv.{{ ind.level }} <small>· {{ stageName(ind) }}</small></div></div>
                         <div class="info-box" v-if="ind.gender"><div class="lbl">性别</div><div class="val">{{ ind.gender }}</div></div>
                         <div class="info-box" v-if="owner"><div class="lbl">主人</div><div class="val">
-                            <a :href="'characters.html?id=' + encodeURIComponent(owner.id)" style="color:#185FA5; text-decoration:none;">{{ owner.name }}</a>
+                            <a :href="'characters.html?id=' + encodeURIComponent(owner.id)" style="color:var(--info-strong); text-decoration:none;">{{ owner.name }}</a>
                         </div></div>
                         <div class="lv-track-wrap">
                             <div class="lv-track-head">
@@ -334,9 +334,9 @@
                 <div>
                     <h2>御兽精灵档案 <span class="count font-num">{{ filteredIndividuals.length }} 位个体</span></h2>
                 </div>
-                <div class="view-toggle" style="display:flex; gap:5px; background:#f7fafc; padding:5px; border-radius:20px;">
-                    <a href="#" class="active" style="text-decoration:none; padding:6px 20px; border-radius:15px; font-size:14px; font-weight:bold; color:#2c3e50; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.05);">书内档案</a>
-                    <a href="../dex/vowdex.html" style="text-decoration:none; padding:6px 20px; border-radius:15px; font-size:14px; font-weight:bold; color:#718096;">种族图鉴</a>
+                <div class="view-toggle" style="display:flex; gap:5px; background:var(--bg-soft); padding:5px; border-radius:20px;">
+                    <a href="#" class="active" style="text-decoration:none; padding:6px 20px; border-radius:15px; font-size:14px; font-weight:bold; color:var(--text-main); background:var(--bg-card); box-shadow:0 2px 5px color-mix(in srgb, var(--shadow-color) 5%, transparent);">书内档案</a>
+                    <a href="../dex/vowdex.html" style="text-decoration:none; padding:6px 20px; border-radius:15px; font-size:14px; font-weight:bold; color:var(--text-muted);">种族图鉴</a>
                 </div>
             </div>
 
@@ -368,16 +368,16 @@
                         <span class="ic-stage" :style="{ background: stageColor(p) }">{{ stageName(p) }}</span>
                         <span class="ic-level font-num">Lv.{{ p.level }}</span>
                         <img v-if="speciesImageOf(p)" :src="speciesImageOf(p)" :alt="indName(p)">
-                        <i v-else class="fa-solid fa-paw" style="font-size: 50px; color: #cbd5e0;"></i>
+                        <i v-else class="fa-solid fa-paw" style="font-size: 50px; color: var(--text-faint);"></i>
                     </div>
                     <div class="ic-body">
                         <div class="ic-name">{{ indName(p) }}<span class="ic-gender" v-if="p.gender">{{ p.gender }}</span></div>
                         <div class="ic-species">{{ speciesNameOf(p) || '未关联种族' }}</div>
                         <div class="ic-owner" v-if="ownerNameOf(p)"><i class="fa-solid fa-user-shield"></i> {{ ownerNameOf(p) }}</div>
                         <div class="ic-foot">
-                            <span class="mini-chip" v-if="flagOn(p, 'quan')" style="background:#c2410c;"><i class="fa-solid fa-sitemap"></i>{{ scopeText(p) }}</span>
+                            <span class="mini-chip" v-if="flagOn(p, 'quan')" style="background:var(--rank-orange-deep);"><i class="fa-solid fa-sitemap"></i>{{ scopeText(p) }}</span>
                             <span class="mini-chip" v-if="p.bloodline && p.bloodline !== '无'" :style="{ background: bloodColor(p.bloodline) }"><i class="fa-solid fa-dna"></i>{{ p.bloodline }}</span>
-                            <span class="mini-chip" v-for="t in (p.traits || []).slice(0, 1)" :key="t" style="background:#185FA5;"><i class="fa-solid fa-crown"></i>{{ t }}</span>
+                            <span class="mini-chip" v-for="t in (p.traits || []).slice(0, 1)" :key="t" style="background:var(--info-strong);"><i class="fa-solid fa-crown"></i>{{ t }}</span>
                             <span class="mini-chip" v-for="s in (p.skills || []).slice(0, 2)" :key="'sk' + s.name" :style="{ background: lvColor(s.level) }"><i class="fa-solid fa-bolt"></i>{{ s.name }}</span>
                         </div>
                     </div>
@@ -472,7 +472,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
 
             /* ---------------- 属性 ---------------- */
             const typeMap = new Map(typeData.map(t => [t.name, t]));
-            const getTypeColor = (type) => (typeMap.get(type) || {}).color || '#ccc';
+            const getTypeColor = (type) => (typeMap.get(type) || {}).color || 'var(--border-strong)';
             const getTypeIcon = (type) => (typeMap.get(type) || {}).icon || '';
 
             /* ---------------- 种族引用 ---------------- */
@@ -531,13 +531,13 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
             const segStart = (b) => b.min;
             const cardColor = (p) => {
                 const s = speciesOf(p);
-                const t = s && s.types && s.types[0] ? getTypeColor(s.types[0]) : '#cbd5e0';
+                const t = s && s.types && s.types[0] ? getTypeColor(s.types[0]) : 'var(--text-faint)';
                 return t + '55';
             };
             const showcaseStyle = computed(() => {
                 if (!ind.value) return {};
                 const s = speciesOf(ind.value);
-                const c = s && s.types && s.types[0] ? getTypeColor(s.types[0]) : '#90cdf4';
+                const c = s && s.types && s.types[0] ? getTypeColor(s.types[0]) : 'var(--info-border)';
                 return { '--sc-c1': c + 'aa', '--sc-c2': c + '2e' };
             });
 
@@ -550,15 +550,15 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
 
             /* ---------------- 熟练度 / 血脉配色 ---------------- */
             const LV_META = {
-                '入门': { color: '#90a4ae', desc: '80% 威力 · 有概率失败 · 10s' },
-                '熟练': { color: '#378ADD', desc: '满威力 · 稳定释放 · 3s' },
-                '专精': { color: '#7F77DD', desc: '满威力 · 不失败 · 1s' },
-                '完美': { color: '#BA7517', desc: '不失败 · 0.1s · 可组合技' }
+                '入门': { color: 'var(--info)', desc: '80% 威力 · 有概率失败 · 10s' },
+                '熟练': { color: 'var(--info)', desc: '满威力 · 稳定释放 · 3s' },
+                '专精': { color: 'var(--rank-purple)', desc: '满威力 · 不失败 · 1s' },
+                '完美': { color: 'var(--rank-yellow-deep)', desc: '不失败 · 0.1s · 可组合技' }
             };
-            const lvColor = (lv) => (LV_META[lv] || {}).color || '#cbd5e0';
+            const lvColor = (lv) => (LV_META[lv] || {}).color || 'var(--text-faint)';
             const lvDesc = (lv) => (LV_META[lv] || {}).desc || '';
-            const BLOOD_COLORS = { '异变': '#7F77DD', '黑暗': '#37474F', '光明': '#d4a017', '属性': '#0F6E56', '无': '#90a4ae' };
-            const bloodColor = (b) => BLOOD_COLORS[b] || '#90a4ae';
+            const BLOOD_COLORS = { '异变': 'var(--rank-purple)', '黑暗': 'var(--text-main)', '光明': 'var(--rank-gold-deep)', '属性': 'var(--success)', '无': 'var(--info)' };
+            const bloodColor = (b) => BLOOD_COLORS[b] || 'var(--info)';
 
             /* ---------------- 筛选 ---------------- */
             const searchName = ref('');
@@ -603,7 +603,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 /* 当前实力：只显示位阶名（无"当前实力"文字），实底彩色胶囊按位阶配色 */
                 const rank = stageName(p) !== '未记录' ? { value: stageName(p), color: stageColor(p) } : null;
                 /* 权柄：只有掌【权】的个体才出现 */
-                const quan = flagOn(p, 'quan') ? { value: String(p.scopeNote || '').trim() || '掌权', color: '#c2410c' } : null;
+                const quan = flagOn(p, 'quan') ? { value: String(p.scopeNote || '').trim() || '掌权', color: 'var(--rank-orange-deep)' } : null;
                 window.VowmonCard.open({
                     label: '',
                     name: indName(p),
@@ -626,7 +626,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                     },
                     desc: p.experience || p.notes || '',
                     descLabel: '契约记录',
-                    accent: (speciesTypes.value && speciesTypes.value.length) ? getTypeColor(speciesTypes.value[0]) : '#c2410c',
+                    accent: (speciesTypes.value && speciesTypes.value.length) ? getTypeColor(speciesTypes.value[0]) : 'var(--rank-orange-deep)',
                     variant: 'vow',
                     shiny: !!p.shiny,
                     dexNo: (species.value && species.value.id) ? 'No.' + species.value.id : '',

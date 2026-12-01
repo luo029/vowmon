@@ -9,11 +9,11 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/style.css?v=20261128d">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/intel.css?v=20261129g">
-    <link rel="stylesheet" href="../css/dialog.css?v=20261129k">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
+    <link rel="stylesheet" href="../css/style.css?v=20261202b">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202b">
+    <link rel="stylesheet" href="../css/intel.css?v=20261202b">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202b">
+    <script src="../js/navbar.js?v=20261202b" defer></script>
 </head>
 <body>
 <div id="site-navbar"></div>
@@ -47,7 +47,7 @@
         <span class="spacer"></span>
         <div style="display:flex;align-items:center;gap:6px">
             <input class="arc-jump" type="text" v-model.trim="jump" placeholder="2333-03-04" @keyup.enter="doJump"
-                   style="border:1px solid #eef2f6;border-radius:8px;padding:6px 9px;font-size:12px;width:112px;font-family:inherit;color:#475569;outline:none">
+                   style="border:1px solid var(--border-soft);border-radius:8px;padding:6px 9px;font-size:12px;width:112px;font-family:inherit;color:var(--text-sub);outline:none">
             <button class="intel-btn sm" @click="doJump">跳转</button>
         </div>
         <span class="intel-badge" v-if="!hasDay"><i class="fa-solid fa-circle-minus"></i> 这一天没有记录</span>
@@ -198,7 +198,7 @@
                 </div>
                 <div class="th-right">
                     <b v-if="sel.online">还能听 {{ sel.remaining }} 天</b>
-                    <b v-else style="color:#94a3b8">听不见了</b>
+                    <b v-else style="color:var(--text-faint)">听不见了</b>
                     <span>{{ sel.online ? '每天最多 '+sel.level+' 条' : '再打一场才能续上' }}</span>
                 </div>
             </div>

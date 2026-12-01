@@ -1,13 +1,13 @@
 # Vowmon Wiki 主题系统
 
 > 2026-12-02 建立。目标：颜色只从 `tokens.css` 出，页面不再写裸 hex / rgba。
-> 当前范围：首页 + 全站导航；还没改造的内页由 `base.css` 兜底，逐页改造留给 VOW-010 / 011。
+> 当前范围：首页 + 全站导航 + 图鉴 / 记录 / 世界观三板块（VOW-010）；其余内页由 `base.css` 兜底，逐页改造留给 VOW-011。
 
 ## 1. 文件分工
 
 | 文件 | 管什么 |
 |---|---|
-| `css/theme/tokens.css` | 16 个基础语义变量 + `--text-inverse`，亮 / 暗两套同名同数量 |
+| `css/theme/tokens.css` | 65 个语义变量（亮 / 暗两套同名同数量，每个变量在文件里有中文注释） |
 | `css/theme/base.css` | 全站兜底：body、滚动条、选中色、主容器、通用卡片 / 面板、表格、输入框 |
 | `css/navbar.css` | 导航样式唯一来源；开头 `@import` tokens + base，内页也会拿到主题变量 |
 | `css/style.css` | 首页样式；导航重复规则已并回 `navbar.css`，这里不再定义导航 |
@@ -36,13 +36,24 @@
 | `--danger` | `#e03131` | `#ff7b72` | 错误、删除、失败 |
 | `--text-inverse` | `#ffffff` | `#0b1118` | 强调色 / 深色底上的文字 |
 
+### VOW-010 新增变量组
+
+VOW-010 为图鉴 / 记录 / 世界观三板块补齐了以下语义变量；亮暗两套同名，具体色值与用途见 `tokens.css` 内注释。
+
+| 组 | 变量 |
+|---|---|
+| 基础扩展 | `--bg-hover`、`--bg-active`、`--bg-subtle`、`--text-faint`、`--border-strong`、`--accent-border`、`--accent-strong`、`--info`、`--info-strong`、`--info-weak`、`--info-border`、`--success-weak`、`--success-border`、`--warning`、`--warning-strong`、`--warning-weak`、`--warning-border`、`--danger-weak`、`--danger-border`、`--purple`、`--purple-weak`、`--purple-border`、`--shadow-color`、`--on-strong` |
+| 世界频道孤岛 | `--channel-bg`、`--channel-panel`、`--channel-border`、`--channel-text`、`--channel-muted`、`--channel-strong`、`--channel-input` |
+| 固定深色面板 | `--ink-panel`：亮暗都保持深底，配 `--on-strong` / `--channel-text` 用；用于石碑、荒野提示等不能跟主题泛白的块 |
+| 阶位色板 | `--rank-slate`、`--rank-slate-deep`、`--rank-blue`、`--rank-blue-deep`、`--rank-green`、`--rank-green-deep`、`--rank-yellow`、`--rank-yellow-deep`、`--rank-orange`、`--rank-orange-deep`、`--rank-pink`、`--rank-pink-deep`、`--rank-purple`、`--rank-purple-deep`、`--rank-gold`、`--rank-gold-deep` |
+
 ## 3. 新页面怎么接
 
 1. `<head>` 最前面放主题初始化脚本，读 `localStorage.vowmon-theme`（`light` / `dark` / `auto`），在 CSS 之前给 `<html>` 设好 `data-theme`，防白闪。
-2. 紧接着加载 `css/theme/tokens.css` 和 `css/theme/base.css`（带 `?v=20261202`）。
+2. 紧接着加载 `css/theme/tokens.css` 和 `css/theme/base.css`（带 `?v=20261202b`）。
 3. 照常加载 `css/navbar.css` + `js/navbar.js`；`navbar.css` 已 `@import` tokens/base，内页不会漏变量。
 4. 页面自己的 CSS 只写布局和组件，颜色一律 `var(--语义名)`，不要写裸 hex / rgba。
-5. 暗色下先看 `base.css` 兜底效果，页面专属配色再按 VOW-010 / 011 逐页改。
+5. VOW-010 已覆盖图鉴 / 记录 / 世界观三板块；其余内页先看 `base.css` 兜底，专属配色留给 VOW-011。
 
 主题存储键：`vowmon-theme`；三档值：`light` / `dark` / `auto`。`auto` 监听系统 `prefers-color-scheme`，系统切换时自动更新。
 

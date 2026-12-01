@@ -11,59 +11,59 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: #f4f7f9; color: #333; min-height: 100vh; }
+        body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
         .font-num { font-family: 'Inter Variable', 'Inter', -apple-system, 'Segoe UI', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; letter-spacing: .01em; }
 
         /* 主容器 */
-        .container { max-width: 1200px; margin: 30px auto; background: #fdfdfd; border-radius: 24px; padding: 30px; }
+        .container { max-width: 1200px; margin: 30px auto; background: var(--bg-card); border-radius: 24px; padding: 30px; }
 
         /* 页头横幅 */
-        .hero { position: relative; border-radius: 20px; padding: 34px 34px 30px; margin-bottom: 22px; overflow: hidden; background: linear-gradient(135deg, #1c2a3a 0%, #274156 55%, #3a5568 100%); color: #fff; }
-        .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 82% 18%, rgba(255,215,110,.22) 0%, transparent 42%), radial-gradient(circle at 12% 88%, rgba(182,120,224,.18) 0%, transparent 40%); pointer-events: none; }
+        .hero { position: relative; border-radius: 20px; padding: 34px 34px 30px; margin-bottom: 22px; overflow: hidden; background: linear-gradient(135deg, var(--info-strong) 0%, var(--info-strong) 55%, var(--text-sub) 100%); color: var(--text-inverse); }
+        .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--rank-gold) 22%, transparent) 0%, transparent 42%), radial-gradient(circle at 12% 88%, color-mix(in srgb, var(--purple) 18%, transparent) 0%, transparent 40%); pointer-events: none; }
         .hero h1 { position: relative; font-size: 30px; font-weight: 900; letter-spacing: .06em; display: flex; align-items: center; gap: 14px; }
-        .hero h1 i { color: #ffd76e; }
+        .hero h1 i { color: var(--rank-gold); }
         .hero .sub { position: relative; margin-top: 10px; font-size: 14.5px; line-height: 1.8; opacity: .88; max-width: 720px; }
-        .hero .en { position: relative; margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: .22em; color: #ffd76e; text-transform: uppercase; opacity: .9; }
+        .hero .en { position: relative; margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: .22em; color: var(--rank-gold); text-transform: uppercase; opacity: .9; }
 
         /* 分组跳转条 */
         .jump-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
-        .jump-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; color: #4a5568; font-size: 14px; font-weight: 800; cursor: pointer; text-decoration: none; transition: all .2s; }
+        .jump-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); color: var(--info-strong); font-size: 14px; font-weight: 800; cursor: pointer; text-decoration: none; transition: all .2s; }
         .jump-btn i { font-size: 13px; }
-        .jump-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(45,55,72,.12); }
-        .jump-btn .cnt { background: #edf2f7; color: #718096; font-size: 12px; padding: 1px 9px; border-radius: 12px; font-weight: normal; }
+        .jump-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 14px color-mix(in srgb, var(--shadow-color) 12%, transparent); }
+        .jump-btn .cnt { background: var(--bg-soft); color: var(--text-muted); font-size: 12px; padding: 1px 9px; border-radius: 12px; font-weight: normal; }
 
         /* 分组区块 */
         .realm-section { margin-bottom: 34px; scroll-margin-top: 90px; }
-        .realm-head { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #f0f4f8; padding-bottom: 12px; margin-bottom: 8px; }
-        .realm-ico { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 14px; color: #fff; font-size: 20px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(45,55,72,.18); }
-        .realm-head h2 { font-size: 22px; font-weight: 900; color: #2c3e50; }
-        .realm-head .en { font-size: 11px; font-weight: 800; letter-spacing: .18em; color: #a0aec0; text-transform: uppercase; margin-top: 3px; }
-        .realm-head .cnt { margin-left: auto; font-size: 13px; font-weight: 800; color: #718096; background: #f1f5f9; padding: 5px 14px; border-radius: 999px; white-space: nowrap; }
-        .realm-desc { font-size: 13.5px; line-height: 1.8; color: #718096; background: #f8fafc; border-left: 3px solid #e2e8f0; border-radius: 0 10px 10px 0; padding: 10px 16px; margin-bottom: 16px; }
+        .realm-head { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid var(--border-soft); padding-bottom: 12px; margin-bottom: 8px; }
+        .realm-ico { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 14px; color: var(--text-inverse); font-size: 20px; flex-shrink: 0; box-shadow: 0 4px 12px color-mix(in srgb, var(--shadow-color) 18%, transparent); }
+        .realm-head h2 { font-size: 22px; font-weight: 900; color: var(--text-main); }
+        .realm-head .en { font-size: 11px; font-weight: 800; letter-spacing: .18em; color: var(--text-faint); text-transform: uppercase; margin-top: 3px; }
+        .realm-head .cnt { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--text-muted); background: var(--bg-soft); padding: 5px 14px; border-radius: 999px; white-space: nowrap; }
+        .realm-desc { font-size: 13.5px; line-height: 1.8; color: var(--text-muted); background: var(--bg-subtle); border-left: 3px solid var(--border); border-radius: 0 10px 10px 0; padding: 10px 16px; margin-bottom: 16px; }
 
         /* 图鉴卡片网格（与精灵图鉴同款） */
         .vowdex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
-        .vow-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
-        .vow-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 20px rgba(0,0,0,0.08); border-color: #ff6b6b; z-index: 2; position: relative; }
-        .card-top { position: relative; display: flex; justify-content: center; align-items: center; padding: 8px 10px; border-bottom: 1px dashed #f0f4f8; background: #fdfdfd; }
-        .card-top .id { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #a0aec0; }
-        .card-top .name { font-size: 15px; font-weight: 900; color: #2c3e50; text-align: center; }
-        .card-img { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; padding: 10px; background: #fafbfc; min-height: 130px; }
+        .vow-card { background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        .vow-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 20px color-mix(in srgb, var(--shadow-color) 8%, transparent); border-color: var(--accent); z-index: 2; position: relative; }
+        .card-top { position: relative; display: flex; justify-content: center; align-items: center; padding: 8px 10px; border-bottom: 1px dashed var(--border-soft); background: var(--bg-card); }
+        .card-top .id { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-faint); }
+        .card-top .name { font-size: 15px; font-weight: 900; color: var(--text-main); text-align: center; }
+        .card-img { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; padding: 10px; background: var(--info-weak); min-height: 130px; }
         .card-img img { width: 100%; max-height: 110px; object-fit: contain; transition: transform 0.2s, opacity 0.25s; }
         .vow-card:hover .card-img img { transform: scale(1.1); }
         .card-img .shiny { position: absolute; top: 10px; left: 10px; width: calc(100% - 20px); height: calc(100% - 20px); max-height: none; display: block; object-fit: contain; opacity: 0; z-index: 1; }
         .vow-card.has-shiny:hover .card-img img { transform: none; }
         .vow-card.has-shiny:hover .card-img .base { opacity: 0; }
         .vow-card.has-shiny:hover .card-img .shiny { opacity: 1; }
-        .card-bottom { padding: 10px; display: flex; justify-content: center; gap: 6px; border-top: 1px dashed #f0f4f8; }
-        .card-bottom .type-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12px; }
+        .card-bottom { padding: 10px; display: flex; justify-content: center; gap: 6px; border-top: 1px dashed var(--border-soft); }
+        .card-bottom .type-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: var(--text-inverse); font-size: 12px; }
 
-        .empty-state { text-align: center; color: #a0aec0; font-size: 14px; font-weight: 700; background: #f8fafc; border: 1px dashed #dbe4ec; border-radius: 14px; padding: 26px 16px; }
-        .empty-state small { display: block; margin-top: 6px; font-size: 12px; color: #cbd5e0; font-weight: normal; }
+        .empty-state { text-align: center; color: var(--text-faint); font-size: 14px; font-weight: 700; background: var(--bg-subtle); border: 1px dashed var(--info-border); border-radius: 14px; padding: 26px 16px; }
+        .empty-state small { display: block; margin-top: 6px; font-size: 12px; color: var(--text-faint); font-weight: normal; }
 
         /* 动画全局开关类 */
         .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
-        .no-anim .vow-card:hover { transform: none; box-shadow: none; border-color: #e2e8f0; }
+        .no-anim .vow-card:hover { transform: none; box-shadow: none; border-color: var(--border); }
         .no-anim .vow-card:hover .card-img img { transform: none; }
 
         @media (max-width: 900px) {
@@ -73,8 +73,8 @@
             .vowdex-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202b">
+    <script src="../js/navbar.js?v=20261202b" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
 </head>
 <body>
@@ -159,10 +159,10 @@ VowmonData.ready(['vows']).then(function () {
                 late: '成长节奏更为缓慢的精灵。前期实力平平，需要长久陪伴与磨砺，待到后期才能解锁潜藏的力量。'
             };
             const REALM_META = [
-                { key: 'legendary', icon: 'fa-solid fa-crown', color: '#d4a017' },
-                { key: 'mythical', icon: 'fa-solid fa-cloud-moon', color: '#b678e0' },
-                { key: 'starter', icon: 'fa-solid fa-seedling', color: '#48bb78' },
-                { key: 'late', icon: 'fa-solid fa-hourglass-half', color: '#ed8936' }
+                { key: 'legendary', icon: 'fa-solid fa-crown', color: 'var(--rank-gold-deep)' },
+                { key: 'mythical', icon: 'fa-solid fa-cloud-moon', color: 'var(--purple)' },
+                { key: 'starter', icon: 'fa-solid fa-seedling', color: 'var(--success)' },
+                { key: 'late', icon: 'fa-solid fa-hourglass-half', color: 'var(--rank-orange)' }
             ];
             const realmLabels = ref(Object.assign({}, DEFT_LABELS));
             const realmDescs = ref(Object.assign({}, DEFT_DESCS));
@@ -218,7 +218,7 @@ VowmonData.ready(['vows']).then(function () {
                 return IMG_BASE + String(path).replace(/^\/+/, '') + IMG_VER;
             };
             const typeMap = new Map(typeData.map(t => [t.name, t]));
-            const getTypeColor = (type) => (typeMap.get(type) || {}).color || '#ccc';
+            const getTypeColor = (type) => (typeMap.get(type) || {}).color || 'var(--border-strong)';
             const getTypeIcon = (type) => (typeMap.get(type) || {}).icon || '';
 
             /* 异色悬停轮播（与精灵图鉴同款逻辑） */
