@@ -9,14 +9,14 @@
  * WAF 注意：biligame 有 EdgeOne 防护，请求间隔必须 ≥4s，被拦截要长退避重试。
  *
  * 用法：node _tools/gen-seer-data.mjs
- * 断点续传：ask 分页结果缓存到 _tools/.seer-cache/ask-{offset}.html
+ * 断点续传：ask 分页结果缓存到 <group>/cache/seer/ask-{offset}.html，可用 VOWMON_CACHE_ROOT 覆盖。
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { TOOLS_DIR, dataPath } from './repo-paths.mjs';
+import { cacheDir, dataPath } from './repo-paths.mjs';
 
 const OUT = dataPath('reference', 'seer-data.json');
-const CACHE = path.join(TOOLS_DIR, '.seer-cache');
+const CACHE = cacheDir('seer');
 const API = 'https://wiki.biligame.com/seer/api.php';
 const PAGE = 1000;          // SMW 单次上限
 const GAP = 4500;           // 普通请求间隔

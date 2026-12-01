@@ -9,14 +9,14 @@
  * 没有中文的用英文兜底。
  *
  * 用法：node _tools/gen-pokemon-data.mjs
- * 断点续传：结果缓存到 _tools/.pokemon-cache/，中断后重跑只补缺的部分。
+ * 断点续传：结果缓存到 <group>/cache/pokemon/，可用 VOWMON_CACHE_ROOT 覆盖；中断后重跑只补缺的部分。
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { TOOLS_DIR, dataPath } from './repo-paths.mjs';
+import { cacheDir, dataPath } from './repo-paths.mjs';
 
 const OUT = dataPath('reference', 'pokemon-data.json');
-const CACHE = path.join(TOOLS_DIR, '.pokemon-cache');
+const CACHE = cacheDir('pokemon');
 const API = 'https://pokeapi.co/api/v2';
 const CONCURRENCY = 12;
 const RETRY = 4;

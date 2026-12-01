@@ -7,15 +7,15 @@
  * 进化链用列表页的 data-family + data-family-rank 拼出来（同 family 按阶位排序）。
  *
  * 用法：node _tools/gen-rock-data.mjs
- * 断点续传：详情页缓存到 _tools/.rock-cache/
+ * 断点续传：详情页缓存到 <group>/cache/rock/，可用 VOWMON_CACHE_ROOT 覆盖。
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { TOOLS_DIR, dataPath } from './repo-paths.mjs';
+import { cacheDir, dataPath } from './repo-paths.mjs';
 
 const OUT = dataPath('reference', 'rock-data.json');
 const LIST_URL = 'https://rocokingdomworld.org/zh/pokedex/';
-const CACHE = path.join(TOOLS_DIR, '.rock-cache');
+const CACHE = cacheDir('rock');
 const CONCURRENCY = 10;
 
 fs.mkdirSync(CACHE, { recursive: true });

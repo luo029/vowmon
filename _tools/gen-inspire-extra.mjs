@@ -4,25 +4,26 @@
  *   reference/inspiration-skills.json     技能卡（四源）
  *
  * 数据源（全部一次性抓取 / 已有缓存，图片引用源站 URL 不落盘）：
- *   宝可梦：_tools/.pokemon-cache/ability-*.json（中文名+中文描述+拥有者）+ PokeAPI /move/{id}（技能）
+ *   宝可梦：<group>/cache/pokemon/ability-*.json（中文名+中文描述+拥有者）+ PokeAPI /move/{id}（技能）
  *   洛克：rocokingdomworld.org 页面内嵌 JSON（224 特性含描述/拥有者；586 技能含 learnset）
  *   赛尔号：reference/seer-data.json 的魂印 + SMW ask 分类:技能（技能名/效果/归属精灵/威力…）
  *   奥奇：reference/aoqi-data.json 的技能/特长
  *
  * 用法：node _tools/gen-inspire-extra.mjs
- * 断点续传：move 缓存在 _tools/.pokemon-cache/move-{id}.json，SMW 缓存在 _tools/.seer-skill-cache/
+ * 断点续传：move 缓存在 <group>/cache/pokemon/move-{id}.json，SMW 缓存在 <group>/cache/seer-skill/；可用 VOWMON_CACHE_ROOT 覆盖。
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { TOOLS_DIR, dataPath } from './repo-paths.mjs';
+import { cacheDir, dataPath } from './repo-paths.mjs';
 
 const DATA_REF = dataPath('reference');
-const PK_CACHE = path.join(TOOLS_DIR, '.pokemon-cache');
-const SE_CACHE = path.join(TOOLS_DIR, '.seer-skill-cache');
+const PK_CACHE = cacheDir('pokemon');
+const SE_CACHE = cacheDir('seer-skill');
 const API = 'https://pokeapi.co/api/v2';
 const SEER_API = 'https://wiki.biligame.com/seer/api.php';
 const CONCURRENCY = 10;
 const GAP = 4500;
+fs.mkdirSync(PK_CACHE, { recursive: true });
 fs.mkdirSync(SE_CACHE, { recursive: true });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

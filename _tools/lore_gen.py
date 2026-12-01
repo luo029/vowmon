@@ -15,11 +15,12 @@
 """
 import json, io, os, sys
 from bs4 import BeautifulSoup
-from repo_paths import SITE_ROOT, DATA_REPO as DATA_REPO_PATH
+from repo_paths import SITE_ROOT, DATA_REPO as DATA_REPO_PATH, cache_path
 
 ROOT = str(SITE_ROOT)
 DATA_REPO = str(DATA_REPO_PATH)
-OUT = os.path.join(ROOT, "_lore-data.json")
+OUT = str(cache_path("generated", "_lore-data.json"))
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
 FRESH = "--fresh" in sys.argv
 
 PAGES = [

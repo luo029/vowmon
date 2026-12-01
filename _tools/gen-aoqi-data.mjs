@@ -8,15 +8,15 @@
  *     （行数因精灵而异，按行标签自适应；取最后一列 = 最终形态）
  *
  * 用法：node _tools/gen-aoqi-data.mjs
- * 断点续传：详情页缓存到 _tools/.aoqi-cache/
+ * 断点续传：详情页缓存到 <group>/cache/aoqi/，可用 VOWMON_CACHE_ROOT 覆盖。
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { TOOLS_DIR, dataPath } from './repo-paths.mjs';
+import { cacheDir, dataPath } from './repo-paths.mjs';
 
 const OUT = dataPath('reference', 'aoqi-data.json');
 const LIST_URL = 'http://aoqi.100bt.com/jingling/daquan_list.html';
-const CACHE = path.join(TOOLS_DIR, '.aoqi-cache');
+const CACHE = cacheDir('aoqi');
 const CONCURRENCY = 10;
 
 fs.mkdirSync(CACHE, { recursive: true });

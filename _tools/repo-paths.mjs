@@ -14,6 +14,7 @@
  *   VOWMON_SITE_ROOT
  *   VOWMON_DATA_REPO
  *   VOWMON_IMGS_REPO
+ *   VOWMON_CACHE_ROOT      # 默认 <group>/cache，可指向任意可写目录
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,8 +38,20 @@ const DATA_REPO = process.env.VOWMON_DATA_REPO
 const IMGS_REPO = process.env.VOWMON_IMGS_REPO
     ? path.resolve(process.env.VOWMON_IMGS_REPO)
     : defaultRepo('imgs', 'vowmon_imgs');
+const CACHE_ROOT = process.env.VOWMON_CACHE_ROOT
+    ? path.resolve(process.env.VOWMON_CACHE_ROOT)
+    : path.join(GROUP_ROOT, 'cache');
 
 const dataPath = (...parts) => path.join(DATA_REPO, ...parts);
 const sitePath = (...parts) => path.join(SITE_ROOT, ...parts);
+const cachePath = (...parts) => path.join(CACHE_ROOT, ...parts);
 
-export { TOOLS_DIR, SITE_ROOT, GROUP_ROOT, DATA_REPO, IMGS_REPO, dataPath, sitePath };
+/** 取缓存子目录：优先新 cache 根，兼容迁移前的 _tools/.xxx-cache。 */
+function cacheDir(name) {
+    const target = cachePath(name);
+    if (fs.existsSync(target)) return target;
+    const legacy = path.join(TOOLS_DIR, `.${name}-cache`);
+    return fs.existsSync(legacy) ? legacy : target;
+}
+
+export { TOOLS_DIR, SITE_ROOT, GROUP_ROOT, DATA_REPO, IMGS_REPO, CACHE_ROOT, dataPath, sitePath, cachePath, cacheDir };
