@@ -19,6 +19,42 @@ body {
     color: var(--text-main, var(--text-sub));
 }
 
+/* 页面内联 style 常常直接写白底，暗色下用 !important 把基础层拉回来 */
+html[data-theme="dark"] body {
+    background: var(--bg-page, var(--bg-card)) !important;
+    color: var(--text-main, var(--text-sub)) !important;
+}
+
+html[data-theme="dark"] .main-container,
+html[data-theme="dark"] .container {
+    background: var(--bg-card, var(--bg-page)) !important;
+    color: var(--text-main, var(--text-sub)) !important;
+}
+
+html[data-theme="dark"] :where(.card, .panel, .modal, .modal-content, .summary-card, .stat, [class*="-card"]) {
+    background: var(--bg-card, var(--bg-page)) !important;
+    color: var(--text-main, var(--text-sub)) !important;
+    border-color: var(--border-soft, var(--border)) !important;
+}
+
+html[data-theme="dark"] table,
+html[data-theme="dark"] th,
+html[data-theme="dark"] td {
+    background-color: var(--bg-card, var(--bg-page)) !important;
+    color: var(--text-main, var(--text-sub)) !important;
+    border-color: var(--border-soft, var(--border)) !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .input,
+html[data-theme="dark"] .search-field {
+    background: var(--bg-soft, var(--bg-card)) !important;
+    color: var(--text-main, var(--text-sub)) !important;
+    border-color: var(--border, var(--border-soft)) !important;
+}
+
 ::selection {
     background: var(--accent-weak, var(--bg-soft));
     color: var(--text-main, var(--text-sub));
