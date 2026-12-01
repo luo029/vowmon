@@ -5,7 +5,7 @@
 >
 > 配套文件：`README.md`（面向使用者的详细功能手册与开发规范，本文有大量引用）。
 > 两者冲突时，以**仓库实际代码**为准，其次本文，再次 README。
-> 交接版本：2026-11-30（含每日精灵灵感五源模块、神话原型库远端化与网页资料、洛克技能描述补齐、外部参考数据库、已参照名录弹窗）；
+> 交接版本：2026-12-01（含本地工作区 `site` / `datas` / `imgs` 重组，图片成品源放 `imgs/src`、废稿放 `imgs/drafts`；另含每日精灵灵感五源模块、神话原型库远端化与网页资料、洛克技能描述补齐、外部参考数据库、已参照名录弹窗）；
 > **同日晚已做一轮文档↔代码对齐**（目录树、境界区间、图片缓存天数、后台 fresh 策略、导航 soon 数量、后台页清单），
 > 之后若再发现文档与代码不一致，按 §0.5.1 第 33 条处理：改文档 + 记日志。
 
@@ -15,9 +15,10 @@
 
 ```text
 项目     = 一个"御兽精灵"题材的小说设定 Wiki + 数据管理后台（纯静态，无后端服务器）
-代码仓库 = 本仓库（按 _tools 位置推导） → github.com/luo029/vowmon      （站点本体，不含数据）
-数据仓库 = 外层聚合目录下的 ../datas（可用 VOWMON_DATA_REPO 覆盖） → github.com/luo029/vowmon_data （唯一数据源，23 个 JSON）
-图片仓库 =                            github.com/luo029/vowmon_imgs （按编号命名的 PNG）
+本地聚合 = D:\Code\vowmon（普通文件夹，不是 Git 仓库；site / datas / imgs 三仓并列）
+站点仓库 = D:\Code\vowmon\site → github.com/luo029/vowmon      （站点本体，不含数据/图片）
+数据仓库 = D:\Code\vowmon\datas → github.com/luo029/vowmon_data （唯一数据源，23 个 JSON）
+图片仓库 = D:\Code\vowmon\imgs → github.com/luo029/vowmon_imgs （Git 根；src=成品源、drafts=废稿、sprites=上线图）
 线上主站 = https://keeptrue.ren/vowmon/（CF Pages 自定义域名，注意是子路径！根路径是旧站"养真斋"）
 备用地址 = https://vowmon.pages.dev/（CF Pages 默认域） / https://luo029.github.io/vowmon/（301 到主站）
 技术栈   = 原生 HTML + Vue3 CDN 生产版（运行时编译内联模板）+ Font Awesome 6.4，零构建零打包
@@ -122,11 +123,37 @@
 
 | 仓库 | 本地路径 | 内容 | 谁读 |
 |---|---|---|---|
-| `vowmon` | `./` | HTML/CSS/JS + `functions/` + `_tools/` 生成器，**禁止放数据**（`data/` 目录已删除） | CF Pages / GH Pages |
-| `vowmon_data` | `../datas` | 按 `game/` / `book/` / `intel/` / `reference/` 四个目录存放 23 个 JSON（唯一数据源；含情报系统 5 个） | 前台运行时拉取、后台读写 |
-| `vowmon_imgs` | `../imgs` | `sprites/{编号}.png`、`sprites/{编号}_s.png`（异色）、`items/{id}.png` | 前台经 `/img/*` 反代 |
+| `vowmon` | `D:\Code\vowmon\site\` | HTML/CSS/JS + `functions/` + `_tools/` 生成器，**禁止放数据**（`data/` 目录已删除） | CF Pages / GH Pages |
+| `vowmon_data` | `D:\Code\vowmon\datas\` | 按 `game/` / `book/` / `intel/` / `reference/` 四个目录存放 23 个 JSON（唯一数据源；含情报系统 5 个） | 前台运行时拉取、后台读写 |
+| `vowmon_imgs` | `D:\Code\vowmon\imgs\`（本地目录本身就是 Git 根） | `sprites/{编号}.png`、`sprites/{编号}_s.png`（异色）、`items/{id}.png`；本地 `src/` 成品源、`drafts/` 废稿默认忽略 | 前台经 `/img/*` 反代 |
 
-> `_tools` 下的生成器/同步脚本默认按自身位置推导：站点仓库 = 上一级 site，数据/图片仓库 = 聚合目录下的 datas/imgs；可用 `VOWMON_SITE_ROOT`、`VOWMON_DATA_REPO`、`VOWMON_IMGS_REPO` 覆盖。
+> `_tools` 下的生成器/同步脚本默认按自身位置推导：`SITE_ROOT=_tools/..`（site），`DATA_REPO=site/../datas`，`IMGS_REPO=site/../imgs`；可用 `VOWMON_SITE_ROOT`、`VOWMON_DATA_REPO`、`VOWMON_IMGS_REPO` 覆盖。旧布局的 `site/../vowmon_data`、`site/../vowmon_imgs` 仅作兼容回退，新工作不要再用。
+
+### 1.1 本地工作区布局（2026-12-01）
+
+```text
+D:\Code\vowmon\              # 外层聚合目录；普通文件夹，不是 Git 仓库
+├─ site\                     # 站点仓库 → github.com/luo029/vowmon
+│  ├─ index.html
+│  ├─ js/ css/ functions/
+│  └─ _tools/                # 生成器、测试、sync-sprites.py、repo-paths.mjs / repo_paths.py
+├─ datas\                    # 数据仓库 → github.com/luo029/vowmon_data
+│  └─ game/ book/ intel/ reference/
+└─ imgs\                     # 图片仓库根 → github.com/luo029/vowmon_imgs
+   ├─ src\                   # 1536 成品源图；本地源，.gitignore 忽略
+   ├─ drafts\                # 废稿 / 原始底图 / 备份；默认忽略
+   └─ sprites\               # 512 上线图；Git 跟踪，站点经 /img/sprites/... 读取
+```
+
+**AI 必守**
+
+1. **外层不是 Git 仓库**：不要在 `D:\Code\vowmon` 执行 `git init`、`git clean` 或以为 `git status` 能看三个仓；操作必须进入 `site`、`datas`、`imgs` 三个目录之一。
+2. **本地目录名 ≠ 远端仓库名**：`site` = `vowmon`，`datas` = `vowmon_data`，`imgs` = `vowmon_imgs`。GitHub 上的站点仓库根仍是站点内容，不会出现 `site/` 目录。
+3. **`imgs` 本身就是 Git 根**：不再有 `.repo`。`imgs/src` 只放 1536 成品源图，`imgs/drafts` 只放废稿/原始底图/备份，`imgs/sprites` 才是线上 512 图；`src`、`drafts` 都由 `.gitignore` 忽略。
+4. **站点不打包数据/图片**：Cloudflare Pages 只从 `site` 仓库构建；`datas`、`imgs` 不在该仓库，因此不会被上传。线上运行时分别通过 `/data/*`、`/img/*` 反代读取。
+5. **路径推导**：`site/_tools` 的脚本默认 `SITE_ROOT=site`、`DATA_REPO=site/../datas`、`IMGS_REPO=site/../imgs`；环境变量优先。新增脚本必须用这套 helper，不要写死 `D:\Code` 或 `D:\novels`。
+6. **立绘同步链路**：`imgs/src` 成品 → `python site\_tools\sync-sprites.py` → 压缩写入 `imgs/sprites` → 提交并推送图片仓库 → 核对 `datas/game/vow-data.json` 的 `image`/`shiny` 引用。`drafts` 永远不参与上传。
+7. **三个仓库独立提交**：站点 push 会触发 Cloudflare 部署；数据/图片 push 不触发站点部署。不要在一个仓库里把另外两个目录加进 index。
 
 数据仓库文件清单（**新增文件必须同步进本清单**）：前 13 个走 `data-loader.js`（含情报的 story / sources），后 7 个是外部参考数据仅供 `tools/daily-pokemon.html` 直接 fetch、**不走 data-loader**；另有一对「每月一换」的情报文件（boards / dm），由 `js/intel-data.js` 按需 fetch，**也不进 loader**。
 

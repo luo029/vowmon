@@ -6,10 +6,42 @@ Vowmon（契约精灵）的非官方设定 Wiki 与数据工具站。
 > **AI 速读入口**：给 AI 看的总纲文档是 [AI-GUIDE.md](AI-GUIDE.md)（项目速览 + 逐页手册 +  
 > 御兽世界设定观 + 踩坑史 + 参考资料），新会话/新模型请先读它再读本文。
 
+## 0. 本地工作区布局（先读）
+
+> `D:\Code\vowmon` 是本地聚合目录，**本身不是 Git 仓库**。它下面三个子目录各自独立，远端仓库名和本地目录名故意不同；不要在这里 `git init`，也不要让 `site` 仓库追踪 `datas` / `imgs`。
+
+```text
+D:\Code\vowmon\
+├─ site\                     # 站点仓库 → github.com/luo029/vowmon
+│  ├─ index.html
+│  ├─ js/ css/ functions/    # 前台 + Cloudflare Functions
+│  └─ _tools/                # 生成器、测试、sync-sprites.py
+├─ datas\                    # 数据仓库 → github.com/luo029/vowmon_data
+│  ├─ game/ book/ intel/ reference/
+│  └─ README.md
+└─ imgs\                     # 图片仓库根目录 → github.com/luo029/vowmon_imgs
+   ├─ src\                   # 1536 成品源图；本地源，.gitignore 忽略，不上传
+   ├─ drafts\                # 废稿 / 原始底图 / 备份；不上传
+   ├─ sprites\               # 512 上线图；Git 跟踪，站点经 /img 读取
+   ├─ README.md
+   └─ .gitignore
+```
+
+**硬规则**
+
+- `site` 是 GitHub 仓库 `vowmon` 的本地 checkout；GitHub 仓库根就是站点根，远端不会出现 `site/`、`datas/`、`imgs/` 这些目录。
+- `datas` 是 GitHub 仓库 `vowmon_data` 的本地 checkout；远端仓库名没变，数据仍是 23 个 JSON，直接放在 `game/`、`book/`、`intel/`、`reference/`。
+- `imgs` 本身就是 GitHub 仓库 `vowmon_imgs` 的根目录；**没有 `.repo` 子目录**。成品源图只放 `imgs\src`，废稿只放 `imgs\drafts`，`imgs\sprites` 才是上线内容。
+- 三个目录要分别执行 `git status / pull / push`；在 `D:\Code\vowmon` 根目录执行 Git 命令会失败，因为外层不是仓库。
+- 站点部署只读取 `site` 仓库；`datas`、`imgs` 不会被 Cloudflare Pages 打包上传。线上运行时分别通过 `/data/*` 和 `/img/*` 反代读取。
+- `_tools` 下的脚本按自身位置自动推导：`SITE_ROOT=site`、`DATA_REPO=site/../datas`、`IMGS_REPO=site/../imgs`；也可用 `VOWMON_SITE_ROOT`、`VOWMON_DATA_REPO`、`VOWMON_IMGS_REPO` 覆盖。
+- 立绘同步：`python D:\Code\vowmon\site\_tools\sync-sprites.py` 扫描 `imgs\src`，压缩到 `imgs\sprites` 后提交图片仓库，再核对 `datas\game\vow-data.json` 的 `image` / `shiny` 引用；`drafts` 永远不参与上传。
+
 ---
 
 ## 更新日志（2026-12-01）
 
+- **本地工作区重组**：`D:\Code\vowmon` 聚合 `site`（站点仓库）、`datas`（数据仓库）、`imgs`（图片仓库根）；图片成品源图进 `imgs\src`、废稿进 `imgs\drafts`、上线 512 图进 `imgs\sprites`；外层目录本身不是 Git 仓库，避免误把数据/图片并进站点。
 - **数据仓库按用途分目录**：`vowmon_data` 拆为 `game/`（图鉴与玩法基础数据）、`book/`（书内档案与正文）、`intel/`（情报系统，月度文件进 `boards/`、`dm/`）、`reference/`（外部参考与灵感库）。`/data` 反代已支持多级目录，前后台所有取数、同步、生成器和测试路径同步切换。
 - **修复添加精灵弹窗下拉**：弹窗内点击其他表单项或空白处时，出现地区、阶数、形态、可骑乘等下拉统一正常收回。
 
@@ -79,7 +111,7 @@ node _tools/test-diff-modal.mjs        差异弹窗 E2E
 
 1. **命名规范**：官方英文名 **Vowmon**，图鉴英文 **Vowdex**。**「精灵」的英文统一叫 Vowmon**（数据源即数据仓库里的 `game/vow-data.json`，代码里的全局变量仍为 `allVowsData`）。禁止使用 Pokedex / Pokemon / vows 作为对外名称。
 2. **代码输出格式**：所有生成的代码必须使用 ` ```text ` 代码块，**禁止使用高亮**。代码文件名写在代码块上方。严禁使用省略号。
-3. **目录规范**：**先按功能模块、再按文件类型分文件夹**——前台页面按模块进 `dex/`、`records/`、`reference/`、`world/`、`battle/`、`tools/`（根目录只留 `index.html` 与 `404.html`）；**后台页面全部平铺在 `admin/` 子目录**（不再分子目录）；样式统一 `css/`、脚本统一 `js/`；`functions/` 只放 Cloudflare Pages Functions。**站点仓库不存数据**（数据在 `vowmon_data`），禁止再新增 `assets/`、`pages/`、`data/` 之类的目录。
+3. **目录规范**：**先按功能模块、再按文件类型分文件夹**——前台页面按模块进 `dex/`、`records/`、`reference/`、`world/`、`battle/`、`tools/`（根目录只留 `index.html` 与 `404.html`）；**后台页面全部平铺在 `admin/` 子目录**（不再分子目录）；样式统一 `css/`、脚本统一 `js/`；`functions/` 只放 Cloudflare Pages Functions。**站点仓库不存数据**（数据在本地 `datas` / 远端 `vowmon_data`），禁止再新增 `assets/`、`pages/`、`data/` 之类的目录。
 4. **性能与动效**：全站默认开启过渡动画，但必须受 `localStorage.getItem('vowmon_anim_on')` 控制。当值为 `'false'` 时，不应有任何动画。
 5. **属性统一**：本家 Vowmon 属性（十八系、血脉等）的图标和颜色只在 `js/type-config.js` 维护，全局引用。**四源技能库 / 特性库是例外**：外来游戏的属性走 `js/four-source-meta.js`，按各自原生命名、配色和官方图标显示，不能强套十八系。
 6. **禁止系统弹窗**：任何 `alert()` / `confirm()` / `prompt()` 都不允许出现，统一换成自定义弹窗 `VowmonDialog`（`js/dialog.js` + `css/dialog.css`，用法见 1.2）。
@@ -88,6 +120,8 @@ node _tools/test-diff-modal.mjs        差异弹窗 E2E
 ---
 
 ## 1. 目录结构
+
+> 本节只描述 `site` 仓库内部结构；三个本地仓库的外层布局见第 0 节。远端仓库名仍是 `vowmon`，本地 checkout 目录叫 `site`。
 
 ```text
 vowmon/
