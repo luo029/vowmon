@@ -24,6 +24,15 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 .banner-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm, var(--shadow-md)); }
 .banner-btn.ghost { background: color-mix(in srgb, var(--text-inverse) 14%, transparent); color: var(--text-inverse, white); border: 1px solid color-mix(in srgb, var(--text-inverse) 40%, transparent); }
 .banner-btn kbd { font-size: 10px; background: color-mix(in srgb, var(--text-inverse) 22%, transparent); padding: 2px 6px; border-radius: 4px; font-family: inherit; }
+/* 暗色主题下首页 Banner 改用深色渐变，避免整块发亮 */
+[data-theme="dark"] .hero-banner { background: linear-gradient(135deg, var(--bg-soft, var(--bg-card)) 0%, var(--accent-weak, var(--bg-card)) 100%); color: var(--text-main, var(--text-sub)); }
+[data-theme="dark"] .hero-banner p { color: var(--text-sub, var(--text-muted)); }
+[data-theme="dark"] .hero-banner .tag { background: color-mix(in srgb, var(--text-main) 16%, transparent); color: var(--text-sub); }
+[data-theme="dark"] .banner-btn { background: var(--accent, var(--danger)); color: var(--text-inverse, white); }
+[data-theme="dark"] .banner-btn.ghost { background: color-mix(in srgb, var(--text-main) 14%, transparent); color: var(--text-main); border-color: color-mix(in srgb, var(--text-main) 38%, transparent); }
+[data-theme="dark"] .banner-btn kbd { background: color-mix(in srgb, var(--text-main) 22%, transparent); }
+[data-theme="dark"] .magic-pokeball { border-color: var(--text-main, white); }
+[data-theme="dark"] .pb-bottom { background: var(--bg-card, var(--bg-page)); }
 /* 首页统计条 */
 .home-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-top: 22px; }
 .home-stats .stat { display: flex; align-items: center; gap: 10px; justify-content: center; padding: 14px 10px; background: var(--bg-card, var(--bg-page)); border: 1px solid var(--border-soft, var(--border)); border-radius: 14px; }
