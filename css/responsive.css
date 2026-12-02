@@ -185,7 +185,7 @@ a, button, .btn, .action-btn, .filter-btn, .type-btn, .type-pill-option, .vow-ca
     .topbar-actions { flex-wrap: wrap; gap: 8px; }
 
     .layout { flex-direction: column; height: auto; overflow: visible; }
-    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
+    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
     /* 侧栏变横向可滚动标签条 */
     .side-nav {
         flex-direction: row;
@@ -196,7 +196,7 @@ a, button, .btn, .action-btn, .filter-btn, .type-btn, .type-pill-option, .vow-ca
     }
     .side-nav::-webkit-scrollbar { display: none; }
     .side-nav a { white-space: nowrap; flex: 0 0 auto; padding: 9px 13px; font-size: 13px; }
-    .side-nav a.active { box-shadow: inset 0 -3px 0 #4299e1; }
+    .side-nav a.active { box-shadow: inset 0 -3px 0 var(--info); }
 
     .main-content { padding: 16px; overflow: visible; }
 

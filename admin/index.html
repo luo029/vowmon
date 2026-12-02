@@ -6,68 +6,70 @@
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>Vowmon Wiki - 管理者后台</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="../js/theme-init.js?v=20261202c"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/admin.css?v=20261128b">
-    <link rel="stylesheet" href="../css/common-ui.css?v=20261126s">
-    <link rel="stylesheet" href="../css/dialog.css?v=20261126s">
-    <link rel="stylesheet" href="../css/diff-modal.css?v=20261128">
-    <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
+    <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202c">
+    <link rel="stylesheet" href="../css/admin.css?v=20261202c">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202c">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202c">
+    <link rel="stylesheet" href="../css/diff-modal.css?v=20261202c">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
     <style>
         .tax-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; max-width: 900px; margin: 0 auto 14px; }
-        .tax-cell label { display: block; font-size: 12px; font-weight: 900; color: #4a5568; margin-bottom: 5px; text-align: center; }
-        .tax-cell input { width: 100%; padding: 8px 6px; border: 1px solid #dbe4ec; border-radius: 9px; font-size: 13px; outline: none; font-family: inherit; text-align: center; background: #fbfdff; }
-        .tax-cell input:focus { border-color: #4299e1; box-shadow: 0 0 0 2px rgba(66,153,225,.12); }
+        .tax-cell label { display: block; font-size: 12px; font-weight: 900; color: var(--text-sub); margin-bottom: 5px; text-align: center; }
+        .tax-cell input { width: 100%; padding: 8px 6px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px; outline: none; font-family: inherit; text-align: center; background: var(--bg-hover); }
+        .tax-cell input:focus { border-color: var(--info); box-shadow: 0 0 0 2px color-mix(in srgb, var(--info) 12%, transparent); }
         /* —— 出现地区多选控件 —— */
-        .region-box { position: relative; border: 1.5px solid #dbe4ec; border-radius: 11px; background: #fbfdff; padding: 6px 8px; transition: border-color .15s, box-shadow .15s; }
-        .region-box.is-open { border-color: #4299e1; box-shadow: 0 0 0 2.5px rgba(66,153,225,.13); }
+        .region-box { position: relative; border: 1.5px solid var(--border); border-radius: 11px; background: var(--bg-hover); padding: 6px 8px; transition: border-color .15s, box-shadow .15s; }
+        .region-box.is-open { border-color: var(--info); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--info) 13%, transparent); }
         .region-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; }
-        .region-tag { display: inline-flex; align-items: center; gap: 6px; background: #ebf4ff; color: #2b6cb0; border: 1px solid #bfdbf7; padding: 3px 8px 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+        .region-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--info-weak); color: var(--info-strong); border: 1px solid var(--info-weak); padding: 3px 8px 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
         .region-x { cursor: pointer; font-size: 11px; opacity: .65; padding: 2px; }
-        .region-x:hover { opacity: 1; color: #c53030; }
+        .region-x:hover { opacity: 1; color: var(--danger); }
         .region-input { flex: 1; min-width: 140px; border: 0; outline: none; background: transparent; font-size: 13px; font-family: inherit; padding: 5px 2px; }
-        .region-menu { position: absolute; left: 0; right: 0; top: calc(100% + 5px); background: #fff; border: 1px solid #dbe4f0; border-radius: 12px; box-shadow: 0 10px 28px rgba(45,55,72,.16); max-height: 210px; overflow-y: auto; z-index: 60; padding: 5px; }
-        .region-opt { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #4a5568; cursor: pointer; }
-        .region-opt:hover { background: #f0f6ff; color: #2b6cb0; }
-        .region-opt .fa-square-check { color: #4299e1; }
-        .region-opt .fa-square { color: #a0aec0; }
-        .region-used { margin-left: auto; font-weight: 500; font-size: 11px; color: #a0aec0; }
-        .region-new { color: #2f855a; }
-        .region-new:hover { background: #f0fff4; color: #276749; }
-        .region-empty { padding: 10px; font-size: 12px; color: #a0aec0; text-align: center; }
+        .region-menu { position: absolute; left: 0; right: 0; top: calc(100% + 5px); background: var(--bg-card); border: 1px solid var(--info-weak); border-radius: 12px; box-shadow: 0 10px 28px color-mix(in srgb, var(--shadow-color) 16%, transparent); max-height: 210px; overflow-y: auto; z-index: 60; padding: 5px; }
+        .region-opt { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--text-sub); cursor: pointer; }
+        .region-opt:hover { background: var(--info-weak); color: var(--info-strong); }
+        .region-opt .fa-square-check { color: var(--info); }
+        .region-opt .fa-square { color: var(--text-muted); }
+        .region-used { margin-left: auto; font-weight: 500; font-size: 11px; color: var(--text-muted); }
+        .region-new { color: var(--success); }
+        .region-new:hover { background: var(--success-weak); color: var(--success); }
+        .region-empty { padding: 10px; font-size: 12px; color: var(--text-muted); text-align: center; }
         /* —— 天地图鉴 Tab —— */
         .realm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 18px; }
-        .realm-card { background: #fff; border: 1px solid #e8eef4; border-radius: 16px; padding: 18px 18px 16px; box-shadow: 0 1px 3px rgba(45,55,72,.05); display: flex; flex-direction: column; gap: 12px; transition: box-shadow .2s; }
-        .realm-card:hover { box-shadow: 0 6px 18px rgba(45,55,72,.09); }
-        .rc-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed #e8eef4; }
-        .rc-ico { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 13px; color: #fff; font-size: 19px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(45,55,72,.2); }
-        .rc-name { flex: 1; min-width: 0; border: 1px solid transparent; border-radius: 10px; background: #f7fafc; padding: 9px 14px; font-size: 16px; font-weight: 900; font-family: inherit; color: #2d3748; outline: none; transition: all .15s; }
-        .rc-name:hover { border-color: #dbe4ec; }
-        .rc-name:focus { background: #fff; border-color: var(--rc, #4299e1); box-shadow: 0 0 0 3px rgba(66,153,225,.13); }
-        .rc-count { flex-shrink: 0; font-size: 12.5px; font-weight: 800; color: #718096; background: #f1f5f9; border-radius: 999px; padding: 5px 13px; white-space: nowrap; }
+        .realm-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 16px; padding: 18px 18px 16px; box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 5%, transparent); display: flex; flex-direction: column; gap: 12px; transition: box-shadow .2s; }
+        .realm-card:hover { box-shadow: 0 6px 18px color-mix(in srgb, var(--shadow-color) 9%, transparent); }
+        .rc-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--border-soft); }
+        .rc-ico { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 13px; color: var(--on-strong); font-size: 19px; flex-shrink: 0; box-shadow: 0 4px 10px color-mix(in srgb, var(--shadow-color) 20%, transparent); }
+        .rc-name { flex: 1; min-width: 0; border: 1px solid transparent; border-radius: 10px; background: var(--bg-soft); padding: 9px 14px; font-size: 16px; font-weight: 900; font-family: inherit; color: var(--text-main); outline: none; transition: all .15s; }
+        .rc-name:hover { border-color: var(--border); }
+        .rc-name:focus { background: var(--bg-card); border-color: var(--rc, var(--info)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 13%, transparent); }
+        .rc-count { flex-shrink: 0; font-size: 12.5px; font-weight: 800; color: var(--text-muted); background: var(--info-weak); border-radius: 999px; padding: 5px 13px; white-space: nowrap; }
         .rc-desc { width: 100%; min-height: 76px; font-size: 13.5px; line-height: 1.7; }
-        .rc-members { background: #f8fafc; border: 1px solid #edf2f7; border-radius: 12px; padding: 12px; }
-        .rc-m-title { font-size: 12.5px; font-weight: 900; color: #4a5568; margin-bottom: 9px; display: flex; align-items: center; gap: 6px; }
-        .rc-m-title i { color: var(--rc, #4299e1); }
-        .rc-m-title small { font-weight: normal; color: #a0aec0; font-size: 11.5px; }
+        .rc-members { background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; }
+        .rc-m-title { font-size: 12.5px; font-weight: 900; color: var(--text-sub); margin-bottom: 9px; display: flex; align-items: center; gap: 6px; }
+        .rc-m-title i { color: var(--rc, var(--info)); }
+        .rc-m-title small { font-weight: normal; color: var(--text-muted); font-size: 11.5px; }
         .rc-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
-        .rc-chip { display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 11px 4px 5px; font-size: 12.5px; font-weight: 700; color: #2d3748; box-shadow: 0 1px 2px rgba(45,55,72,.06); }
-        .rc-chip img { width: 24px; height: 24px; object-fit: contain; background: #f4f7f9; border-radius: 50%; padding: 1px; }
-        .rc-chip .rc-x { color: #cbd5e0; cursor: pointer; font-size: 12px; transition: color .15s; padding: 2px; }
-        .rc-chip .rc-x:hover { color: #e53e3e; }
-        .rc-empty { font-size: 12px; color: #cbd5e0; font-weight: 700; padding: 4px 0; }
+        .rc-chip { display: inline-flex; align-items: center; gap: 7px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px 4px 5px; font-size: 12.5px; font-weight: 700; color: var(--text-main); box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 6%, transparent); }
+        .rc-chip img { width: 24px; height: 24px; object-fit: contain; background: var(--bg-page); border-radius: 50%; padding: 1px; }
+        .rc-chip .rc-x { color: var(--border-strong); cursor: pointer; font-size: 12px; transition: color .15s; padding: 2px; }
+        .rc-chip .rc-x:hover { color: var(--danger); }
+        .rc-empty { font-size: 12px; color: var(--border-strong); font-weight: 700; padding: 4px 0; }
         .rc-add { position: relative; display: flex; align-items: center; }
-        .rc-add > i { position: absolute; left: 11px; color: #a0aec0; font-size: 13px; pointer-events: none; }
-        .rc-add input { width: 100%; border: 1px solid #dbe4ec; border-radius: 10px; background: #fff; padding: 9px 12px 9px 32px; font-size: 13px; font-family: inherit; color: #2d3748; outline: none; transition: border-color .15s, box-shadow .15s; }
-        .rc-add input:focus { border-color: var(--rc, #4299e1); box-shadow: 0 0 0 3px rgba(66,153,225,.13); }
-        .rc-add-list { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 12px 30px rgba(45,55,72,.16); overflow: hidden; max-height: 240px; overflow-y: auto; }
-        .rc-add-item { display: flex; align-items: center; gap: 10px; padding: 8px 13px; cursor: pointer; font-size: 13px; color: #2d3748; transition: background .12s; }
-        .rc-add-item:hover { background: #f0f7ff; }
-        .rc-add-item img { width: 28px; height: 28px; object-fit: contain; background: #f4f7f9; border-radius: 8px; padding: 1px; }
+        .rc-add > i { position: absolute; left: 11px; color: var(--text-muted); font-size: 13px; pointer-events: none; }
+        .rc-add input { width: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); padding: 9px 12px 9px 32px; font-size: 13px; font-family: inherit; color: var(--text-main); outline: none; transition: border-color .15s, box-shadow .15s; }
+        .rc-add input:focus { border-color: var(--rc, var(--info)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 13%, transparent); }
+        .rc-add-list { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 30px color-mix(in srgb, var(--shadow-color) 16%, transparent); overflow: hidden; max-height: 240px; overflow-y: auto; }
+        .rc-add-item { display: flex; align-items: center; gap: 10px; padding: 8px 13px; cursor: pointer; font-size: 13px; color: var(--text-main); transition: background .12s; }
+        .rc-add-item:hover { background: var(--info-weak); }
+        .rc-add-item img { width: 28px; height: 28px; object-fit: contain; background: var(--bg-page); border-radius: 8px; padding: 1px; }
         .rc-add-item .rc-add-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .rc-add-item .rc-add-name b { color: #a0aec0; margin-right: 6px; }
-        .rc-add-item > i { color: #38a169; }
+        .rc-add-item .rc-add-name b { color: var(--text-muted); margin-right: 6px; }
+        .rc-add-item > i { color: var(--success); }
         .realm-actions { display: flex; gap: 10px; margin-top: 6px; }
         @media (max-width: 900px) { .realm-grid { grid-template-columns: 1fr; } }
     </style>
@@ -95,7 +97,7 @@
         <main class="main-content">
             <div v-if="currentTab === 'sprites'">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h2 style="font-size: 20px;">精灵数据 <span style="font-size: 14px; color: #a0aec0; font-weight: normal;">共 {{ vows.length }} 只</span></h2>
+                    <h2 style="font-size: 20px;">精灵数据 <span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">共 {{ vows.length }} 只</span></h2>
                     <div style="display: flex; gap: 10px; align-items: center;">
                         <div class="col-settings-wrap">
                             <button class="btn btn-outline" :class="{ active: showColSettings }" @click.stop="showColSettings = !showColSettings">
@@ -152,7 +154,7 @@
                                 <td v-if="visibleCols.includes('stage')">{{ vow.stage }}</td>
                                 <td v-if="visibleCols.includes('form')">{{ vow.form }}</td>
                                 <td v-if="visibleCols.includes('region')">{{ regionText(vow) || '—' }}</td>
-                                <td v-if="visibleCols.includes('ability')">{{ [vow.ability, vow.ability2].filter(Boolean).join(' / ') }}<span v-if="vow.hiddenAbility" style="color:#805ad5;"> ★{{ vow.hiddenAbility }}</span></td>
+                                <td v-if="visibleCols.includes('ability')">{{ [vow.ability, vow.ability2].filter(Boolean).join(' / ') }}<span v-if="vow.hiddenAbility" style="color:var(--purple);"> ★{{ vow.hiddenAbility }}</span></td>
                                 <td v-if="visibleCols.includes('hp')">{{ vow.stats?.hp || 0 }}</td>
                                 <td v-if="visibleCols.includes('atk')">{{ vow.stats?.atk || 0 }}</td>
                                 <td v-if="visibleCols.includes('def')">{{ vow.stats?.def || 0 }}</td>
@@ -186,7 +188,7 @@
             <!-- 天地图鉴 Tab：类别名称/说明自定义 + 成员管理 -->
             <div v-if="currentTab === 'realm'" class="settings-layout">
                 <div class="settings-hero">
-                    <div class="settings-hero-icon" style="background: linear-gradient(135deg, #d4a017, #b678e0);"><i class="fa-solid fa-mountain-sun"></i></div>
+                    <div class="settings-hero-icon" style="background: linear-gradient(135deg, var(--rank-gold), var(--purple-border));"><i class="fa-solid fa-mountain-sun"></i></div>
                     <div class="settings-hero-text">
                         <h2>天地图鉴</h2>
                         <p>类别名称、说明与收录的精灵都在这里维护：改完点「保存」前台即刻生效；收录的精灵增删后即时生效，精灵数据记得一键同步。</p>
@@ -480,10 +482,10 @@
                             </div>
                         </div>
                         <div class="form-group" style="grid-column: span 2;">
-                            <label>进化链 <span style="font-weight: 400; color: #a0aec0; font-size: 12px;">（按阶段从已有精灵中选择，可多选）</span></label>
+                            <label>进化链 <span style="font-weight: 400; color: var(--text-muted); font-size: 12px;">（按阶段从已有精灵中选择，可多选）</span></label>
                             <div class="evo-chain-row">
                                 <div class="evo-chain-box">
-                                    <div class="evo-chain-title"><i class="fa-solid fa-seedling" style="color: #48bb78;"></i> 进化自（前一阶段）</div>
+                                    <div class="evo-chain-title"><i class="fa-solid fa-seedling" style="color: var(--success);"></i> 进化自（前一阶段）</div>
                                     <div class="evo-chips">
                                         <span class="evo-chip" v-for="id in form.evoFrom" :key="'from' + id">
                                             {{ vowNameById(id) }}
@@ -495,7 +497,7 @@
                                 </div>
                                 <div class="evo-chain-arrow"><i class="fa-solid fa-arrow-right"></i></div>
                                 <div class="evo-chain-box">
-                                    <div class="evo-chain-title"><i class="fa-solid fa-dragon" style="color: #805ad5;"></i> 进化为（后一阶段）</div>
+                                    <div class="evo-chain-title"><i class="fa-solid fa-dragon" style="color: var(--purple);"></i> 进化为（后一阶段）</div>
                                     <div class="evo-chips">
                                         <span class="evo-chip" v-for="id in form.evoTo" :key="'to' + id">
                                             {{ vowNameById(id) }}
@@ -512,14 +514,14 @@
                 </div>
 
                 <div class="form-section">
-                    <div class="section-title"><i class="fa-solid fa-mountain-sun"></i> 天地图鉴 <span style="font-size:12px;color:#a0aec0;font-weight:normal;">（可多选；勾选后会在前台「天地图鉴」页对应分组展示）</span></div>
+                    <div class="section-title"><i class="fa-solid fa-mountain-sun"></i> 天地图鉴 <span style="font-size:12px;color:var(--text-muted);font-weight:normal;">（可多选；勾选后会在前台「天地图鉴」页对应分组展示）</span></div>
                     <div class="form-grid">
                         <div class="form-group" style="grid-column: 1 / -1;">
                             <label>类别标签</label>
                             <div style="display:flex; gap:10px; flex-wrap:wrap;">
                                 <span v-for="r in REALM_META" :key="r.key"
                                       class="trait-chip"
-                                      :style="form.realmTags.includes(r.key) ? { background: r.color, color: '#fff', borderColor: r.color } : {}"
+                                      :style="form.realmTags.includes(r.key) ? { background: r.color, color: 'var(--bg-card)', borderColor: r.color } : {}"
                                       @click="toggleRealm(r.key)" style="cursor:pointer;">
                                     <i :class="r.icon"></i> {{ realmLabels[r.key] || r.label }}
                                     <i v-if="form.realmTags.includes(r.key)" class="fa-solid fa-check chip-x" style="margin-left:2px;"></i>
@@ -720,12 +722,12 @@
                     class="selection-item"
                     v-for="p in filteredEvoVows"
                     :key="p.id"
-                    :style="evoSelection.some(x => String(x) === String(p.id)) ? 'background:#ebf8ff; border-color:#4299e1;' : ''"
+                    :style="evoSelection.some(x => String(x) === String(p.id)) ? 'background:var(--info-weak); border-color:var(--info);' : ''"
                     @click="toggleEvoPick(p.id)"
                 >
                     <div class="item-name">
-                        <i class="fa-solid" :class="evoSelection.some(x => String(x) === String(p.id)) ? 'fa-square-check' : 'fa-square'" :style="evoSelection.some(x => String(x) === String(p.id)) ? 'color:#4299e1;' : 'color:#cbd5e0;'"></i>
-                        {{ p.name }} <span style="color:#a0aec0; font-size:12px;">#{{ p.id }}</span>
+                        <i class="fa-solid" :class="evoSelection.some(x => String(x) === String(p.id)) ? 'fa-square-check' : 'fa-square'" :style="evoSelection.some(x => String(x) === String(p.id)) ? 'color:var(--info);' : 'color:var(--border-strong);'"></i>
+                        {{ p.name }} <span style="color:var(--text-muted); font-size:12px;">#{{ p.id }}</span>
                     </div>
                     <div class="item-desc">{{ p.stage || '' }}</div>
                 </div>

@@ -8,38 +8,38 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/style.css?v=20261128d">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
+    <link rel="stylesheet" href="../css/style.css?v=20261202c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
     <script src="../js/navbar.js?v=20261201a" defer></script>
     <style>
-        :root{--accent:#c92a2a;--ink:#243044;--ink-2:#4a5872;--ink-3:#8593ad;--line:#e4e9f2}
+        :root{--accent:var(--danger);--ink:var(--info-strong);--ink-2:var(--info-strong);--ink-3:var(--info);--line:var(--info-weak)}
         *{box-sizing:border-box;margin:0;padding:0}
-        body{font-family:'Inter Variable','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','HarmonyOS Sans SC','MiSans','Source Han Sans SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:#f6f8fc;color:var(--ink-2);min-height:100vh;overflow-x:hidden}
+        body{font-family:'Inter Variable','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','HarmonyOS Sans SC','MiSans','Source Han Sans SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:var(--info-weak);color:var(--ink-2);min-height:100vh;overflow-x:hidden}
         .page{max-width:1000px;margin:0 auto;padding:30px 20px 80px}
-        .hero{background:linear-gradient(135deg,#fff5f5,#fff 65%);border:1px solid #ffdcdc;border-radius:20px;padding:32px 36px;margin-bottom:24px}
+        .hero{background:linear-gradient(135deg,var(--danger-weak),var(--bg-card) 65%);border:1px solid var(--danger-weak);border-radius:20px;padding:32px 36px;margin-bottom:24px}
         .hero h1{font-size:28px;color:var(--ink);display:flex;align-items:center;gap:10px;margin-bottom:10px}
         .hero h1 i{color:var(--accent)}
         .hero p{font-size:14px;line-height:1.9}
-        .sec{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 28px;margin-bottom:22px;box-shadow:0 2px 12px rgba(36,48,68,.03)}
+        .sec{background:var(--bg-card);border:1px solid var(--line);border-radius:18px;padding:24px 28px;margin-bottom:22px;box-shadow:0 2px 12px color-mix(in srgb, var(--info) 3%, transparent)}
         .sec h2{font-size:19px;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:10px}
         .sec h2 i{color:var(--accent)}
         .sub{font-size:13px;color:var(--ink-3);margin-bottom:18px;line-height:1.7}
         .stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}
-        .st{flex:1;min-width:130px;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;background:#fbfcfe}
+        .st{flex:1;min-width:130px;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;background:var(--bg-card)}
         .st b{display:block;font-size:26px}
         .st span{font-size:12px;color:var(--ink-3)}
-        .st.err b{color:#c92a2a}.st.warn b{color:#e67700}.st.info b{color:#1971c2}
+        .st.err b{color:var(--danger)}.st.warn b{color:var(--rank-orange)}.st.info b{color:var(--info-strong)}
         .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-        .f{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fbfcfe;font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer}
-        .f.on{background:var(--accent);border-color:var(--accent);color:#fff}
-        .issue{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;background:#fbfcfe}
+        .f{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg-card);font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer}
+        .f.on{background:var(--accent);border-color:var(--accent);color:var(--on-strong)}
+        .issue{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;background:var(--bg-card)}
         .issue .tag{flex:none;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;margin-top:2px}
-        .issue.error .tag{background:#fff0f0;color:#c92a2a}.issue.warn .tag{background:#fff4e6;color:#e67700}.issue.info .tag{background:#e7f5ff;color:#1971c2}
+        .issue.error .tag{background:var(--danger-weak);color:var(--danger)}.issue.warn .tag{background:var(--warning-weak);color:var(--rank-orange)}.issue.info .tag{background:var(--info-weak);color:var(--info-strong)}
         .issue .body{flex:1}
         .issue .body b{font-size:13px;color:var(--ink)}
         .issue .body p{font-size:12px;color:var(--ink-2);line-height:1.7;margin-top:3px}
         .issue .meta{font-size:11px;color:var(--ink-3)}
-        .ok{text-align:center;padding:36px;color:#2b8a3e;font-size:16px;font-weight:700;background:#f4fbf5;border-radius:14px}
+        .ok{text-align:center;padding:36px;color:var(--rank-green-deep);font-size:16px;font-weight:700;background:var(--success-weak);border-radius:14px}
         .note{font-size:12px;color:var(--ink-3);line-height:1.8;margin-top:16px}
         @media(max-width:640px){.page{padding:18px 12px 60px}.hero{padding:22px 18px}.hero h1{font-size:23px}.sec{padding:18px 14px}}
     </style>
@@ -85,7 +85,7 @@
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/consistency-check.js?v=20261128"></script>
-<link rel="stylesheet" href="../css/responsive.css?v=20261126u">
+<link rel="stylesheet" href="../css/responsive.css?v=20261202c">
 <script>
 const { createApp, ref, computed } = Vue;
 VowmonData.ready(['vows','skills','traits','stages','individuals','characters','bloodlineSkills']).then(function () {

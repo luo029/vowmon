@@ -6,221 +6,223 @@
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>Vowmon Wiki - 御兽精灵管理</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="../js/theme-init.js?v=20261202c"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/admin.css?v=20261128b">
-    <link rel="stylesheet" href="../css/common-ui.css?v=20261126s">
-    <link rel="stylesheet" href="../css/dialog.css?v=20261126s">
-    <link rel="stylesheet" href="../css/diff-modal.css?v=20261128">
-    <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
+    <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202c">
+    <link rel="stylesheet" href="../css/admin.css?v=20261202c">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202c">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202c">
+    <link rel="stylesheet" href="../css/diff-modal.css?v=20261202c">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
     <style>
         /* ============ 页头统计 ============ */
         .stat-row { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
-        .stat-card { flex: 1; min-width: 130px; background: linear-gradient(150deg, #fff 60%, var(--stat-c, #ebf8ff)); border: 1px solid #e8edf2; border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; gap: 13px; }
-        .stat-card .st-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; background: var(--stat-c, #4299e1); flex-shrink: 0; }
-        .stat-card .st-num { font-size: 22px; font-weight: 900; color: #2d3748; line-height: 1.1; }
-        .stat-card .st-lbl { font-size: 12px; color: #a0aec0; font-weight: 700; }
+        .stat-card { flex: 1; min-width: 130px; background: linear-gradient(150deg, var(--bg-card) 60%, var(--stat-c, var(--info-weak))); border: 1px solid var(--border-soft); border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; gap: 13px; }
+        .stat-card .st-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--on-strong); background: var(--stat-c, var(--info)); flex-shrink: 0; }
+        .stat-card .st-num { font-size: 22px; font-weight: 900; color: var(--text-main); line-height: 1.1; }
+        .stat-card .st-lbl { font-size: 12px; color: var(--text-muted); font-weight: 700; }
 
         /* ============ 工具条 ============ */
         .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
         .toolbar .search-box { position: relative; flex: 1; min-width: 220px; max-width: 420px; }
-        .toolbar .search-box i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #a0aec0; font-size: 13px; }
-        .toolbar .search-box input { width: 100%; padding: 10px 14px 10px 36px; border: 1px solid #e2e8f0; border-radius: 12px; outline: none; font-size: 14px; font-family: inherit; transition: border-color .2s, box-shadow .2s; background: #fff; }
-        .toolbar .search-box input:focus { border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,.14); }
-        .toolbar .count-pill { font-size: 13px; color: #718096; font-weight: 700; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 999px; padding: 8px 16px; white-space: nowrap; }
+        .toolbar .search-box i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; }
+        .toolbar .search-box input { width: 100%; padding: 10px 14px 10px 36px; border: 1px solid var(--border); border-radius: 12px; outline: none; font-size: 14px; font-family: inherit; transition: border-color .2s, box-shadow .2s; background: var(--bg-card); }
+        .toolbar .search-box input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 14%, transparent); }
+        .toolbar .count-pill { font-size: 13px; color: var(--text-muted); font-weight: 700; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; white-space: nowrap; }
 
         /* ============ 卡片网格 ============ */
         .ind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-        .ind-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; transition: transform .18s, box-shadow .18s, border-color .18s; position: relative; }
-        .ind-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(45,55,72,.12); border-color: var(--accent, #4299e1); }
-        .ind-card .top { position: relative; height: 118px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, var(--card-c, #e2e8f0) 0%, #f8fbfe 92%); }
-        .ind-card .top img { width: 104px; height: 104px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(45,55,72,.16)); }
-        .ind-card .top .no-img { color: #cbd5e0; font-size: 44px; }
-        .ind-card .stage-badge { position: absolute; top: 9px; left: 9px; font-size: 11px; font-weight: 900; color: #fff; background: var(--stage-c, #718096); padding: 3px 11px; border-radius: 999px; box-shadow: 0 2px 6px rgba(45,55,72,.18); }
-        .ind-card .lv-badge { position: absolute; top: 9px; right: 9px; font-size: 11.5px; font-weight: 900; color: #4a5568; background: rgba(255,255,255,.92); border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 999px; }
+        .ind-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: transform .18s, box-shadow .18s, border-color .18s; position: relative; }
+        .ind-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px color-mix(in srgb, var(--shadow-color) 12%, transparent); border-color: var(--accent, var(--info)); }
+        .ind-card .top { position: relative; height: 118px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, var(--card-c, var(--border)) 0%, var(--info-weak) 92%); }
+        .ind-card .top img { width: 104px; height: 104px; object-fit: contain; filter: drop-shadow(0 8px 10px color-mix(in srgb, var(--shadow-color) 16%, transparent)); }
+        .ind-card .top .no-img { color: var(--border-strong); font-size: 44px; }
+        .ind-card .stage-badge { position: absolute; top: 9px; left: 9px; font-size: 11px; font-weight: 900; color: var(--on-strong); background: var(--stage-c, var(--text-muted)); padding: 3px 11px; border-radius: 999px; box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color) 18%, transparent); }
+        .ind-card .lv-badge { position: absolute; top: 9px; right: 9px; font-size: 11.5px; font-weight: 900; color: var(--text-sub); background: color-mix(in srgb, var(--on-strong) 92%, transparent); border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; }
         .ind-card .body { padding: 12px 14px 13px; }
-        .ind-card .name { font-size: 15.5px; font-weight: 900; color: #2d3748; display: flex; align-items: center; gap: 7px; }
-        .ind-card .name .gender { font-size: 10.5px; font-weight: 800; color: #d4537e; background: #fbeaf0; padding: 1px 8px; border-radius: 999px; }
-        .ind-card .species { margin-top: 2px; font-size: 12px; color: #a0aec0; font-weight: 700; }
+        .ind-card .name { font-size: 15.5px; font-weight: 900; color: var(--text-main); display: flex; align-items: center; gap: 7px; }
+        .ind-card .name .gender { font-size: 10.5px; font-weight: 800; color: var(--danger); background: var(--danger-weak); padding: 1px 8px; border-radius: 999px; }
+        .ind-card .species { margin-top: 2px; font-size: 12px; color: var(--text-muted); font-weight: 700; }
         .ind-card .chips { margin-top: 9px; display: flex; gap: 5px; flex-wrap: wrap; }
-        .mini-chip { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
-        .mini-chip.star-only { padding: 3px 7px; background: linear-gradient(135deg, #f8d24a, #dfa000); }
-        .mini-chip.plain { background: #edf2f7; color: #718096; }
-        .ind-card .owner-line { margin-top: 8px; font-size: 12px; font-weight: 800; color: #4a5568; display: flex; align-items: center; gap: 6px; }
-        .ind-card .owner-line i { color: #a0aec0; font-size: 11px; }
+        .mini-chip { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: var(--on-strong); display: inline-flex; align-items: center; gap: 4px; }
+        .mini-chip.star-only { padding: 3px 7px; background: linear-gradient(135deg, var(--rank-gold), var(--rank-gold)); }
+        .mini-chip.plain { background: var(--border-soft); color: var(--text-muted); }
+        .ind-card .owner-line { margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--text-sub); display: flex; align-items: center; gap: 6px; }
+        .ind-card .owner-line i { color: var(--text-muted); font-size: 11px; }
         /* 操作按钮独占卡片底部一行，不再压住主人信息 */
-        .ind-card .ops { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px 12px; border-top: 1px dashed #e8edf2; }
-        .op-btn { min-width: 40px; height: 32px; padding: 0 12px; gap: 6px; border-radius: 9px; border: none; cursor: pointer; font-size: 12.5px; font-weight: 800; color: #fff; display: inline-flex; align-items: center; justify-content: center; transition: filter .15s, transform .15s; font-family: inherit; }
+        .ind-card .ops { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px 12px; border-top: 1px dashed var(--border-soft); }
+        .op-btn { min-width: 40px; height: 32px; padding: 0 12px; gap: 6px; border-radius: 9px; border: none; cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--on-strong); display: inline-flex; align-items: center; justify-content: center; transition: filter .15s, transform .15s; font-family: inherit; }
         .op-btn:hover { filter: brightness(1.12); }
-        .op-btn.edit { background: #4299e1; }
-        .op-btn.del { background: #e53e3e; }
-        .empty-box { text-align: center; padding: 50px 20px; color: #a0aec0; font-weight: 700; background: #fff; border: 1px dashed #dbe4ec; border-radius: 16px; }
+        .op-btn.edit { background: var(--info); }
+        .op-btn.del { background: var(--danger); }
+        .empty-box { text-align: center; padding: 50px 20px; color: var(--text-muted); font-weight: 700; background: var(--bg-card); border: 1px dashed var(--border); border-radius: 16px; }
         .empty-box i { font-size: 34px; display: block; margin-bottom: 12px; }
 
         /* ============ 编辑弹窗 · 分区卡片 ============ */
-        .modal-body { background: #f4f7fb; padding: 18px 20px 22px; }
-        .sect { background: #fff; border: 1px solid #e6edf4; border-radius: 14px; padding: 15px 18px 17px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(45,55,72,.04); }
+        .modal-body { background: var(--info-weak); padding: 18px 20px 22px; }
+        .sect { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 18px 17px; margin-bottom: 14px; box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 4%, transparent); }
         .sect:last-child { margin-bottom: 0; }
-        .sect-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 900; color: #2b6cb0; margin: 0 0 14px; padding: 0 0 10px; border-bottom: 1px dashed #e8eef5; }
+        .sect-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 900; color: var(--info-strong); margin: 0 0 14px; padding: 0 0 10px; border-bottom: 1px dashed var(--info-weak); }
         .sect-title > i.fa-solid { font-size: 12px; }
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
         .form-group { min-width: 0; }
-        .form-group > label { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: #4a5568; margin-bottom: 7px; line-height: 1.2; }
-        .form-group > label .opt { font-size: 11px; color: #a0aec0; font-weight: 700; }
+        .form-group > label { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: var(--text-sub); margin-bottom: 7px; line-height: 1.2; }
+        .form-group > label .opt { font-size: 11px; color: var(--text-muted); font-weight: 700; }
         .form-group > label .tip, .sect-title .tip { flex: none; margin-left: 0; }
 
 
         /* ---- 统一控件规格：单行控件一律 42px 高 / 11px 圆角 ---- */
-        .form-group input, .form-group select { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #dbe4ec; border-radius: 11px; font-size: 14px; font-family: inherit; color: #2d3748; outline: none; background: #fbfdff; transition: border-color .15s, box-shadow .15s, background .15s; }
-        .form-group input:hover, .form-group select:hover { border-color: #c3d7e9; }
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #4299e1; background: #fff; box-shadow: 0 0 0 3px rgba(66,153,225,.12); }
-        .form-group input::placeholder { color: #b3c2d1; font-weight: 600; }
-        .form-group .vsel-trigger { height: 42px; min-height: 42px; padding: 0 12px; border-radius: 11px; font-size: 14px; background: #fbfdff; }
-        .form-group .vsel.open .vsel-trigger { background: #fff; }
-        .form-group .vsel-placeholder { color: #b3c2d1; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--border); border-radius: 11px; font-size: 14px; font-family: inherit; color: var(--text-main); outline: none; background: var(--bg-hover); transition: border-color .15s, box-shadow .15s, background .15s; }
+        .form-group input:hover, .form-group select:hover { border-color: var(--info-weak); }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--info); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        .form-group input::placeholder { color: var(--text-faint); font-weight: 600; }
+        .form-group .vsel-trigger { height: 42px; min-height: 42px; padding: 0 12px; border-radius: 11px; font-size: 14px; background: var(--bg-hover); }
+        .form-group .vsel.open .vsel-trigger { background: var(--bg-card); }
+        .form-group .vsel-placeholder { color: var(--text-faint); font-weight: 600; }
 
         /* ---- 分段选择 ---- */
         .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
         .seg-group.seg-fill { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); }
-        .seg-opt { height: 42px; padding: 0 10px; display: flex; align-items: center; justify-content: center; border-radius: 11px; border: 1px solid #dbe4ec; background: #fbfdff; font-size: 13px; font-weight: 800; color: #718096; cursor: pointer; font-family: inherit; white-space: nowrap; transition: all .13s; }
-        .seg-opt:hover { border-color: #b8cbe0; color: #4a5568; background: #fff; }
-        .seg-opt.on { background: var(--seg-c, #4299e1); border-color: var(--seg-c, #4299e1); color: #fff; box-shadow: 0 3px 9px rgba(45,55,72,.16); }
+        .seg-opt { height: 42px; padding: 0 10px; display: flex; align-items: center; justify-content: center; border-radius: 11px; border: 1px solid var(--border); background: var(--bg-hover); font-size: 13px; font-weight: 800; color: var(--text-muted); cursor: pointer; font-family: inherit; white-space: nowrap; transition: all .13s; }
+        .seg-opt:hover { border-color: var(--border-strong); color: var(--text-sub); background: var(--bg-card); }
+        .seg-opt.on { background: var(--seg-c, var(--info)); border-color: var(--seg-c, var(--info)); color: var(--on-strong); box-shadow: 0 3px 9px color-mix(in srgb, var(--shadow-color) 16%, transparent); }
 
         /* ---- 种族选择 ---- */
         .species-pick { display: flex; gap: 8px; align-items: stretch; }
-        .species-pick .sp-view { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 10px; border: 1px solid #dbe4ec; border-radius: 11px; background: #fbfdff; }
+        .species-pick .sp-view { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 10px; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-hover); }
         .species-pick .sp-view img { width: 30px; height: 30px; object-fit: contain; flex: none; }
         .species-pick .sp-view > div { min-width: 0; }
-        .species-pick .sp-name { font-size: 13.5px; font-weight: 800; color: #2d3748; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .species-pick .sp-id { font-size: 11px; color: #a0aec0; font-weight: 700; }
-        .species-pick .sp-btn { flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid #dbe4ec; background: #fff; border-radius: 11px; cursor: pointer; font-size: 14px; color: #4a5568; transition: all .15s; }
-        .species-pick .sp-btn:hover { border-color: #4299e1; color: #2b6cb0; background: #f0f7ff; }
+        .species-pick .sp-name { font-size: 13.5px; font-weight: 800; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .species-pick .sp-id { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+        .species-pick .sp-btn { flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--bg-card); border-radius: 11px; cursor: pointer; font-size: 14px; color: var(--text-sub); transition: all .15s; }
+        .species-pick .sp-btn:hover { border-color: var(--info); color: var(--info-strong); background: var(--info-weak); }
         /* 异色（闪光）开关：一颗星星，和种族按钮同尺寸对齐 */
-        .species-pick .shiny-btn { color: #d7c8a8; }
-        .species-pick .shiny-btn:hover { border-color: #e0a300; color: #a8761d; background: #fffaf0; }
-        .species-pick .shiny-btn.on { background: linear-gradient(135deg, #fff4cc, #f6c93f); border-color: #e0a300; color: #7a4a00; box-shadow: 0 2px 8px rgba(224,163,0,.28); }
+        .species-pick .shiny-btn { color: var(--warning-border); }
+        .species-pick .shiny-btn:hover { border-color: var(--rank-gold); color: var(--rank-orange); background: var(--warning-weak); }
+        .species-pick .shiny-btn.on { background: linear-gradient(135deg, var(--warning-weak), var(--rank-gold)); border-color: var(--rank-gold); color: var(--rank-orange-deep); box-shadow: 0 2px 8px color-mix(in srgb, var(--rank-gold-deep) 28%, transparent); }
 
         /* ---- 等级：数字框 + 阶位胶囊，与左右列同高 ---- */
         .level-row { display: flex; align-items: center; gap: 8px; }
         .level-row input { flex: 1 1 auto; width: auto; height: 42px; padding: 0 8px; text-align: center; font-size: 16px; font-weight: 900; }
-        .level-row .lv-tag { flex: none; min-width: 76px; height: 42px; padding: 0 14px; display: flex; align-items: center; justify-content: center; border-radius: 11px; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; color: #fff; white-space: nowrap; box-shadow: 0 2px 6px rgba(45,55,72,.14); }
+        .level-row .lv-tag { flex: none; min-width: 76px; height: 42px; padding: 0 14px; display: flex; align-items: center; justify-content: center; border-radius: 11px; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; color: var(--on-strong); white-space: nowrap; box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color) 14%, transparent); }
 
         /* ---- 特性（单行输入框 + 图鉴搜索下拉） ---- */
         .trait-wrap { position: relative; min-width: 0; }
-        .trait-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 42px; padding: 5px 10px; border: 1px solid #dbe4ec; border-radius: 11px; background: #fbfdff; cursor: text; transition: border-color .15s, background .15s, box-shadow .15s; }
-        .trait-field:hover { border-color: #c3d7e9; }
-        .trait-field:focus-within { border-color: #4299e1; background: #fff; box-shadow: 0 0 0 3px rgba(66,153,225,.12); }
-        .form-group .trait-field input.trait-native { flex: 1 1 90px; width: auto; min-width: 70px; height: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: 13.5px; font-weight: 700; color: #2d3748; font-family: inherit; outline: none; }
+        .trait-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 42px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-hover); cursor: text; transition: border-color .15s, background .15s, box-shadow .15s; }
+        .trait-field:hover { border-color: var(--info-weak); }
+        .trait-field:focus-within { border-color: var(--info); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        .form-group .trait-field input.trait-native { flex: 1 1 90px; width: auto; min-width: 70px; height: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: 13.5px; font-weight: 700; color: var(--text-main); font-family: inherit; outline: none; }
         .form-group .trait-field input.trait-native:focus { border: 0; background: transparent; box-shadow: none; }
-        .form-group .trait-field input.trait-native::placeholder { color: #b3c2d1; font-weight: 600; }
-        .trait-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 4px 8px 4px 11px; border-radius: 999px; background: #e8f2ff; color: #2b6cb0; font-size: 12.5px; font-weight: 900; line-height: 1.5; }
+        .form-group .trait-field input.trait-native::placeholder { color: var(--text-faint); font-weight: 600; }
+        .trait-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 4px 8px 4px 11px; border-radius: 999px; background: var(--info-weak); color: var(--info-strong); font-size: 12.5px; font-weight: 900; line-height: 1.5; }
         .trait-chip .chip-x { flex: none; font-size: 10px; opacity: .5; cursor: pointer; transition: opacity .12s, color .12s; }
-        .trait-chip .chip-x:hover { opacity: 1; color: #e53e3e; }
-        .trait-drop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 1200; max-height: 244px; overflow-y: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 14px 34px rgba(45,55,72,.18); padding: 6px; }
-        .trait-drop .td-item { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 9px; cursor: pointer; font-size: 13.5px; font-weight: 700; color: #2d3748; transition: background .12s; }
-        .trait-drop .td-item:hover { background: #ebf8ff; }
-        .trait-drop .td-item i { color: #2b6cb0; font-size: 12px; }
-        .trait-drop .td-tag { margin-left: auto; font-size: 10px; font-weight: 800; color: #a0aec0; background: #f1f5f9; padding: 2px 8px; border-radius: 999px; }
-        .td-head { font-size: 10.5px; font-weight: 900; color: #a0aec0; letter-spacing: .05em; padding: 5px 9px 4px; }
-        .td-none { padding: 10px 11px; font-size: 12px; font-weight: 700; color: #a0aec0; }
+        .trait-chip .chip-x:hover { opacity: 1; color: var(--danger); }
+        .trait-drop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 1200; max-height: 244px; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 34px color-mix(in srgb, var(--shadow-color) 18%, transparent); padding: 6px; }
+        .trait-drop .td-item { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 9px; cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--text-main); transition: background .12s; }
+        .trait-drop .td-item:hover { background: var(--info-weak); }
+        .trait-drop .td-item i { color: var(--info-strong); font-size: 12px; }
+        .trait-drop .td-tag { margin-left: auto; font-size: 10px; font-weight: 800; color: var(--text-muted); background: var(--info-weak); padding: 2px 8px; border-radius: 999px; }
+        .td-head { font-size: 10.5px; font-weight: 900; color: var(--text-muted); letter-spacing: .05em; padding: 5px 9px 4px; }
+        .td-none { padding: 10px 11px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
 
         /* ---- 技能与熟练度 ---- */
         .skill-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
         .skill-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; transition: filter .14s, transform .14s, box-shadow .14s; }
-        .skill-chip:hover { filter: saturate(1.35) brightness(1.06); transform: translateY(-2px); box-shadow: 0 5px 14px rgba(45,55,72,.16); }
+        .skill-chip:hover { filter: saturate(1.35) brightness(1.06); transform: translateY(-2px); box-shadow: 0 5px 14px color-mix(in srgb, var(--shadow-color) 16%, transparent); }
         .skill-chip small { font-size: 10px; font-weight: 900; opacity: .75; }
         .skill-edit-wrap { flex: 1 1 100%; position: relative; }
-        .skill-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e8edf2; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; }
+        .skill-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; }
         .skill-input-wrap { position: relative; flex: 1; min-width: 0; }
-        .skill-drop { position: absolute; left: 0; right: auto; width: 100%; top: calc(100% + 6px); z-index: 1200; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 14px 34px rgba(45,55,72,.18); padding: 6px; max-height: 260px; overflow-y: auto; }
-        .skill-row input.sk-name { width: 100%; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid #dbe4ec; border-radius: 10px; font-size: 14px; outline: none; font-family: inherit; background: #fff; color: #2d3748; transition: border-color .15s, box-shadow .15s; }
-        .skill-row input.sk-name:focus { border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,.12); }
+        .skill-drop { position: absolute; left: 0; right: auto; width: 100%; top: calc(100% + 6px); z-index: 1200; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 34px color-mix(in srgb, var(--shadow-color) 18%, transparent); padding: 6px; max-height: 260px; overflow-y: auto; }
+        .skill-row input.sk-name { width: 100%; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; font-family: inherit; background: var(--bg-card); color: var(--text-main); transition: border-color .15s, box-shadow .15s; }
+        .skill-row input.sk-name:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
         .skill-lv-group { display: flex; gap: 4px; flex: none; }
-        .skill-lv { height: 38px; padding: 0 11px; border-radius: 9px; border: 1px solid #dbe4ec; background: #fff; font-size: 12px; font-weight: 800; color: #718096; cursor: pointer; font-family: inherit; transition: all .13s; }
-        .skill-lv:hover { border-color: #90b8dd; background: #ebf8ff; color: #2b6cb0; }
-        .skill-lv.on { background: var(--lv-c, #90a4ae); border-color: var(--lv-c, #90a4ae); color: #fff; box-shadow: 0 2px 6px rgba(45,55,72,.16); }
+        .skill-lv { height: 38px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-card); font-size: 12px; font-weight: 800; color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all .13s; }
+        .skill-lv:hover { border-color: var(--info-border); background: var(--info-weak); color: var(--info-strong); }
+        .skill-lv.on { background: var(--lv-c, var(--info)); border-color: var(--lv-c, var(--info)); color: var(--on-strong); box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color) 16%, transparent); }
         .skill-row .row-x, .skill-row .skill-ok { flex: none; border: none; border-radius: 9px; cursor: pointer; font-size: 12px; height: 38px; width: 38px; }
-        .skill-row .row-x { background: #fff5f5; color: #e53e3e; }
-        .skill-row .row-x:hover { background: #fee; }
-        .skill-row .skill-ok { background: #38a169; color: #fff; }
-        .skill-row .skill-ok:hover { background: #2f855a; }
-        .nature-hint { font-size: 11.5px; color: #2b6cb0; font-weight: 700; margin-top: 6px; }
+        .skill-row .row-x { background: var(--danger-weak); color: var(--danger); }
+        .skill-row .row-x:hover { background: var(--danger-weak); }
+        .skill-row .skill-ok { background: var(--success); color: var(--on-strong); }
+        .skill-row .skill-ok:hover { background: var(--success); }
+        .nature-hint { font-size: 11.5px; color: var(--info-strong); font-weight: 700; margin-top: 6px; }
 
         /* ============ 三律标记：权 · 位 · 力 ============ */
         .rank-group { grid-column: 1 / -1; }
-        .rank-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; background: #f8fafc; border: 1px solid #e8edf2; border-radius: 13px; }
+        .rank-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 13px; }
         .rank-item { min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: flex-start; gap: 7px; padding: 6px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; cursor: pointer; font-family: inherit; text-align: left; transition: background .15s, border-color .15s, box-shadow .15s; }
-        .rank-item:hover { background: #fff; border-color: #dbe4ec; }
-        .rank-item.on { background: #fff; border-color: var(--rf-c); box-shadow: 0 1px 4px rgba(45,55,72,.07); }
-        .rank-item .ri-dot { flex: none; width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 900; color: #fff; background: #c8d3de; transition: background .15s; }
+        .rank-item:hover { background: var(--bg-card); border-color: var(--border); }
+        .rank-item.on { background: var(--bg-card); border-color: var(--rf-c); box-shadow: 0 1px 4px color-mix(in srgb, var(--shadow-color) 7%, transparent); }
+        .rank-item .ri-dot { flex: none; width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 900; color: var(--on-strong); background: var(--info-weak); transition: background .15s; }
         .rank-item.on .ri-dot { background: var(--rf-c); }
-        .rank-item .ri-name { flex: none; font-size: 11px; font-weight: 800; color: #a0aec0; }
+        .rank-item .ri-name { flex: none; font-size: 11px; font-weight: 800; color: var(--text-muted); }
         .rank-item.on .ri-name { color: var(--rf-c); opacity: .8; }
-        .rank-item .ri-val { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 900; color: #bcc8d4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .rank-item.on .ri-val { color: #2d3748; }
+        .rank-item .ri-val { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 900; color: var(--info-border); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rank-item.on .ri-val { color: var(--text-main); }
         .rank-item .ri-tick { flex: none; font-size: 10px; color: var(--rf-c); }
         /* 【权】自定义权柄：法则 / 规则 / 抽象概念 / 外在表现 都能直接写 */
-        .scope-note { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 8px; height: 42px; padding: 0 40px 0 12px; background: #fffaf5; border: 1px dashed #f0c9a8; border-radius: 11px; transition: background .15s, border-color .15s, box-shadow .15s; }
-        .scope-note:focus-within { background: #fff; border-color: #c2410c; border-style: solid; box-shadow: 0 0 0 3px rgba(194,65,12,.1); }
-        .scope-note .sn-icon { flex: none; font-size: 12px; color: #c2410c; opacity: .72; }
-        .form-group .scope-note input { flex: 1; min-width: 0; width: auto; height: 100%; padding: 0; border: none; background: transparent; outline: none; box-shadow: none; font-family: inherit; font-size: 13px; font-weight: 700; color: #2d3748; }
-        .form-group .scope-note input::placeholder { color: #c9a58a; font-weight: 600; }
+        .scope-note { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 8px; height: 42px; padding: 0 40px 0 12px; background: var(--warning-weak); border: 1px dashed var(--warning-border); border-radius: 11px; transition: background .15s, border-color .15s, box-shadow .15s; }
+        .scope-note:focus-within { background: var(--bg-card); border-color: var(--rank-orange); border-style: solid; box-shadow: 0 0 0 3px color-mix(in srgb, var(--rank-orange-deep) 10%, transparent); }
+        .scope-note .sn-icon { flex: none; font-size: 12px; color: var(--rank-orange); opacity: .72; }
+        .form-group .scope-note input { flex: 1; min-width: 0; width: auto; height: 100%; padding: 0; border: none; background: transparent; outline: none; box-shadow: none; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text-main); }
+        .form-group .scope-note input::placeholder { color: var(--warning-border); font-weight: 600; }
         .form-group .scope-note input:focus { border: none; box-shadow: none; }
-        .scope-note .sn-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 7px; background: #fdece0; color: #c2410c; cursor: pointer; font-size: 11px; }
-        .scope-note .sn-clear:hover { background: #fbdcc8; }
+        .scope-note .sn-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 7px; background: var(--warning-weak); color: var(--rank-orange); cursor: pointer; font-size: 11px; }
+        .scope-note .sn-clear:hover { background: var(--warning-weak); }
 
         /* ============ 契约信息 + 成就经历 ============ */
-        .contract-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; background: #fffdf7; border: 1px solid #f0e5cd; border-radius: 12px; padding: 13px 14px; margin-bottom: 14px; }
-        .contract-panel label { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: #9c6b0e; margin-bottom: 7px; }
-        .contract-panel input { width: 100%; height: 40px; padding: 0 11px; border: 1px solid #eadfc5; border-radius: 10px; font-size: 13.5px; font-family: inherit; color: #2d3748; outline: none; background: #fff; transition: border-color .15s, box-shadow .15s; }
-        .contract-panel input:focus { border-color: #d69e2e; box-shadow: 0 0 0 3px rgba(214,158,46,.14); }
-        .contract-panel input::placeholder { color: #cfc0a4; font-weight: 600; }
-        .ms-cols { display: grid; grid-template-columns: 28px 96px minmax(110px, 1fr) 156px 38px; gap: 8px; padding: 0 2px 6px; font-size: 10.5px; font-weight: 900; color: #a0aec0; letter-spacing: .05em; }
-        .ms-item { background: #fbfdff; border: 1px solid #e3eaf2; border-radius: 12px; padding: 10px 11px; margin-bottom: 10px; }
+        .contract-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; background: var(--bg-card); border: 1px solid var(--warning-weak); border-radius: 12px; padding: 13px 14px; margin-bottom: 14px; }
+        .contract-panel label { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: var(--rank-orange-deep); margin-bottom: 7px; }
+        .contract-panel input { width: 100%; height: 40px; padding: 0 11px; border: 1px solid var(--warning-weak); border-radius: 10px; font-size: 13.5px; font-family: inherit; color: var(--text-main); outline: none; background: var(--bg-card); transition: border-color .15s, box-shadow .15s; }
+        .contract-panel input:focus { border-color: var(--rank-gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rank-gold-deep) 14%, transparent); }
+        .contract-panel input::placeholder { color: var(--warning-border); font-weight: 600; }
+        .ms-cols { display: grid; grid-template-columns: 28px 96px minmax(110px, 1fr) 156px 38px; gap: 8px; padding: 0 2px 6px; font-size: 10.5px; font-weight: 900; color: var(--text-muted); letter-spacing: .05em; }
+        .ms-item { background: var(--bg-hover); border: 1px solid var(--info-weak); border-radius: 12px; padding: 10px 11px; margin-bottom: 10px; }
         /* 与 .ms-cols 列宽完全一致；事件列不再抢占空间，日期列固定 156px 保证完整显示 */
         .ms-head-row { display: grid; grid-template-columns: 28px 96px minmax(110px, 1fr) 156px 38px; gap: 8px; align-items: center; }
-        .ms-num { width: 26px; height: 26px; border-radius: 50%; background: #fff3d6; color: #b7791f; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
-        .ms-item input { width: 100%; height: 38px; padding: 0 11px; border: 1px solid #dbe4ec; border-radius: 9px; font-size: 13px; outline: none; font-family: inherit; background: #fff; color: #2d3748; min-width: 0; }
-        .ms-item input::placeholder { color: #b3c2d1; font-weight: 600; }
+        .ms-num { width: 26px; height: 26px; border-radius: 50%; background: var(--warning-weak); color: var(--rank-orange); font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+        .ms-item input { width: 100%; height: 38px; padding: 0 11px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px; outline: none; font-family: inherit; background: var(--bg-card); color: var(--text-main); min-width: 0; }
+        .ms-item input::placeholder { color: var(--text-faint); font-weight: 600; }
         /* 日期列窄一点、字号略小，和时间信息的轻量感一致 */
-        .ms-head-row input.ms-date { font-size: 12.5px; color: #718096; }
-        .ms-item input:focus { border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,.12); }
+        .ms-head-row input.ms-date { font-size: 12.5px; color: var(--text-muted); }
+        .ms-item input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
         .ms-note { margin-top: 8px; }
-        .ms-del { border: none; background: #fff5f5; color: #e53e3e; border-radius: 9px; cursor: pointer; font-size: 12px; height: 38px; width: 38px; }
-        .ms-del:hover { background: #fee; }
+        .ms-del { border: none; background: var(--danger-weak); color: var(--danger); border-radius: 9px; cursor: pointer; font-size: 12px; height: 38px; width: 38px; }
+        .ms-del:hover { background: var(--danger-weak); }
         .ms-add { margin-top: 2px; }
 
         /* ============ 自定义属性（作家助手式自由字段） ============ */
         .cf-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
-        .cf-item { background: #fbfcfd; border: 1px solid #e8edf2; border-radius: 12px; padding: 10px 11px; }
+        .cf-item { background: var(--info-weak); border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 11px; }
         .cf-head { display: flex; gap: 8px; margin-bottom: 8px; }
-        .cf-label { flex: 1; min-width: 0; height: 36px; padding: 0 11px; border: 1px solid #e2e6ec; border-radius: 9px; font-size: 13px; font-weight: 800; font-family: inherit; color: #6b4b12; background: #fff; outline: none; }
-        .cf-label::placeholder { color: #b6bfc9; font-weight: 600; }
-        .cf-label:focus { border-color: #d69e2e; box-shadow: 0 0 0 3px rgba(214,158,46,.14); }
+        .cf-label { flex: 1; min-width: 0; height: 36px; padding: 0 11px; border: 1px solid var(--info-weak); border-radius: 9px; font-size: 13px; font-weight: 800; font-family: inherit; color: var(--rank-orange-deep); background: var(--bg-card); outline: none; }
+        .cf-label::placeholder { color: var(--info-border); font-weight: 600; }
+        .cf-label:focus { border-color: var(--rank-gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rank-gold-deep) 14%, transparent); }
         .cf-star, .cf-sync, .cf-x { flex: none; width: 36px; height: 36px; border: none; border-radius: 9px; cursor: pointer; font-size: 12.5px; transition: all .12s; }
-        .cf-star { background: #fffaf0; color: #d1b06b; }
-        .cf-star.on { background: #fdf6e3; color: #d69e2e; }
-        .cf-star.on i { color: #d69e2e; }
-        .cf-star:hover { background: #fdf3d9; }
-        .cf-sync { background: #f0f7ff; color: #74a4d4; }
-        .cf-sync:hover { background: #dbeafe; color: #2b6cb0; }
-        .cf-x { background: #fff5f5; color: #e53e3e; }
-        .cf-x:hover { background: #fee; }
+        .cf-star { background: var(--warning-weak); color: var(--rank-gold); }
+        .cf-star.on { background: var(--warning-weak); color: var(--rank-gold); }
+        .cf-star.on i { color: var(--rank-gold); }
+        .cf-star:hover { background: var(--warning-weak); }
+        .cf-sync { background: var(--info-weak); color: var(--info-border); }
+        .cf-sync:hover { background: var(--info-weak); color: var(--info-strong); }
+        .cf-x { background: var(--danger-weak); color: var(--danger); }
+        .cf-x:hover { background: var(--danger-weak); }
         .cf-quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
-        .cf-quick-label { font-size: 11.5px; color: #a0aec0; font-weight: 800; }
-        .cf-quick-btn { height: 26px; padding: 0 11px; border-radius: 999px; border: 1px dashed #cbd5e0; background: #fff; font-size: 12px; font-weight: 800; color: #4a5568; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 4px; transition: all .12s; }
-        .cf-quick-btn i { font-size: 9px; color: #a0aec0; }
-        .cf-quick-btn:hover { border-color: #d69e2e; color: #9c6b0e; background: #fffdf5; }
+        .cf-quick-label { font-size: 11.5px; color: var(--text-muted); font-weight: 800; }
+        .cf-quick-btn { height: 26px; padding: 0 11px; border-radius: 999px; border: 1px dashed var(--border-strong); background: var(--bg-card); font-size: 12px; font-weight: 800; color: var(--text-sub); cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 4px; transition: all .12s; }
+        .cf-quick-btn i { font-size: 9px; color: var(--text-muted); }
+        .cf-quick-btn:hover { border-color: var(--rank-gold); color: var(--rank-orange-deep); background: var(--warning-weak); }
 
         /* ============ 种族选择弹窗 ============ */
         .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; padding: 4px 6px 10px; }
-        .sp-cell { border: 2px solid transparent; border-radius: 12px; padding: 8px 6px; text-align: center; cursor: pointer; background: #f8fafc; transition: all .12s; }
-        .sp-cell:hover { background: #ebf8ff; }
-        .sp-cell.on { border-color: #4299e1; background: #ebf8ff; }
+        .sp-cell { border: 2px solid transparent; border-radius: 12px; padding: 8px 6px; text-align: center; cursor: pointer; background: var(--bg-subtle); transition: all .12s; }
+        .sp-cell:hover { background: var(--info-weak); }
+        .sp-cell.on { border-color: var(--info); background: var(--info-weak); }
         .sp-cell img { width: 54px; height: 54px; object-fit: contain; }
-        .sp-cell .sp-n { font-size: 12px; font-weight: 800; color: #2d3748; margin-top: 3px; }
-        .sp-cell .sp-i { font-size: 10.5px; color: #a0aec0; font-weight: 700; }
+        .sp-cell .sp-n { font-size: 12px; font-weight: 800; color: var(--text-main); margin-top: 3px; }
+        .sp-cell .sp-i { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
 
         /* 基本信息三列对称排版 */
         .basic-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
@@ -260,20 +262,20 @@
 
         <main class="main-content">
             <div class="stat-row">
-                <div class="stat-card" style="--stat-c: #4299e1;">
-                    <div class="st-icon" style="background: #4299e1;"><i class="fa-solid fa-paw"></i></div>
+                <div class="stat-card" style="--stat-c: var(--info);">
+                    <div class="st-icon" style="background: var(--info);"><i class="fa-solid fa-paw"></i></div>
                     <div><div class="st-num font-num">{{ individuals.length }}</div><div class="st-lbl">精灵个体</div></div>
                 </div>
-                <div class="stat-card" style="--stat-c: #38a169;">
-                    <div class="st-icon" style="background: #38a169;"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                <div class="stat-card" style="--stat-c: var(--success);">
+                    <div class="st-icon" style="background: var(--success);"><i class="fa-solid fa-arrow-trend-up"></i></div>
                     <div><div class="st-num font-num">{{ avgLevel }}</div><div class="st-lbl">平均等级</div></div>
                 </div>
-                <div class="stat-card" style="--stat-c: #7F77DD;">
-                    <div class="st-icon" style="background: #7F77DD;"><i class="fa-solid fa-dna"></i></div>
+                <div class="stat-card" style="--stat-c: var(--info-border);">
+                    <div class="st-icon" style="background: var(--info-border);"><i class="fa-solid fa-dna"></i></div>
                     <div><div class="st-num font-num">{{ bloodCount }}</div><div class="st-lbl">血脉个体</div></div>
                 </div>
-                <div class="stat-card" style="--stat-c: #d69e2e;">
-                    <div class="st-icon" style="background: #d69e2e;"><i class="fa-solid fa-user-shield"></i></div>
+                <div class="stat-card" style="--stat-c: var(--rank-gold);">
+                    <div class="st-icon" style="background: var(--rank-gold);"><i class="fa-solid fa-user-shield"></i></div>
                     <div><div class="st-num font-num">{{ ownerCount }}</div><div class="st-lbl">已认主</div></div>
                 </div>
             </div>
@@ -303,10 +305,10 @@
                         <div class="species">{{ speciesLabel(item.speciesId) }}</div>
                         <div class="chips">
                             <span class="mini-chip star-only" v-if="item.shiny" title="异色（闪光）"><i class="fa-solid fa-star"></i></span>
-                            <span class="mini-chip" v-if="item.rankFlags && item.rankFlags.quan" style="background: #c2410c;"><i class="fa-solid fa-sitemap"></i>{{ scopeTextOf(item) }}</span>
-                            <span class="mini-chip" v-if="item.rankFlags && item.rankFlags.wei" style="background: #7048e8;"><i class="fa-solid fa-layer-group"></i>{{ stageName(item.level) }}</span>
+                            <span class="mini-chip" v-if="item.rankFlags && item.rankFlags.quan" style="background: var(--rank-orange);"><i class="fa-solid fa-sitemap"></i>{{ scopeTextOf(item) }}</span>
+                            <span class="mini-chip" v-if="item.rankFlags && item.rankFlags.wei" style="background: var(--info);"><i class="fa-solid fa-layer-group"></i>{{ stageName(item.level) }}</span>
                             <span class="mini-chip" v-if="item.bloodline && item.bloodline !== '无'" :style="{ background: bloodColorOf(item.bloodline) }"><i class="fa-solid fa-dna"></i>{{ item.bloodline }}血脉</span>
-                            <span class="mini-chip" v-for="t in (item.traits || []).slice(0, 2)" :key="t" style="background: #2b6cb0;"><i class="fa-solid fa-crown"></i>{{ t }}</span>
+                            <span class="mini-chip" v-for="t in (item.traits || []).slice(0, 2)" :key="t" style="background: var(--info-strong);"><i class="fa-solid fa-crown"></i>{{ t }}</span>
                             <span class="mini-chip plain" v-if="(item.skills || []).length"><i class="fa-solid fa-bolt"></i>{{ (item.skills || []).length }} 技能</span>
                         </div>
                         <div class="owner-line">
@@ -342,7 +344,7 @@
                         <div class="form-group"><label>性别 <i class="tip" data-tip="点选后再次点击可取消">?</i></label>
                             <div class="seg-group seg-fill">
                                 <button type="button" class="seg-opt" v-for="g in GENDERS" :key="g"
-                                        :class="{ on: form.gender === g }" style="--seg-c: #d4537e;"
+                                        :class="{ on: form.gender === g }" style="--seg-c: var(--danger);"
                                         @click="form.gender = (form.gender === g ? '' : g)">{{ g }}</button>
                             </div>
                         </div>
@@ -350,7 +352,7 @@
                             <div class="species-pick">
                                 <div class="sp-view">
                                     <img v-if="formSpeciesImage" :src="formSpeciesImage" alt="">
-                                    <i v-else class="fa-solid fa-paw" style="font-size: 20px; color: #cbd5e0;"></i>
+                                    <i v-else class="fa-solid fa-paw" style="font-size: 20px; color: var(--border-strong);"></i>
                                     <div>
                                         <div class="sp-name">{{ formSpeciesLabel.name || '未关联种族' }}</div>
                                         <div class="sp-id" v-if="formSpeciesLabel.id">{{ formSpeciesLabel.id }}</div>
@@ -476,9 +478,9 @@
                         <div class="form-group"><label>血脉技能 <i class="tip" data-tip="由族群族尊授予；每个属性一个，可在「血脉技能」页维护">?</i></label>
                             <vow-select v-model="form.bloodlineSkill" :options="bloodlineSkillOptions" placeholder="选择血脉技能" :disabled="form.bloodline !== '属性'"></vow-select>
                         </div>
-                        <div style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; font-size:12.5px; font-weight:800; color:#718096;">
-                            <span>所属科：<b style="color:#2b6cb0;">{{ effectiveFamily || '未记录' }}</b> <i class="tip" data-tip="科来自种族图鉴；同科共用族尊下发的十八系血脉技能">?</i></span>
-                            <a href="admin-bloodline-skills.html" style="color:#2b6cb0; text-decoration:none;"><i class="fa-solid fa-gear"></i> 管理血脉技能清单</a>
+                        <div style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; font-size:12.5px; font-weight:800; color:var(--text-muted);">
+                            <span>所属科：<b style="color:var(--info-strong);">{{ effectiveFamily || '未记录' }}</b> <i class="tip" data-tip="科来自种族图鉴；同科共用族尊下发的十八系血脉技能">?</i></span>
+                            <a href="admin-bloodline-skills.html" style="color:var(--info-strong); text-decoration:none;"><i class="fa-solid fa-gear"></i> 管理血脉技能清单</a>
                         </div>
                     </div>
                 </div>
@@ -561,7 +563,7 @@
                          :class="{ on: form.speciesId === vow.id }"
                          @click="pickSpecies(vow)">
                         <img v-if="vow.img" :src="vow.img" alt="">
-                        <i v-else class="fa-solid fa-paw" style="font-size: 30px; color: #cbd5e0; padding: 12px 0; display: block;"></i>
+                        <i v-else class="fa-solid fa-paw" style="font-size: 30px; color: var(--border-strong); padding: 12px 0; display: block;"></i>
                         <div class="sp-n">{{ vow.name }}</div>
                         <div class="sp-i font-num">#{{ vow.id }}</div>
                     </div>

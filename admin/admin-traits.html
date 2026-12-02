@@ -6,14 +6,16 @@
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>Vowmon Wiki - 特性管理</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="../js/theme-init.js?v=20261202c"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
         <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/admin.css?v=20261128b">
-    <link rel="stylesheet" href="../css/common-ui.css?v=20261126s">
-    <link rel="stylesheet" href="../css/dialog.css?v=20261126s">
-    <link rel="stylesheet" href="../css/diff-modal.css?v=20261128">
-    <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
+    <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202c">
+    <link rel="stylesheet" href="../css/admin.css?v=20261202c">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202c">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202c">
+    <link rel="stylesheet" href="../css/diff-modal.css?v=20261202c">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
 </head>
 <body>
 <div id="app" v-cloak>
@@ -37,7 +39,7 @@
 
         <main class="main-content">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 style="font-size: 20px;">特性数据 <span style="font-size: 14px; color: #a0aec0; font-weight: normal;">共 {{ traits.length }} 条</span></h2>
+                <h2 style="font-size: 20px;">特性数据 <span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">共 {{ traits.length }} 条</span></h2>
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <div class="col-settings-wrap">
                         <button class="btn btn-outline" :class="{ active: showColSettings }" @click.stop="showColSettings = !showColSettings">
@@ -96,12 +98,12 @@
                         <label>拥有该特性的精灵 <span class="opt">点「隐」可切换为隐藏特性，保存时自动同步到精灵档案</span></label>
                         <div class="trait-chips">
                             <span class="trait-chip" v-for="n in form.pokemons" :key="'p' + n">
-                                <i class="fa-solid fa-paw" style="color: #4299e1;"></i>{{ n }}
+                                <i class="fa-solid fa-paw" style="color: var(--info);"></i>{{ n }}
                                 <button type="button" class="chip-slot-btn" title="切换为隐藏特性" @click="flipPokemonSlot(n)">隐</button>
                                 <i class="fa-solid fa-xmark chip-x" @click="removePokemon(n)"></i>
                             </span>
                             <span class="trait-chip is-hidden" v-for="n in form.hiddenPokemons" :key="'h' + n">
-                                <i class="fa-solid fa-star" style="color: #805ad5;"></i>{{ n }}
+                                <i class="fa-solid fa-star" style="color: var(--purple);"></i>{{ n }}
                                 <button type="button" class="chip-slot-btn" title="切换为常规特性" @click="flipPokemonSlot(n)">普</button>
                                 <i class="fa-solid fa-xmark chip-x" @click="removePokemon(n)"></i>
                             </span>
@@ -142,11 +144,11 @@
                     class="selection-item"
                     v-for="vow in paginatedPokemons"
                     :key="vow.id"
-                    :style="isPokemonPicked(vow) ? 'background:#ebf8ff; border-color:#4299e1;' : ''"
+                    :style="isPokemonPicked(vow) ? 'background:var(--info-weak); border-color:var(--info);' : ''"
                     @click="togglePokemonSelect(vow)"
                 >
                     <div class="item-name">
-                        <i class="fa-solid" :class="isPokemonPicked(vow) ? 'fa-square-check' : 'fa-square'" :style="isPokemonPicked(vow) ? 'color:#4299e1;' : 'color:#cbd5e0;'"></i>
+                        <i class="fa-solid" :class="isPokemonPicked(vow) ? 'fa-square-check' : 'fa-square'" :style="isPokemonPicked(vow) ? 'color:var(--info);' : 'color:var(--border-strong);'"></i>
                         {{ vow.name }}
                     </div>
                     <div class="item-desc">#{{ vow.id }}</div>
@@ -155,7 +157,7 @@
             </div>
 
             <div class="selection-pagination" style="justify-content: space-between;">
-                <span>共 {{ filteredPokemons.length }} 只 · 已勾选 <b style="color:#4299e1;">{{ form.pokemons.length + form.hiddenPokemons.length }}</b> 只</span>
+                <span>共 {{ filteredPokemons.length }} 只 · 已勾选 <b style="color:var(--info);">{{ form.pokemons.length + form.hiddenPokemons.length }}</b> 只</span>
                 <div class="page-controls">
                     <button class="btn btn-outline" style="padding: 4px 10px;" :disabled="pokemonPage === 1" @click="pokemonPage--">上一页</button>
                     <span style="font-weight: bold; margin: 0 10px;">{{ pokemonPage }} / {{ Math.ceil(filteredPokemons.length / 10) || 1 }}</span>

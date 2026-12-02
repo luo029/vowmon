@@ -8,144 +8,144 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
     <script src="../js/navbar.js?v=20261201a" defer></script>
     <style>
-        :root{--accent:#e8a013;--accent-2:#f6c453;--ink:#3d3222;--ink-2:#5c5142;--ink-3:#98917f;--line:#eee5d2;--card:#fffdf7}
+        :root{--accent:var(--rank-gold-deep);--accent-2:var(--warning-border);--ink:var(--text-main);--ink-2:var(--text-sub);--ink-3:var(--text-muted);--line:var(--border);--card:var(--bg-card)}
         *{box-sizing:border-box;margin:0;padding:0}
-        body{font-family:'Inter Variable','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','HarmonyOS Sans SC','MiSans','Source Han Sans SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:#faf6ec;color:var(--ink-2);min-height:100vh;overflow-x:hidden}
+        body{font-family:'Inter Variable','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','HarmonyOS Sans SC','MiSans','Source Han Sans SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:var(--warning-weak);color:var(--ink-2);min-height:100vh;overflow-x:hidden}
         [v-cloak]{display:none}
         .page{max-width:860px;margin:0 auto;padding:30px 20px 80px}
-        .hero{background:linear-gradient(135deg,#fdf3d8,#fffdf7 70%);border:1px solid #f2e3b8;border-radius:20px;padding:30px 34px;margin-bottom:22px}
+        .hero{background:linear-gradient(135deg,var(--warning-weak),var(--bg-card) 70%);border:1px solid var(--warning-border);border-radius:20px;padding:30px 34px;margin-bottom:22px}
         .hero h1{font-size:27px;color:var(--ink);display:flex;align-items:center;gap:10px;margin-bottom:8px}
         .hero h1 i{color:var(--accent)}
         .hero p{font-size:14px;line-height:1.9}
-        .sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 28px;margin-bottom:20px;box-shadow:0 2px 12px rgba(61,50,34,.04)}
+        .sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 28px;margin-bottom:20px;box-shadow:0 2px 12px color-mix(in srgb, var(--shadow-color) 4%, transparent)}
         .sec h2{font-size:18px;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:9px}
         .sec h2 i{color:var(--accent)}
         .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
-        .btn{padding:9px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+        .btn{padding:9px 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg-card);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
         .btn:hover{border-color:var(--accent);color:var(--accent)}
-        .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-        .btn.primary:hover{background:#d18d0a;color:#fff}
+        .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-strong)}
+        .btn.primary:hover{background:var(--rank-gold-deep);color:var(--on-strong)}
         .btn:disabled{opacity:.5;cursor:wait}
         /* 数据源开关（分段按钮） */
         .src-seg{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-bottom:6px}
-        .seg-opt{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:13px;font-weight:700;color:var(--ink-3);cursor:pointer;user-select:none;transition:.15s}
+        .seg-opt{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg-card);font-size:13px;font-weight:700;color:var(--ink-3);cursor:pointer;user-select:none;transition:.15s}
         .seg-opt img{width:16px;height:16px;object-fit:contain}
-        .seg-opt .dot{width:9px;height:9px;border-radius:50%;background:#d8d0bd;flex-shrink:0}
-        .seg-opt.on{border-color:var(--seg-c,#e8a013);color:var(--ink);background:color-mix(in srgb,var(--seg-c,#e8a013) 10%,#fff)}
-        .seg-opt.on .dot{background:var(--seg-c,#e8a013)}
+        .seg-opt .dot{width:9px;height:9px;border-radius:50%;background:var(--border-strong);flex-shrink:0}
+        .seg-opt.on{border-color:var(--seg-c,var(--rank-gold-deep));color:var(--ink);background:color-mix(in srgb,var(--seg-c,var(--rank-gold-deep)) 10%,var(--bg-card))}
+        .seg-opt.on .dot{background:var(--seg-c,var(--rank-gold-deep))}
         .seg-opt.off-src{opacity:.55}
         .switch{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);font-weight:600;cursor:pointer;user-select:none}
         .switch input{display:none}
-        .switch .track{width:42px;height:24px;border-radius:999px;background:#d8d0bd;position:relative;transition:.2s;flex-shrink:0}
-        .switch .track::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+        .switch .track{width:42px;height:24px;border-radius:999px;background:var(--border-strong);position:relative;transition:.2s;flex-shrink:0}
+        .switch .track::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--bg-card);box-shadow:0 1px 3px color-mix(in srgb, var(--shadow-color) 25%, transparent);transition:.2s}
         .switch input:checked + .track{background:var(--accent)}
         .switch input:checked + .track::after{left:21px}
         /* 卡片 */
         .mon-card{display:flex;gap:26px;align-items:flex-start}
         .art-side{flex-shrink:0;width:230px;text-align:center}
-        .art-wrap{width:230px;height:230px;border-radius:18px;background:radial-gradient(circle at 50% 42%,#fdeec2,#f7ead0 72%);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #f2e3b8;position:relative}
+        .art-wrap{width:230px;height:230px;border-radius:18px;background:radial-gradient(circle at 50% 42%,var(--warning-weak),var(--warning-weak) 72%);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--warning-border);position:relative}
         .art-wrap img{max-width:210px;max-height:210px;transition:transform .25s}
         .art-wrap img:hover{transform:scale(1.06)}
-        .src-badge{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;color:#fff;font-size:11px;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.15)}
-        .mystery{font-size:64px;font-weight:800;color:#c9b98d}
+        .src-badge{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;color:var(--on-strong);font-size:11px;font-weight:800;text-shadow:0 1px 2px color-mix(in srgb, var(--shadow-color) 15%, transparent)}
+        .mystery{font-size:64px;font-weight:800;color:var(--warning-border)}
         .no-tag{margin-top:8px;font-size:12px;color:var(--ink-3);font-weight:700;letter-spacing:1px}
         .info-side{flex:1;min-width:0}
         .mon-name{font-size:24px;font-weight:800;color:var(--ink);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
         .mon-name small{font-size:13px;font-weight:600;color:var(--ink-3)}
         .genus{font-size:13px;color:var(--ink-3);margin:2px 0 10px}
         .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-        .chip{padding:4px 13px;border-radius:999px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.18)}
-        .chip.plain{background:#c9b98d;text-shadow:none}
-        .chip.tag-chip{background:linear-gradient(135deg,#e8b23a,#d19a2b);text-shadow:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+        .chip{padding:4px 13px;border-radius:999px;color:var(--on-strong);font-size:12px;font-weight:700;text-shadow:0 1px 2px color-mix(in srgb, var(--shadow-color) 18%, transparent)}
+        .chip.plain{background:var(--warning-border);text-shadow:none}
+        .chip.tag-chip{background:linear-gradient(135deg,var(--rank-gold),var(--rank-gold));text-shadow:none;box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--on-strong) 35%, transparent)}
         .skill-list{margin-top:10px;display:flex;flex-direction:column;gap:7px}
-        .skill-item{font-size:13px;background:#fbf6e8;border:1px solid var(--line);border-radius:12px;padding:7px 12px;line-height:1.5}
+        .skill-item{font-size:13px;background:var(--warning-weak);border:1px solid var(--line);border-radius:12px;padding:7px 12px;line-height:1.5}
         .skill-item b{color:var(--ink)}
         .skill-item span{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
         .seal-list{margin-top:10px;display:flex;flex-direction:column;gap:7px}
-        .seal-row{display:flex;gap:10px;align-items:flex-start;background:#f2f8fd;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
-        .seal-icon{width:44px;height:44px;object-fit:contain;flex:none;background:#fff;border-radius:8px;border:1px solid var(--line)}
+        .seal-row{display:flex;gap:10px;align-items:flex-start;background:var(--info-weak);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+        .seal-icon{width:44px;height:44px;object-fit:contain;flex:none;background:var(--bg-card);border-radius:8px;border:1px solid var(--line)}
         .seal-body{font-size:13px;line-height:1.5;min-width:0}
         .seal-body b{color:var(--ink)}
         .seal-body p{margin:3px 0 0;color:var(--ink-3);font-size:12px;white-space:pre-line;word-break:break-word}
         .src-line{margin-top:6px;font-size:11px;color:var(--ink-3);font-weight:700;text-align:center}
         .meta{font-size:13px;color:var(--ink-2);line-height:1.9;margin-bottom:12px}
         .meta b{color:var(--ink)}
-        .dex-quote{background:#fbf6e8;border-left:4px solid var(--accent-2);border-radius:0 12px 12px 0;padding:12px 16px;font-size:13px;line-height:1.9;color:var(--ink-2)}
+        .dex-quote{background:var(--warning-weak);border-left:4px solid var(--accent-2);border-radius:0 12px 12px 0;padding:12px 16px;font-size:13px;line-height:1.9;color:var(--ink-2)}
         .dex-quote .ver{display:inline-block;margin-top:6px;font-size:11px;color:var(--ink-3);font-weight:700}
         /* 进化链 */
         .evo-row{margin-top:16px}
         .evo-row h3{font-size:13px;color:var(--ink-3);font-weight:700;margin-bottom:8px}
         .evo-items{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-        .evo-item{display:flex;flex-direction:column;align-items:center;gap:3px;width:76px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:#fbf6e8;cursor:pointer;transition:.15s}
+        .evo-item{display:flex;flex-direction:column;align-items:center;gap:3px;width:76px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--warning-weak);cursor:pointer;transition:.15s}
         .evo-item:hover{border-color:var(--accent)}
         .evo-item img{width:44px;height:44px;object-fit:contain}
         .evo-item span{font-size:11px;font-weight:700;color:var(--ink);text-align:center;line-height:1.3}
-        .evo-arrow{color:#c9b98d;font-weight:800;font-size:14px}
+        .evo-arrow{color:var(--warning-border);font-weight:800;font-size:14px}
         /* 种族值 */
         .stat-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
         .stat-label{width:44px;font-size:12px;font-weight:700;color:var(--ink-3);text-align:right;flex-shrink:0}
-        .stat-bar{flex:1;height:12px;border-radius:999px;background:#f0e9d6;overflow:hidden}
+        .stat-bar{flex:1;height:12px;border-radius:999px;background:var(--warning-weak);overflow:hidden}
         .stat-fill{height:100%;border-radius:999px;transition:width .5s ease}
         .stat-num{width:36px;font-size:12px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;flex-shrink:0}
         .stat-total{margin-top:10px;font-size:13px;color:var(--ink-2);text-align:right}
         .stat-total b{color:var(--ink);font-size:15px}
         /* 特性 / 技能卡 */
         .ex-card{display:flex;gap:20px;align-items:flex-start}
-        .ex-icon{flex:none;width:86px;height:86px;border-radius:18px;background:radial-gradient(circle at 50% 40%,#fdeec2,#f7ead0 75%);border:1px solid #f2e3b8;display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden;position:relative}
+        .ex-icon{flex:none;width:86px;height:86px;border-radius:18px;background:radial-gradient(circle at 50% 40%,var(--warning-weak),var(--warning-weak) 75%);border:1px solid var(--warning-border);display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden;position:relative}
         .ex-icon img{width:100%;height:100%;object-fit:contain}
-        .ex-icon .ex-src{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:12px;font-weight:800;padding:3px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+        .ex-icon .ex-src{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--on-strong);font-size:12px;font-weight:800;padding:3px 12px;border-radius:999px;box-shadow:0 1px 4px color-mix(in srgb, var(--shadow-color) 18%, transparent)}
         .ex-body{flex:1;min-width:0}
         .ex-name{font-size:21px;font-weight:800;color:var(--ink);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
         .ex-name small{font-size:12px;font-weight:600;color:var(--ink-3)}
-        .ex-desc{margin-top:8px;font-size:13px;line-height:1.9;color:var(--ink-2);background:#fbf6e8;border-left:4px solid var(--accent-2);border-radius:0 12px 12px 0;padding:10px 14px;white-space:pre-line;word-break:break-word}
+        .ex-desc{margin-top:8px;font-size:13px;line-height:1.9;color:var(--ink-2);background:var(--warning-weak);border-left:4px solid var(--accent-2);border-radius:0 12px 12px 0;padding:10px 14px;white-space:pre-line;word-break:break-word}
         .ex-empty{color:var(--ink-3);font-style:italic}
         .learners{margin-top:14px}
         .learners h3{font-size:13px;color:var(--ink-3);font-weight:700;margin-bottom:8px}
         .learner-list{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto;padding-right:4px}
-        .learner{padding:4px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer;transition:.15s}
+        .learner{padding:4px 11px;border-radius:999px;background:var(--bg-card);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer;transition:.15s}
         .learner:hover{border-color:var(--accent);color:var(--accent)}
         .learner.static{cursor:default}.learner.static:hover{border-color:var(--line);color:var(--ink-2)}
         .ex-note{margin-top:10px;font-size:11px;color:var(--ink-3)}
         .ex-attrs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-        .ex-attrs span{font-size:12px;font-weight:700;color:var(--ink-2);background:#fbf6e8;border:1px solid var(--line);padding:4px 11px;border-radius:999px}
+        .ex-attrs span{font-size:12px;font-weight:700;color:var(--ink-2);background:var(--warning-weak);border:1px solid var(--line);padding:4px 11px;border-radius:999px}
         .ex-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
         @media(max-width:640px){
             .ex-card{flex-direction:column;gap:12px}
             .ex-icon{margin:0 auto}
         }
         /* 已参照名录弹窗 */
-        .ref-overlay{position:fixed;inset:0;background:rgba(61,50,34,.45);z-index:900;display:flex;align-items:center;justify-content:center;padding:18px}
-        .ref-panel{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:680px;width:100%;max-height:82vh;overflow-y:auto;padding:20px 22px;box-shadow:0 12px 40px rgba(61,50,34,.25)}
+        .ref-overlay{position:fixed;inset:0;background:color-mix(in srgb, var(--shadow-color) 45%, transparent);z-index:900;display:flex;align-items:center;justify-content:center;padding:18px}
+        .ref-panel{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:680px;width:100%;max-height:82vh;overflow-y:auto;padding:20px 22px;box-shadow:0 12px 40px color-mix(in srgb, var(--shadow-color) 25%, transparent)}
         .ref-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:16px;color:var(--ink)}
         .ref-head b{display:flex;align-items:center;gap:8px}
         .ref-head b i{color:var(--accent)}
         .ref-list{display:flex;flex-direction:column;gap:8px}
-        .ref-row{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:.15s}
-        .ref-row:hover{border-color:var(--accent);background:#fffbef}
-        .ref-thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#f7ead0;flex-shrink:0;border:1px solid var(--line)}
+        .ref-row{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg-card);cursor:pointer;transition:.15s}
+        .ref-row:hover{border-color:var(--accent);background:var(--warning-weak)}
+        .ref-thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--warning-weak);flex-shrink:0;border:1px solid var(--line)}
         .ref-thumb-empty{display:inline-flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:16px}
         .ref-row-main{flex:1;min-width:0}
         .ref-row-main b{display:block;color:var(--ink);font-size:14px}
         .ref-row-main small{color:var(--ink-3);font-size:12px;display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
         .ref-empty{padding:24px 0;text-align:center;color:var(--ink-3);font-size:13px}
         .ref-duo{display:flex;align-items:stretch;justify-content:center;gap:16px;flex-wrap:wrap}
-        .ref-card{flex:1;min-width:180px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 14px;text-align:center;position:relative}
-        .ref-tag{position:absolute;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:11px;font-weight:800;padding:3px 11px;border-radius:999px}
+        .ref-card{flex:1;min-width:180px;background:var(--bg-card);border:1px solid var(--line);border-radius:16px;padding:18px 14px;text-align:center;position:relative}
+        .ref-tag{position:absolute;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--on-strong);font-size:11px;font-weight:800;padding:3px 11px;border-radius:999px}
         .ref-pic{display:block;width:130px;height:130px;margin:26px auto 10px;object-fit:contain}
-        .ref-pic-empty{display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:34px;background:#f7ead0;border-radius:14px}
+        .ref-pic-empty{display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:34px;background:var(--warning-weak);border-radius:14px}
         .ref-name{font-size:17px;color:var(--ink);font-weight:800}
         .ref-name small{font-size:12px;color:var(--ink-3);font-weight:600}
-        .ref-origin{margin-top:10px;font-size:12px;color:var(--ink-3);background:#fbf6e8;border-radius:10px;padding:7px 10px;line-height:1.5}
+        .ref-origin{margin-top:10px;font-size:12px;color:var(--ink-3);background:var(--warning-weak);border-radius:10px;padding:7px 10px;line-height:1.5}
         .ref-arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--accent);font-size:22px}
         .ref-arrow small{font-size:11px;font-weight:700;color:var(--ink-3)}
         @media (max-width:640px){.ref-duo{flex-direction:column}.ref-arrow{flex-direction:row}.ref-arrow i{transform:rotate(90deg)}}
 
         /* 灵感提示 */
         .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-        .tip{background:#fbf6e8;border:1px solid #f2e3b8;border-radius:14px;padding:16px 18px}
+        .tip{background:var(--warning-weak);border:1px solid var(--warning-border);border-radius:14px;padding:16px 18px}
         .tip h3{font-size:14px;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:8px}
         .tip h3 i{color:var(--accent);font-size:13px}
         .tip p{font-size:13px;line-height:1.9;color:var(--ink-2)}
@@ -321,8 +321,8 @@
             <div class="ex-card" v-if="ability.src">
                 <div class="ex-icon">
                     <img v-if="showRef && ability.icon" :src="ability.icon" alt="" @error="$event.target.style.display='none'">
-                    <span v-else-if="!showRef" style="color:#c9b98d;font-weight:800">?</span>
-                    <i v-else class="fa-solid fa-gem" style="color:#c9b98d"></i>
+                    <span v-else-if="!showRef" style="color:var(--warning-border);font-weight:800">?</span>
+                    <i v-else class="fa-solid fa-gem" style="color:var(--warning-border)"></i>
                     <span class="ex-src" :style="{background:srcMeta[ability.src].color}">{{ srcMeta[ability.src].label }}</span>
                 </div>
                 <div class="ex-body">
@@ -359,8 +359,8 @@
             <div class="ex-card" v-if="skill.src">
                 <div class="ex-icon">
                     <img v-if="showRef && skill.icon" :src="skill.icon" alt="" @error="$event.target.style.display='none'">
-                    <span v-else-if="!showRef" style="color:#c9b98d;font-weight:800">?</span>
-                    <i v-else class="fa-solid fa-bolt" style="color:#c9b98d"></i>
+                    <span v-else-if="!showRef" style="color:var(--warning-border);font-weight:800">?</span>
+                    <i v-else class="fa-solid fa-bolt" style="color:var(--warning-border)"></i>
                     <span class="ex-src" :style="{background:srcMeta[skill.src].color}">{{ srcMeta[skill.src].label }}</span>
                 </div>
                 <div class="ex-body">
@@ -454,7 +454,7 @@
                         </div>
                         <div class="ref-arrow"><i class="fa-solid fa-arrows-left-right"></i><small>原型参照</small></div>
                         <div class="ref-card">
-                            <span class="ref-tag" :style="{background:srcMeta[selRef.pet.src] ? srcMeta[selRef.pet.src].color : '#999'}">参照原型 · {{ srcMeta[selRef.pet.src] ? srcMeta[selRef.pet.src].label : '' }}</span>
+                            <span class="ref-tag" :style="{background:srcMeta[selRef.pet.src] ? srcMeta[selRef.pet.src].color : 'var(--text-muted)'}">参照原型 · {{ srcMeta[selRef.pet.src] ? srcMeta[selRef.pet.src].label : '' }}</span>
                             <img class="ref-pic" v-if="selRef.pet.img" :src="selRef.pet.img" :alt="selRef.pet.name" loading="lazy" @error="$event.target.style.visibility='hidden'">
                             <span class="ref-pic ref-pic-empty" v-else><i class="fa-solid fa-question"></i></span>
                             <b class="ref-name">{{ selRef.pet.name }}<small v-if="selRef.pet.en"> {{ selRef.pet.en }}</small></b>
@@ -472,17 +472,17 @@
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script src="../js/site-config.js?v=20261127a"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
-<link rel="stylesheet" href="../css/responsive.css?v=20261126u">
+<link rel="stylesheet" href="../css/responsive.css?v=20261202c">
 <script>
 const { createApp, ref, computed, onMounted, watch } = Vue;
 
 /* ---------------- 数据源元信息 ---------------- */
 const SRC_META = {
-    pk: { label: '宝可梦',   color: '#e8a013', favicon: 'https://pokeapi.co/favicon.ico' },
-    rk: { label: '洛克王国', color: '#3b82f6', favicon: 'https://rocokingdomworld.org/favicon.svg' },
-    aq: { label: '奥奇传说', color: '#8b5cf6', favicon: '' },
-    se: { label: '赛尔号',   color: '#0ea5e9', favicon: 'https://wiki.biligame.com/seer/favicon.ico' },
-    my: { label: '神话原型', color: '#b4482f', favicon: '' }
+    pk: { label: '宝可梦',   color: 'var(--src-pk)', favicon: 'https://pokeapi.co/favicon.ico' },
+    rk: { label: '洛克王国', color: 'var(--src-rk)', favicon: 'https://rocokingdomworld.org/favicon.svg' },
+    aq: { label: '奥奇传说', color: 'var(--src-aq)', favicon: '' },
+    se: { label: '赛尔号',   color: 'var(--src-se)', favicon: 'https://wiki.biligame.com/seer/favicon.ico' },
+    my: { label: '神话原型', color: 'var(--src-my)', favicon: '' }
 };
 /* 各源种族值标签 */
 const STAT_LABELS = {
@@ -493,18 +493,18 @@ const STAT_LABELS = {
 const STAT_ORDER = { pk: ['hp','atk','def','spa','spd','spe'], rk: ['hp','atk','mag','def','res','spe'], se: ['hp','atk','def','sa','sd','spe'] };
 /* 宝可梦 18 系配色 */
 const PK_TYPE_COLORS = {
-    '一般':'#9FA19F','火':'#E62829','水':'#2980EF','电':'#FAC000','草':'#3FA129','冰':'#3DCEF3',
-    '格斗':'#FF8000','毒':'#9141CB','地面':'#915121','飞行':'#81B9EF','超能力':'#EF4179','虫':'#91A119',
-    '岩石':'#AFA981','幽灵':'#704170','龙':'#5060E1','恶':'#50415F','钢':'#60A1B8','妖精':'#EF70EF'
+    '一般':'var(--type-normal)','火':'var(--type-fire)','水':'var(--type-water)','电':'var(--type-electric)','草':'var(--type-grass)','冰':'var(--type-ice)',
+    '格斗':'var(--type-fighting)','毒':'var(--type-poison)','地面':'var(--type-ground)','飞行':'var(--type-flying)','超能力':'var(--type-psychic)','虫':'var(--type-bug)',
+    '岩石':'var(--type-rock)','幽灵':'var(--type-ghost)','龙':'var(--type-dragon)','恶':'var(--type-dark)','钢':'var(--type-steel)','妖精':'var(--type-fairy)'
 };
 
 function statColor(v) {
-    if (v >= 150) return '#3fa129';
-    if (v >= 120) return '#57c422';
-    if (v >= 90)  return '#9acd32';
-    if (v >= 60)  return '#f6c453';
-    if (v >= 40)  return '#ef8f4a';
-    return '#e06060';
+    if (v >= 150) return 'var(--stat-hi)';
+    if (v >= 120) return 'var(--stat-good)';
+    if (v >= 90)  return 'var(--stat-mid)';
+    if (v >= 60)  return 'var(--stat-low)';
+    if (v >= 40)  return 'var(--stat-bad)';
+    return 'var(--stat-poor)';
 }
 
 /* ---------------- 可复现的随机（每日同一结果） ---------------- */
@@ -668,7 +668,7 @@ createApp({
 
         function typeColor(pet, t) {
             const key = t === '超能' ? '超能力' : t;
-            return (pet.typeColors && pet.typeColors[t]) || PK_TYPE_COLORS[key] || '#c9b98d';
+            return (pet.typeColors && pet.typeColors[t]) || PK_TYPE_COLORS[key] || 'var(--type-unknown)';
         }
         /* 立绘加载失败：赛尔号换头像兜底（只换一次，再失败就隐藏图片） */
         function artFallback() {
@@ -903,16 +903,16 @@ createApp({
             const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             return data.deities.map(d => {
                 const colorKey = d.types[0] === '超能' ? '超能力' : d.types[0];
-                const color = PK_TYPE_COLORS[colorKey] || '#b07a22';
+                const color = PK_TYPE_COLORS[colorKey] || 'var(--type-unknown)';
                 const glyph = esc(d.glyph || d.name.slice(0, 1));
                 const sub = esc(d.pantheon);
                 const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">' +
-                    '<rect width="220" height="220" rx="18" fill="#fbf2e2"/>' +
+                    '<rect width="220" height="220" rx="18" fill="var(--warning-weak)"/>' +
                     '<circle cx="110" cy="96" r="62" fill="' + color + '" opacity=".1"/>' +
                     '<circle cx="110" cy="96" r="58" fill="none" stroke="' + color + '" stroke-width="1.5" opacity=".45"/>' +
                     '<text x="110" y="112" text-anchor="middle" font-family="serif" font-size="58" font-weight="700" fill="' + color + '">' + glyph + '</text>' +
-                    '<text x="110" y="176" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#6b5a44">' + sub + '</text>' +
-                    '<text x="110" y="198" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#9a8a74">MYTH ARCHIVE</text></svg>';
+                    '<text x="110" y="176" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="var(--rank-orange-deep)">' + sub + '</text>' +
+                    '<text x="110" y="198" text-anchor="middle" font-family="sans-serif" font-size="10" fill="var(--text-muted)">MYTH ARCHIVE</text></svg>';
                 return {
                     src: 'my', id: d.id, no: String((d.idx || 0) + 1), name: d.name, en: d.en, genus: d.pantheon + ' · 神话原型',
                     types: d.types || [], typeColors: null,

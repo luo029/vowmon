@@ -6,31 +6,33 @@
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>Vowmon Wiki - 物品管理</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="../js/theme-init.js?v=20261202c"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/admin.css?v=20261128b">
-    <link rel="stylesheet" href="../css/common-ui.css?v=20261126s">
-    <link rel="stylesheet" href="../css/dialog.css?v=20261126s">
-    <link rel="stylesheet" href="../css/diff-modal.css?v=20261128">
-    <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
+    <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202c">
+    <link rel="stylesheet" href="../css/admin.css?v=20261202c">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202c">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202c">
+    <link rel="stylesheet" href="../css/diff-modal.css?v=20261202c">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
     <style>
         /* 价格行：数字框 + 货币选择器（默认联盟币） */
         .price-row { display: flex; align-items: stretch; gap: 10px; }
         .price-row > input {
             flex: 1; min-width: 0; height: 42px; padding: 0 12px;
-            border: 1px solid #dbe4ec; border-radius: 10px; font-size: 14px;
-            font-family: inherit; color: #2d3748; outline: none; background: #fbfdff;
+            border: 1px solid var(--border); border-radius: 10px; font-size: 14px;
+            font-family: inherit; color: var(--text-main); outline: none; background: var(--bg-hover);
             transition: border-color .15s, box-shadow .15s;
         }
-        .price-row > input:focus { border-color: #4299e1; background: #fff; box-shadow: 0 0 0 3px rgba(66,153,225,.12); }
+        .price-row > input:focus { border-color: var(--info); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
         .price-row .pick { flex: 0 0 176px; }
         .price-row .pick-trigger { height: 42px; border-radius: 10px; }
-        .price-row .pick-value i { color: #d4a017; font-size: 12px; }
+        .price-row .pick-value i { color: var(--rank-gold); font-size: 12px; }
         .price-row .pick-panel { min-width: 220px; left: auto; right: 0; width: 240px; }
         @media (max-width: 640px) { .price-row { flex-direction: column; } .price-row .pick { flex: none; } .price-row .pick-panel { left: 0; right: auto; width: 100%; min-width: 0; } }
-        .price-cell { font-weight: 900; color: #9c6b0e; white-space: nowrap; }
-        .price-cell small { font-size: 10.5px; font-weight: 800; color: #b7791f; margin-left: 3px; }
+        .price-cell { font-weight: 900; color: var(--rank-orange-deep); white-space: nowrap; }
+        .price-cell small { font-size: 10.5px; font-weight: 800; color: var(--rank-orange); margin-left: 3px; }
     </style>
 </head>
 <body>
@@ -57,7 +59,7 @@
 
         <main class="main-content">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; flex-wrap: wrap;">
-                <h2 style="font-size: 20px;">物品数据 <span style="font-size: 14px; color: #a0aec0; font-weight: normal;">共 {{ items.length }} 件</span></h2>
+                <h2 style="font-size: 20px;">物品数据 <span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">共 {{ items.length }} 件</span></h2>
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <div class="col-settings-wrap">
                         <button class="btn btn-outline" :class="{ active: showColSettings }" @click.stop="showColSettings = !showColSettings">
@@ -107,11 +109,11 @@
                             </td>
                             <td v-if="visibleCols.includes('price')">
                                 <span class="price-cell" v-if="item.price">{{ item.price }}<small>{{ item.currency || ITEM_DEFAULT_CURRENCY }}</small></span>
-                                <span v-else style="color: #cbd5e0;">-</span>
+                                <span v-else style="color: var(--border-strong);">-</span>
                             </td>
-                            <td v-if="visibleCols.includes('obtain')" style="max-width: 220px; color: #718096;" :title="(item.obtain || []).join('、')">
+                            <td v-if="visibleCols.includes('obtain')" style="max-width: 220px; color: var(--text-muted);" :title="(item.obtain || []).join('、')">
                                 <span v-if="(item.obtain || []).length">{{ (item.obtain || []).join('、') }}</span>
-                                <span v-else style="color:#cbd5e0;">-</span>
+                                <span v-else style="color:var(--border-strong);">-</span>
                             </td>
                             <td v-if="visibleCols.includes('desc')" style="max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ item.desc }}</td>
                             <td class="col-actions" style="text-align: right; white-space: nowrap;">
@@ -121,7 +123,7 @@
                         </tr>
                     </tbody>
                 </table>
-                <div v-if="!items.length" style="text-align:center; padding: 40px; color:#a0aec0;">还没有物品，点右上角「添加新物品」开始。</div>
+                <div v-if="!items.length" style="text-align:center; padding: 40px; color:var(--text-muted);">还没有物品，点右上角「添加新物品」开始。</div>
             </div>
         </main>
     </div>

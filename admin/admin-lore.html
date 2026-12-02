@@ -6,72 +6,74 @@
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>Vowmon Wiki - 页面内容管理</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="../js/theme-init.js?v=20261202c"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/admin.css?v=20261128b">
-    <link rel="stylesheet" href="../css/common-ui.css?v=20261126s">
-    <link rel="stylesheet" href="../css/dialog.css?v=20261126s">
-    <link rel="stylesheet" href="../css/diff-modal.css?v=20261128">
-    <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
+    <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202c">
+    <link rel="stylesheet" href="../css/admin.css?v=20261202c">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202c">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202c">
+    <link rel="stylesheet" href="../css/diff-modal.css?v=20261202c">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
     <style>
         /* —— 页面内容编辑器专属样式（可视化 + 列表双模式） —— */
 
         /* 模式切换（分段控件：容器内嵌圆角胶囊选中态） */
-        .mode-switch { display: inline-flex; gap: 4px; border: 1.5px solid #dbe4f0; border-radius: 999px; background: #f1f5f9; padding: 3px; }
-        .mode-switch button { border: 0; background: transparent; padding: 6px 16px; font-size: 13px; font-weight: 800; color: #4a5568; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; transition: background .15s, color .15s, box-shadow .15s; }
-        .mode-switch button:hover { background: #e2e8f0; }
-        .mode-switch button.active { background: #4c6ef5; color: #fff; box-shadow: 0 2px 6px rgba(76,110,245,.35); }
+        .mode-switch { display: inline-flex; gap: 4px; border: 1.5px solid var(--info-weak); border-radius: 999px; background: var(--info-weak); padding: 3px; }
+        .mode-switch button { border: 0; background: transparent; padding: 6px 16px; font-size: 13px; font-weight: 800; color: var(--text-sub); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; transition: background .15s, color .15s, box-shadow .15s; }
+        .mode-switch button:hover { background: var(--border); }
+        .mode-switch button.active { background: var(--info); color: var(--on-strong); box-shadow: 0 2px 6px color-mix(in srgb, var(--info) 35%, transparent); }
 
         /* 可视化模式 */
         .visual-hint {
             display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-            background: #ebf3ff; border: 1px solid #b6d4fb; color: #2b4bc0;
+            background: var(--info-weak); border: 1px solid var(--info-weak); color: var(--info);
             border-radius: 10px; padding: 10px 16px; font-size: 13.5px; line-height: 1.8;
             margin-bottom: 14px;
         }
         .visual-hint b { font-weight: 900; }
         .visual-hint .vh-kbd {
-            display: inline-block; background: #fff; border: 1px solid #c3d7f5; border-radius: 6px;
-            padding: 1px 7px; font: 11.5px Consolas, monospace; color: #2d3748; margin: 0 2px;
+            display: inline-block; background: var(--bg-card); border: 1px solid var(--info-weak); border-radius: 6px;
+            padding: 1px 7px; font: 11.5px Consolas, monospace; color: var(--text-main); margin: 0 2px;
         }
         .visual-page-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-        .visual-page-tab { cursor: pointer; user-select: none; padding: 7px 14px; border-radius: 999px; border: 1.5px solid #dbe4f0; background: #fff; font-size: 13px; font-weight: 800; color: #4a5568; transition: background .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s; }
-        .visual-page-tab:hover { border-color: #a5b4fc; color: #4c6ef5; transform: translateY(-1px); }
-        .visual-page-tab.active { background: #4c6ef5; border-color: #4c6ef5; color: #fff; box-shadow: 0 2px 8px rgba(76,110,245,.35); }
-        .visual-frame-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; }
-        .visual-frame { display: block; width: 100%; height: 74vh; min-height: 480px; border: 0; border-radius: 8px; background: #fff; }
+        .visual-page-tab { cursor: pointer; user-select: none; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--info-weak); background: var(--bg-card); font-size: 13px; font-weight: 800; color: var(--text-sub); transition: background .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s; }
+        .visual-page-tab:hover { border-color: var(--info-border); color: var(--info); transform: translateY(-1px); }
+        .visual-page-tab.active { background: var(--info); border-color: var(--info); color: var(--on-strong); box-shadow: 0 2px 8px color-mix(in srgb, var(--info) 35%, transparent); }
+        .visual-frame-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+        .visual-frame { display: block; width: 100%; height: 74vh; min-height: 480px; border: 0; border-radius: 8px; background: var(--bg-card); }
 
         /* 列表模式 */
         .lore-editor-grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; margin-top: 14px; }
-        .lore-block-list { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
-        .lore-block-search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #edf2f7; background: #f8fafc; }
-        .lore-block-search input { flex: 1; border: 1px solid #dbe4f0; border-radius: 8px; padding: 7px 10px; font-size: 13px; outline: none; }
-        .lore-block-search input:focus { border-color: #4c6ef5; }
+        .lore-block-list { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        .lore-block-search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-soft); background: var(--bg-subtle); }
+        .lore-block-search input { flex: 1; border: 1px solid var(--info-weak); border-radius: 8px; padding: 7px 10px; font-size: 13px; outline: none; }
+        .lore-block-search input:focus { border-color: var(--info); }
         .lore-block-scroll { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; }
-        .lore-block-item { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+        .lore-block-item { padding: 10px 14px; border-bottom: 1px solid var(--info-weak); cursor: pointer; }
         .lore-block-item:last-child { border-bottom: 0; }
-        .lore-block-item:hover { background: #f0f8ff; }
-        .lore-block-item.active { background: #ebf3ff; border-left: 3px solid #4c6ef5; padding-left: 11px; }
-        .lore-block-item .lb-label { font-size: 13px; font-weight: 800; color: #2d3748; }
-        .lore-block-item.active .lb-label { color: #2b4bc0; }
-        .lore-block-item .lb-key { font-size: 11px; color: #a0aec0; font-family: Consolas, monospace; }
-        .lore-editor-pane { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
+        .lore-block-item:hover { background: var(--info-weak); }
+        .lore-block-item.active { background: var(--info-weak); border-left: 3px solid var(--info); padding-left: 11px; }
+        .lore-block-item .lb-label { font-size: 13px; font-weight: 800; color: var(--text-main); }
+        .lore-block-item.active .lb-label { color: var(--info); }
+        .lore-block-item .lb-key { font-size: 11px; color: var(--text-muted); font-family: Consolas, monospace; }
+        .lore-editor-pane { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
         .lore-editor-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-        .lore-editor-head h3 { font-size: 15px; font-weight: 900; color: #2d3748; }
-        .lore-editor-head .le-key { font-size: 11.5px; color: #a0aec0; font-family: Consolas, monospace; }
-        .lore-html-input { width: 100%; min-height: 34vh; border: 1px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; font: 13px/1.7 Consolas, "Microsoft YaHei", monospace; color: #2d3748; outline: none; resize: vertical; box-sizing: border-box; }
-        .lore-html-input:focus { border-color: #4c6ef5; box-shadow: 0 0 0 3px rgba(76,110,245,.12); }
-        .lore-preview { border: 1px dashed #cbd5e0; border-radius: 10px; padding: 14px 16px; background: #fbfcfe; font-size: 14px; line-height: 1.9; color: #4a5568; max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; }
-        .lore-preview h1, .lore-preview h2, .lore-preview h3, .lore-preview h4 { margin: 10px 0 6px; color: #2d3748; }
+        .lore-editor-head h3 { font-size: 15px; font-weight: 900; color: var(--text-main); }
+        .lore-editor-head .le-key { font-size: 11.5px; color: var(--text-muted); font-family: Consolas, monospace; }
+        .lore-html-input { width: 100%; min-height: 34vh; border: 1px solid var(--info-weak); border-radius: 10px; padding: 12px 14px; font: 13px/1.7 Consolas, "Microsoft YaHei", monospace; color: var(--text-main); outline: none; resize: vertical; box-sizing: border-box; }
+        .lore-html-input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        .lore-preview { border: 1px dashed var(--border-strong); border-radius: 10px; padding: 14px 16px; background: var(--bg-card); font-size: 14px; line-height: 1.9; color: var(--text-sub); max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; }
+        .lore-preview h1, .lore-preview h2, .lore-preview h3, .lore-preview h4 { margin: 10px 0 6px; color: var(--text-main); }
         .lore-preview p { margin: 6px 0; }
-        .lore-preview b { color: #2b4bc0; }
-        .lore-empty { padding: 40px; text-align: center; color: #a0aec0; }
-        .lore-warn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; border-radius: 10px; padding: 12px 16px; font-size: 13.5px; line-height: 1.8; }
-        .unsaved-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; margin-left: 6px; }
+        .lore-preview b { color: var(--info); }
+        .lore-empty { padding: 40px; text-align: center; color: var(--text-muted); }
+        .lore-warn { background: var(--warning-weak); border: 1px solid var(--warning-border); color: var(--rank-orange-deep); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; line-height: 1.8; }
+        .unsaved-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--rank-orange); margin-left: 6px; }
         .dirty-badge {
             display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;
-            background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; border-radius: 999px; padding: 3px 10px;
+            background: var(--warning-weak); color: var(--rank-orange); border: 1px solid var(--warning-border); border-radius: 999px; padding: 3px 10px;
         }
         @media (max-width: 900px) {
             .lore-editor-grid { grid-template-columns: 1fr; }
@@ -147,7 +149,7 @@
                         </div>
                         <div class="lore-block-list">
                             <div class="lore-block-search">
-                                <i class="fa-solid fa-magnifying-glass" style="color:#a0aec0"></i>
+                                <i class="fa-solid fa-magnifying-glass" style="color:var(--text-muted)"></i>
                                 <input v-model="searchQuery" placeholder="搜索文本块（标题 / 内容 / 键名）…">
                             </div>
                             <div class="lore-block-scroll">
@@ -170,7 +172,7 @@
                             <textarea class="lore-html-input" v-model="currentHtml"
                                       spellcheck="false" placeholder="在这里编辑文本…"></textarea>
                             <div style="margin: 12px 0 8px; display:flex; justify-content: space-between; align-items:center;">
-                                <span style="font-size:12px; color:#a0aec0;">
+                                <span style="font-size:12px; color:var(--text-muted);">
                                     <i class="fa-solid fa-eye"></i> 实时预览（下方）
                                     <span style="margin-left:12px;">&lt;b&gt;加粗、&lt;br/&gt;换行、&lt;i class=&quot;fa-…&quot;&gt;图标 可用</span>
                                 </span>

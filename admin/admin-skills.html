@@ -6,14 +6,16 @@
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <title>Vowmon Wiki - 技能管理</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="../js/theme-init.js?v=20261202c"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/admin.css?v=20261128b">
-    <link rel="stylesheet" href="../css/common-ui.css?v=20261126s">
-    <link rel="stylesheet" href="../css/dialog.css?v=20261126s">
-    <link rel="stylesheet" href="../css/diff-modal.css?v=20261128">
-    <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
+    <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202c">
+    <link rel="stylesheet" href="../css/admin.css?v=20261202c">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202c">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202c">
+    <link rel="stylesheet" href="../css/diff-modal.css?v=20261202c">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
 </head>
 <body>
 <div id="app" v-cloak>
@@ -37,7 +39,7 @@
 
         <main class="main-content">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 style="font-size: 20px;">技能数据 <span style="font-size: 14px; color: #a0aec0; font-weight: normal;">共 {{ skills.length }} 条</span></h2>
+                <h2 style="font-size: 20px;">技能数据 <span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">共 {{ skills.length }} 条</span></h2>
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <div class="col-settings-wrap">
                         <button class="btn btn-outline" :class="{ active: showColSettings }" @click.stop="showColSettings = !showColSettings">
@@ -89,18 +91,18 @@
                             <td v-if="visibleCols.includes('tags')">
                                 <div class="tag-pill-cell">
                                     <span v-for="tag in (skill.tags || [])" :key="tag" class="tag-pill" :style="{ backgroundColor: getTagColor(tag) }"><i :class="getTagIcon(tag)"></i> {{ tag }}</span>
-                                    <span v-if="!(skill.tags || []).length" style="color:#cbd5e0;">-</span>
+                                    <span v-if="!(skill.tags || []).length" style="color:var(--border-strong);">-</span>
                                 </div>
                             </td>
                             <td v-if="visibleCols.includes('learners')" class="col-learners">
-                                <span class="learner-count-pill" :style="((skill.learners || []).length + (skill.stoneLearners || []).length) ? {} : { background: '#edf2f7', color: '#a0aec0' }">
+                                <span class="learner-count-pill" :style="((skill.learners || []).length + (skill.stoneLearners || []).length) ? {} : { background: 'var(--border-soft)', color: 'var(--text-muted)' }">
                                     <i class="fa-solid fa-paw"></i> <span class="font-num">{{ (skill.learners || []).length + (skill.stoneLearners || []).length }}</span> 只
                                 </span>
                                 <span v-if="(skill.stoneLearners || []).length" class="learner-stone-badge" title="其中通过技能石学习的数量">
                                     <i class="fa-solid fa-gem"></i> <span class="font-num">{{ (skill.stoneLearners || []).length }}</span>
                                 </span>
                                 <span v-if="((skill.learners || []).length + (skill.stoneLearners || []).length)" class="learner-names" :title="(skill.learners || []).concat(skill.stoneLearners || []).join('、')">{{ (skill.learners || []).slice(0, 3).join('、') }}<template v-if="(skill.learners || []).length > 3"> 等</template></span>
-                                <span v-else style="color:#cbd5e0;">-</span>
+                                <span v-else style="color:var(--border-strong);">-</span>
                             </td>
                             <td v-if="visibleCols.includes('effect')" style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ skill.effect }}</td>
                             <td style="text-align: right; white-space: nowrap;">

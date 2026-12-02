@@ -11,88 +11,88 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: #f4f7f9; color: #333; min-height: 100vh; }
+        body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
         .font-num { font-family: 'Inter Variable', 'Inter', -apple-system, 'Segoe UI', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; letter-spacing: .01em; }
 
-        .container { max-width: 1200px; margin: 30px auto; background: #fffaf3; border-radius: 24px; padding: 30px; border: 1px solid #fde6c8; }
+        .container { max-width: 1200px; margin: 30px auto; background: var(--warning-weak); border-radius: 24px; padding: 30px; border: 1px solid var(--warning-weak); }
 
         /* 面包屑 */
-        .breadcrumb { font-size: 13px; color: #b08d5a; font-weight: 700; margin-bottom: 14px; }
-        .breadcrumb a { color: #b08d5a; text-decoration: none; }
-        .breadcrumb a:hover { color: #dd6b20; }
-        .breadcrumb span { margin: 0 8px; color: #d9b98a; }
+        .breadcrumb { font-size: 13px; color: var(--rank-orange); font-weight: 700; margin-bottom: 14px; }
+        .breadcrumb a { color: var(--rank-orange); text-decoration: none; }
+        .breadcrumb a:hover { color: var(--rank-orange-deep); }
+        .breadcrumb span { margin: 0 8px; color: var(--warning-border); }
 
-        .page-title { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 900; color: #744210; margin-bottom: 14px; }
-        .page-title i { color: #dd6b20; }
-        .intro { font-size: 14px; line-height: 1.9; color: #8a6d47; font-weight: 700; margin-bottom: 16px; }
-        .intro b { color: #dd6b20; }
+        .page-title { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 900; color: var(--rank-orange-deep); margin-bottom: 14px; }
+        .page-title i { color: var(--rank-orange-deep); }
+        .intro { font-size: 14px; line-height: 1.9; color: var(--rank-orange); font-weight: 700; margin-bottom: 16px; }
+        .intro b { color: var(--rank-orange-deep); }
 
 
         /* 区块卡片 */
-        .section { background: #fff; border: 1px solid #f6e3c8; border-radius: 18px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 10px rgba(221,107,32,.04); }
-        .section-title { font-size: 18px; font-weight: 900; color: #744210; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
-        .section-title i { color: #dd6b20; }
-        .section-sub { font-size: 12px; color: #b08d5a; font-weight: 700; margin-bottom: 18px; }
+        .section { background: var(--bg-card); border: 1px solid var(--warning-weak); border-radius: 18px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 10px color-mix(in srgb, var(--rank-orange-deep) 4%, transparent); }
+        .section-title { font-size: 18px; font-weight: 900; color: var(--rank-orange-deep); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .section-title i { color: var(--rank-orange-deep); }
+        .section-sub { font-size: 12px; color: var(--rank-orange); font-weight: 700; margin-bottom: 18px; }
 
         /* 性格速查矩阵 */
         .matrix-wrap { overflow-x: auto; }
         .matrix { border-collapse: separate; border-spacing: 4px; margin: 0 auto; min-width: 560px; }
         .matrix th, .matrix td { min-width: 96px; height: 52px; text-align: center; font-size: 14px; font-weight: 800; border-radius: 9px; padding: 6px; }
-        .matrix thead th { color: #fff; border: none; }
-        .matrix tbody th { color: #fff; border: none; }
+        .matrix thead th { color: var(--on-strong); border: none; }
+        .matrix tbody th { color: var(--on-strong); border: none; }
         .matrix td.corner { background: transparent; }
-        .matrix td.empty { background: #faf5ee; color: #d9c7ae; }
-        .matrix td.cell { background: #fff; cursor: pointer; transition: transform .12s, box-shadow .12s; }
-        .matrix td.cell:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.12); }
-        .matrix td.cell.active { outline: 3px solid #dd6b20; }
-        .matrix-legend { text-align: center; font-size: 12px; color: #b08d5a; font-weight: 700; margin-top: 14px; }
+        .matrix td.empty { background: var(--warning-weak); color: var(--warning-border); }
+        .matrix td.cell { background: var(--bg-card); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+        .matrix td.cell:hover { transform: translateY(-2px); box-shadow: 0 4px 10px color-mix(in srgb, var(--shadow-color) 12%, transparent); }
+        .matrix td.cell.active { outline: 3px solid var(--rank-orange-deep); }
+        .matrix-legend { text-align: center; font-size: 12px; color: var(--rank-orange); font-weight: 700; margin-top: 14px; }
 
         .neutral-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
-        .neutral-chip { background: #f7f0e6; border: 1px solid #ecd9bf; color: #8a6d47; font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; cursor: pointer; transition: background .12s; }
-        .neutral-chip:hover, .neutral-chip.active { background: #fbd9a8; color: #744210; }
+        .neutral-chip { background: var(--warning-weak); border: 1px solid var(--warning-weak); color: var(--rank-orange); font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; cursor: pointer; transition: background .12s; }
+        .neutral-chip:hover, .neutral-chip.active { background: var(--warning-weak); color: var(--rank-orange-deep); }
 
         /* 筛选区 */
         .filter-row { display: flex; align-items: flex-start; margin-bottom: 14px; gap: 12px; }
-        .filter-label { font-size: 13px; font-weight: 800; color: #744210; min-width: 80px; padding-top: 7px; flex-shrink: 0; }
+        .filter-label { font-size: 13px; font-weight: 800; color: var(--rank-orange-deep); min-width: 80px; padding-top: 7px; flex-shrink: 0; }
         .filter-options { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
-        .filter-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px; border: 1px solid #ecd9bf; background: #fff; color: #5a4a3a; cursor: pointer; font-size: 13px; font-weight: 800; user-select: none; transition: background .12s, box-shadow .12s; }
-        .filter-btn:hover { border-color: #f6ad55; }
-        .filter-btn.active { background: #dd6b20; color: #fff; border-color: #dd6b20; box-shadow: 0 3px 10px rgba(221,107,32,.28); }
+        .filter-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--warning-weak); background: var(--bg-card); color: var(--rank-orange-deep); cursor: pointer; font-size: 13px; font-weight: 800; user-select: none; transition: background .12s, box-shadow .12s; }
+        .filter-btn:hover { border-color: var(--warning-border); }
+        .filter-btn.active { background: var(--rank-orange-deep); color: var(--on-strong); border-color: var(--rank-orange-deep); box-shadow: 0 3px 10px color-mix(in srgb, var(--rank-orange-deep) 28%, transparent); }
         .filter-btn .dot { width: 10px; height: 10px; border-radius: 50%; }
-        .filter-btn.active .dot { box-shadow: 0 0 0 2px rgba(255,255,255,.7); }
+        .filter-btn.active .dot { box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-strong) 70%, transparent); }
 
         .search-row { margin-bottom: 18px; }
         .search-box { position: relative; max-width: 460px; }
-        .search-box .search-ico { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #dd6b20; font-size: 15px; pointer-events: none; }
-        .search-box input { width: 100%; padding: 11px 16px 11px 42px; border: 2px solid #f6e2c8; border-radius: 12px; outline: none; font-size: 14px; font-weight: 700; background: #fff; }
-        .search-box input:focus { border-color: #f6ad55; box-shadow: 0 0 0 4px rgba(246,173,85,.18); }
+        .search-box .search-ico { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--rank-orange-deep); font-size: 15px; pointer-events: none; }
+        .search-box input { width: 100%; padding: 11px 16px 11px 42px; border: 2px solid var(--warning-weak); border-radius: 12px; outline: none; font-size: 14px; font-weight: 700; background: var(--bg-card); }
+        .search-box input:focus { border-color: var(--warning-border); box-shadow: 0 0 0 4px color-mix(in srgb, var(--rank-orange-deep) 18%, transparent); }
 
-        .result-count { font-size: 13px; color: #8a6d47; font-weight: 800; margin-bottom: 14px; }
+        .result-count { font-size: 13px; color: var(--rank-orange); font-weight: 800; margin-bottom: 14px; }
 
         /* 性格卡片网格 */
         .nature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
-        .nature-card { background: #fff; border: 1px solid #f0dcc0; border-radius: 14px; padding: 16px; transition: transform .15s, box-shadow .15s, border-color .15s; }
-        .nature-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(221,107,32,.12); }
-        .nature-card.highlight { border-color: #dd6b20; box-shadow: 0 0 0 3px rgba(221,107,32,.2); }
+        .nature-card { background: var(--bg-card); border: 1px solid var(--warning-weak); border-radius: 14px; padding: 16px; transition: transform .15s, box-shadow .15s, border-color .15s; }
+        .nature-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px color-mix(in srgb, var(--rank-orange-deep) 12%, transparent); }
+        .nature-card.highlight { border-color: var(--rank-orange-deep); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rank-orange-deep) 20%, transparent); }
         .card-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
-        .card-name { font-size: 18px; font-weight: 900; color: #744210; }
-        .card-en { font-size: 12px; color: #b08d5a; font-weight: 700; }
-        .card-ja { font-size: 11px; color: #c4a67c; font-weight: 700; margin-top: -8px; margin-bottom: 10px; }
+        .card-name { font-size: 18px; font-weight: 900; color: var(--rank-orange-deep); }
+        .card-en { font-size: 12px; color: var(--rank-orange); font-weight: 700; }
+        .card-ja { font-size: 11px; color: var(--rank-orange); font-weight: 700; margin-top: -8px; margin-bottom: 10px; }
         .mod-row { display: flex; gap: 8px; margin-bottom: 12px; }
-        .mod { flex: 1; text-align: center; padding: 7px 4px; border-radius: 9px; font-size: 12px; font-weight: 800; color: #fff; }
-        .mod.up { background: #48bb78; }
-        .mod.down { background: #e53e3e; }
-        .mod.neutral { background: #cbd5e0; color: #718096; }
+        .mod { flex: 1; text-align: center; padding: 7px 4px; border-radius: 9px; font-size: 12px; font-weight: 800; color: var(--on-strong); }
+        .mod.up { background: var(--success); }
+        .mod.down { background: var(--danger); }
+        .mod.neutral { background: var(--border-strong); color: var(--text-muted); }
 
-        .empty-state { text-align: center; color: #b08d5a; padding: 50px 20px; font-weight: 700; }
+        .empty-state { text-align: center; color: var(--rank-orange); padding: 50px 20px; font-weight: 700; }
 
         .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
     .filter-pairs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:640px){.filter-pairs{grid-template-columns:1fr;gap:0}}
 </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
     <script src="../js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
 </head>
 <body>
 

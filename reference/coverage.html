@@ -11,61 +11,61 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: '微软雅黑', -apple-system, sans-serif; background: #f4f7f9; color: #333; min-height: 100vh; }
-        .navbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; height: 70px; display: flex; align-items: center; justify-content: center; }
+        body { font-family: '微软雅黑', -apple-system, sans-serif; background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
+        .navbar { background: var(--bg-card); border-bottom: 1px solid var(--border); height: 70px; display: flex; align-items: center; justify-content: center; }
         .nav-container { max-width: 1200px; width: 100%; display: flex; justify-content: space-between; padding: 0 20px; }
-        .logo { color: #2c3e50; font-size: 22px; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        .logo { color: var(--info-strong); font-size: 22px; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 10px; }
         
-        .container { max-width: 1100px; margin: 30px auto; background: #fdfdfd; border-radius: 24px; padding: 30px; }
+        .container { max-width: 1100px; margin: 30px auto; background: var(--bg-card); border-radius: 24px; padding: 30px; }
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
-        .header h2 { font-size: 24px; color: #2c3e50; font-weight: 900; }
-        .reset-btn { padding: 8px 20px; border-radius: 20px; border: 2px solid #e2e8f0; background: #fff; cursor: pointer; font-weight: bold; }
+        .header h2 { font-size: 24px; color: var(--info-strong); font-weight: 900; }
+        .reset-btn { padding: 8px 20px; border-radius: 20px; border: 2px solid var(--border); background: var(--bg-card); cursor: pointer; font-weight: bold; }
         
-        .select-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+        .select-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
         .select-header { display: flex; align-items: center; margin-bottom: 15px; gap: 15px; }
-        .select-box h3 { font-size: 16px; color: #4a5568; }
-        .select-badge { background: #fff5f5; color: #ff6b6b; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; }
+        .select-box h3 { font-size: 16px; color: var(--text-sub); }
+        .select-badge { background: var(--danger-weak); color: var(--danger-border); padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; }
         
         .type-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; }
-        .type-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 5px; border-radius: 12px; cursor: pointer; border: 2px solid transparent; background: #f8fafc; }
-        .type-btn.active { border-color: #ff6b6b; background: #fff5f5; }
-        .type-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; }
-        .type-name { font-size: 13px; font-weight: bold; color: #4a5568; }
+        .type-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 5px; border-radius: 12px; cursor: pointer; border: 2px solid transparent; background: var(--bg-subtle); }
+        .type-btn.active { border-color: var(--danger-border); background: var(--danger-weak); }
+        .type-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-strong); font-size: 14px; }
+        .type-name { font-size: 13px; font-weight: bold; color: var(--text-sub); }
         
-        .summary-card { background: #fff; border-radius: 16px; padding: 20px 25px; border: 1px solid #e2e8f0; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .summary-card { background: var(--bg-card); border-radius: 16px; padding: 20px 25px; border: 1px solid var(--border); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
         .summary-icons { display: flex; gap: 10px; }
-        .type-icon-large { width: 48px; height: 48px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #fff; font-size: 24px; }
-        .summary-text h3 { font-size: 20px; color: #2c3e50; margin-bottom: 5px; }
-        .summary-text p { font-size: 14px; color: #718096; }
-        .highlight-green { color: #38a169; font-weight: bold; }
-        .highlight-red { color: #e53e3e; font-weight: bold; }
+        .type-icon-large { width: 48px; height: 48px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--on-strong); font-size: 24px; }
+        .summary-text h3 { font-size: 20px; color: var(--info-strong); margin-bottom: 5px; }
+        .summary-text p { font-size: 14px; color: var(--text-muted); }
+        .highlight-green { color: var(--success); font-weight: bold; }
+        .highlight-red { color: var(--danger); font-weight: bold; }
         
-        .panel { background: #fff; border-radius: 16px; padding: 25px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
-        .panel-header { margin-bottom: 20px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 15px; }
-        .panel-header h2 { font-size: 20px; color: #2c3e50; }
-        .panel-hint { display: inline-block; margin-top: 6px; font-size: 12px; color: #a0aec0; }
+        .panel { background: var(--bg-card); border-radius: 16px; padding: 25px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .panel-header { margin-bottom: 20px; border-bottom: 1px dashed var(--border); padding-bottom: 15px; }
+        .panel-header h2 { font-size: 20px; color: var(--info-strong); }
+        .panel-hint { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--text-muted); }
         
         .coverage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .coverage-box { border-radius: 12px; padding: 20px; border: 1px solid transparent; }
         .box-header { display: flex; justify-content: space-between; margin-bottom: 15px; }
         .box-title { font-size: 15px; font-weight: bold; }
         .box-mult { font-size: 18px; font-weight: 900; }
-        .box-desc { font-size: 13px; margin-bottom: 15px; display: block; color: #718096; }
+        .box-desc { font-size: 13px; margin-bottom: 15px; display: block; color: var(--text-muted); }
         .box-content { display: flex; flex-wrap: wrap; gap: 8px; }
-        .mini-type { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; color: #fff; font-size: 13px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,.22); }
+        .mini-type { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; color: var(--on-strong); font-size: 13px; font-weight: bold; text-shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 22%, transparent); }
         .mini-type i { font-size: 11px; }
         .mini-type i + i { margin-left: -3px; }
         .mini-type span { white-space: nowrap; }
         
-        .bg-green-deep { background: #e6fffa; border-color: #b2f5ea; } .bg-green-deep .box-title, .bg-green-deep .box-mult { color: #319795; }
-        .bg-green-light { background: #f0fff4; border-color: #c6f6d5; } .bg-green-light .box-title, .bg-green-light .box-mult { color: #38a169; }
-        .bg-red-deep { background: #fff5f5; border-color: #fed7d7; } .bg-red-deep .box-title, .bg-red-deep .box-mult { color: #c53030; }
-        .bg-red-light { background: #fffaf0; border-color: #feebc8; } .bg-red-light .box-title, .bg-red-light .box-mult { color: #dd6b20; }
-        .bg-gray-light { background: #f7fafc; border-color: #edf2f7; } .bg-gray-light .box-title, .bg-gray-light .box-mult { color: #4a5568; }
+        .bg-green-deep { background: var(--success-weak); border-color: var(--success-weak); } .bg-green-deep .box-title, .bg-green-deep .box-mult { color: var(--info); }
+        .bg-green-light { background: var(--success-weak); border-color: var(--success-weak); } .bg-green-light .box-title, .bg-green-light .box-mult { color: var(--success); }
+        .bg-red-deep { background: var(--danger-weak); border-color: var(--danger-border); } .bg-red-deep .box-title, .bg-red-deep .box-mult { color: var(--danger); }
+        .bg-red-light { background: var(--warning-weak); border-color: var(--warning-weak); } .bg-red-light .box-title, .bg-red-light .box-mult { color: var(--rank-orange-deep); }
+        .bg-gray-light { background: var(--bg-soft); border-color: var(--border-soft); } .bg-gray-light .box-title, .bg-gray-light .box-mult { color: var(--text-sub); }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
     <script src="../js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
 </head>
 <body>
 <div id="app">
@@ -142,7 +142,7 @@
                 </div>
             </div>
         </div>
-        <div class="empty-state" v-else style="text-align: center; color: #a0aec0; margin-top: 50px;">请在上方选择技能属性以计算打击面。</div>
+        <div class="empty-state" v-else style="text-align: center; color: var(--text-muted); margin-top: 50px;">请在上方选择技能属性以计算打击面。</div>
     </div>
 </div>
 

@@ -9,8 +9,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
-    <link rel="stylesheet" href="../css/style.css?v=20261128d">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
+    <link rel="stylesheet" href="../css/style.css?v=20261202c">
     <script src="../js/navbar.js?v=20261201a" defer></script>
     <script src="../js/type-config.js?v=20261126s"></script>
     <script src="../js/type-chart.js?v=20261126s"></script>
@@ -19,124 +19,124 @@
     <script src="../js/battle-engine.js?v=20261127c"></script>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f7fa; color: #2d3748; margin: 0; }
+        body { font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--info-weak); color: var(--text-main); margin: 0; }
         .battle-page { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
         .page-title { font-size: 22px; font-weight: 900; margin: 6px 0 4px; }
-        .page-sub { font-size: 13px; color: #718096; margin-bottom: 18px; }
+        .page-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
 
         /* ---- 编队区 ---- */
         .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        .setup-card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 4px 18px rgba(45,55,72,.08); border-top: 4px solid #e53e3e; }
-        .setup-card.side-b { border-top-color: #3182ce; }
+        .setup-card { background: var(--bg-card); border-radius: 16px; padding: 16px; box-shadow: 0 4px 18px color-mix(in srgb, var(--shadow-color) 8%, transparent); border-top: 4px solid var(--danger); }
+        .setup-card.side-b { border-top-color: var(--info); }
         .setup-card h3 { margin: 0 0 10px; font-size: 15px; }
         .seg-row { display: flex; gap: 8px; margin-bottom: 10px; }
-        .seg-opt { flex: 1; padding: 8px 0; border: 1.5px solid #e2e8f0; background: #fff; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; color: #4a5568; }
-        .seg-opt.active { border-color: #e53e3e; color: #e53e3e; background: #fff5f5; }
-        .side-b .seg-opt.active { border-color: #3182ce; color: #3182ce; background: #ebf8ff; }
+        .seg-opt { flex: 1; padding: 8px 0; border: 1.5px solid var(--border); background: var(--bg-card); border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--text-sub); }
+        .seg-opt.active { border-color: var(--danger); color: var(--danger); background: var(--danger-weak); }
+        .side-b .seg-opt.active { border-color: var(--info); color: var(--info); background: var(--info-weak); }
         .picker-wrap { position: relative; }
-        .picker-input { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; outline: none; }
-        .picker-input:focus { border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,.12); }
-        .picker-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.15); max-height: 240px; overflow-y: auto; }
+        .picker-input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; }
+        .picker-input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        .picker-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); background: var(--bg-card); border-radius: 12px; box-shadow: 0 10px 30px color-mix(in srgb, var(--shadow-color) 15%, transparent); max-height: 240px; overflow-y: auto; }
         .picker-item { padding: 9px 14px; font-size: 13.5px; cursor: pointer; display: flex; justify-content: space-between; }
-        .picker-item:hover { background: #f7fafc; }
-        .picker-item small { color: #a0aec0; }
-        .picked-card { margin-top: 12px; background: #f7fafc; border-radius: 12px; padding: 12px; }
+        .picker-item:hover { background: var(--bg-soft); }
+        .picker-item small { color: var(--text-muted); }
+        .picked-card { margin-top: 12px; background: var(--bg-soft); border-radius: 12px; padding: 12px; }
         .picked-top { display: flex; gap: 12px; align-items: center; }
-        .picked-img { width: 64px; height: 64px; object-fit: contain; background: #edf2f7; border-radius: 12px; }
+        .picked-img { width: 64px; height: 64px; object-fit: contain; background: var(--border-soft); border-radius: 12px; }
         .picked-name { font-weight: 900; font-size: 16px; }
-        .picked-sub { font-size: 12px; color: #718096; margin-top: 2px; }
+        .picked-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
         .lvl-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
-        .lvl-input { width: 70px; padding: 5px 8px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-weight: 700; }
+        .lvl-input { width: 70px; padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-weight: 700; }
         .stat-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
-        .stat-cell { background: #fff; border-radius: 8px; text-align: center; padding: 6px 2px; }
+        .stat-cell { background: var(--bg-card); border-radius: 8px; text-align: center; padding: 6px 2px; }
         .stat-cell b { display: block; font-size: 13px; }
-        .stat-cell span { font-size: 10px; color: #a0aec0; }
-        .type-chip { display: inline-block; padding: 2px 10px; border-radius: 999px; color: #fff; font-size: 11px; font-weight: 700; margin-right: 4px; }
-        .skill-preview { margin-top: 10px; font-size: 12px; color: #4a5568; line-height: 1.9; }
-        .skill-preview em { font-style: normal; background: #edf2f7; border-radius: 6px; padding: 1px 7px; margin-right: 4px; white-space: nowrap; display: inline-block; }
+        .stat-cell span { font-size: 10px; color: var(--text-muted); }
+        .type-chip { display: inline-block; padding: 2px 10px; border-radius: 999px; color: var(--on-strong); font-size: 11px; font-weight: 700; margin-right: 4px; }
+        .skill-preview { margin-top: 10px; font-size: 12px; color: var(--text-sub); line-height: 1.9; }
+        .skill-preview em { font-style: normal; background: var(--border-soft); border-radius: 6px; padding: 1px 7px; margin-right: 4px; white-space: nowrap; display: inline-block; }
 
         /* ---- 开战按钮 ---- */
         .start-row { text-align: center; margin: 18px 0 6px; }
-        .btn-start { padding: 12px 52px; border: 0; border-radius: 999px; background: linear-gradient(135deg,#e53e3e,#3182ce); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 20px rgba(49,130,206,.35); }
+        .btn-start { padding: 12px 52px; border: 0; border-radius: 999px; background: linear-gradient(135deg,var(--danger),var(--info)); color: var(--on-strong); font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 20px color-mix(in srgb, var(--info) 35%, transparent); }
         .btn-start:disabled { opacity: .45; cursor: not-allowed; }
-        .btn-ghost { margin-left: 10px; padding: 12px 22px; border-radius: 999px; border: 1.5px solid #e2e8f0; background: #fff; font-weight: 700; color: #4a5568; cursor: pointer; }
+        .btn-ghost { margin-left: 10px; padding: 12px 22px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg-card); font-weight: 700; color: var(--text-sub); cursor: pointer; }
 
         /* ---- 对战舞台（含天气特效层） ---- */
-        .arena { display: none; margin-top: 18px; background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 4px 18px rgba(45,55,72,.08); }
+        .arena { display: none; margin-top: 18px; background: var(--bg-card); border-radius: 18px; padding: 18px; box-shadow: 0 4px 18px color-mix(in srgb, var(--shadow-color) 8%, transparent); }
         .arena.show { display: block; }
         .scene { position: relative; border-radius: 16px; overflow: hidden;
-            background: linear-gradient(180deg, #bfdbfe 0%, #e0f2fe 46%, #d3f0d8 46%, #cdeac8 100%); }
+            background: linear-gradient(180deg, var(--info-border) 0%, var(--info-weak) 46%, var(--success-weak) 46%, var(--success-weak) 100%); }
         .wx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 
         /* 雨 */
         .wx-rain { position: absolute; inset: -120% 0 0 0;
-            background-image: repeating-linear-gradient(100deg, transparent 0 16px, rgba(59,130,246,.28) 16px 17px);
+            background-image: repeating-linear-gradient(100deg, transparent 0 16px, color-mix(in srgb, var(--info) 28%, transparent) 16px 17px);
             animation: wx-rain-fall .5s linear infinite; }
-        .wx-rain.heavy { background-image: repeating-linear-gradient(96deg, transparent 0 8px, rgba(30,64,175,.4) 8px 9.5px, transparent 9.5px 14px, rgba(59,130,246,.3) 14px 15px);
+        .wx-rain.heavy { background-image: repeating-linear-gradient(96deg, transparent 0 8px, color-mix(in srgb, var(--info) 40%, transparent) 8px 9.5px, transparent 9.5px 14px, color-mix(in srgb, var(--info) 30%, transparent) 14px 15px);
             animation-duration: .3s; }
         @keyframes wx-rain-fall { from { transform: translateY(0); } to { transform: translateY(60%); } }
         /* 雪 / 冰雹 */
         .wx-snow { position: absolute; inset: 0;
-            background-image: radial-gradient(circle, rgba(255,255,255,.95) 2px, transparent 2.6px),
-                              radial-gradient(circle, rgba(255,255,255,.7) 1.6px, transparent 2.2px);
+            background-image: radial-gradient(circle, color-mix(in srgb, var(--on-strong) 95%, transparent) 2px, transparent 2.6px),
+                              radial-gradient(circle, color-mix(in srgb, var(--on-strong) 70%, transparent) 1.6px, transparent 2.2px);
             background-size: 36px 36px, 54px 54px;
             animation: wx-snow-fall 3.2s linear infinite; }
         @keyframes wx-snow-fall { to { background-position: 18px 36px, -27px 54px; } }
         .wx-hail { position: absolute; inset: 0;
-            background-image: radial-gradient(circle, rgba(219,234,254,.95) 2.6px, transparent 3.2px),
-                              radial-gradient(circle, rgba(191,219,254,.8) 2px, transparent 2.6px);
+            background-image: radial-gradient(circle, color-mix(in srgb, var(--info) 95%, transparent) 2.6px, transparent 3.2px),
+                              radial-gradient(circle, color-mix(in srgb, var(--info) 80%, transparent) 2px, transparent 2.6px);
             background-size: 30px 30px, 46px 46px;
             animation: wx-snow-fall 1s linear infinite; }
         /* 沙暴 */
         .wx-sand { position: absolute; inset: 0;
-            background-image: repeating-linear-gradient(2deg, transparent 0 10px, rgba(180,83,9,.22) 10px 11px, transparent 11px 24px),
-                              repeating-linear-gradient(88deg, transparent 0 18px, rgba(146,64,14,.16) 18px 19px, transparent 19px 40px);
+            background-image: repeating-linear-gradient(2deg, transparent 0 10px, color-mix(in srgb, var(--rank-orange-deep) 22%, transparent) 10px 11px, transparent 11px 24px),
+                              repeating-linear-gradient(88deg, transparent 0 18px, color-mix(in srgb, var(--rank-orange-deep) 16%, transparent) 18px 19px, transparent 19px 40px);
             animation: wx-sand-blow .7s linear infinite; }
         @keyframes wx-sand-blow { to { background-position: 120px 0, -90px 6px; } }
         /* 日光 */
         .wx-sun { position: absolute; inset: 0;
-            background: radial-gradient(circle at 50% 8%, rgba(253,224,71,.5), rgba(253,224,71,0) 58%); }
+            background: radial-gradient(circle at 50% 8%, color-mix(in srgb, var(--rank-gold-deep) 50%, transparent), transparent 58%); }
         .wx-sun::before { content: ''; position: absolute; inset: -50% -20%;
-            background: repeating-conic-gradient(rgba(253,224,71,.10) 0 6deg, transparent 6deg 20deg);
+            background: repeating-conic-gradient(color-mix(in srgb, var(--rank-gold-deep) 10%, transparent) 0 6deg, transparent 6deg 20deg);
             animation: wx-spin 26s linear infinite; }
-        .wx-sun.strong { background: radial-gradient(circle at 50% 8%, rgba(249,115,22,.65), rgba(234,88,12,.15) 60%); }
-        .wx-sun.strong::before { background: repeating-conic-gradient(rgba(251,146,60,.14) 0 8deg, transparent 8deg 22deg); }
+        .wx-sun.strong { background: radial-gradient(circle at 50% 8%, color-mix(in srgb, var(--rank-orange-deep) 65%, transparent), color-mix(in srgb, var(--rank-orange-deep) 15%, transparent) 60%); }
+        .wx-sun.strong::before { background: repeating-conic-gradient(color-mix(in srgb, var(--rank-orange-deep) 14%, transparent) 0 8deg, transparent 8deg 22deg); }
         @keyframes wx-spin { to { transform: rotate(360deg); } }
         /* 雾 */
         .wx-fog { position: absolute; inset: 0;
-            background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.8));
+            background: linear-gradient(180deg, color-mix(in srgb, var(--on-strong) 60%, transparent), color-mix(in srgb, var(--on-strong) 80%, transparent));
             animation: wx-fog-pulse 5s ease-in-out infinite alternate; }
         @keyframes wx-fog-pulse { from { opacity: .45; } to { opacity: .85; } }
         /* 天气底色 */
         .wx-tint { position: absolute; inset: 0; pointer-events: none; z-index: 1; transition: background 1s; }
-        .wx-tint.t-desolate { background: rgba(194,65,12,.18); }
-        .wx-tint.t-deluge { background: rgba(29,78,216,.22); }
-        .wx-tint.t-sand { background: rgba(180,83,9,.14); }
-        .wx-tint.t-snow { background: rgba(147,197,253,.16); }
-        .wx-tint.t-hail { background: rgba(59,130,246,.14); }
-        .wx-tint.t-fog { background: rgba(255,255,255,.25); }
-        .wx-tint.t-sun { background: rgba(217,119,6,.10); }
-        .wx-tint.t-rain { background: rgba(37,99,235,.10); }
+        .wx-tint.t-desolate { background: color-mix(in srgb, var(--rank-orange-deep) 18%, transparent); }
+        .wx-tint.t-deluge { background: color-mix(in srgb, var(--info) 22%, transparent); }
+        .wx-tint.t-sand { background: color-mix(in srgb, var(--rank-orange-deep) 14%, transparent); }
+        .wx-tint.t-snow { background: color-mix(in srgb, var(--info) 16%, transparent); }
+        .wx-tint.t-hail { background: color-mix(in srgb, var(--info) 14%, transparent); }
+        .wx-tint.t-fog { background: color-mix(in srgb, var(--on-strong) 25%, transparent); }
+        .wx-tint.t-sun { background: color-mix(in srgb, var(--rank-orange-deep) 10%, transparent); }
+        .wx-tint.t-rain { background: color-mix(in srgb, var(--info) 10%, transparent); }
 
         .arena-row { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
 
         /* ---- 精灵面板与立绘动画 ---- */
-        .fighter-panel { background: rgba(247,250,252,.85); border-radius: 14px; padding: 12px; position: relative; overflow: hidden; }
+        .fighter-panel { background: color-mix(in srgb, var(--info) 85%, transparent); border-radius: 14px; padding: 12px; position: relative; overflow: hidden; }
         .fighter-panel.side-b { text-align: right; }
         .fp-name { font-weight: 900; font-size: 16px; }
         .fp-types { margin: 4px 0; }
-        .hp-bar-wrap { background: rgba(226,232,240,.9); border-radius: 999px; height: 14px; overflow: hidden; margin: 8px 0 4px; }
+        .hp-bar-wrap { background: color-mix(in srgb, var(--info) 90%, transparent); border-radius: 999px; height: 14px; overflow: hidden; margin: 8px 0 4px; }
         .hp-bar { height: 100%; border-radius: 999px; transition: width .45s ease, background .3s; }
-        .hp-num { font-size: 12px; color: #718096; font-weight: 700; }
+        .hp-num { font-size: 12px; color: var(--text-muted); font-weight: 700; }
         .cond-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }
         .fighter-panel.side-b .cond-row { justify-content: flex-end; }
-        .cond-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px; color: #fff; }
+        .cond-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px; color: var(--on-strong); }
         .stage-chip { font-size: 10.5px; font-weight: 900; padding: 1px 7px; border-radius: 999px; }
-        .stage-chip.up { background: #fee2e2; color: #dc2626; }
-        .stage-chip.down { background: #dbeafe; color: #2563eb; }
-        .btn-clear { padding: 7px 18px; border-radius: 999px; border: 1.5px solid #e2e8f0; background: #fff; font-weight: 700; font-size: 12.5px; color: #4a5568; cursor: pointer; margin-left: 10px; }
-        .btn-clear:hover { border-color: #4299e1; color: #4299e1; }
-        .fp-img { width: 120px; height: 120px; object-fit: contain; animation: idle-bob 2.4s ease-in-out infinite; filter: drop-shadow(0 8px 8px rgba(0,0,0,.12)); }
+        .stage-chip.up { background: var(--danger-weak); color: var(--danger); }
+        .stage-chip.down { background: var(--info-weak); color: var(--info); }
+        .btn-clear { padding: 7px 18px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg-card); font-weight: 700; font-size: 12.5px; color: var(--text-sub); cursor: pointer; margin-left: 10px; }
+        .btn-clear:hover { border-color: var(--info); color: var(--info); }
+        .fp-img { width: 120px; height: 120px; object-fit: contain; animation: idle-bob 2.4s ease-in-out infinite; filter: drop-shadow(0 8px 8px color-mix(in srgb, var(--shadow-color) 12%, transparent)); }
         @keyframes idle-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
         .fighter-panel.side-a.attacking .fp-img { animation: lunge-a .5s ease-in-out; }
         .fighter-panel.side-b.attacking .fp-img { animation: lunge-b .5s ease-in-out; }
@@ -147,8 +147,8 @@
         .fighter-panel.fainted .fp-img { animation: none; filter: grayscale(1); opacity: .4; transform: translateY(18px) rotate(14deg); transition: all .6s ease; }
         .fighter-panel.fainted::after { content: '💤'; position: absolute; top: 14px; right: 16px; font-size: 20px; }
         .fighter-panel.side-a.fainted::after { right: auto; left: 16px; }
-        .dmg-float { position: absolute; top: 30%; font-size: 26px; font-weight: 900; color: #e53e3e; text-shadow: 0 2px 6px rgba(0,0,0,.15); animation: float-up 1s ease-out forwards; pointer-events: none; }
-        .dmg-float.heal { color: #38a169; }
+        .dmg-float { position: absolute; top: 30%; font-size: 26px; font-weight: 900; color: var(--danger); text-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color) 15%, transparent); animation: float-up 1s ease-out forwards; pointer-events: none; }
+        .dmg-float.heal { color: var(--success); }
         .fighter-panel.side-a .dmg-float { left: 40%; }
         .fighter-panel.side-b .dmg-float { right: 40%; }
         @keyframes float-up { 0%{opacity:0; transform:translateY(10px)} 25%{opacity:1} 100%{opacity:0; transform:translateY(-40px)} }
@@ -160,36 +160,36 @@
 
         /* 天气 / 场地 */
         .field-panel { text-align: center; min-width: 150px; }
-        .field-chip { display: inline-block; padding: 8px 14px; border-radius: 12px; font-weight: 900; font-size: 14px; color: #fff; margin-bottom: 6px; }
-        .field-desc { font-size: 11px; color: #718096; max-width: 170px; margin: 0 auto; line-height: 1.5; }
+        .field-chip { display: inline-block; padding: 8px 14px; border-radius: 12px; font-weight: 900; font-size: 14px; color: var(--on-strong); margin-bottom: 6px; }
+        .field-desc { font-size: 11px; color: var(--text-muted); max-width: 170px; margin: 0 auto; line-height: 1.5; }
         .field-btns { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
-        .field-btn { border: 1.2px solid #e2e8f0; background: #fff; border-radius: 8px; font-size: 11px; padding: 4px 7px; cursor: pointer; color: #4a5568; }
-        .field-btn:hover { border-color: #4299e1; color: #4299e1; }
+        .field-btn { border: 1.2px solid var(--border); background: var(--bg-card); border-radius: 8px; font-size: 11px; padding: 4px 7px; cursor: pointer; color: var(--text-sub); }
+        .field-btn:hover { border-color: var(--info); color: var(--info); }
 
         /* 出招区 */
         .moves-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-        .moves-box { background: #f7fafc; border-radius: 14px; padding: 12px; }
-        .moves-box h4 { margin: 0 0 8px; font-size: 13px; color: #4a5568; }
+        .moves-box { background: var(--bg-soft); border-radius: 14px; padding: 12px; }
+        .moves-box h4 { margin: 0 0 8px; font-size: 13px; color: var(--text-sub); }
         .move-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-        .move-btn { padding: 8px 12px; border-radius: 10px; border: 1.5px solid #e2e8f0; background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; color: #2d3748; display: flex; align-items: center; gap: 6px; }
-        .move-btn:hover:not(:disabled) { border-color: #4299e1; }
-        .move-btn.selected { border-color: #4299e1; background: #ebf8ff; }
+        .move-btn { padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg-card); font-weight: 700; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
+        .move-btn:hover:not(:disabled) { border-color: var(--info); }
+        .move-btn.selected { border-color: var(--info); background: var(--info-weak); }
         .move-btn:disabled { opacity: .5; cursor: not-allowed; }
-        .move-cat { font-size: 10px; padding: 1px 6px; border-radius: 6px; color: #fff; }
-        .move-power { font-size: 10px; color: #a0aec0; }
-        .ai-row { margin-top: 8px; font-size: 12.5px; color: #4a5568; display: flex; align-items: center; gap: 6px; }
+        .move-cat { font-size: 10px; padding: 1px 6px; border-radius: 6px; color: var(--on-strong); }
+        .move-power { font-size: 10px; color: var(--text-muted); }
+        .ai-row { margin-top: 8px; font-size: 12.5px; color: var(--text-sub); display: flex; align-items: center; gap: 6px; }
         .exec-row { text-align: center; margin-top: 14px; }
-        .btn-exec { padding: 11px 44px; border: 0; border-radius: 999px; background: #2d3748; color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; }
+        .btn-exec { padding: 11px 44px; border: 0; border-radius: 999px; background: var(--info); color: var(--text-inverse); font-size: 15px; font-weight: 900; cursor: pointer; }
         .btn-exec:disabled { opacity: .45; cursor: not-allowed; }
 
         /* 战报 */
-        .battle-log { margin-top: 14px; background: #1a202c; color: #e2e8f0; border-radius: 14px; padding: 14px 16px; max-height: 260px; overflow-y: auto; font-size: 13.5px; line-height: 2; }
-        .battle-log .turn-tag { color: #f6ad55; font-weight: 900; margin-right: 8px; }
-        .battle-log .em-dmg { color: #fc8181; font-weight: 900; }
-        .battle-log .em-good { color: #68d391; }
-        .battle-log .em-bad { color: #a0aec0; }
-        .battle-log .em-field { color: #63b3ed; font-weight: 700; }
-        .over-banner { text-align: center; margin-top: 12px; font-size: 18px; font-weight: 900; color: #e53e3e; }
+        .battle-log { margin-top: 14px; background: var(--text-main); color: var(--border); border-radius: 14px; padding: 14px 16px; max-height: 260px; overflow-y: auto; font-size: 13.5px; line-height: 2; }
+        .battle-log .turn-tag { color: var(--warning-border); font-weight: 900; margin-right: 8px; }
+        .battle-log .em-dmg { color: var(--danger); font-weight: 900; }
+        .battle-log .em-good { color: var(--success); }
+        .battle-log .em-bad { color: var(--text-muted); }
+        .battle-log .em-field { color: var(--info-border); font-weight: 700; }
+        .over-banner { text-align: center; margin-top: 12px; font-size: 18px; font-weight: 900; color: var(--danger); }
 
         /* 移动端 */
         @media (max-width: 640px) {
@@ -244,7 +244,7 @@
                     </div>
                     <div class="lvl-row">
                         等级 <input class="lvl-input" type="number" min="1" max="100" v-model.number="cfg[side].level"> 级
-                        <span v-if="cfg[side].picked.mode === 'individual'" style="color:#a0aec0;">（来自书内档案，可临时改）</span>
+                        <span v-if="cfg[side].picked.mode === 'individual'" style="color:var(--text-muted);">（来自书内档案，可临时改）</span>
                     </div>
                     <div class="stat-grid">
                         <div class="stat-cell"><span>HP</span><b>{{ previewStats(side).hp }}</b></div>
@@ -257,7 +257,7 @@
                     <div class="skill-preview" v-if="cfg[side].picked.skillList.length">
                         可用技能：
                         <em v-for="s in cfg[side].picked.skillList" :key="s.name">{{ s.name }}</em>
-                        <div v-if="cfg[side].picked.skillNote" style="color:#dd6b20; margin-top:4px;">⚠ {{ cfg[side].picked.skillNote }}</div>
+                        <div v-if="cfg[side].picked.skillNote" style="color:var(--rank-orange-deep); margin-top:4px;">⚠ {{ cfg[side].picked.skillNote }}</div>
                     </div>
                 </div>
             </div>
@@ -302,7 +302,7 @@
 
                     <div class="field-panel">
                         <div class="field-chip" v-if="curWeather" :style="{background: curWeather.color}">{{ curWeather.icon }} {{ curWeather.name }}<span v-if="weatherTurnsText">　{{ weatherTurnsText }}</span></div>
-                        <div class="field-chip" v-else style="background:#cbd5e0;">🌤️ 无天气</div>
+                        <div class="field-chip" v-else style="background:var(--border-strong);">🌤️ 无天气</div>
                         <div class="field-desc" v-if="curWeather">{{ curWeather.desc }}</div>
                         <div class="field-chip" v-if="curTerrain" :style="{background: curTerrain.color}">{{ curTerrain.icon }} {{ curTerrain.name }}<span v-if="terrainTurnsText">　{{ terrainTurnsText }}</span></div>
                         <div class="field-desc" v-if="curTerrain">{{ curTerrain.desc }}</div>
@@ -642,7 +642,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                     if (ev.defenderHpAfter !== undefined) dispHp[side] = ev.defenderHpAfter;
                     showFloat(side, '-' + ev.damage, false);
                 } else if (ev.kind === 'faint') {
-                    pushLog('<b style="color:#fc8181;">💀 ' + esc(ev.text) + '</b>');
+                    pushLog('<b style="color:var(--danger-border);">💀 ' + esc(ev.text) + '</b>');
                 } else if (ev.kind === 'weather' || ev.kind === 'terrain') {
                     pushLog('<span class="em-field">🌤 ' + esc(ev.text) + '</span>');
                 } else if (ev.kind === 'weather-end' || ev.kind === 'terrain-end') {
@@ -723,7 +723,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                 if (result.over) {
                     over.value = true;
                     winner.value = result.winner;
-                    if (result.winner) pushLog('<b style="color:#f6ad55;">🏆 ' + esc(result.winner) + ' 获胜！</b>');
+                    if (result.winner) pushLog('<b style="color:var(--warning-border);">🏆 ' + esc(result.winner) + ' 获胜！</b>');
                 }
                 busy.value = false;
             };
@@ -751,7 +751,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
         }
     }).mount('#app');
 }).catch(function (err) {
-    document.body.innerHTML = '<div style="padding:40px;text-align:center;color:#e53e3e;font-weight:700;">数据加载失败：' + (err && err.message || err) + '<br><button onclick="location.reload()" style="margin-top:10px;padding:8px 18px;border:0;border-radius:999px;background:#e53e3e;color:#fff;font-weight:700;cursor:pointer;">重新加载</button></div>';
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;color:var(--danger);font-weight:700;">数据加载失败：' + (err && err.message || err) + '<br><button onclick="location.reload()" style="margin-top:10px;padding:8px 18px;border:0;border-radius:999px;background:var(--danger);color:var(--on-strong);font-weight:700;cursor:pointer;">重新加载</button></div>';
 });
 </script>
 </body>

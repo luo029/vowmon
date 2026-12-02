@@ -10,18 +10,18 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <style>
         :root {
-            --accent: #9c36b5;
-            --accent-soft: #f6ecfa;
-            --accent-deep: #862e9c;
-            --ink: #243044;
-            --ink-2: #4a5872;
-            --ink-3: #8593ad;
-            --line: #e4e9f2;
+            --accent: var(--purple);
+            --accent-soft: var(--purple-weak);
+            --accent-deep: var(--purple);
+            --ink: var(--info-strong);
+            --ink-2: var(--info-strong);
+            --ink-3: var(--info);
+            --line: var(--info-weak);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-            background: #f6f8fc;
+            background: var(--info-weak);
             color: var(--ink-2);
             min-height: 100vh;
             overflow-x: hidden;
@@ -32,30 +32,30 @@
         /* ---------------- 页首横幅 ---------------- */
         .banner {
             position: relative; overflow: hidden;
-            background: linear-gradient(135deg, #862e9c 0%, #9c36b5 55%, #d6336c 100%);
-            border-radius: 22px; padding: 40px 38px 36px; color: #fff;
-            box-shadow: 0 14px 38px rgba(156,54,181,.26);
+            background: linear-gradient(135deg, var(--purple) 0%, var(--purple) 55%, var(--rank-pink) 100%);
+            border-radius: 22px; padding: 40px 38px 36px; color: var(--on-strong);
+            box-shadow: 0 14px 38px color-mix(in srgb, var(--purple) 26%, transparent);
         }
         .banner::after {
             content: ''; position: absolute; right: -70px; top: -70px;
             width: 240px; height: 240px; border-radius: 50%;
-            background: rgba(255,255,255,.1); pointer-events: none;
+            background: color-mix(in srgb, var(--on-strong) 10%, transparent); pointer-events: none;
         }
         .banner::before {
             content: ''; position: absolute; right: 40px; bottom: -90px;
             width: 190px; height: 190px; border-radius: 50%;
-            background: rgba(255,255,255,.08); pointer-events: none;
+            background: color-mix(in srgb, var(--on-strong) 8%, transparent); pointer-events: none;
         }
         .banner-tag {
             display: inline-flex; align-items: center; gap: 8px;
             font-size: 12px; font-weight: 800; letter-spacing: .3em; text-indent: .3em;
-            background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35);
+            background: color-mix(in srgb, var(--on-strong) 16%, transparent); border: 1px solid color-mix(in srgb, var(--on-strong) 35%, transparent);
             padding: 6px 15px; border-radius: 999px;
         }
         .banner h1 { margin-top: 16px; font-size: 38px; font-weight: 900; letter-spacing: .1em; }
         .banner .banner-sub { margin-top: 10px; font-size: 14px; font-weight: 700; letter-spacing: .12em; opacity: .88; }
         .banner .banner-desc { margin-top: 18px; max-width: 660px; font-size: 13.5px; line-height: 2; opacity: .9; }
-        .banner .banner-desc b { color: #ffe066; font-weight: 800; }
+        .banner .banner-desc b { color: var(--warning-border); font-weight: 800; }
 
         /* ---------------- 分区标题 ---------------- */
         .sec { margin-top: 38px; }
@@ -63,24 +63,24 @@
         .sec-no {
             width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 15px; font-weight: 900; color: #fff;
+            font-size: 15px; font-weight: 900; color: var(--on-strong);
             background: linear-gradient(135deg, var(--accent), var(--accent-deep));
-            box-shadow: 0 4px 12px rgba(156,54,181,.3);
+            box-shadow: 0 4px 12px color-mix(in srgb, var(--purple) 30%, transparent);
         }
         .sec-head h2 { font-size: 20px; font-weight: 900; color: var(--ink); letter-spacing: .06em; }
         .sec-head .sec-rule { flex: 1; height: 1px; background: var(--line); }
 
         .card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
-            padding: 24px 26px; box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
+            padding: 24px 26px; box-shadow: 0 3px 14px color-mix(in srgb, var(--info) 5%, transparent);
         }
 
         /* ---------------- 先天 / 后天 ---------------- */
         .origin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .origin-card {
-            background: #fff; border: 1px solid var(--line); border-radius: 16px;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
             padding: 22px 24px; position: relative; overflow: hidden;
-            box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            box-shadow: 0 3px 14px color-mix(in srgb, var(--info) 5%, transparent);
         }
         .origin-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--oc-color, var(--accent)); }
         .origin-card h3 { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 900; color: var(--ink); }
@@ -92,44 +92,44 @@
         /* ---------------- 克制规则 ---------------- */
         .rule-callout {
             display: flex; gap: 12px; align-items: flex-start;
-            background: #fff; border: 1px solid #ffd8a8; border-radius: 16px;
-            padding: 20px 24px; box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            background: var(--bg-card); border: 1px solid var(--warning-weak); border-radius: 16px;
+            padding: 20px 24px; box-shadow: 0 3px 14px color-mix(in srgb, var(--info) 5%, transparent);
         }
-        .rule-callout i { color: #e8590c; font-size: 20px; margin-top: 3px; flex-shrink: 0; }
+        .rule-callout i { color: var(--rank-orange); font-size: 20px; margin-top: 3px; flex-shrink: 0; }
         .rule-callout .rule-txt { font-size: 13.5px; line-height: 2.05; color: var(--ink-2); }
         .rule-callout .rule-txt b { color: var(--ink); }
         .type-pill {
             display: inline-flex; align-items: center; gap: 5px;
             padding: 2px 12px; border-radius: 999px;
-            font-size: 12.5px; font-weight: 800; color: #fff; line-height: 1.7; vertical-align: 1px;
-            box-shadow: 0 2px 8px rgba(36,48,68,.18);
+            font-size: 12.5px; font-weight: 800; color: var(--on-strong); line-height: 1.7; vertical-align: 1px;
+            box-shadow: 0 2px 8px color-mix(in srgb, var(--info) 18%, transparent);
         }
         .type-pill i { font-size: 11px; }
 
         /* ---------------- 血脉卡 ---------------- */
         .blood-list { display: grid; gap: 18px; }
         .blood-card {
-            background: #fff; border: 1px solid var(--line); border-radius: 18px;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px;
             padding: 26px 28px; position: relative; overflow: hidden;
-            box-shadow: 0 3px 14px rgba(36,48,68,.05);
+            box-shadow: 0 3px 14px color-mix(in srgb, var(--info) 5%, transparent);
         }
         .blood-card::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 5px; background: var(--bc-color, var(--accent)); }
         .blood-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
         .blood-icon {
             width: 54px; height: 54px; flex-shrink: 0; border-radius: 15px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 24px; color: #fff; background: var(--bc-color, var(--accent));
-            box-shadow: 0 6px 16px var(--bc-shadow, rgba(156,54,181,.3));
+            font-size: 24px; color: var(--on-strong); background: var(--bc-color, var(--accent));
+            box-shadow: 0 6px 16px var(--bc-shadow, color-mix(in srgb, var(--purple) 30%, transparent));
         }
         .blood-title { display: flex; flex-direction: column; gap: 4px; }
         .blood-title h3 { font-size: 19px; font-weight: 900; letter-spacing: .06em; color: var(--ink); }
         .blood-title .blood-alias { font-size: 12px; font-weight: 700; color: var(--ink-3); }
         .blood-stone {
             margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
-            font-size: 13px; font-weight: 900; color: #fff;
+            font-size: 13px; font-weight: 900; color: var(--on-strong);
             background: var(--bc-color, var(--accent));
             padding: 7px 16px; border-radius: 999px; white-space: nowrap;
-            box-shadow: 0 4px 12px var(--bc-shadow, rgba(156,54,181,.3));
+            box-shadow: 0 4px 12px var(--bc-shadow, color-mix(in srgb, var(--purple) 30%, transparent));
         }
         .blood-stone i { font-size: 12px; }
         .blood-desc { margin-top: 15px; font-size: 13.5px; line-height: 2.05; color: var(--ink-2); }
@@ -138,7 +138,7 @@
         .blood-row {
             display: flex; gap: 10px; align-items: flex-start;
             font-size: 13px; line-height: 1.9; color: var(--ink-2);
-            background: #fbfcfe; border-radius: 10px; padding: 11px 15px;
+            background: var(--bg-card); border-radius: 10px; padding: 11px 15px;
         }
         .blood-row b.label {
             flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
@@ -151,27 +151,27 @@
         .blood-tag {
             font-size: 11.5px; font-weight: 800;
             color: var(--bc-deep, var(--accent-deep));
-            background: var(--bc-soft, #f6ecfa);
+            background: var(--bc-soft, var(--purple-weak));
             border-radius: 999px; padding: 4px 13px;
         }
         .proto-chip {
             display: inline-flex; align-items: center; gap: 7px;
             margin-top: 14px; font-size: 11.5px; font-weight: 800; line-height: 1.6;
-            color: #9a6700; background: #fff9db; border: 1px dashed #e0b45c;
+            color: var(--rank-gold-deep); background: var(--warning-weak); border: 1px dashed var(--rank-gold);
             border-radius: 999px; padding: 5px 14px;
         }
-        .proto-chip i { color: #d4a017; }
+        .proto-chip i { color: var(--rank-gold); }
 
         /* 四血脉配色 */
-        .blood-mutate { --bc-color:#c86ee8; --bc-shadow:rgba(200,110,232,.3); --bc-deep:#9c36b5; --bc-soft:#f6ecfa; }
-        .blood-dark   { --bc-color:#6741d9; --bc-shadow:rgba(103,65,217,.3);  --bc-deep:#5f3dc4; --bc-soft:#efeefb; }
-        .blood-light  { --bc-color:#f59f00; --bc-shadow:rgba(245,159,0,.3);   --bc-deep:#e67700; --bc-soft:#fff4e0; }
-        .blood-type   { --bc-color:#12b886; --bc-shadow:rgba(18,184,134,.3);  --bc-deep:#0ca678; --bc-soft:#e6f7f1; }
+        .blood-mutate { --bc-color:var(--purple-border); --bc-shadow:color-mix(in srgb, var(--purple) 30%, transparent); --bc-deep:var(--purple); --bc-soft:var(--purple-weak); }
+        .blood-dark   { --bc-color:var(--info); --bc-shadow:color-mix(in srgb, var(--info) 30%, transparent);  --bc-deep:var(--purple); --bc-soft:var(--info-weak); }
+        .blood-light  { --bc-color:var(--rank-orange); --bc-shadow:color-mix(in srgb, var(--rank-orange-deep) 30%, transparent);   --bc-deep:var(--rank-orange); --bc-soft:var(--warning-weak); }
+        .blood-type   { --bc-color:var(--success); --bc-shadow:color-mix(in srgb, var(--success) 30%, transparent);  --bc-deep:var(--rank-green-deep); --bc-soft:var(--success-weak); }
 
         /* ---------------- 口诀 ---------------- */
         .motto-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
         .motto-card {
-            background: var(--accent-soft); border: 1px solid #e3cdf0; border-radius: 14px;
+            background: var(--accent-soft); border: 1px solid var(--purple-weak); border-radius: 14px;
             padding: 18px 16px; text-align: center;
         }
         .motto-card .motto-txt { font-size: 14.5px; font-weight: 900; color: var(--accent-deep); letter-spacing: .05em; line-height: 1.8; }
@@ -182,8 +182,8 @@
         .related a {
             display: inline-flex; align-items: center; gap: 9px;
             font-size: 13.5px; font-weight: 800; color: var(--accent-deep); text-decoration: none;
-            border: 1px solid #e3cdf0; border-radius: 999px;
-            padding: 10px 22px; background: #fff;
+            border: 1px solid var(--purple-weak); border-radius: 999px;
+            padding: 10px 22px; background: var(--bg-card);
             transition: border-color .2s ease, background .2s ease;
         }
         .related a:hover { border-color: var(--accent); background: var(--accent-soft); }
@@ -208,9 +208,9 @@
             .blood-stone { margin-left: 0; }
         }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261128c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
     <script src="../js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="../css/responsive.css?v=20261126s">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
 </head>
 <body>
 <div id="site-navbar"></div>
@@ -235,12 +235,12 @@
             <span class="sec-rule"></span>
         </div>
         <div class="origin-grid">
-            <div class="origin-card" style="--oc-color:#8593ad">
+            <div class="origin-card" style="--oc-color:var(--info)">
                 <h3 data-lore="bloodlines.c48"><i class="fa-solid fa-link"></i> 先天血脉</h3>
                 <p data-lore="bloodlines.c3">先天血脉<b>锁死为主属性血脉</b>——如果精灵是双属性，则两条属性交织成一条血脉。</p>
                 <div class="origin-foot" data-lore="bloodlines.c4">通过属性即可得出，一般不作讨论。</div>
             </div>
-            <div class="origin-card" style="--oc-color:#9c36b5">
+            <div class="origin-card" style="--oc-color:var(--purple)">
                 <h3 data-lore="bloodlines.c49"><i class="fa-solid fa-bolt"></i> 后天血脉</h3>
                 <p data-lore="bloodlines.c5">可后天唤醒，共分<b>四类</b>：异变、黑暗、光明、属性。每一条都对应一颗<b>血脉之石</b>。</p>
                 <div class="origin-foot" data-lore="bloodlines.c6">设定讨论中「只考虑后天血脉」即指这四条。</div>
@@ -264,9 +264,9 @@
                 <i class="fa-solid fa-triangle-exclamation"></i>
                 <div class="rule-txt" data-lore="bloodlines.c51">
                     <b>血脉不是属性，不参与克制。</b><br>
-                    <span class="type-pill" style="background:#6390F0"><i class="fa-solid fa-droplet"></i> 水</span>
+                    <span class="type-pill" style="background:var(--info-border)"><i class="fa-solid fa-droplet"></i> 水</span>
                     克制
-                    <span class="type-pill" style="background:#EE8130"><i class="fa-solid fa-fire"></i> 火</span>——
+                    <span class="type-pill" style="background:var(--rank-orange)"><i class="fa-solid fa-fire"></i> 火</span>——
                     一只拥有【水】血脉的火系精灵，<b>依旧被水系克制</b>。血脉赋予的是「形态与技能」，不是「克制关系」。
                 </div>
             </div>
@@ -334,7 +334,7 @@
 
             <div class="blood-card blood-light">
                 <div class="blood-top">
-                    <div class="blood-icon" style="color:#7c4a00"><i class="fa-solid fa-sun"></i></div>
+                    <div class="blood-icon" style="color:var(--rank-orange-deep)"><i class="fa-solid fa-sun"></i></div>
                     <div class="blood-title">
                         <h3 data-lore="bloodlines.c59">光明血脉</h3>
                         <span class="blood-alias" data-lore="bloodlines.c23">又被叫做显血脉 · 明血脉 · 日（昼）血脉</span>
