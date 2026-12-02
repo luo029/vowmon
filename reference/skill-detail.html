@@ -107,9 +107,9 @@
         .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
         .no-anim { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <script src="../js/navbar.js?v=20261202d" defer></script>
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
 <body>
 
@@ -248,11 +248,12 @@
     </div>
 </div>
 
-<script src="../js/type-config.js?v=20261126s"></script>
-<script src="../js/category-config.js?v=20261126s"></script>
-<script src="../js/site-config.js?v=20261127a"></script>
-<script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/type-config.js?v=20261202d"></script>
+<script src="../js/category-config.js?v=20261202d"></script>
+<script src="../js/site-config.js?v=20261202d"></script>
+<script src="../js/data-loader.js?v=20261202d"></script>
 <script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed, watch, onMounted } = Vue;
 VowmonData.ready(['skills', 'vows']).then(function () {
 
@@ -303,7 +304,7 @@ VowmonData.ready(['skills', 'vows']).then(function () {
 
             // 属性查找走 Map，避免每次渲染都 find
             const typeMap = new Map(typeData.map(t => [t.name, t]));
-            const getTypeColor = (type) => (typeMap.get(type) || {}).color || '#ccc';
+            const getTypeColor = (type) => (typeMap.get(type) || {}).color || cssVar('--type-unknown');
             const getTypeIcon = (type) => (typeMap.get(type) || {}).icon || '';
 
             /* ---------------- 可学精灵条目（按名字匹配档案，同名的多个形态都会出现） ---------------- */

@@ -1,13 +1,13 @@
 # Vowmon Wiki 主题系统
 
 > 2026-12-02 建立。目标：颜色只从 `tokens.css` 出，页面不再写裸 hex / rgba。
-> 当前范围：首页 + 全站导航 + 图鉴 / 记录 / 世界观三板块（VOW-010） + 后台 / 神话树 / 弹窗 / 通用组件 / 特殊视觉页（VOW-011）；全站 CSS 已收口。
+> 当前范围：首页 + 全站导航 + 图鉴 / 记录 / 世界观三板块（VOW-010） + 后台 / 神话树 / 弹窗 / 通用组件 / 特殊视觉页（VOW-011） + battle / reference 11 页 JS 内联色（VOW-012）；全站页面内联 hex 已收口。
 
 ## 1. 文件分工
 
 | 文件 | 管什么 |
 |---|---|
-| `css/theme/tokens.css` | 95 个语义变量（亮 / 暗两套同名同数量，每个变量在文件里有中文注释） |
+| `css/theme/tokens.css` | 107 个语义变量（亮 / 暗两套同名同数量，每个变量在文件里有中文注释） |
 | `css/theme/base.css` | 全站兜底：body、滚动条、选中色、主容器、通用卡片 / 面板、表格、输入框 |
 | `css/navbar.css` | 导航样式唯一来源；开头 `@import` tokens + base，内页也会拿到主题变量 |
 | `css/style.css` | 首页样式；导航重复规则已并回 `navbar.css`，这里不再定义导航 |
@@ -48,15 +48,17 @@ VOW-010 为图鉴 / 记录 / 世界观三板块补齐了以下语义变量；亮
 | 阶位色板 | `--rank-slate`、`--rank-slate-deep`、`--rank-blue`、`--rank-blue-deep`、`--rank-green`、`--rank-green-deep`、`--rank-yellow`、`--rank-yellow-deep`、`--rank-orange`、`--rank-orange-deep`、`--rank-pink`、`--rank-pink-deep`、`--rank-purple`、`--rank-purple-deep`、`--rank-gold`、`--rank-gold-deep` |
 | VOW-011 特殊内容色 | `--type-normal`、`--type-fire`、`--type-water`、`--type-electric`、`--type-grass`、`--type-ice`、`--type-fighting`、`--type-poison`、`--type-ground`、`--type-flying`、`--type-psychic`、`--type-bug`、`--type-rock`、`--type-ghost`、`--type-dragon`、`--type-dark`、`--type-steel`、`--type-fairy`、`--type-unknown`、`--stat-hi`、`--stat-good`、`--stat-mid`、`--stat-low`、`--stat-bad`、`--stat-poor`、`--src-pk`、`--src-rk`、`--src-aq`、`--src-se`、`--src-my` |
 | 说明 | 以上 30 个只用于每日精灵的系别 / 种族值 / 数据源等**内容识别色**，亮暗同色相，不承担页面底色、文字、卡片、边框 |
+| VOW-012 状态 / 道具 / 性格色 | `--status-burn`、`--status-para`、`--status-poison`、`--status-badpoison`、`--status-sleep`、`--status-freeze`、`--item-group`、`--item-accent`、`--nature-hi-bg`、`--nature-hi-text`、`--nature-bg`、`--nature-text` |
+| 说明 | 以上 12 个只服务对战状态徽章、道具卡分类胶囊与性格矩阵；亮暗同名，状态色与道具色亮暗同色相，性格矩阵暗色单独给深底浅字 |
 
 
 ## 3. 新页面怎么接
 
 1. `<head>` 最前面放主题初始化脚本，读 `localStorage.vowmon-theme`（`light` / `dark` / `auto`），在 CSS 之前给 `<html>` 设好 `data-theme`，防白闪。
-2. 紧接着加载 `css/theme/tokens.css` 和 `css/theme/base.css`（带 `?v=20261202c`）。
+2. 紧接着加载 `css/theme/tokens.css` 和 `css/theme/base.css`（带 `?v=20261202d`）。
 3. 照常加载 `css/navbar.css` + `js/navbar.js`；`navbar.css` 已 `@import` tokens/base，内页不会漏变量。
 4. 页面自己的 CSS 只写布局和组件，颜色一律 `var(--语义名)`，不要写裸 hex / rgba。
-5. VOW-010 覆盖图鉴 / 记录 / 世界观；VOW-011 已收尾后台、神话树、弹窗、通用组件与特殊视觉页；全站 CSS 统一 `?v=20261202c`。
+5. VOW-010 覆盖图鉴 / 记录 / 世界观；VOW-011 已收尾后台、神话树、弹窗、通用组件与特殊视觉页；VOW-012 已把 battle / reference 11 页 JS 内联色改为读 token；全站 CSS 引用统一 `?v=20261202d`，11 个目标页的全部资源引用同版本。
 
 主题存储键：`vowmon-theme`；三档值：`light` / `dark` / `auto`。`auto` 监听系统 `prefers-color-scheme`，系统切换时自动更新。
 

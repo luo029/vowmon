@@ -77,9 +77,9 @@
         .cell-05 { background: var(--danger-weak); color: var(--danger); font-weight: bold; }
         .cell-0 { background: var(--border-soft); color: var(--text-sub); font-weight: bold; }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <script src="../js/navbar.js?v=20261202d" defer></script>
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
 <body>
 <div id="app">
@@ -223,9 +223,10 @@
 </div>
 
 <!-- 引入全局配置 -->
-<script src="../js/type-config.js?v=20261126s"></script>
-<script src="../js/type-chart.js?v=20261126s"></script>
+<script src="../js/type-config.js?v=20261202d"></script>
+<script src="../js/type-chart.js?v=20261202d"></script>
 <script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed } = Vue;
 
     createApp({
@@ -237,7 +238,7 @@
             const showChart = ref(false);
             const activeTab = ref('main');
 
-            const getColor = (name) => allTypes.find(item => item.name === name)?.color || '#ccc';
+            const getColor = (name) => allTypes.find(item => item.name === name)?.color || cssVar('--type-unknown');
             const getIcon = (name) => allTypes.find(item => item.name === name)?.icon || '';
             const getMultiplier = (attacker, defender) => typeChart[attacker]?.[defender] ?? 1;
 

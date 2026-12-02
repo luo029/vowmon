@@ -53,10 +53,10 @@
         .pokemon-tag { display: inline-block; background: var(--border-soft); color: var(--text-sub); padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-right: 5px; font-weight: bold; }
         .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
     </style>
-    <link rel="stylesheet" href="../css/type-filter.css?v=20261202c">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
+    <link rel="stylesheet" href="../css/type-filter.css?v=20261202d">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <script src="../js/navbar.js?v=20261202d" defer></script>
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
 <body>
 
@@ -129,9 +129,10 @@
     </div>
 </div>
 
-<script src="../js/type-config.js?v=20261126s"></script>
-<script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/type-config.js?v=20261202d"></script>
+<script src="../js/data-loader.js?v=20261202d"></script>
 <script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed, onMounted } = Vue;
 VowmonData.ready(['traits']).then(function () {
 
@@ -155,7 +156,7 @@ VowmonData.ready(['traits']).then(function () {
 
             // 属性查找走 Map：列表里每条都要取色 / 取图标，避免每次 find 扫一遍 typeData
             const typeMap = new Map(typeData.map(t => [t.name, t]));
-            const getTypeColor = (type) => (typeMap.get(type) || {}).color || '#ccc';
+            const getTypeColor = (type) => (typeMap.get(type) || {}).color || cssVar('--type-unknown');
             const getTypeIcon = (type) => (typeMap.get(type) || {}).icon || '';
 
             const toggleType = (name) => {

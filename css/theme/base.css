@@ -19,7 +19,8 @@ body {
     color: var(--text-main, var(--text-sub));
 }
 
-/* 页面内联 style 常常直接写白底，暗色下用 !important 把基础层拉回来 */
+/* 页面内联 style 常常直接写白底，暗色下用 !important 把基础层拉回来；
+   .matrix 例外：性格矩阵用 token 内联色表达「高亮 / 普通」，不能被基础层压掉 */
 html[data-theme="dark"] body {
     background: var(--bg-page, var(--bg-card)) !important;
     color: var(--text-main, var(--text-sub)) !important;
@@ -37,9 +38,9 @@ html[data-theme="dark"] :where(.card, .panel, .modal, .modal-content, .summary-c
     border-color: var(--border-soft, var(--border)) !important;
 }
 
-html[data-theme="dark"] table,
-html[data-theme="dark"] th,
-html[data-theme="dark"] td {
+html[data-theme="dark"] table:not(.matrix),
+html[data-theme="dark"] table:not(.matrix) th,
+html[data-theme="dark"] table:not(.matrix) td {
     background-color: var(--bg-card, var(--bg-page)) !important;
     color: var(--text-main, var(--text-sub)) !important;
     border-color: var(--border-soft, var(--border)) !important;

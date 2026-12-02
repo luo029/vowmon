@@ -8,9 +8,9 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/style.css?v=20261202c">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
+    <link rel="stylesheet" href="../css/style.css?v=20261202d">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <script src="../js/navbar.js?v=20261202d" defer></script>
     <style>
         :root{--accent:var(--purple);--accent-soft:var(--purple-weak);--ink:var(--info-strong);--ink-2:var(--info-strong);--ink-3:var(--info);--line:var(--info-weak)}
         *{box-sizing:border-box;margin:0;padding:0}
@@ -112,13 +112,14 @@
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
-<script src="../js/type-config.js?v=20261126s"></script>
-<script src="../js/site-config.js?v=20261127a"></script>
-<script src="../js/vowmon-utils.js?v=20261126s"></script>
-<script src="../js/data-loader.js?v=20261201a"></script>
-<script src="../js/bloodline-config.js?v=20261128"></script>
-<link rel="stylesheet" href="../css/responsive.css?v=20261202c">
+<script src="../js/type-config.js?v=20261202d"></script>
+<script src="../js/site-config.js?v=20261202d"></script>
+<script src="../js/vowmon-utils.js?v=20261202d"></script>
+<script src="../js/data-loader.js?v=20261202d"></script>
+<script src="../js/bloodline-config.js?v=20261202d"></script>
+<link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 <script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 const { createApp, ref, computed, watch } = Vue;
 VowmonData.ready(['vows','individuals','bloodlineSkills']).then(function () {
     createApp({
@@ -158,8 +159,8 @@ VowmonData.ready(['vows','individuals','bloodlineSkills']).then(function () {
                 return [];
             });
             const darken = hex => {
-                const h = String(hex || '#9c36b5').replace('#','');
-                if (h.length !== 6) return '#7b2c8f';
+                const h = String(hex || cssVar('--rank-purple')).replace('#','');
+                if (h.length !== 6) return cssVar('--rank-purple-deep');
                 const n = parseInt(h, 16);
                 const r = Math.max(0, (n >> 16) - 45), g = Math.max(0, ((n >> 8) & 255) - 45), b = Math.max(0, (n & 255) - 45);
                 return 'rgb(' + r + ',' + g + ',' + b + ')';

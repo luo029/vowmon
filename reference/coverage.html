@@ -63,9 +63,9 @@
         .bg-red-light { background: var(--warning-weak); border-color: var(--warning-weak); } .bg-red-light .box-title, .bg-red-light .box-mult { color: var(--rank-orange-deep); }
         .bg-gray-light { background: var(--bg-soft); border-color: var(--border-soft); } .bg-gray-light .box-title, .bg-gray-light .box-mult { color: var(--text-sub); }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <script src="../js/navbar.js?v=20261202d" defer></script>
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
 <body>
 <div id="app">
@@ -146,9 +146,10 @@
     </div>
 </div>
 
-<script src="../js/type-config.js?v=20261126s"></script>
-<script src="../js/type-chart.js?v=20261126s"></script>
+<script src="../js/type-config.js?v=20261202d"></script>
+<script src="../js/type-chart.js?v=20261202d"></script>
 <script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed } = Vue;
 
     createApp({
@@ -161,7 +162,7 @@
             // 18 个单系 + 153 个双系 = 171 种防守端组合
             const defenderCombos = buildDefenderCombos(allTypes.map(item => item.name));
 
-            const getColor = (name) => (typeMap.get(name) || {}).color || '#cbd5e0';
+            const getColor = (name) => (typeMap.get(name) || {}).color || cssVar('--type-unknown');
             const getIcon = (name) => (typeMap.get(name) || {}).icon || '';
 
             // "虫 / 钢" → ['虫', '钢']

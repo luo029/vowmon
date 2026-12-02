@@ -9,15 +9,15 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
-    <link rel="stylesheet" href="../css/mythology.css?v=20261202c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <link rel="stylesheet" href="../css/mythology.css?v=20261202d">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
-    <script src="../js/site-config.js?v=20261130d"></script>
-    <script src="../js/data-loader.js?v=20261201a"></script>
-    <script src="../js/myth-usage.js?v=20261130a"></script>
-    <script src="../js/vow-select.js?v=20261130b"></script>
-    <script src="../js/navbar.js?v=20261201a" defer></script>
-    <script src="../js/myth-data-loader.js?v=20261201a"></script>
+    <script src="../js/site-config.js?v=20261202d"></script>
+    <script src="../js/data-loader.js?v=20261202d"></script>
+    <script src="../js/myth-usage.js?v=20261202d"></script>
+    <script src="../js/vow-select.js?v=20261202d"></script>
+    <script src="../js/navbar.js?v=20261202d" defer></script>
+    <script src="../js/myth-data-loader.js?v=20261202d"></script>
 </head>
 <body class="myth-body">
 <div class="myth-bg" aria-hidden="true"></div>
@@ -259,6 +259,7 @@
 </main>
 
 <script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 (async function () {
     'use strict';
 
@@ -432,7 +433,7 @@
             },
             regionAccent: function (id) {
                 var r = this.regions.find(function (x) { return x.id === id; });
-                return r ? r.accent : '#d8b45a';
+                return r ? r.accent : cssVar('--rank-gold-deep');
             },
             openDeity: function (d) {
                 this.active = d;

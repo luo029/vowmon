@@ -99,10 +99,10 @@
 
         .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
     </style>
-    <link rel="stylesheet" href="../css/type-filter.css?v=20261202c">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
+    <link rel="stylesheet" href="../css/type-filter.css?v=20261202d">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <script src="../js/navbar.js?v=20261202d" defer></script>
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
 <body>
 
@@ -220,11 +220,12 @@
     </div>
 </div>
 
-<script src="../js/type-config.js?v=20261126s"></script>
-<script src="../js/category-config.js?v=20261126s"></script>
-<script src="../js/tag-config.js?v=20261130d"></script>
-<script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/type-config.js?v=20261202d"></script>
+<script src="../js/category-config.js?v=20261202d"></script>
+<script src="../js/tag-config.js?v=20261202d"></script>
+<script src="../js/data-loader.js?v=20261202d"></script>
 <script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed, onMounted } = Vue;
 VowmonData.ready(['skills']).then(function () {
 
@@ -287,7 +288,7 @@ VowmonData.ready(['skills']).then(function () {
 
             // 属性查找走 Map：列表里每条都要取色 / 取图标，避免每次 find 扫一遍 typeData
             const typeMap = new Map(typeData.map(t => [t.name, t]));
-            const getTypeColor = (type) => (typeMap.get(type) || {}).color || '#ccc';
+            const getTypeColor = (type) => (typeMap.get(type) || {}).color || cssVar('--type-unknown');
             const getTypeIcon = (type) => (typeMap.get(type) || {}).icon || '';
 
             // 能耗 / 系别 的可选项直接从现有数据派生，新增技能后自动出现，无需改代码

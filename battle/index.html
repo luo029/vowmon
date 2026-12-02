@@ -9,14 +9,14 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
-    <link rel="stylesheet" href="../css/style.css?v=20261202c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
-    <script src="../js/type-config.js?v=20261126s"></script>
-    <script src="../js/type-chart.js?v=20261126s"></script>
-    <script src="../js/site-config.js?v=20261127a"></script>
-    <script src="../js/data-loader.js?v=20261201a"></script>
-    <script src="../js/battle-engine.js?v=20261127c"></script>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <link rel="stylesheet" href="../css/style.css?v=20261202d">
+    <script src="../js/navbar.js?v=20261202d" defer></script>
+    <script src="../js/type-config.js?v=20261202d"></script>
+    <script src="../js/type-chart.js?v=20261202d"></script>
+    <script src="../js/site-config.js?v=20261202d"></script>
+    <script src="../js/data-loader.js?v=20261202d"></script>
+    <script src="../js/battle-engine.js?v=20261202d"></script>
     <style>
         * { box-sizing: border-box; }
         body { font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--info-weak); color: var(--text-main); margin: 0; }
@@ -380,6 +380,7 @@
 </div>
 
 <script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () {
     const { createApp, ref, reactive, computed } = Vue;
 
@@ -396,7 +397,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
             const imgUrl = (path) => path ? (IMG_BASE + '/' + path) + IMG_VER : '';
             const typeColor = (name) => {
                 const t = (window.typeData || []).find(x => x.name === name);
-                return t ? t.color : '#a0aec0';
+                return t ? t.color : cssVar('--type-unknown');
             };
             const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -592,7 +593,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
             };
             const hpColor = (side) => {
                 const pct = hpPct(side);
-                return pct > 50 ? '#48bb78' : (pct > 20 ? '#d69e2e' : '#e53e3e');
+                return pct > 50 ? cssVar('--success') : (pct > 20 ? cssVar('--warning') : cssVar('--danger'));
             };
 
             // 状态 / 能力阶级显示

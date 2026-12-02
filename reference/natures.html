@@ -90,9 +90,9 @@
     .filter-pairs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:640px){.filter-pairs{grid-template-columns:1fr;gap:0}}
 </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <script src="../js/navbar.js?v=20261202d" defer></script>
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
 <body>
 
@@ -191,8 +191,9 @@
     </div>
 </div>
 
-<script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/data-loader.js?v=20261202d"></script>
 <script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed, onMounted } = Vue;
 VowmonData.ready(['natures']).then(function () {
 
@@ -225,8 +226,8 @@ VowmonData.ready(['natures']).then(function () {
                 const n = findNature(up, down);
                 if (!n) return {};
                 return highlightId.value === n.id
-                    ? { backgroundColor: '#fbd9a8', color: '#744210' }
-                    : { backgroundColor: '#fffaf3', color: '#744210' };
+                    ? { backgroundColor: cssVar('--nature-hi-bg'), color: cssVar('--nature-hi-text') }
+                    : { backgroundColor: cssVar('--nature-bg'), color: cssVar('--nature-text') };
             };
             const focusNature = (up, down) => {
                 const n = findNature(up, down);

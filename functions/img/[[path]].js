@@ -59,6 +59,11 @@ export async function onRequestGet(context) {
     const cached = await cache.match(cacheKey);
     if (cached) return cached;
 
+    // 回源 URL 带一次性 cache-bust：Cloudflare 的 cf.cacheEverything 会把上游 404 也缓存
+    // （最长 7 天），新图入库后旧 URL 的负缓存会让代理持续 404。成功结果仍由上面的
+    // Cache API 按 CACHE_TTL 缓存，正常情况下不会反复回源。
+    const upstreamBust = '?v=' + Date.now().toString(36);
+
     // WebP 优先：同名 .webp 存在则用（体积约为 PNG 的 1/6），不存在继续用原图。
     // 仓库图片按编号命名，webp 由后台上传时自动生成（image-utils.js）。
     const webpPath = path.replace(/\.(png|jpe?g|bmp)$/i, '.webp');
@@ -66,7 +71,7 @@ export async function onRequestGet(context) {
         for (const base of UPSTREAMS) {
             let up;
             try {
-                up = await fetch(`${base}/${webpPath}`, { cf: { cacheEverything: true, cacheTtl: CACHE_TTL } });
+                up = await fetch(`${base}/${webpPath}${upstreamBust}`, { cf: { cacheEverything: true, cacheTtl: CACHE_TTL } });
             } catch { continue; }
             if (up.ok && up.body) {
                 const res = new Response(up.body, {
@@ -88,7 +93,7 @@ export async function onRequestGet(context) {
     for (const base of UPSTREAMS) {
         let upstream;
         try {
-            upstream = await fetch(`${base}/${path}`, {
+            upstream = await fetch(`${base}/${path}${upstreamBust}`, {
                 cf: { cacheEverything: true, cacheTtl: CACHE_TTL },
             });
         } catch {

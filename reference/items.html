@@ -122,9 +122,9 @@
             .detail-desc { font-size: 14px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202c">
-    <script src="../js/navbar.js?v=20261201a" defer></script>
-    <link rel="stylesheet" href="../css/responsive.css?v=20261202c">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <script src="../js/navbar.js?v=20261202d" defer></script>
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
 <body>
 
@@ -240,12 +240,13 @@
     </div>
 </div>
 
-<script src="../js/site-config.js?v=20261127a"></script>
+<script src="../js/site-config.js?v=20261202d"></script>
 <!-- 数据先于配置引入：item-config 要读 items-data.js 里的自定义类型 / 分组 -->
-<script src="../js/data-loader.js?v=20261201a"></script>
-<script src="../js/item-config.js?v=20261126s"></script>
-<script src="../js/card-export.js?v=20261126s"></script>
+<script src="../js/data-loader.js?v=20261202d"></script>
+<script src="../js/item-config.js?v=20261202d"></script>
+<script src="../js/card-export.js?v=20261202d"></script>
 <script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed, onMounted } = Vue;
 VowmonData.ready(['items']).then(function () {
 
@@ -393,14 +394,14 @@ VowmonData.ready(['items']).then(function () {
                     name: it.name,
                     badgeLabel: it.price ? 'PRICE' : 'ITEM',
                     badgeValue: it.price ? String(it.price) : '—',
-                    types: [{ name: it.group || '道具', color: '#b7791f', icon: 'fa-solid fa-flask' }],
+                    types: [{ name: it.group || '道具', color: cssVar('--item-group'), icon: 'fa-solid fa-flask' }],
                     image: it.icon ? iconUrl(it.icon) : '',
                     ability: (ability.name || ability.text) ? ability : null,
                     sections: ['ability', 'desc'],
                     secLabels: { ability: '分类与售价', desc: '物品说明' },
                     desc: it.desc || '',
                     descLabel: '物品说明',
-                    accent: '#b7791f',
+                    accent: cssVar('--item-accent'),
                     variant: 'item',
                     footLeft: '',
                     footRight: 'VOWMON WIKI'
