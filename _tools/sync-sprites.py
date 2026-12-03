@@ -18,6 +18,7 @@
 用法：
   python _tools/sync-sprites.py          # 推图 + 核对数据引用 + 推送（有缺引用则阻断）
   python _tools/sync-sprites.py --check  # 只预览，不提交不推送
+  python _tools/sync-sprites.py --verify # 只读自检 manifest 与 src/sprites 哈希
 """
 
 import os
@@ -98,6 +99,77 @@ def sha256_file(path: str) -> str:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def manifest_src_sha(entry) -> str:
+    """兼容旧清单的 sha 字段；新清单统一读 src_sha。"""
+    if not isinstance(entry, dict):
+        return ""
+    return str(entry.get("src_sha") or entry.get("sha") or "")
+
+
+def dst_matches_entry(dst: str, entry) -> bool:
+    """只有 manifest 里有真 dst_sha / dst_bytes，且落盘文件逐项对上才算未变。"""
+    if not isinstance(entry, dict) or not entry.get("dst_sha"):
+        return False
+    if entry.get("dst_bytes") is None:
+        return False
+    if not os.path.exists(dst):
+        return False
+    try:
+        if os.path.getsize(dst) != int(entry["dst_bytes"]):
+            return False
+        return sha256_file(dst) == str(entry["dst_sha"])
+    except (OSError, TypeError, ValueError):
+        return False
+
+
+def verify_manifest() -> int:
+    """只读自检：src 哈希、sprites 实际哈希 / 字节与 manifest 是否一致。"""
+    if not os.path.isdir(SOURCE_DIR):
+        print(f"源目录不存在：{SOURCE_DIR}")
+        print("不一致 1")
+        return 1
+
+    manifest = load_manifest()
+    locals = {}
+    for f in os.listdir(SOURCE_DIR):
+        p = os.path.join(SOURCE_DIR, f)
+        if os.path.isfile(p) and f.lower().endswith(".png"):
+            locals[repo_name(f)] = p
+
+    issues = []
+    for name, src in sorted(locals.items()):
+        entry = manifest.get(name)
+        src_sha = sha256_file(src)
+        dst = os.path.join(SPRITES_DIR, name)
+        if not isinstance(entry, dict):
+            issues.append(f"{name}: manifest 缺失")
+            continue
+        if manifest_src_sha(entry) != src_sha:
+            issues.append(f"{name}: src 哈希不一致")
+        if not os.path.exists(dst):
+            issues.append(f"{name}: sprites 产物缺失")
+            continue
+        actual_dst_sha = sha256_file(dst)
+        if not entry.get("dst_sha"):
+            issues.append(f"{name}: manifest 缺 dst_sha")
+        elif actual_dst_sha != str(entry["dst_sha"]):
+            issues.append(f"{name}: dst 哈希不一致")
+        if entry.get("dst_bytes") is None:
+            issues.append(f"{name}: manifest 缺 dst_bytes")
+        else:
+            try:
+                if os.path.getsize(dst) != int(entry["dst_bytes"]):
+                    issues.append(f"{name}: dst 字节不一致")
+            except (OSError, TypeError, ValueError):
+                issues.append(f"{name}: dst 字节无法读取")
+
+    print(f"验证 {len(locals)} 张")
+    print(f"不一致 {len(issues)}")
+    for item in issues:
+        print("  -", item)
+    return 1 if issues else 0
 
 
 def load_manifest() -> dict:
@@ -300,6 +372,8 @@ def print_reference_report(report: dict) -> int:
 
 
 def main() -> int:
+    if "--verify" in sys.argv:
+        return verify_manifest()
     dry = "--check" in sys.argv
     os.makedirs(SOURCE_DIR, exist_ok=True)
     manifest = load_manifest()
@@ -318,25 +392,20 @@ def main() -> int:
         locals[name] = p
 
     new, changed, unchanged = [], [], []
-    pending = []  # (name, src)；校验通过后才实际压缩 / 写入
+    pending = []  # (name, src, src_sha)；校验通过后才实际压缩 / 写入
 
     for name, src in sorted(locals.items()):
         dst = os.path.join(SPRITES_DIR, name)
         h = sha256_file(src)
         entry = manifest.get(name)
 
-        if os.path.exists(dst) and entry and entry.get("sha") == h:
+        # 只有「源哈希一致 + sprites 实际产物哈希 / 字节一致」才算未变；
+        # 未验证的副本一律重压，不按文件是否存在跳过。
+        if manifest_src_sha(entry) == h and dst_matches_entry(dst, entry):
             unchanged.append(name)
             continue
 
-        if os.path.exists(dst):
-            # 仓库已有副本、只是本地还没记清单：先以仓库为准登记，不重复压一遍
-            unchanged.append(name)
-            manifest[name] = {"sha": h}
-            continue
-
-        pending.append((name, src))
-        manifest[name] = {"sha": h}
+        pending.append((name, src, h))
         if entry:
             changed.append(name)
         else:
@@ -373,11 +442,20 @@ def main() -> int:
 
     # 校验通过后才落 imgs：压缩、写 sprites、commit / push，行为与旧版一致
     os.makedirs(SPRITES_DIR, exist_ok=True)
-    for name, src in pending:
-        with open(os.path.join(SPRITES_DIR, name), "wb") as fh:
-            fh.write(compress_to_png(src))
+    for name, src, src_sha in pending:
+        dst = os.path.join(SPRITES_DIR, name)
+        data = compress_to_png(src)
+        with open(dst, "wb") as fh:
+            fh.write(data)
+        # dst_sha / dst_bytes 必须来自刚落盘的实际产物，不能用 src 哈希顶替
+        manifest[name] = {
+            "src_sha": src_sha,
+            "dst_sha": sha256_file(dst),
+            "dst_bytes": os.path.getsize(dst),
+        }
 
-    save_manifest(manifest)
+    if pending:
+        save_manifest(manifest)
     if new or changed:
         git(REPO_DIR, "add", "sprites")
         git(REPO_DIR, "commit", "-m", f"sync sprites: +{len(new)} ~{len(changed)}")
