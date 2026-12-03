@@ -26,6 +26,11 @@
     var SITE_NAME = 'Vowmon Wiki';
     var THEME_KEY = 'vowmon-theme';
     var THEME_MODES = ['light', 'dark', 'auto'];
+    var THEME_META = {
+        light: { icon: 'fa-sun', label: '浅色' },
+        dark: { icon: 'fa-moon', label: '深色' },
+        auto: { icon: 'fa-circle-half-stroke', label: '自动' }
+    };
     var themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
     // 站点根前缀：页面在 admin/ 或 dex/reference/world/records 子目录里时，链接从站点根出发需加 ../。
@@ -225,11 +230,14 @@
         return mode === 'dark' ? 'dark' : 'light';
     }
 
-    function syncThemeButtons(mode) {
-        var buttons = document.querySelectorAll('.theme-option');
-        for (var i = 0; i < buttons.length; i++) {
-            buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme-mode') === mode ? 'true' : 'false');
-        }
+    function syncThemeButton(mode) {
+        var btn = document.getElementById('siteThemeToggle');
+        if (!btn) return;
+        var meta = THEME_META[mode] || THEME_META.auto;
+        var icon = btn.querySelector('i');
+        if (icon) icon.className = 'fa-solid ' + meta.icon;
+        btn.setAttribute('data-theme-mode', mode);
+        btn.setAttribute('aria-label', '切换主题，当前：' + meta.label);
     }
 
     function applyTheme(mode, persist) {
@@ -240,7 +248,7 @@
         var resolved = resolveTheme(valid);
         document.documentElement.setAttribute('data-theme', resolved);
         document.documentElement.setAttribute('data-theme-mode', valid);
-        syncThemeButtons(valid);
+        syncThemeButton(valid);
         return resolved;
     }
 
@@ -331,11 +339,7 @@
             LOGO_SVG + '<span>' + esc(SITE_NAME) + '</span></a>' +
             '<nav class="nav-links" id="siteNavLinks" aria-label="主导航">' + items + '</nav>' +
             '<div class="nav-actions">' +
-            '<div class="theme-switch" role="group" aria-label="主题切换">' +
-            '<button type="button" class="theme-option" data-theme-mode="light" aria-label="切换浅色主题" aria-pressed="false">浅色</button>' +
-            '<button type="button" class="theme-option" data-theme-mode="dark" aria-label="切换深色主题" aria-pressed="false">深色</button>' +
-            '<button type="button" class="theme-option" data-theme-mode="auto" aria-label="跟随系统主题" aria-pressed="false">自动</button>' +
-            '</div>' +
+            '<button type="button" class="theme-toggle" id="siteThemeToggle" aria-label="切换主题，当前：自动"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>' +
             '<a href="javascript:void(0)" class="anim-toggle" id="siteAnimToggle" role="button" tabindex="0">✨ 动效：开</a>' +
             '<button type="button" class="search-icon" id="siteSearchBtn" aria-label="打开搜索">' + SEARCH_SVG + '</button>' +
             '<button type="button" class="nav-toggle" id="siteNavToggle" aria-label="打开菜单" aria-expanded="false">' + MENU_SVG + '</button>' +
@@ -407,14 +411,13 @@
         var searchInput = document.getElementById('siteSearchInput');
         var searchGo = document.getElementById('siteSearchGo');
         var animBtn = document.getElementById('siteAnimToggle');
-        var themeBtns = document.querySelectorAll('.theme-option');
+        var themeBtn = document.getElementById('siteThemeToggle');
 
-        for (var ti = 0; ti < themeBtns.length; ti++) {
-            (function (btn) {
-                btn.addEventListener('click', function () {
-                    applyTheme(btn.getAttribute('data-theme-mode'), true);
-                });
-            })(themeBtns[ti]);
+        if (themeBtn) {
+            themeBtn.addEventListener('click', function () {
+                var index = THEME_MODES.indexOf(readTheme());
+                applyTheme(THEME_MODES[(index + 1) % THEME_MODES.length], true);
+            });
         }
 
         if (animBtn) {

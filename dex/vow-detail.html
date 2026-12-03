@@ -77,9 +77,9 @@
         @keyframes shadowPulse { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.72); opacity: .55; } }
 
         .showcase .stage-actions { position: relative; z-index: 3; display: flex; justify-content: center; gap: 8px; padding: 0 0 16px; }
-        .stage-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 800; padding: 8px 18px; border-radius: 999px; background: color-mix(in srgb, var(--on-strong) 85%, transparent); color: var(--info-strong); box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow-color) 12%, transparent); transition: transform .15s, box-shadow .15s, background .15s, color .15s; }
-        .stage-btn:hover { transform: translateY(-1px); box-shadow: 0 5px 14px color-mix(in srgb, var(--shadow-color) 18%, transparent); }
-        .stage-btn.active { background: var(--text-main); color: var(--rank-gold); }
+        .stage-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 18px; border-radius: 999px; background: var(--bg-soft); color: var(--text-sub); border: 1px solid var(--border-soft); box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow-color) 12%, transparent); transition: transform .15s, box-shadow .15s, background .15s, color .15s; }
+        .stage-btn:hover { background: var(--bg-hover); color: var(--text-main); transform: translateY(-1px); box-shadow: 0 5px 14px color-mix(in srgb, var(--shadow-color) 18%, transparent); }
+        .stage-btn.active { background: var(--bg-active); color: var(--text-main); border-color: var(--info-border); font-weight: 800; }
 
         /* 图鉴记载 */
         .dex-note { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 18px 20px; margin-top: 14px; }
@@ -87,7 +87,7 @@
         .dex-note h3 span { display: inline-flex; align-items: center; gap: 6px; }
         .card-share-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 1px solid var(--warning-border); border-radius: 999px; background: var(--warning-weak); color: var(--warning); font-size: 12.5px; font-weight: 900; font-family: inherit; cursor: pointer; letter-spacing: 0; transition: all .15s; }
         .card-share-btn:hover { background: var(--warning-weak); border-color: var(--rank-gold-deep); transform: translateY(-1px); }
-        .dex-note p { font-size: 14px; line-height: 1.9; color: var(--info-strong); }
+        .dex-note p { font-size: 14px; line-height: 1.9; color: var(--text-main); }
 
         /* ---------------- 右列：资料卡 ---------------- */
         .info-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 20px 22px; margin-bottom: 16px; }
@@ -99,8 +99,8 @@
         .bl-type { font-size: 11px; font-weight: 900; color: var(--text-inverse); padding: 3px 10px; border-radius: 999px; flex-shrink: 0; }
         .bl-skill-row b { font-size: 13.5px; color: var(--text-main); }
         .bl-note { font-size: 12px; color: var(--text-faint); margin-left: auto; text-align: right; }
-        .tax-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--info-strong); background: var(--bg-soft); border-radius: 999px; padding: 5px 12px; margin: 0 6px 6px 0; }
-        .tax-chip b { color: var(--info); }
+        .tax-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--text-main); background: var(--bg-soft); border-radius: 999px; padding: 5px 12px; margin: 0 6px 6px 0; }
+        .tax-chip b { color: var(--text-muted); font-weight: 600; }
         .bl-foot { font-size: 11.5px; color: var(--text-faint); margin-top: 10px; line-height: 1.8; }
 
         /* 种族值条 */
@@ -129,8 +129,11 @@
         .ability-row.hidden .ability-ico { background: var(--warning-weak); color: var(--rank-yellow-deep); }
         .ability-txt { flex: 1; min-width: 0; }
         .ability-txt b { font-size: 14px; color: var(--text-main); display: block; margin-bottom: 2px; }
-        .ability-txt span { font-size: 12.5px; color: var(--text-muted); line-height: 1.7; }
-        .ability-tag { font-size: 10.5px; font-weight: 800; color: var(--text-inverse); border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: 1px; }
+        .ability-txt > span { font-size: 12.5px; color: var(--text-muted); line-height: 1.7; }
+        .ability-tag { font-size: 11px; font-weight: 700; padding: 2px 9px; margin-left: 8px; vertical-align: 1px; border-radius: 999px; border: 1px solid var(--info-border); background: var(--info-weak); color: var(--info-strong); }
+        .ability-tag.tone-normal { background: var(--info-weak); color: var(--info-strong); border-color: var(--info-border); }
+        .ability-tag.tone-alt { background: var(--success-weak); color: var(--success); border-color: var(--success-border); }
+        .ability-tag.tone-hidden { background: var(--warning-weak); color: var(--warning); border-color: var(--warning-border); }
 
         /* 进化链 */
         .evo-chain { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
@@ -301,7 +304,7 @@
                     <div class="ability-row" v-for="a in abilityRows" :key="a.name" :class="a.cls">
                         <div class="ability-ico"><i :class="a.icon"></i></div>
                         <div class="ability-txt">
-                            <b>{{ a.name }}<span class="ability-tag" :style="{ background: a.tagColor }">{{ a.tag }}</span></b>
+                            <b>{{ a.name }}<span class="ability-tag" :class="'tone-' + a.cls">{{ a.tag }}</span></b>
                             <span>{{ a.effect || '暂无效果说明' }}</span>
                         </div>
                     </div>
@@ -548,9 +551,9 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                 if (!vow.value) return [];
                 const rows = [];
                 const p = vow.value;
-                if (p.ability) rows.push({ name: p.ability, effect: p.abilityEffect, cls: 'normal', icon: 'fa-solid fa-crown', tag: '特性', tagColor: 'var(--info)' });
-                if (p.ability2) rows.push({ name: p.ability2, effect: p.ability2Effect, cls: 'alt', icon: 'fa-solid fa-crown', tag: '特性', tagColor: 'var(--success)' });
-                if (p.hiddenAbility) rows.push({ name: p.hiddenAbility, effect: p.hiddenAbilityEffect, cls: 'hidden', icon: 'fa-solid fa-gem', tag: '隐藏特性', tagColor: 'var(--rank-yellow-deep)' });
+                if (p.ability) rows.push({ name: p.ability, effect: p.abilityEffect, cls: 'normal', icon: 'fa-solid fa-crown', tag: '特性' });
+                if (p.ability2) rows.push({ name: p.ability2, effect: p.ability2Effect, cls: 'alt', icon: 'fa-solid fa-crown', tag: '特性' });
+                if (p.hiddenAbility) rows.push({ name: p.hiddenAbility, effect: p.hiddenAbilityEffect, cls: 'hidden', icon: 'fa-solid fa-gem', tag: '隐藏特性' });
                 return rows;
             });
 
