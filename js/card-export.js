@@ -18,9 +18,7 @@
     const FA_FONT = "'Font Awesome 6 Free','Font Awesome 5 Free'";
 
     const FONT_CSS = [
-        'https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5/index.css',
-        'https://cdn.jsdelivr.net/npm/@fontsource/rajdhani@5/700.css',
-        'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css'
+        '/css/fonts-card.css'
     ];
 
     /* 属性图标直接用图鉴（type-config.js）里的同一套图标，卡面和网页保持一致 */
@@ -152,7 +150,8 @@
         return fontReadyPromise;
     }
     /* 首轮超时后，等卡片自己的四套字体真正就绪再让弹窗重绘一次；不阻塞首图，
-       也不被页面里无关的 Inter / 其他字体拖住 */
+       也不被页面里无关的 Inter / 其他字体拖住。自托管后 Slow 3G 下分片可能
+       超过 30s，这里留 60s，避免字体到位却不补绘。 */
     function onFontsSettled(fn) {
         if (fontSettledFired) {
             if (fontSettledOk) { try { fn(); } catch (e) {} }
@@ -161,10 +160,10 @@
         fontSettledCallbacks.push(fn);
         if (fontSettledPromise) return;
         fontSettledPromise = Promise.all([
-            waitFont('900 54px "Noto Serif SC"', lastFontSample || FONT_SETTLE_SAMPLE, 30000),
-            waitFont('700 36px "Rajdhani"', 'No.0123456789Lv.HP—' + lastFontBadge, 30000),
-            waitFont('700 22px "LXGW WenKai"', lastFontSample || FONT_SETTLE_SAMPLE, 30000),
-            waitFont('900 22px "Font Awesome 6 Free"', '★异色No.0123456789', 30000)
+            waitFont('900 54px "Noto Serif SC"', lastFontSample || FONT_SETTLE_SAMPLE, 60000),
+            waitFont('700 36px "Rajdhani"', 'No.0123456789Lv.HP—' + lastFontBadge, 60000),
+            waitFont('700 22px "LXGW WenKai"', lastFontSample || FONT_SETTLE_SAMPLE, 60000),
+            waitFont('900 22px "Font Awesome 6 Free"', '★异色No.0123456789', 60000)
         ]).then(results => {
             fontSettledFired = true;
             fontSettledOk = results.every(Boolean);
