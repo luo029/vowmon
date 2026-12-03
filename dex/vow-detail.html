@@ -107,7 +107,7 @@
         .stat-line { display: grid; grid-template-columns: 74px 1fr 52px; align-items: center; gap: 12px; padding: 6px 0; }
         .stat-line .s-label { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: var(--info-strong); }
         .stat-line .s-label i { width: 20px; height: 20px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; color: var(--text-inverse); }
-        .stat-bar-track { height: 12px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+        .stat-bar-track { height: 12px; background: var(--border-soft); border-radius: 999px; overflow: hidden; }
         .stat-bar-fill { height: 100%; border-radius: 999px; transition: width .6s cubic-bezier(.22,1,.36,1); }
         .stat-line .s-num { font-size: 15px; color: var(--text-main); text-align: right; }
 
@@ -274,7 +274,7 @@
                     <h2><i class="fa-solid fa-chart-simple"></i> 种族资质 <span class="total-badge font-num">{{ statsTotal }}</span></h2>
                     <div class="stat-line" v-for="s in statLines" :key="s.key">
                         <span class="s-label"><i :class="s.icon" :style="{ background: s.color }"></i>{{ s.label }}</span>
-                        <div class="stat-bar-track"><div class="stat-bar-fill" :style="{ width: s.pct + '%', background: 'linear-gradient(90deg,' + s.color + 'aa,' + s.color + ')' }"></div></div>
+                        <div class="stat-bar-track"><div class="stat-bar-fill" :style="{ width: s.pct + '%', background: 'linear-gradient(90deg, color-mix(in srgb, ' + s.color + ' 67%, transparent), ' + s.color + ')' }"></div></div>
                         <span class="s-num font-num">{{ s.value }}</span>
                     </div>
                 </div>
