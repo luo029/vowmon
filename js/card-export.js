@@ -81,47 +81,102 @@
     }
 
     let cssInjected = false;
+    let fontCssFailed = false;
+    let fontCssPromise = null;
     function injectFontCss() {
-        if (cssInjected) return;
+        if (cssInjected) return fontCssPromise || Promise.resolve();
         cssInjected = true;
-        FONT_CSS.forEach(href => {
-            const l = document.createElement('link');
-            l.rel = 'stylesheet';
-            l.href = href;
-            l.crossOrigin = 'anonymous';
-            document.head.appendChild(l);
+        let remaining = FONT_CSS.length;
+        fontCssPromise = new Promise(resolve => {
+            const done = () => { if (--remaining === 0) resolve(); };
+            FONT_CSS.forEach(href => {
+                const l = document.createElement('link');
+                l.rel = 'stylesheet';
+                l.href = href;
+                l.crossOrigin = 'anonymous';
+                l.addEventListener('load', done);
+                l.addEventListener('error', () => { fontCssFailed = true; warnFontFallback(); done(); });
+                document.head.appendChild(l);
+            });
         });
+        return fontCssPromise;
     }
     function waitFont(font, text, ms) {
         return new Promise(resolve => {
-            if (!document.fonts || !document.fonts.load) return resolve();
+            if (!document.fonts || !document.fonts.load) return resolve(false);
             let done = false;
-            const fin = () => { if (!done) { done = true; resolve(); } };
-            const timer = setTimeout(fin, ms || 4000);
-            document.fonts.load(font, text).then(() => { clearTimeout(timer); fin(); }).catch(() => { clearTimeout(timer); fin(); });
+            const fin = (ok) => { if (!done) { done = true; resolve(!!ok); } };
+            const timer = setTimeout(() => fin(false), ms || 1200);
+            document.fonts.load(font, text).then(() => { clearTimeout(timer); fin(true); }).catch(() => { clearTimeout(timer); fin(false); });
         });
     }
     let fontReadyPromise = null;
+    let fontsComplete = false;
+    let fontWarned = false;
+    let fontSettledPromise = null;
+    let fontSettledFired = false;
+    let fontSettledOk = false;
+    let lastFontSample = '';
+    let lastFontBadge = '';
+    const fontSettledCallbacks = [];
+    const FONT_SETTLE_SAMPLE = '浮水鸥 静时浮于碧波，遇风便扇翅而起；囊中可收纳幼鸟与食物。 特性 湿润之躯 战斗中不会被灼伤。 图鉴说明 当前实力 权柄 身高 体重 水 飞行 1.3 m No.279 VOWMON WIKI';
+    function warnFontFallback() {
+        if (fontWarned) return;
+        fontWarned = true;
+        try {
+            console.warn('[VowmonCard] 卡片字体未在等待时间内就绪，先用回退字体出图；字体加载完成后会自动重绘。');
+        } catch (e) {}
+    }
     function ensureFonts(sample, badgeValue) {
         if (fontReadyPromise) return fontReadyPromise;
-        injectFontCss();
-        fontReadyPromise = Promise.all([
-            waitFont('900 54px "Noto Serif SC"', sample, 4500),
-            waitFont('700 36px "Rajdhani"', 'No.0123456789Lv.HP—' + (badgeValue || ''), 3500),
-            waitFont('700 22px "LXGW WenKai"', sample, 4500),
-            waitFont('900 22px "Font Awesome 6 Free"', '★异色No.0123456789', 3000)
-        ]).then(() => {
-            /* 首轮字体没就绪（超时）也把 Promise 缓存住，后续切换不再白等 */
-            try {
-                const ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : null;
-                if (!ready) return null;
-                return Promise.race([
-                    ready,
-                    new Promise(resolve => setTimeout(resolve, 4500))
-                ]);
-            } catch (e) { return null; }
-        }).catch(() => null);
+        lastFontSample = sample || '';
+        lastFontBadge = badgeValue || '';
+        const cssReady = injectFontCss();
+        /* CSS 本身也可能离线失败；最多等 600ms，失败事件会先置 fontCssFailed 并提示 */
+        const cssGate = new Promise(resolve => setTimeout(resolve, 600));
+        fontReadyPromise = Promise.race([cssReady, cssGate]).then(() => Promise.all([
+            waitFont('900 54px "Noto Serif SC"', sample, 1200),
+            waitFont('700 36px "Rajdhani"', 'No.0123456789Lv.HP—' + (badgeValue || ''), 600),
+            waitFont('700 22px "LXGW WenKai"', sample, 1200),
+            waitFont('900 22px "Font Awesome 6 Free"', '★异色No.0123456789', 600)
+        ])).then(results => {
+            /* 首轮字体没就绪（超时 / 断网）也缓存，后续切换不再重等 */
+            fontsComplete = results.every(Boolean) && !fontCssFailed;
+            if (!fontsComplete) warnFontFallback();
+            return fontsComplete;
+        }).catch(() => {
+            fontsComplete = false;
+            warnFontFallback();
+            return false;
+        });
         return fontReadyPromise;
+    }
+    /* 首轮超时后，等卡片自己的四套字体真正就绪再让弹窗重绘一次；不阻塞首图，
+       也不被页面里无关的 Inter / 其他字体拖住 */
+    function onFontsSettled(fn) {
+        if (fontSettledFired) {
+            if (fontSettledOk) { try { fn(); } catch (e) {} }
+            return;
+        }
+        fontSettledCallbacks.push(fn);
+        if (fontSettledPromise) return;
+        fontSettledPromise = Promise.all([
+            waitFont('900 54px "Noto Serif SC"', lastFontSample || FONT_SETTLE_SAMPLE, 30000),
+            waitFont('700 36px "Rajdhani"', 'No.0123456789Lv.HP—' + lastFontBadge, 30000),
+            waitFont('700 22px "LXGW WenKai"', lastFontSample || FONT_SETTLE_SAMPLE, 30000),
+            waitFont('900 22px "Font Awesome 6 Free"', '★异色No.0123456789', 30000)
+        ]).then(results => {
+            fontSettledFired = true;
+            fontSettledOk = results.every(Boolean);
+            const cbs = fontSettledCallbacks.splice(0);
+            if (fontSettledOk) cbs.forEach(cb => { try { cb(); } catch (e) {} });
+            return fontSettledOk;
+        }).catch(() => {
+            fontSettledFired = true;
+            fontSettledOk = false;
+            fontSettledCallbacks.splice(0);
+            return false;
+        });
     }
 
     function setFont(ctx, size, weight) {
@@ -1348,8 +1403,22 @@
                 if (!cv && cur.image) { try { cv = await render(Object.assign({}, cur, { image: '', noPlaceholder: false })); } catch (e2) { cv = null; } }
                 if (seq !== renderSeq) return;   /* 已有更新的请求，丢弃旧结果 */
                 showCanvas(cv);
+                if (cv && !fontsComplete) scheduleFontRedraw();
             }, 140);
         };
+        /* 首轮字体超时出图后，字体到位只补绘一次；用户已经关窗就不再补 */
+        let fontRedrawDone = false;
+        let fontRedrawScheduled = false;
+        function scheduleFontRedraw() {
+            if (fontRedrawDone || fontRedrawScheduled) return;
+            fontRedrawScheduled = true;
+            onFontsSettled(() => {
+                fontRedrawScheduled = false;
+                if (fontRedrawDone || modalEl !== mask || !mask.parentNode) return;
+                fontRedrawDone = true;
+                refreshOpts();
+            });
+        }
 
         const makeToggle = (parent, item) => {
             const row = document.createElement('div');
@@ -1475,6 +1544,17 @@
         if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) window.open(url, '_blank');
         toast('卡片已生成', 'success');
     }
+
+    /* 有卡片入口的页面提前拉字体 CSS；没有卡片的页面不下载这几 MB 资源 */
+    function initFontWarmup() {
+        if (document.querySelector('.card-share-btn')) { injectFontCss(); return; }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                if (document.querySelector('.card-share-btn')) injectFontCss();
+            }, { once: true });
+        }
+    }
+    initFontWarmup();
 
     window.VowmonCard = { render, open, save };
 })();
