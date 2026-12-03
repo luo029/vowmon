@@ -29,6 +29,9 @@ const app = createApp({
         const traits = ref([]);
         const vows = ref([]);
         const isSyncing = ref(false);
+        // learners / pokemons 统一存图鉴编号；旧数据里的名字 / {id} 写法由共用解析器归一。
+        let vowIndex = VowLearner.createIndex([]);
+        const vowName = (id) => VowLearner.nameOf(id, vowIndex) || String(id == null ? '' : id);
 
         /* ---------------------------------------------------------------- 弹窗 */
         const showModal = ref(false);
@@ -58,21 +61,24 @@ const app = createApp({
             id: '',
             name: '',
             types: [],
-            pokemons: [],        // 常规特性持有者（精灵名）
-            hiddenPokemons: [],  // 隐藏特性持有者（精灵名）
+            pokemons: [],        // 常规特性持有者（图鉴编号）
+            hiddenPokemons: [],  // 隐藏特性持有者（图鉴编号）
             origin: '',          // 原型 / 取材自（自由填写，默认空）
             effect: ''
         });
 
         // 规整一批特性数据：老数据可能缺 pokemons / hiddenPokemons 字段，统一补齐，
-        // 否则表格渲染 .slice 会抛错导致整页白屏
-        const normalizeTraitList = (list) => (Array.isArray(list) ? list : []).map(t => ({
-            ...t,
-            types: Array.isArray(t.types) ? t.types : [],
-            pokemons: Array.isArray(t.pokemons) ? t.pokemons : [],
-            hiddenPokemons: Array.isArray(t.hiddenPokemons) ? t.hiddenPokemons : [],
-            origin: String(t.origin || '').trim()
-        }));
+        // 否则表格渲染 .slice 会抛错导致整页白屏；旧名字 / {id} 写法在这里归一成编号。
+        const normalizeTraitList = (list) => (Array.isArray(list) ? list : []).map((t, i) => {
+            const res = VowLearner.resolveTrait(t, vowIndex, i + 1);
+            return {
+                ...t,
+                types: Array.isArray(t.types) ? t.types : [],
+                pokemons: res.self,
+                hiddenPokemons: res.stone,
+                origin: String(t.origin || '').trim()
+            };
+        });
         const form = ref(defaultForm());
 
         /* ------------------------------------------------------------ 显示列 */
@@ -132,13 +138,19 @@ const app = createApp({
 
         const pokemonsStr = computed({
             get() {
-                return form.value.pokemons.join(', ');
+                return form.value.pokemons.map(id => vowName(id)).join(', ');
             },
             set(value) {
-                form.value.pokemons = String(value || '')
+                const tokens = String(value || '')
                     .split(/[,，、]/)
                     .map(item => item.trim())
                     .filter(Boolean);
+                const res = VowLearner.resolveList(tokens, vowIndex);
+                form.value.pokemons = res.ids;
+                if (res.errors.length) {
+                    console.warn('[VowLearner] 特性「' + (form.value.name || form.value.id) + '」的 pokemons 输入有 ' +
+                        res.errors.length + ' 项无法解析，已丢弃');
+                }
             }
         });
 
@@ -201,8 +213,13 @@ const app = createApp({
             const item = JSON.parse(JSON.stringify(form.value));
             item.name = String(item.name).trim();
             if (!item.id) item.id = nextTraitId();
-            if (!Array.isArray(item.pokemons)) item.pokemons = [];
-            if (!Array.isArray(item.hiddenPokemons)) item.hiddenPokemons = [];
+            const res = VowLearner.resolveTrait(item, vowIndex, traits.value.length + 1);
+            item.pokemons = res.self;
+            item.hiddenPokemons = res.stone;
+            if (res.errors.length) {
+                console.warn('[VowLearner] 保存特性 ' + item.id + ' 时丢弃了 ' + res.errors.length +
+                    ' 项无法解析的持有者，请先修精灵库');
+            }
             item.origin = String(item.origin || '').trim();   // 原型 / 取材自，默认留空
 
             if (isEdit.value && editIndex.value > -1) {
@@ -247,45 +264,48 @@ const app = createApp({
         };
 
         // 已勾选集合（Set）：勾选状态判断 O(1)，比每次渲染都遍历两个数组快得多
-        const pickedNames = computed(() => {
+        const pickedIds = computed(() => {
             const s = new Set();
-            form.value.pokemons.forEach(n => s.add(n));
-            form.value.hiddenPokemons.forEach(n => s.add(n));
+            form.value.pokemons.forEach(n => s.add(String(n)));
+            form.value.hiddenPokemons.forEach(n => s.add(String(n)));
             return s;
         });
 
         // 是否已勾选（常规或隐藏都算）
         const isPokemonPicked = (vow) => {
-            const name = vow && vow.name;
-            return !!name && pickedNames.value.has(name);
+            const id = vow && vow.id;
+            return id != null && pickedIds.value.has(String(id));
         };
 
         // 点击候选：勾选 → 加入常规；再次点击 → 移除（常规/隐藏都移除）
         const togglePokemonSelect = (vow) => {
-            const name = vow && vow.name;
-            if (!name) return;
+            const id = vow && vow.id;
+            if (id == null) return;
+            const key = String(id);
             if (isPokemonPicked(vow)) {
-                form.value.pokemons = form.value.pokemons.filter(n => n !== name);
-                form.value.hiddenPokemons = form.value.hiddenPokemons.filter(n => n !== name);
+                form.value.pokemons = form.value.pokemons.filter(n => String(n) !== key);
+                form.value.hiddenPokemons = form.value.hiddenPokemons.filter(n => String(n) !== key);
             } else {
-                form.value.pokemons.push(name);
+                form.value.pokemons.push(key);
             }
         };
 
         // 常规 ↔ 隐藏 互相切换
-        const flipPokemonSlot = (name) => {
-            if (form.value.pokemons.includes(name)) {
-                form.value.pokemons = form.value.pokemons.filter(n => n !== name);
-                if (!form.value.hiddenPokemons.includes(name)) form.value.hiddenPokemons.push(name);
+        const flipPokemonSlot = (id) => {
+            const key = String(id);
+            if (form.value.pokemons.some(n => String(n) === key)) {
+                form.value.pokemons = form.value.pokemons.filter(n => String(n) !== key);
+                if (!form.value.hiddenPokemons.some(n => String(n) === key)) form.value.hiddenPokemons.push(key);
             } else {
-                form.value.hiddenPokemons = form.value.hiddenPokemons.filter(n => n !== name);
-                if (!form.value.pokemons.includes(name)) form.value.pokemons.push(name);
+                form.value.hiddenPokemons = form.value.hiddenPokemons.filter(n => String(n) !== key);
+                if (!form.value.pokemons.some(n => String(n) === key)) form.value.pokemons.push(key);
             }
         };
 
-        const removePokemon = (name) => {
-            form.value.pokemons = form.value.pokemons.filter(n => n !== name);
-            form.value.hiddenPokemons = form.value.hiddenPokemons.filter(n => n !== name);
+        const removePokemon = (id) => {
+            const key = String(id);
+            form.value.pokemons = form.value.pokemons.filter(n => String(n) !== key);
+            form.value.hiddenPokemons = form.value.hiddenPokemons.filter(n => String(n) !== key);
         };
 
         // 保存特性时，把勾选结果双向同步进精灵档案：
@@ -295,17 +315,19 @@ const app = createApp({
         const syncTraitToVows = (item) => {
             const name = item.name;
             const effect = item.effect || '';
-            const normal = new Set(item.pokemons || []);
-            const hidden = new Set(item.hiddenPokemons || []);
+            const normal = new Set((item.pokemons || []).map(String));
+            const hidden = new Set((item.hiddenPokemons || []).map(String));
             vows.value.forEach(vow => {
-                if (vow.ability === name && !normal.has(vow.name)) { vow.ability = ''; vow.abilityEffect = ''; }
-                if (vow.ability2 === name && !normal.has(vow.name)) { vow.ability2 = ''; vow.ability2Effect = ''; }
-                if (vow.hiddenAbility === name && !hidden.has(vow.name)) { vow.hiddenAbility = ''; vow.hiddenAbilityEffect = ''; }
-                if (normal.has(vow.name) && vow.ability !== name && vow.ability2 !== name) {
+                const vid = String(vow.id == null ? '' : vow.id);
+                if (!vid) return;
+                if (vow.ability === name && !normal.has(vid)) { vow.ability = ''; vow.abilityEffect = ''; }
+                if (vow.ability2 === name && !normal.has(vid)) { vow.ability2 = ''; vow.ability2Effect = ''; }
+                if (vow.hiddenAbility === name && !hidden.has(vid)) { vow.hiddenAbility = ''; vow.hiddenAbilityEffect = ''; }
+                if (normal.has(vid) && vow.ability !== name && vow.ability2 !== name) {
                     if (!vow.ability) { vow.ability = name; if (!vow.abilityEffect) vow.abilityEffect = effect; }
                     else { vow.ability2 = name; if (!vow.ability2Effect) vow.ability2Effect = effect; }
                 }
-                if (hidden.has(vow.name) && vow.hiddenAbility !== name) {
+                if (hidden.has(vid) && vow.hiddenAbility !== name) {
                     vow.hiddenAbility = name;
                     if (!vow.hiddenAbilityEffect) vow.hiddenAbilityEffect = effect;
                 }
@@ -389,18 +411,6 @@ const app = createApp({
                 }
             }
 
-            const savedTraits = localStorage.getItem('vowmon_traits_data');
-            if (savedTraits) {
-                try {
-                    traits.value = normalizeTraitList(JSON.parse(savedTraits));
-                } catch (err) {
-                    console.warn('本地特性数据解析失败，改用默认数据', err);
-                    traits.value = normalizeTraitList(JSON.parse(JSON.stringify(allTraitsData)));
-                }
-            } else {
-                traits.value = normalizeTraitList(JSON.parse(JSON.stringify(allTraitsData)));
-            }
-
             const savedVows = localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data');
             if (savedVows) {
                 try {
@@ -410,6 +420,25 @@ const app = createApp({
                 }
             } else {
                 vows.value = JSON.parse(JSON.stringify(allVowsData));
+            }
+            // 特性持有者按编号查名 / 归一，索引要在 vows 就位后建
+            vowIndex = VowLearner.createIndex(vows.value);
+
+            const savedTraits = localStorage.getItem('vowmon_traits_data');
+            if (savedTraits) {
+                try {
+                    const raw = JSON.parse(savedTraits);
+                    traits.value = normalizeTraitList(raw);
+                    // 旧名字 / 对象写法归一后立即回写，避免本机残留旧格式
+                    if (JSON.stringify(raw) !== JSON.stringify(traits.value)) {
+                        localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
+                    }
+                } catch (err) {
+                    console.warn('本地特性数据解析失败，改用默认数据', err);
+                    traits.value = normalizeTraitList(JSON.parse(JSON.stringify(allTraitsData)));
+                }
+            } else {
+                traits.value = normalizeTraitList(JSON.parse(JSON.stringify(allTraitsData)));
             }
 
             // 点击「显示列」浮层以外的地方时收起面板。
@@ -478,6 +507,7 @@ const app = createApp({
             showColSettings, allColumns, visibleCols,
             traits,
             isSyncing,
+            vowName,
             showModal,
             isEdit,
             form,
@@ -512,6 +542,7 @@ app.component('trait-table', {
         visibleCols: { type: Array, default: () => [] },
         getColor:    { type: Function, required: true },
         getIcon:     { type: Function, required: true },
+        vowName:     { type: Function, required: true },
         openEdit:    { type: Function, required: true },
         openDelete:  { type: Function, required: true }
     },
@@ -538,8 +569,8 @@ app.component('trait-table', {
                     </td>
                     <td v-if="visibleCols.includes('pokemons')">
                         <span class="trait-owner-list">
-                            <span class="trait-owner-pill" v-for="n in (trait.pokemons || []).slice(0, 2)" :key="n">{{ n }}</span>
-                            <span class="trait-owner-pill hidden" v-for="n in (trait.hiddenPokemons || []).slice(0, 2)" :key="'h' + n">★{{ n }}</span>
+                            <span class="trait-owner-pill" v-for="n in (trait.pokemons || []).slice(0, 2)" :key="n">{{ vowName(n) }}</span>
+                            <span class="trait-owner-pill hidden" v-for="n in (trait.hiddenPokemons || []).slice(0, 2)" :key="'h' + n">★{{ vowName(n) }}</span>
                             <span v-if="((trait.pokemons || []).length + (trait.hiddenPokemons || []).length) > 4" style="color:#a0aec0; font-size:12px;">等 {{ (trait.pokemons || []).length + (trait.hiddenPokemons || []).length }} 只</span>
                             <span v-if="!((trait.pokemons || []).length + (trait.hiddenPokemons || []).length)" style="color:#cbd5e0; font-size:12px;">—</span>
                         </span>

@@ -64,6 +64,7 @@
                     :visible-cols="visibleCols"
                     :get-color="getTypeColor"
                     :get-icon="getTypeIcon"
+                    :vow-name="vowName"
                     :open-edit="openEditor"
                     :open-delete="openDeleteConfirm"
                 ></trait-table>
@@ -98,12 +99,12 @@
                         <label>拥有该特性的精灵 <span class="opt">点「隐」可切换为隐藏特性，保存时自动同步到精灵档案</span></label>
                         <div class="trait-chips">
                             <span class="trait-chip" v-for="n in form.pokemons" :key="'p' + n">
-                                <i class="fa-solid fa-paw" style="color: var(--info);"></i>{{ n }}
+                                <i class="fa-solid fa-paw" style="color: var(--info);"></i>{{ vowName(n) }}
                                 <button type="button" class="chip-slot-btn" title="切换为隐藏特性" @click="flipPokemonSlot(n)">隐</button>
                                 <i class="fa-solid fa-xmark chip-x" @click="removePokemon(n)"></i>
                             </span>
                             <span class="trait-chip is-hidden" v-for="n in form.hiddenPokemons" :key="'h' + n">
-                                <i class="fa-solid fa-star" style="color: var(--purple);"></i>{{ n }}
+                                <i class="fa-solid fa-star" style="color: var(--purple);"></i>{{ vowName(n) }}
                                 <button type="button" class="chip-slot-btn" title="切换为常规特性" @click="flipPokemonSlot(n)">普</button>
                                 <i class="fa-solid fa-xmark chip-x" @click="removePokemon(n)"></i>
                             </span>
@@ -173,12 +174,13 @@
 <script src="../js/site-config.js?v=20261127a"></script>
 <script src="../js/type-config.js?v=20261126s"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/learner-resolver.js?v=20261203a"></script>
 <script src="../js/audit-log.js?v=20261128"></script>
 <script src="../js/github-api.js?v=20261127b"></script>
 <script src="../js/common-ui.js?v=20261126s"></script>
 <script src="../js/dialog.js?v=20261126s"></script>
 <script src="../js/diff-modal.js?v=20261128"></script>
-<script src="../js/admin-traits.js?v=20261201a"></script>
+<script src="../js/admin-traits.js?v=20261203a"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

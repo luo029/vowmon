@@ -118,7 +118,7 @@
                             <span class="type-icon" v-for="t in trait.types" :key="t" :style="{backgroundColor: getTypeColor(t)}"><i :class="getTypeIcon(t)"></i></span>
                         </td>
                         <td>
-                            <span class="pokemon-tag" v-for="poke in trait.pokemons.slice(0, 3)" :key="poke">{{ poke }}</span>
+                            <span class="pokemon-tag" v-for="poke in trait.pokemons.slice(0, 3)" :key="poke">{{ pokemonName(poke) }}</span>
                             <span v-if="trait.pokemons.length > 3" style="color:var(--text-muted); font-size:12px;">...</span>
                         </td>
                         <td style="color: var(--text-muted);">{{ trait.effect }}</td>
@@ -131,14 +131,21 @@
 
 <script src="../js/type-config.js?v=20261202d"></script>
 <script src="../js/data-loader.js?v=20261202d"></script>
+<script src="../js/learner-resolver.js?v=20261203a"></script>
 <script>
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed, onMounted } = Vue;
-VowmonData.ready(['traits']).then(function () {
+VowmonData.ready(['traits', 'vows']).then(function () {
 
     createApp({
         setup() {
-            const traits = ref(allTraitsData);
+            // 特性持有者存图鉴编号；旧名字 / {id} 写法先归一，渲染时按 id 查名
+            const vowIndex = VowLearner.createIndex(allVowsData || []);
+            const pokemonName = (id) => VowLearner.nameOf(id, vowIndex) || String(id == null ? '' : id);
+            const traits = ref((allTraitsData || []).map((t, i) => {
+                const res = VowLearner.resolveTrait(t, vowIndex, i + 1);
+                return { ...t, pokemons: res.self, hiddenPokemons: res.stone };
+            }));
             const searchName = ref('');
             const selectedTypes = ref([]);
             // 系别折叠面板
@@ -171,13 +178,14 @@ VowmonData.ready(['traits']).then(function () {
 
             const filteredTraits = computed(() => {
                 return traits.value.filter(t => {
-                    const matchSearch = t.name.includes(searchName.value) || t.effect.includes(searchName.value) || t.pokemons.some(p => p.includes(searchName.value));
+                    const matchSearch = t.name.includes(searchName.value) || t.effect.includes(searchName.value)
+                        || t.pokemons.some(p => pokemonName(p).includes(searchName.value));
                     const matchType = selectedTypes.value.length === 0 || selectedTypes.value.some(st => t.types.includes(st));
                     return matchSearch && matchType;
                 });
             });
 
-            return { searchName, selectedTypes, typeData, typeOpen, typeQuery, filteredTypeData, filteredTraits, toggleType, clearFilters, getTypeCount, getTypeColor, getTypeIcon };
+            return { searchName, selectedTypes, typeData, typeOpen, typeQuery, filteredTypeData, filteredTraits, toggleType, clearFilters, getTypeCount, getTypeColor, getTypeIcon, pokemonName };
         }
     }).mount('#app');
 });

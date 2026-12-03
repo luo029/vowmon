@@ -550,7 +550,7 @@ const app = createApp({
             const found = [vow.ability, vow.ability2, vow.hiddenAbility].filter(Boolean).map(String);
             allTraits.forEach(t => {
                 const binds = (Array.isArray(t.pokemons) ? t.pokemons : []).concat(Array.isArray(t.hiddenPokemons) ? t.hiddenPokemons : []);
-                if (binds.includes(vow.name) && t.name) found.push(String(t.name));
+                if (binds.some(id => String(id) === String(vow.id) || String(id) === String(vow.name)) && t.name) found.push(String(t.name));
             });
             return Array.from(new Set(found.map(n => n.trim()).filter(Boolean)));
         };

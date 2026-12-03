@@ -38,6 +38,11 @@ createApp({
         const skills = ref([]);
         const isSyncing = ref(false);
 
+        // learners / stoneLearners 统一存图鉴编号；旧数据里的名字 / {id} 写法由共用解析器归一。
+        const vowIndex = VowLearner.createIndex(window.allVowsData || []);
+        // 解析失败被丢弃的引用：打开编辑时提示，避免“静默少一只”
+        const learnerIssues = ref([]);
+
         /* ---------------------------------------------------------------- 弹窗 */
         const showModal = ref(false);
         const isEdit = ref(false);
@@ -55,8 +60,8 @@ createApp({
             cost: 0,
             power: 0,
             tags: [],
-            learners: [],        // 自学（自我觉醒领悟）的精灵名列表
-            stoneLearners: [],   // 技能石学习（无法自学）的精灵名列表
+            learners: [],        // 自学（自我觉醒领悟）的图鉴编号列表
+            stoneLearners: [],   // 技能石学习（无法自学）的图鉴编号列表
             origin: '',          // 原型 / 取材自（自由填写，默认空）
             effect: ''
         });
@@ -69,14 +74,17 @@ createApp({
         const toNameList = (v) => Array.isArray(v)
             ? v.map(t => String(t)).filter(t => t && t.trim())
             : [];
-        const normalizeSkills = (list) => (list || []).map(item => ({
-            ...item,
-            category: normalizeCategory(item.category),
-            tags: toNameList(item.tags),
-            learners: toNameList(item.learners),
-            stoneLearners: toNameList(item.stoneLearners),
-            origin: String(item.origin || '').trim()
-        }));
+        const normalizeSkills = (list) => (list || []).map((item, i) => {
+            const res = VowLearner.resolveSkill(item, vowIndex, i + 1);
+            return {
+                ...item,
+                category: normalizeCategory(item.category),
+                tags: toNameList(item.tags),
+                learners: res.self,
+                stoneLearners: res.stone,
+                origin: String(item.origin || '').trim()
+            };
+        });
 
         /* ------------------------------------------------------------ 标签库 */
         // 完整标签库（内置 + 用户自定义/删除后的结果），持久化到 localStorage。
@@ -213,38 +221,42 @@ createApp({
             return list;
         });
 
-        const hasLearner = (name) =>
-            (form.value.learners || []).includes(name) ||
-            (form.value.stoneLearners || []).includes(name);
+        const learnerKey = (v) => String(v == null ? '' : v);
+
+        const hasLearner = (id) =>
+            (form.value.learners || []).includes(learnerKey(id)) ||
+            (form.value.stoneLearners || []).includes(learnerKey(id));
 
         // 学习方式：'self' = 自学领悟；'stone' = 技能石学习（无法自我领悟）
-        const learnMode = (name) =>
-            (form.value.stoneLearners || []).includes(name) ? 'stone' : 'self';
+        const learnMode = (id) =>
+            (form.value.stoneLearners || []).includes(learnerKey(id)) ? 'stone' : 'self';
 
         // 勾选/取消勾选：勾上默认归入「自学」；取消时两个列表都移除
-        const toggleLearner = (name) => {
+        const toggleLearner = (id) => {
+            const key = learnerKey(id);
             if (!Array.isArray(form.value.learners)) form.value.learners = [];
             if (!Array.isArray(form.value.stoneLearners)) form.value.stoneLearners = [];
-            const inSelf = form.value.learners.includes(name);
-            const inStone = form.value.stoneLearners.includes(name);
+            const inSelf = form.value.learners.includes(key);
+            const inStone = form.value.stoneLearners.includes(key);
             if (inSelf || inStone) {
-                form.value.learners = form.value.learners.filter(n => n !== name);
-                form.value.stoneLearners = form.value.stoneLearners.filter(n => n !== name);
+                form.value.learners = form.value.learners.filter(n => n !== key);
+                form.value.stoneLearners = form.value.stoneLearners.filter(n => n !== key);
             } else {
-                form.value.learners.push(name);
+                form.value.learners.push(key);
             }
         };
 
         // 自学 ↔ 技能石 互相切换
-        const toggleStoneLearner = (name) => {
+        const toggleStoneLearner = (id) => {
+            const key = learnerKey(id);
             if (!Array.isArray(form.value.learners)) form.value.learners = [];
             if (!Array.isArray(form.value.stoneLearners)) form.value.stoneLearners = [];
-            if (form.value.stoneLearners.includes(name)) {
-                form.value.stoneLearners = form.value.stoneLearners.filter(n => n !== name);
-                if (!form.value.learners.includes(name)) form.value.learners.push(name);
+            if (form.value.stoneLearners.includes(key)) {
+                form.value.stoneLearners = form.value.stoneLearners.filter(n => n !== key);
+                if (!form.value.learners.includes(key)) form.value.learners.push(key);
             } else {
-                form.value.learners = form.value.learners.filter(n => n !== name);
-                form.value.stoneLearners.push(name);
+                form.value.learners = form.value.learners.filter(n => n !== key);
+                form.value.stoneLearners.push(key);
             }
         };
 
@@ -252,18 +264,18 @@ createApp({
         const selectAllLearners = () => {
             if (!Array.isArray(form.value.learners)) form.value.learners = [];
             filteredLearnerVows.value.forEach(p => {
-                if (!hasLearner(p.name)) form.value.learners.push(p.name);
+                if (!hasLearner(p.id)) form.value.learners.push(learnerKey(p.id));
             });
         };
 
         // 取消全选：把当前筛选出的精灵全部移除（两个列表都清，只影响可见范围）
         const clearLearners = () => {
-            const names = new Set(filteredLearnerVows.value.map(p => p.name));
+            const ids = new Set(filteredLearnerVows.value.map(p => learnerKey(p.id)));
             if (Array.isArray(form.value.learners)) {
-                form.value.learners = form.value.learners.filter(n => !names.has(n));
+                form.value.learners = form.value.learners.filter(n => !ids.has(n));
             }
             if (Array.isArray(form.value.stoneLearners)) {
-                form.value.stoneLearners = form.value.stoneLearners.filter(n => !names.has(n));
+                form.value.stoneLearners = form.value.stoneLearners.filter(n => !ids.has(n));
             }
         };
 
@@ -271,15 +283,29 @@ createApp({
         const allFilteredSelected = computed(() => {
             const list = filteredLearnerVows.value;
             if (!list.length) return false;
-            return list.every(p => hasLearner(p.name));
+            return list.every(p => hasLearner(p.id));
         });
+
+        // 存的是编号，列表仍显示精灵名（编号在精灵库里查不到时原样显示编号）
+        const learnerNames = (skill) => {
+            const raw = (skill.learners || []).concat(skill.stoneLearners || []);
+            return raw.map(v => VowLearner.nameOf(v, vowIndex) || String(v));
+        };
+        const learnerTitle = (skill) => learnerNames(skill).join('、');
+        const learnerPreview = (skill) => {
+            const names = learnerNames(skill);
+            return names.slice(0, 3).join('、') + (names.length > 3 ? ' 等' : '');
+        };
 
         /* ---------------------------------------------------------------- 编辑 */
         const openEditor = (skill, index) => {
             if (skill && typeof index === 'number') {
                 isEdit.value = true;
                 editIndex.value = index;
-                form.value = JSON.parse(JSON.stringify(skill));
+                const raw = JSON.parse(JSON.stringify(skill));
+                const res = VowLearner.resolveSkill(raw, vowIndex, index + 1);
+                form.value = { ...raw, learners: res.self, stoneLearners: res.stone };
+                learnerIssues.value = res.errors;
                 if (!Array.isArray(form.value.learners)) form.value.learners = [];
                 if (!Array.isArray(form.value.stoneLearners)) form.value.stoneLearners = [];
                 if (form.value.origin == null) form.value.origin = '';
@@ -288,6 +314,7 @@ createApp({
                 editIndex.value = -1;
                 form.value = defaultForm();
                 form.value.id = nextSkillId();
+                learnerIssues.value = [];
             }
             learnerFilter.value = '';
             activeDropdown.value = '';
@@ -307,8 +334,14 @@ createApp({
             item.power = Number(item.power) || 0;
             item.category = normalizeCategory(item.category);
             item.tags = toNameList(item.tags);
-            item.learners = toNameList(item.learners);
-            item.stoneLearners = toNameList(item.stoneLearners);
+            const selfRes = VowLearner.resolveList(item.learners, vowIndex);
+            const stoneRes = VowLearner.resolveList(item.stoneLearners, vowIndex);
+            if (selfRes.errors.length || stoneRes.errors.length) {
+                console.warn('[VowLearner] 保存技能 ' + item.id + ' 时丢弃了 ' +
+                    (selfRes.errors.length + stoneRes.errors.length) + ' 项无法解析的 learners，请先修精灵库');
+            }
+            item.learners = selfRes.ids;
+            item.stoneLearners = stoneRes.ids;
             item.origin = String(item.origin || '').trim();   // 原型 / 取材自，默认留空
             if (!item.id) item.id = nextSkillId();
 
@@ -514,6 +547,7 @@ createApp({
             learnerFilter, learnerSearch, filteredLearnerVows,
             hasLearner, learnMode, toggleLearner, toggleStoneLearner,
             selectAllLearners, clearLearners, allFilteredSelected,
+            learnerIssues, learnerTitle, learnerPreview,
             showColSettings, allColumns, visibleCols,
             config,
             skills,

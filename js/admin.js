@@ -129,6 +129,9 @@ createApp({
 
         const form = reactive(defaultForm());
 
+        // 特性持有者统一存图鉴编号；旧数据里的名字 / {id} 写法由共用解析器归一。
+        let traitVowIndex = VowLearner.createIndex([]);
+
         /* 分类学联动：科 / 属 / 种只要有一个已录入过，就自动补全前面的域界门纲目。
            只填空字段，不覆盖用户已写内容；匹配优先级：种 → 属 → 科。 */
         watch(() => [form.taxonomy.family, form.taxonomy.genus, form.taxonomy.species], () => {
@@ -156,11 +159,23 @@ createApp({
             } else if (typeof allVowsData !== 'undefined') {
                 vows.value = JSON.parse(JSON.stringify(allVowsData));
             }
+            traitVowIndex = VowLearner.createIndex(vows.value);
+            const normalizeTraits = (list) => (Array.isArray(list) ? list : []).map((t, i) => {
+                const res = VowLearner.resolveTrait(t, traitVowIndex, i + 1);
+                return { ...t, pokemons: res.self, hiddenPokemons: res.stone };
+            });
             const storedTraits = localStorage.getItem('vowmon_traits_data');
             if (storedTraits) {
-                try { traits.value = JSON.parse(storedTraits); } catch (e) { traits.value = []; }
+                try {
+                    const raw = JSON.parse(storedTraits);
+                    traits.value = normalizeTraits(raw);
+                    // 旧名字 / 对象写法归一后立即回写，避免本机残留旧格式
+                    if (JSON.stringify(raw) !== JSON.stringify(traits.value)) {
+                        localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
+                    }
+                } catch (e) { traits.value = []; }
             } else if (typeof allTraitsData !== 'undefined') {
-                traits.value = JSON.parse(JSON.stringify(allTraitsData));
+                traits.value = normalizeTraits(JSON.parse(JSON.stringify(allTraitsData)));
             }
             const storedConfig = localStorage.getItem('vowmon_sync_config');
             if (storedConfig) {
@@ -871,8 +886,8 @@ createApp({
         };
 
         const syncVowTraitsToTraitList = (vowData) => {
-            const vowName = vowData.name;
-            if (!vowName) return;
+            const vowId = String(vowData.id == null ? '' : vowData.id).trim();
+            if (!vowId) return;
             const normal = [vowData.ability, vowData.ability2].filter(n => n && String(n).trim());
             const hidden = (vowData.hiddenAbility && String(vowData.hiddenAbility).trim()) ? [vowData.hiddenAbility] : [];
             const normalSet = new Set(normal);
@@ -887,15 +902,15 @@ createApp({
                 const shouldHidden = hiddenSet.has(t.name);
                 if (!shouldNormal && !shouldHidden) {
                     const before = t.pokemons.length + t.hiddenPokemons.length;
-                    t.pokemons = t.pokemons.filter(n => n !== vowName);
-                    t.hiddenPokemons = t.hiddenPokemons.filter(n => n !== vowName);
+                    t.pokemons = t.pokemons.filter(n => String(n) !== vowId);
+                    t.hiddenPokemons = t.hiddenPokemons.filter(n => String(n) !== vowId);
                     if (before !== t.pokemons.length + t.hiddenPokemons.length) changed = true;
                 } else if (shouldHidden) {
-                    if (!t.hiddenPokemons.includes(vowName)) { t.hiddenPokemons.push(vowName); changed = true; }
-                    if (t.pokemons.includes(vowName)) { t.pokemons = t.pokemons.filter(n => n !== vowName); changed = true; }
+                    if (!t.hiddenPokemons.some(n => String(n) === vowId)) { t.hiddenPokemons.push(vowId); changed = true; }
+                    if (t.pokemons.some(n => String(n) === vowId)) { t.pokemons = t.pokemons.filter(n => String(n) !== vowId); changed = true; }
                 } else {
-                    if (!t.pokemons.includes(vowName)) { t.pokemons.push(vowName); changed = true; }
-                    if (t.hiddenPokemons.includes(vowName)) { t.hiddenPokemons = t.hiddenPokemons.filter(n => n !== vowName); changed = true; }
+                    if (!t.pokemons.some(n => String(n) === vowId)) { t.pokemons.push(vowId); changed = true; }
+                    if (t.hiddenPokemons.some(n => String(n) === vowId)) { t.hiddenPokemons = t.hiddenPokemons.filter(n => String(n) !== vowId); changed = true; }
                 }
             });
 
@@ -906,8 +921,8 @@ createApp({
                     id: nextTraitIdLocal(),
                     name,
                     types: Array.isArray(vowData.types) ? JSON.parse(JSON.stringify(vowData.types)) : [],
-                    pokemons: isHidden ? [] : [vowName],
-                    hiddenPokemons: isHidden ? [vowName] : [],
+                    pokemons: isHidden ? [] : [vowId],
+                    hiddenPokemons: isHidden ? [vowId] : [],
                     effect: effect || ''
                 });
                 changed = true;

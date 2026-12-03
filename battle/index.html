@@ -14,6 +14,7 @@
     <script src="../js/navbar.js?v=20261202d" defer></script>
     <script src="../js/type-config.js?v=20261202d"></script>
     <script src="../js/type-chart.js?v=20261202d"></script>
+    <script src="../js/learner-resolver.js?v=20261203a"></script>
     <script src="../js/site-config.js?v=20261202d"></script>
     <script src="../js/data-loader.js?v=20261202d"></script>
     <script src="../js/battle-engine.js?v=20261202d"></script>
@@ -395,6 +396,14 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
 
             const IMG_VER = (window.VOWMON_SITE_CONFIG || {}).imgVer ? '?v=' + window.VOWMON_SITE_CONFIG.imgVer : '';
             const imgUrl = (path) => path ? (IMG_BASE + '/' + path) + IMG_VER : '';
+
+            // learners 统一按图鉴编号比对（旧数据里的名字 / 对象写法先归一，解析失败会打控制台）
+            const learnerIndex = VowLearner.createIndex(allVows);
+            const learnerIdSets = new Map();
+            const emptyIds = new Set();
+            allSkills.forEach((d, i) => {
+                learnerIdSets.set(d, new Set(VowLearner.resolveSkill(d, learnerIndex, i + 1).self));
+            });
             const typeColor = (name) => {
                 const t = (window.typeData || []).find(x => x.name === name);
                 return t ? t.color : cssVar('--type-unknown');
@@ -449,7 +458,8 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                         else note.push('技能「' + s.name + '」在图鉴里找不到，已跳过');
                     });
                 } else {
-                    list = allSkills.filter(d => (d.learners || []).includes(picked.species.name));
+                    const speciesId = String(picked.species.id == null ? '' : picked.species.id);
+                    list = allSkills.filter(d => (learnerIdSets.get(d) || emptyIds).has(speciesId));
                 }
                 // 保底：一个能用的都没有时塞个冲撞，页面不至于卡死
                 if (!list.length) {

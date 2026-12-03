@@ -165,12 +165,12 @@
                 <div class="learn-mode-row self">
                     <div class="learn-mode-ico"><i class="fa-solid fa-wand-sparkles"></i></div>
                     <div class="learn-mode-txt"><b>自学领悟</b><span>可自我觉醒学会，无需道具</span></div>
-                    <div class="learn-mode-num font-num">{{ selfNames.length }}</div>
+                    <div class="learn-mode-num font-num">{{ selfIds.length }}</div>
                 </div>
                 <div class="learn-mode-row stone">
                     <div class="learn-mode-ico"><i class="fa-solid fa-gem"></i></div>
                     <div class="learn-mode-txt"><b>技能石学习</b><span>无法自我领悟，需通过技能石学会</span></div>
-                    <div class="learn-mode-num font-num">{{ stoneNames.length }}</div>
+                    <div class="learn-mode-num font-num">{{ stoneIds.length }}</div>
                 </div>
             </div>
         </div>
@@ -252,6 +252,7 @@
 <script src="../js/category-config.js?v=20261202d"></script>
 <script src="../js/site-config.js?v=20261202d"></script>
 <script src="../js/data-loader.js?v=20261202d"></script>
+<script src="../js/learner-resolver.js?v=20261203a"></script>
 <script>
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed, watch, onMounted } = Vue;
@@ -266,13 +267,19 @@ VowmonData.ready(['skills', 'vows']).then(function () {
             const notFound = ref(false);
 
             // 技能数据（本地镜像秒开，后台改动经 VowmonData.onChange 实时刷新）
-            const toSkill = (s) => ({
-                ...s,
-                category: s.category,
-                tags: Array.isArray(s.tags) ? s.tags.map(t => String(t)).filter(t => t && t.trim()) : [],
-                learners: Array.isArray(s.learners) ? s.learners.map(t => String(t)).filter(t => t && t.trim()) : [],
-                stoneLearners: Array.isArray(s.stoneLearners) ? s.stoneLearners.map(t => String(t)).filter(t => t && t.trim()) : []
-            });
+            // learners / stoneLearners 统一归一成图鉴编号；旧名字写法在这里解析，失败的会在控制台报下标
+            const vowIndex = VowLearner.createIndex(allVowsData || []);
+            const toSkill = (s, ordinal) => {
+                const learnerRes = VowLearner.resolveSkill(s, vowIndex, ordinal + 1);
+                return {
+                    ...s,
+                    category: s.category,
+                    tags: Array.isArray(s.tags) ? s.tags.map(t => String(t)).filter(t => t && t.trim()) : [],
+                    learners: learnerRes.self,
+                    stoneLearners: learnerRes.stone,
+                    learnerErrors: learnerRes.errors
+                };
+            };
             const skills = ref((allSkillsData || []).map(toSkill));
             VowmonData.onChange('skills', (data) => {
                 skills.value = ((data && data.skills) || allSkillsData || []).map(toSkill);
@@ -307,43 +314,37 @@ VowmonData.ready(['skills', 'vows']).then(function () {
             const getTypeColor = (type) => (typeMap.get(type) || {}).color || cssVar('--type-unknown');
             const getTypeIcon = (type) => (typeMap.get(type) || {}).icon || '';
 
-            /* ---------------- 可学精灵条目（按名字匹配档案，同名的多个形态都会出现） ---------------- */
-            const selfNames = computed(() => skill.value ? skill.value.learners : []);
-            const stoneNames = computed(() => skill.value ? skill.value.stoneLearners : []);
+            /* ---------------- 可学精灵条目（按图鉴编号匹配档案） ---------------- */
+            const selfIds = computed(() => skill.value ? skill.value.learners : []);
+            const stoneIds = computed(() => skill.value ? skill.value.stoneLearners : []);
 
-            const vowByName = computed(() => {
+            const vowById = computed(() => {
                 const m = new Map();
                 (vows.value || []).forEach(p => {
-                    const name = String(p.name || '').trim();
-                    if (!name) return;
-                    if (!m.has(name)) m.set(name, []);
-                    m.get(name).push(p);
+                    const id = String(p.id == null ? '' : p.id).trim();
+                    if (!id) return;
+                    m.set(id, p);
                 });
                 return m;
             });
 
             // 统一构造条目列表：自学在前、技能石在后；同组内按图鉴编号排序
-            const buildEntries = (names, mode) => {
+            const buildEntries = (ids, mode) => {
                 const out = [];
-                names.forEach(name => {
-                    (vowByName.value.get(name) || []).forEach(vow => {
-                        out.push({ vow, mode });
-                    });
+                ids.forEach(id => {
+                    const vow = vowById.value.get(String(id));
+                    if (vow) out.push({ vow, mode });
                 });
                 out.sort((a, b) => String(a.vow.id).localeCompare(String(b.vow.id), 'zh-CN', { numeric: true }));
                 return out;
             };
-            const selfEntries = computed(() => buildEntries(selfNames.value, 'self'));
-            const stoneEntries = computed(() => buildEntries(stoneNames.value, 'stone'));
+            const selfEntries = computed(() => buildEntries(selfIds.value, 'self'));
+            const stoneEntries = computed(() => buildEntries(stoneIds.value, 'stone'));
             const allEntries = computed(() => selfEntries.value.concat(stoneEntries.value));
 
-            // 找不到的精灵名（档案里还没建）提示用
-            const missingCount = computed(() => {
-                const known = vowByName.value;
-                let n = 0;
-                selfNames.value.concat(stoneNames.value).forEach(name => { if (!known.has(name)) n++; });
-                return n;
-            });
+            // 解析失败被丢弃的引用条数（控制台有逐项明细）
+            const missingCount = computed(() => skill.value && Array.isArray(skill.value.learnerErrors)
+                ? skill.value.learnerErrors.length : 0);
 
             /* ---------------- 筛选 / 搜索 / 分页 ---------------- */
             const modeFilter = ref('all');
@@ -389,7 +390,7 @@ VowmonData.ready(['skills', 'vows']).then(function () {
 
             return {
                 skill, notFound,
-                selfNames, stoneNames,
+                selfIds, stoneIds,
                 selfEntries, stoneEntries, allEntries,
                 modeFilter, searchName, page, setMode,
                 filteredEntries, pagedEntries, totalPages,
