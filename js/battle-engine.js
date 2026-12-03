@@ -208,17 +208,20 @@ const BattleEngine = (function () {
         const text = String(skill.effect || '');
         if (!text) return [];
         const out = [];
-        const chanceOf = (seg) => {
+        const sentences = text.split(/[\r\n。；]+/).map(s => s.trim()).filter(Boolean);
+        const chanceOf = (seg, target) => {
+            if (target === 'self') return 1;   // 自我强化 / 自我削弱是写明的事实，不掷骰
             const m = seg.match(/(\d+(?:\.\d+)?)%/);
             if (m) return Math.min(1, parseFloat(m[1]) / 100);
             if (/有时|偶尔|几率|概率|一定几率|可能/.test(seg)) return 0.1;
             if (skill.category === '变化') return 1;
             return 0.1;   // 攻击招式未写概率时按宝可梦最常见的 10% 处理
         };
+        const segmentFor = (re) => sentences.find(seg => re.test(seg)) || '';
 
-        // 异常状态（混乱单独归类为状态变化）
+        // 异常状态（混乱单独归类为状态变化）；概率只取关键词所在句
         const stMap = [
-            [/灼烧|烧伤|炙烧|烫伤/, 'burn', 'status'],
+            [/灼伤|灼烧|烧伤|炙烧|烫伤/, 'burn', 'status'],
             [/麻痹/, 'para', 'status'],
             [/剧毒/, 'badpoison', 'status'],
             [/中毒/, 'poison', 'status'],
@@ -226,13 +229,16 @@ const BattleEngine = (function () {
             [/睡眠|催眠|陷入沉睡|哈欠/, 'sleep', 'status']
         ];
         for (const [re, key, type] of stMap) {
-            if (re.test(text)) { out.push({ type: type, key: key, chance: chanceOf(text) }); break; }
+            const seg = segmentFor(re);
+            if (seg) { out.push({ type: type, key: key, chance: chanceOf(seg) }); break; }
         }
-        if (/混乱/.test(text)) out.push({ type: 'confusion', chance: chanceOf(text) });
-        if (/畏缩|退缩|害怕/.test(text)) out.push({ type: 'flinch', chance: chanceOf(text) });
+        const confusionSeg = segmentFor(/混乱/);
+        if (confusionSeg) out.push({ type: 'confusion', chance: chanceOf(confusionSeg) });
+        const flinchSeg = segmentFor(/畏缩|退缩|害怕/);
+        if (flinchSeg) out.push({ type: 'flinch', chance: chanceOf(flinchSeg) });
 
         // 能力变化：逐句解析（「令目标的攻击降低1级」「提高自己的防御」等）
-        for (const seg of text.split(/[\n。；]/)) {
+        for (const seg of sentences) {
             const m = seg.match(/(攻击|防御|特攻|特防|速度)[^\u4e00-\u9fa5]{0,6}?(提高|提升|上升|增强|降低|下降|减弱)(?:\s*)(\d)?\s*级?/);
             if (!m) continue;
             const stat = STAT_NAME_TO_KEY[m[1]];
@@ -244,7 +250,7 @@ const BattleEngine = (function () {
             if (/目标|对手|对方/.test(seg) && !/自己|自身/.test(seg)) target = 'foe';
             else if (/自己|自身|我方/.test(seg)) target = 'self';
             else target = up ? 'self' : 'foe';
-            out.push({ type: 'stat', target: target, stat: stat, delta: delta, chance: chanceOf(seg) });
+            out.push({ type: 'stat', target: target, stat: stat, delta: delta, chance: chanceOf(seg, target) });
         }
 
         // 吸取 / 反作用力
