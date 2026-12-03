@@ -41,6 +41,9 @@
 
         .sec-label { font-size: 12px; font-weight: 900; color: var(--text-muted); letter-spacing: .06em; margin-bottom: 8px; }
         .skill-effect { font-size: 14px; line-height: 1.9; color: var(--text-sub); white-space: pre-line; word-break: break-word; }
+        .status-term { border-bottom: 1px dashed currentColor; cursor: help; }
+        .status-term-tip { position: fixed; z-index: 2000; max-width: 300px; padding: 9px 12px; border-radius: 10px; background: var(--text-main); color: var(--on-strong); font-size: 13px; line-height: 1.7; box-shadow: 0 12px 30px color-mix(in srgb, var(--shadow-color) 34%, transparent); opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity .1s, transform .1s; }
+        .status-term-tip.is-show { opacity: 1; transform: translateY(0); }
 
         .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .stat-box { background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; text-align: center; }
@@ -149,7 +152,7 @@
 
             <div class="info-card">
                 <div class="sec-label">技能效果</div>
-                <div class="skill-effect">{{ skill.effect || '暂无效果说明' }}</div>
+                <div class="skill-effect" v-html="renderEffect(skill.effect)"></div>
             </div>
 
             <div class="info-card">
@@ -248,13 +251,22 @@
     </div>
 </div>
 
+<div id="status-term-tip" class="status-term-tip" role="status"></div>
+
 <script src="../js/type-config.js?v=20261202d"></script>
 <script src="../js/category-config.js?v=20261202d"></script>
 <script src="../js/site-config.js?v=20261202d"></script>
+<script src="../js/status-config.js?v=20261204a"></script>
 <script src="../js/data-loader.js?v=20261202d"></script>
 <script src="../js/learner-resolver.js?v=20261203a"></script>
 <script>
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+}
+function escapeRegExp(value) {
+    return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
     const { createApp, ref, computed, watch, onMounted } = Vue;
 VowmonData.ready(['skills', 'vows']).then(function () {
 
@@ -290,6 +302,58 @@ VowmonData.ready(['skills', 'vows']).then(function () {
                 if (urlName) return skills.value.find(s => s.name === urlName) || null;
                 return null;
             });
+
+            /* ---------------- 技能效果里的状态词 ---------------- */
+            const statusIndex = new Map((window.STATUS_CONFIG || []).map(s => [s.key, s]));
+            const statusNames = Object.keys(window.STATUS_BY_NAME || {}).sort((a, b) => b.length - a.length);
+            const statusPattern = statusNames.length
+                ? new RegExp(statusNames.map(escapeRegExp).join('|'), 'g')
+                : null;
+
+            // 先转义整段，再只给每段第一个状态词加下划线；生成的内容全部来自静态配置，安全。
+            const renderEffect = (text) => {
+                const escaped = escapeHtml(String(text || '暂无效果说明').replace(/\r\n?/g, '\n'));
+                if (!statusPattern) return escaped;
+                return escaped.split('\n').map(line => {
+                    let used = false;
+                    return line.replace(statusPattern, (matched) => {
+                        if (used) return matched;
+                        used = true;
+                        const key = window.STATUS_BY_NAME[matched];
+                        const meta = statusIndex.get(key) || {};
+                        const title = meta.desc
+                            ? meta.desc + (meta.immune ? '（' + meta.immune + '属性免疫）' : '')
+                            : '';
+                        const attr = escapeHtml(title);
+                        return '<span class="status-term" data-status="' + escapeHtml(key) + '" data-tip="' + attr + '" title="' + attr + '">' + escapeHtml(meta.name || matched) + '</span>';
+                    });
+                }).join('\n');
+            };
+
+            const statusTip = document.getElementById('status-term-tip');
+            const hideStatusTip = () => { if (statusTip) statusTip.classList.remove('is-show'); };
+            const showStatusTip = (el) => {
+                if (!statusTip) return;
+                const text = el.getAttribute('data-tip') || el.getAttribute('title') || '';
+                if (!text) return;
+                statusTip.textContent = text;
+                statusTip.classList.add('is-show');
+                const rect = el.getBoundingClientRect();
+                const w = statusTip.offsetWidth;
+                const h = statusTip.offsetHeight;
+                let left = Math.max(8, Math.min(window.innerWidth - w - 8, rect.left + rect.width / 2 - w / 2));
+                let top = rect.top - h - 8;
+                if (top < 8) top = Math.min(window.innerHeight - h - 8, rect.bottom + 8);
+                statusTip.style.left = left + 'px';
+                statusTip.style.top = top + 'px';
+            };
+            const onStatusClick = (event) => {
+                const term = event.target && event.target.closest ? event.target.closest('.status-term') : null;
+                if (!term) { hideStatusTip(); return; }
+                event.preventDefault();
+                event.stopPropagation();
+                showStatusTip(term);
+            };
 
             /* ---------------- 精灵档案 ---------------- */
             const vows = ref(allVowsData || []);
@@ -382,6 +446,9 @@ VowmonData.ready(['skills', 'vows']).then(function () {
                 if (!urlId && !urlName) notFound.value = true;
                 const isAnimOn = localStorage.getItem('vowmon_anim_on') !== 'false';
                 if (!isAnimOn) document.body.classList.add('no-anim');
+                document.addEventListener('click', onStatusClick);
+                window.addEventListener('scroll', hideStatusTip, true);
+                window.addEventListener('resize', hideStatusTip);
                 // 有 id/name 参数但数据里没有 → 标记未找到
                 setTimeout(() => {
                     if ((urlId || urlName) && !skill.value) notFound.value = true;
@@ -389,7 +456,7 @@ VowmonData.ready(['skills', 'vows']).then(function () {
             });
 
             return {
-                skill, notFound,
+                skill, notFound, renderEffect,
                 selfIds, stoneIds,
                 selfEntries, stoneEntries, allEntries,
                 modeFilter, searchName, page, setMode,
