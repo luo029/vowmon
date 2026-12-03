@@ -101,6 +101,28 @@
             document.fonts.load(font, text).then(() => { clearTimeout(timer); fin(); }).catch(() => { clearTimeout(timer); fin(); });
         });
     }
+    let fontReadyPromise = null;
+    function ensureFonts(sample, badgeValue) {
+        if (fontReadyPromise) return fontReadyPromise;
+        injectFontCss();
+        fontReadyPromise = Promise.all([
+            waitFont('900 54px "Noto Serif SC"', sample, 4500),
+            waitFont('700 36px "Rajdhani"', 'No.0123456789Lv.HP—' + (badgeValue || ''), 3500),
+            waitFont('700 22px "LXGW WenKai"', sample, 4500),
+            waitFont('900 22px "Font Awesome 6 Free"', '★异色No.0123456789', 3000)
+        ]).then(() => {
+            /* 首轮字体没就绪（超时）也把 Promise 缓存住，后续切换不再白等 */
+            try {
+                const ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : null;
+                if (!ready) return null;
+                return Promise.race([
+                    ready,
+                    new Promise(resolve => setTimeout(resolve, 4500))
+                ]);
+            } catch (e) { return null; }
+        }).catch(() => null);
+        return fontReadyPromise;
+    }
 
     function setFont(ctx, size, weight) {
         ctx.font = (weight || 700) + ' ' + size + 'px ' + BODY_FONT;
@@ -218,15 +240,21 @@
         return out;
     }
 
+    const imageCache = new Map();
     function loadImage(url) {
-        return new Promise(resolve => {
-            if (!url) return resolve(null);
+        if (!url) return Promise.resolve(null);
+        if (imageCache.has(url)) return imageCache.get(url);
+        const p = new Promise(resolve => {
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = () => resolve(img);
             img.onerror = () => resolve(null);
             img.src = url;
         });
+        imageCache.set(url, p);
+        /* 失败不缓存，允许下一次重试 */
+        p.then(img => { if (!img) imageCache.delete(url); });
+        return p;
     }
 
     function normalize(o) {
@@ -1100,16 +1128,8 @@
             (o.rank ? '当前实力' + o.rank.value : '') + (o.quan ? '权柄' + o.quan.value : ''),
             o.types.map(t => t.name).join('')].join(' ');
 
-        injectFontCss();
         const imgP = loadImage(o.image);
-        await Promise.all([
-            waitFont('900 54px "Noto Serif SC"', sample, 4500),
-            waitFont('700 36px "Rajdhani"', 'No.0123456789Lv.HP—' + o.badgeValue, 3500),
-            waitFont('700 22px "LXGW WenKai"', sample, 4500),
-            waitFont('900 22px "Font Awesome 6 Free"', '★异色No.0123456789', 3000)
-        ]);
-        /* 等中文字体就绪，避免回退成难看的默认字体 */
-        try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+        await ensureFonts(sample, o.badgeValue);
         const img = await imgP;
         const layout = measure(o);
         return paint(o, img, layout);
@@ -1127,9 +1147,9 @@
 
     const MODAL_CSS = [
         '.vwc-mask{position:fixed;inset:0;z-index:9999;background:rgba(15,23,32,.55);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);}',
-        '.vwc-panel{background:#fff;border-radius:20px;box-shadow:0 24px 64px rgba(15,23,32,.35);display:flex;gap:20px;padding:22px;max-width:920px;width:100%;max-height:92vh;overflow:auto;}',
-        '.vwc-preview{flex:1.2;min-width:0;display:flex;align-items:flex-start;justify-content:center;background:#f2f0ea;border-radius:14px;padding:14px;}',
-        '.vwc-preview canvas{max-width:100%;max-height:72vh;width:auto;height:auto;border-radius:14px;box-shadow:0 10px 28px rgba(15,23,32,.25);}',
+        '.vwc-panel{background:#fff;border-radius:20px;box-shadow:0 24px 64px rgba(15,23,32,.35);display:flex;gap:20px;padding:22px;max-width:920px;width:100%;height:min(88vh,780px);max-height:92vh;overflow:auto;box-sizing:border-box;}',
+        '.vwc-preview{flex:1.2;min-width:0;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f2f0ea;border-radius:14px;padding:14px;}',
+        '.vwc-preview canvas{max-width:100%;max-height:100%;width:auto;height:auto;display:block;border-radius:14px;box-shadow:0 10px 28px rgba(15,23,32,.25);}',
         '.vwc-side{flex:1;min-width:190px;min-height:0;display:flex;flex-direction:column;gap:12px;}',
         '.vwc-title{font-size:17px;font-weight:900;color:#2d3748;display:flex;align-items:center;gap:8px;flex:none;}',
         '.vwc-title i{color:#d69e2e;}',
@@ -1161,9 +1181,11 @@
         '.vwc-btn.primary{background:linear-gradient(135deg,#f0b429,#d69e2e);color:#fff;box-shadow:0 6px 16px rgba(214,158,46,.4);}',
         '.vwc-btn.primary:hover{filter:brightness(1.06);}',
         '.vwc-btn.ghost{background:#f1f5f9;color:#4a5568;}',
-        '.vwc-loading{color:#a0aec0;font-size:13px;font-weight:700;padding:30px 0;text-align:center;width:100%;}',
+        '.vwc-loading{color:#a0aec0;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;width:100%;}',
+        '.vwc-loading.is-empty{margin:auto;padding:0 16px;}',
+        '.vwc-loading.is-overlay{position:absolute;inset:0;width:auto;background:rgba(242,240,234,.72);border-radius:14px;z-index:3;}',
         /* 窄屏纵向排布：预览收矮、选项区限高，保证按钮尽量一屏可见 */
-        '@media (max-width:640px){.vwc-panel{flex-direction:column;padding:16px;overflow:auto;}.vwc-side{min-width:0;}.vwc-preview canvas{max-height:42vh;}.vwc-scroll{flex:none;max-height:38vh;}}'
+        '@media (max-width:640px){.vwc-panel{flex-direction:column;padding:16px;height:auto;max-height:92vh;overflow:auto;}.vwc-side{min-width:0;}.vwc-preview canvas{max-height:42vh;}.vwc-scroll{flex:none;max-height:38vh;}}'
     ].join('');
 
     function buildModal(onDownload) {
@@ -1179,7 +1201,7 @@
         mask.className = 'vwc-mask';
         mask.innerHTML =
             '<div class="vwc-panel">' +
-            '<div class="vwc-preview"><div class="vwc-loading"><i class="fa-solid fa-spinner fa-spin"></i> 正在生成预览…</div></div>' +
+            '<div class="vwc-preview"><div class="vwc-loading is-empty"><i class="fa-solid fa-spinner fa-spin"></i> 正在生成预览…</div></div>' +
             '<div class="vwc-side">' +
             '<div class="vwc-title"><i class="fa-solid fa-id-card"></i> 生成卡片</div>' +
             '<div class="vwc-sec vwc-main"><div class="vwc-sec-t">卡面内容</div><div class="vwc-sec-body"></div></div>' +
@@ -1292,7 +1314,31 @@
         /* 预览防抖：连点开关时只重绘最后一次，保证流畅 */
         let renderSeq = 0;
         let timer = null;
+        let loadingEl = prev.querySelector('.vwc-loading');
+        let previewCanvas = null;
+        const showLoading = (first) => {
+            if (!loadingEl) loadingEl = document.createElement('div');
+            loadingEl.className = 'vwc-loading ' + (first ? 'is-empty' : 'is-overlay');
+            loadingEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + (first ? '正在生成预览…' : '刷新预览…');
+            /* 追到预览框末尾，保证遮罩盖在已有 canvas 上 */
+            prev.appendChild(loadingEl);
+        };
+        const showCanvas = (cv) => {
+            if (loadingEl && loadingEl.parentNode) loadingEl.remove();
+            if (previewCanvas && previewCanvas.parentNode) previewCanvas.remove();
+            if (cv) {
+                previewCanvas = cv;
+                prev.appendChild(cv);
+            } else {
+                previewCanvas = null;
+                if (!loadingEl) loadingEl = document.createElement('div');
+                loadingEl.className = 'vwc-loading is-empty';
+                loadingEl.textContent = '预览生成失败';
+                prev.appendChild(loadingEl);
+            }
+        };
         const refreshOpts = () => {
+            showLoading(!previewCanvas);
             const seq = ++renderSeq;
             if (timer) clearTimeout(timer);
             timer = setTimeout(async () => {
@@ -1301,11 +1347,8 @@
                 try { cv = await render(cur); } catch (e) { cv = null; }
                 if (!cv && cur.image) { try { cv = await render(Object.assign({}, cur, { image: '', noPlaceholder: false })); } catch (e2) { cv = null; } }
                 if (seq !== renderSeq) return;   /* 已有更新的请求，丢弃旧结果 */
-                prev.innerHTML = '';
-                if (cv) prev.appendChild(cv);
-                else prev.innerHTML = '<div class="vwc-loading">预览生成失败</div>';
+                showCanvas(cv);
             }, 140);
-            prev.innerHTML = '<div class="vwc-loading"><i class="fa-solid fa-spinner fa-spin"></i> 刷新预览…</div>';
         };
 
         const makeToggle = (parent, item) => {
