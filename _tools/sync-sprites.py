@@ -11,12 +11,12 @@
 - 命名归一：编号 <100 保留三位前导零（001/066），>=100 去前导零（278/401/498），
   后缀（_s、_2 等）原样保留。
 
-数据侧核对（只补空缺，不改写已有引用、不新建精灵条目）：
-- 主图缺 image → 补 sprites/<编号>.png；已有别的路径 → 报冲突，不覆盖。
-- 异色缺 shiny 路径 → 追加 sprites/<编号>_s.png；条目不存在 → 列出待图鉴对话新建。
+数据侧核对（只读，不写数据）：
+- 逐条比对 `imgs/src` 与 `datas/game/vow-data.json` 的 `image` / `shiny`；
+- 缺引用、多余引用、编号冲突只列明细并阻断，不补写、不新建条目。
 
 用法：
-  python _tools/sync-sprites.py          # 推图 + 核对并补齐数据引用 + 推送
+  python _tools/sync-sprites.py          # 推图 + 核对数据引用 + 推送（有缺引用则阻断）
   python _tools/sync-sprites.py --check  # 只预览，不提交不推送
 """
 
@@ -38,7 +38,7 @@ SOURCE_DIR = os.path.join(SRC_DIR, "src")
 SPRITES_DIR = os.path.join(SRC_DIR, "sprites")
 MANIFEST = os.path.join(SRC_DIR, ".sync-manifest.json")
 DATA_REPO = str(repo_paths.DATA_REPO)
-DATA_FILE = os.path.join("game", "vow-data.json")
+DATA_REL = os.path.join("game", "vow-data.json")
 SIZE = 512
 BRANCH = "main"
 
@@ -115,88 +115,210 @@ def save_manifest(manifest: dict) -> None:
         json.dump(manifest, fh, ensure_ascii=False, indent=2, sort_keys=True)
 
 
-def reconcile_data(names: list, dry: bool) -> dict:
-    """核对数据仓库里的图片引用：只补空缺，不覆盖已有引用、不新建条目。"""
-    report = {"main_added": [], "shiny_added": [], "conflicts": [], "missing": []}
+def _id_label(num, raw=None) -> str:
+    """编号显示：<100 三位，>=100 原样；无法解析时保留原始 id。"""
+    if num is None:
+        return f"id={raw}" if raw not in (None, "") else "id=?"
+    return f"{num:03d}" if num < 100 else str(num)
+
+
+def _parse_data_ref(path: str):
+    """返回 (归一文件名, (编号, 种类)) 或 (None, 原因)；只读解析数据路径。"""
+    p = str(path or "").strip().replace("\\", "/")
+    if not p:
+        return None, "空路径"
+    if re.match(r"^(https?:)?//", p) or p.startswith("data:"):
+        return None, "不是本地 sprites/ 路径"
+    if p.startswith("./"):
+        p = p[2:]
+    if p.startswith("/"):
+        p = p[1:]
+    if not p.startswith("sprites/"):
+        return None, "不是 sprites/ 路径"
+    base = os.path.basename(p)
+    if not base.lower().endswith(".png"):
+        return None, "不是 PNG 文件"
+    parsed = parse_sprite(base)
+    if not parsed:
+        return None, "文件名无法解析编号"
+    return repo_name(base), parsed
+
+
+def check_data_references(names: list, src_collisions=None) -> dict:
+    """只读核对 imgs/src 与 vow-data.json：缺引用 / 多余引用 / 编号冲突。"""
+    report = {"missing_refs": [], "extra_refs": [], "conflicts": []}
+    src_names = set(names)
+
+    for norm, original, kept in (src_collisions or []):
+        parsed = parse_sprite(norm)
+        label = _id_label(parsed[0] if parsed else None)
+        report["conflicts"].append(
+            f"{label} 编号冲突：src 同时存在 {original} / {kept}，归一后同名 {norm}"
+        )
+
     if not os.path.isdir(DATA_REPO):
-        report["conflicts"].append(f"未找到数据仓库目录 {DATA_REPO}，跳过数据核对")
+        report["conflicts"].append(f"数据仓库目录缺失：{DATA_REPO}，无法核对图片引用")
         return report
 
-    data_path = os.path.join(DATA_REPO, DATA_FILE)
+    data_path = os.path.join(DATA_REPO, DATA_REL)
     if not os.path.exists(data_path):
-        report["conflicts"].append(f"未找到 {DATA_FILE}，跳过数据核对")
+        report["conflicts"].append(f"数据文件缺失：{DATA_REL}，无法核对图片引用")
         return report
 
-    dirty = git(DATA_REPO, "status", "--porcelain").strip()
-    if dirty:
-        report["conflicts"].append("数据仓库有未提交改动，为避免覆盖，跳过数据核对（请先处理本地改动）")
+    try:
+        with open(data_path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except Exception as exc:
+        report["conflicts"].append(f"数据文件无法解析：{DATA_REL}（{exc}）")
         return report
 
-    if not dry:
-        git(DATA_REPO, "pull", "--rebase", "origin", BRANCH)
-
-    with open(data_path, encoding="utf-8") as fh:
-        data = json.load(fh)
     vows = data.get("vows", [])
-    by_id = {}
-    for v in vows:
-        try:
-            by_id[int(str(v.get("id", "")))] = v
-        except ValueError:
-            continue
+    if not isinstance(vows, list):
+        report["conflicts"].append("数据文件 vows 不是数组，无法核对图片引用")
+        return report
 
-    for name in sorted(names):
-        parsed = parse_sprite(name)
+    by_id = {}
+    referenced = set()
+    ref_owner = {}
+
+    for vow in vows:
+        raw_id = str(vow.get("id", "")).strip()
+        try:
+            entry_num = int(raw_id)
+        except ValueError:
+            report["conflicts"].append(f"id={raw_id} 编号冲突：id 不是整数编号")
+            entry_num = None
+        if entry_num is None:
+            continue
+        label = _id_label(entry_num, raw_id)
+        if entry_num in by_id:
+            report["conflicts"].append(f"{label} 编号冲突：数据内 id 重复")
+        else:
+            by_id[entry_num] = vow
+
+        image = vow.get("image", "")
+        if image:
+            norm, parsed = _parse_data_ref(image)
+            if norm is None:
+                report["conflicts"].append(f"{label} 主图编号冲突：{parsed} -> {image}")
+            else:
+                ref_num, ref_kind = parsed
+                if ref_num != entry_num:
+                    report["conflicts"].append(
+                        f"{label} 主图编号冲突：数据引用 {image}，编号指向 {_id_label(ref_num)}"
+                    )
+                elif ref_kind != "main":
+                    report["conflicts"].append(f"{label} 主图编号冲突：{image} 不是普通色图")
+                elif norm not in src_names:
+                    report["extra_refs"].append(
+                        f"{label} 主图引用多余：数据引用 {image}，src 无 {norm}"
+                    )
+                else:
+                    referenced.add(norm)
+                    owner = ref_owner.get(norm)
+                    if owner is not None and owner != entry_num:
+                        report["conflicts"].append(
+                            f"{label} 主图编号冲突：{image} 已被 {_id_label(owner)} 引用"
+                        )
+                    else:
+                        ref_owner[norm] = entry_num
+
+        shiny = vow.get("shiny", [])
+        if shiny is None:
+            continue
+        if not isinstance(shiny, list):
+            report["conflicts"].append(f"{label} 异色编号冲突：shiny 不是数组")
+            continue
+        for item in shiny:
+            norm, parsed = _parse_data_ref(item)
+            if norm is None:
+                report["conflicts"].append(f"{label} 异色编号冲突：{parsed} -> {item}")
+                continue
+            ref_num, ref_kind = parsed
+            if ref_num != entry_num:
+                report["conflicts"].append(
+                    f"{label} 异色编号冲突：数据引用 {item}，编号指向 {_id_label(ref_num)}"
+                )
+            elif ref_kind != "shiny":
+                report["conflicts"].append(f"{label} 异色编号冲突：{item} 不是异色图")
+            elif norm not in src_names:
+                report["extra_refs"].append(
+                    f"{label} 异色引用多余：数据引用 {item}，src 无 {norm}"
+                )
+            else:
+                referenced.add(norm)
+                owner = ref_owner.get(norm)
+                if owner is not None and owner != entry_num:
+                    report["conflicts"].append(
+                        f"{label} 异色编号冲突：{item} 已被 {_id_label(owner)} 引用"
+                    )
+                else:
+                    ref_owner[norm] = entry_num
+
+    for norm in sorted(names):
+        if norm in referenced:
+            continue
+        parsed = parse_sprite(norm)
         if not parsed:
             continue
         num, kind = parsed
-        path = "sprites/" + name
-        vow = by_id.get(num)
-        if not vow:
-            report["missing"].append(f"{num}（{path}）：数据条目不存在，需图鉴侧新建")
-            continue
-
-        if kind == "main":
-            cur = vow.get("image") or ""
-            if not cur:
-                vow["image"] = path
-                report["main_added"].append(path)
-            elif cur != path:
-                report["conflicts"].append(f"{num}: 主图已是 {cur}，未覆盖 -> {path}")
-        elif kind == "shiny":
-            arr = vow.setdefault("shiny", [])
-            if path not in arr:
-                arr.append(path)
-                report["shiny_added"].append(path)
-
-    changed = report["main_added"] or report["shiny_added"]
-    if changed and not dry:
-        with open(data_path, "w", encoding="utf-8") as fh:
-            json.dump(data, fh, ensure_ascii=False, indent=4)
-            fh.write("\n")
-        git(DATA_REPO, "add", DATA_FILE)
-        git(DATA_REPO, "commit", "-m",
-            f"data: 补齐图片引用 主图{len(report['main_added'])} 异色{len(report['shiny_added'])}")
-        git(DATA_REPO, "push", "origin", BRANCH)
+        label = _id_label(num)
+        kind_label = "异色" if kind == "shiny" else "主图"
+        if num not in by_id:
+            reason = "数据条目不存在"
+        else:
+            reason = "数据条目存在但未引用"
+        report["missing_refs"].append(
+            f"{label} {kind_label}缺引用：src 有 {norm}，{reason}"
+        )
 
     return report
+
+
+def reference_issue_count(report: dict) -> int:
+    return len(report["missing_refs"]) + len(report["extra_refs"]) + len(report["conflicts"])
+
+
+def print_reference_report(report: dict) -> int:
+    total = reference_issue_count(report)
+    print(f"缺引用 {len(report['missing_refs'])}：")
+    if report["missing_refs"]:
+        print("  缺引用（图鉴姬补）:")
+        for item in report["missing_refs"]:
+            print("    -", item)
+    if report["extra_refs"]:
+        print(f"  多余 / 失效引用 {len(report['extra_refs'])}:")
+        for item in report["extra_refs"]:
+            print("    -", item)
+    if report["conflicts"]:
+        print(f"  编号冲突 {len(report['conflicts'])}:")
+        for item in report["conflicts"]:
+            print("    -", item)
+    if not total:
+        print("  无")
+    return total
 
 
 def main() -> int:
     dry = "--check" in sys.argv
     os.makedirs(SOURCE_DIR, exist_ok=True)
-    os.makedirs(SPRITES_DIR, exist_ok=True)
     manifest = load_manifest()
 
-    # 本地成品：仅 src/ 一层 PNG
+    # 本地成品：仅 src/ 一层 PNG；归一后同名视为编号冲突
     locals = {}
+    src_collisions = []
     for f in os.listdir(SOURCE_DIR):
         p = os.path.join(SOURCE_DIR, f)
         if not os.path.isfile(p) or not f.lower().endswith(".png"):
             continue
-        locals[repo_name(f)] = p
+        name = repo_name(f)
+        if name in locals:
+            src_collisions.append((name, f, os.path.basename(locals[name])))
+            continue
+        locals[name] = p
 
     new, changed, unchanged = [], [], []
+    pending = []  # (name, src)；校验通过后才实际压缩 / 写入
 
     for name, src in sorted(locals.items()):
         dst = os.path.join(SPRITES_DIR, name)
@@ -213,57 +335,57 @@ def main() -> int:
             manifest[name] = {"sha": h}
             continue
 
-        data = compress_to_png(src)
-        if not dry:
-            with open(dst, "wb") as fh:
-                fh.write(data)
+        pending.append((name, src))
+        manifest[name] = {"sha": h}
         if entry:
             changed.append(name)
         else:
             new.append(name)
-        manifest[name] = {"sha": h}
 
     # 仓库里有、本地 src/ 没有的图（不自动删，仅列出来人工确认）
     locals_set = set(locals)
-    orphans = sorted(f for f in os.listdir(SPRITES_DIR)
-                      if f.lower().endswith(".png") and f not in locals_set)
+    orphans = []
+    if os.path.isdir(SPRITES_DIR):
+        orphans = sorted(f for f in os.listdir(SPRITES_DIR)
+                         if f.lower().endswith(".png") and f not in locals_set)
 
-    print(f"本地成品 {len(locals)} 张：新增 {len(new)}，变更 {len(changed)}，未变 {len(unchanged)}")
-    if new:
-        print("  新增:", ", ".join(new))
-    if changed:
-        print("  变更:", ", ".join(changed))
+    print(f"本地成品 {len(locals)} 张")
+    print(f"新增 {len(new)}：{', '.join(new) if new else '无'}")
+    print(f"变更 {len(changed)}：{', '.join(changed) if changed else '无'}")
+    print(f"未变 {len(unchanged)}：{', '.join(unchanged) if unchanged else '无'}")
     if orphans:
-        print("  仓库残留（未自动删除）:", ", ".join(orphans))
+        print("仓库残留（未自动删除）:", ", ".join(orphans))
+
+    # 数据引用只读核对；有缺引用 / 多余 / 编号冲突时阻断，绝不写 datas
+    report = check_data_references(list(locals.keys()), src_collisions)
+    total = print_reference_report(report)
+    if total:
+        missing = len(report["missing_refs"])
+        if missing:
+            print(f"\n缺引用 {missing} 条，等图鉴姬补")
+        if total - missing:
+            print(f"\n数据引用异常 {total - missing} 条，等图鉴姬处理")
+        return 1
 
     if dry:
         print("\n--check 预览模式，未提交未推送。")
+        return 0
+
+    # 校验通过后才落 imgs：压缩、写 sprites、commit / push，行为与旧版一致
+    os.makedirs(SPRITES_DIR, exist_ok=True)
+    for name, src in pending:
+        with open(os.path.join(SPRITES_DIR, name), "wb") as fh:
+            fh.write(compress_to_png(src))
+
+    save_manifest(manifest)
+    if new or changed:
+        git(REPO_DIR, "add", "sprites")
+        git(REPO_DIR, "commit", "-m", f"sync sprites: +{len(new)} ~{len(changed)}")
+        git(REPO_DIR, "push", "origin", BRANCH)
+        print(f"\n图片已提交并推送到 {BRANCH}：新增 {len(new)}，变更 {len(changed)}。")
     else:
-        save_manifest(manifest)
-        if new or changed:
-            git(REPO_DIR, "add", "sprites")
-            git(REPO_DIR, "commit", "-m", f"sync sprites: +{len(new)} ~{len(changed)}")
-            git(REPO_DIR, "push", "origin", BRANCH)
-            print(f"\n图片已提交并推送到 {BRANCH}：新增 {len(new)}，变更 {len(changed)}。")
-        else:
-            print("\n图片没有需要同步的变更。")
+        print("\n图片没有需要同步的变更。")
 
-    # 数据侧核对：补缺失的 image / shiny 引用
-    rep = reconcile_data(list(locals.keys()), dry)
-    print("\n数据引用核对：")
-    if rep["main_added"]:
-        print("  补主图:", ", ".join(rep["main_added"]))
-    if rep["shiny_added"]:
-        print("  补异色:", ", ".join(rep["shiny_added"]))
-    if rep["missing"]:
-        print("  条目缺失（需图鉴侧新建）:", "; ".join(rep["missing"]))
-    if rep["conflicts"]:
-        print("  需人工确认:", "; ".join(rep["conflicts"]))
-    if not (rep["main_added"] or rep["shiny_added"] or rep["missing"] or rep["conflicts"]):
-        print("  全部已对齐，无缺失引用。")
-
-    if dry:
-        print("\n--check 预览模式，未提交未推送。")
     return 0
 
 
