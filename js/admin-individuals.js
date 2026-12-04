@@ -12,7 +12,7 @@
      nickname  昵称（选填！很多精灵直接拿种族名当称呼）
      nature    性格（图鉴性格，影响种族值成长倾向，数据来自 game/natures-data.json）
      personality 习性（自由描述这只精灵的脾气，与「性格」是两回事）
-     traits    特性（可从图鉴特性搜索选择，也可自由输入）
+     traits    天禀（可从图鉴天禀搜索选择，也可自由输入）
      skills    技能 + 熟练度（皆传模式迅疾/刚猛是出手时选的，档案里不存）
    注意：模板里用到的每个方法/状态都必须在 setup 的 return 里
          （undefined 引用会让生产版渲染静默失效，表现为弹窗打不开/白屏）。
@@ -280,7 +280,7 @@ const app = createApp({
         const lvColorOf = (lv) => (LV_META[lv] || {}).color || '#90a4ae';
         const lvDescOf = (lv) => (LV_META[lv] || {}).desc || '';
 
-        /* 图鉴特性（game/traits-data.json）；图鉴性格（game/natures-data.json，影响种族值） */
+        /* 图鉴天禀（game/traits-data.json）；图鉴性格（game/natures-data.json，影响种族值） */
         const allTraits = (typeof allTraitsData !== 'undefined' && Array.isArray(allTraitsData)) ? allTraitsData : [];
         const traitNames = allTraits.map(t => String(t.name || '')).filter(Boolean);
         const allNatures = (typeof allNaturesData !== 'undefined' && Array.isArray(allNaturesData)) ? allNaturesData : [];
@@ -353,10 +353,10 @@ const app = createApp({
             showSpeciesModal.value = true;
         };
 
-        /* --------------------------------------------------- 特性（输入关键词搜索图鉴） */
+        /* --------------------------------------------------- 天禀（输入关键词搜索图鉴） */
         const showTraitMenu = ref(false);
         const onTraitInput = () => { showTraitMenu.value = !!traitInput.value.trim(); };
-        /* 只有输入关键词后才出候选，避免特性一多就整屏弹列表 */
+        /* 只有输入关键词后才出候选，避免天禀一多就整屏弹列表 */
         const traitSuggestions = computed(() => {
             const kw = traitInput.value.trim().toLowerCase();
             if (!kw) return [];
@@ -370,7 +370,7 @@ const app = createApp({
             if (e && (e.isComposing || e.keyCode === 229)) return;
             const name = traitInput.value.trim();
             if (!name) return;
-            /* 一只精灵只有一个特性：再次添加直接替换 */
+            /* 一只精灵只有一个天禀：再次添加直接替换 */
             form.value.traits = [name];
             traitInput.value = '';
             showTraitMenu.value = false;
@@ -385,10 +385,10 @@ const app = createApp({
         const removeTrait = (name) => {
             form.value.traits = form.value.traits.filter(t => t !== name);
         };
-        /* 独立弹窗添加特性：列表只负责显示，不再是一条假输入框 */
+        /* 独立弹窗添加天禀：列表只负责显示，不再是一条假输入框 */
         const traitAdding = ref(false);
         const traitInputEl = ref(null);
-        /* 「暂未添加特性」本身就是输入框：点整块空白就把光标放进输入框 */
+        /* 「暂未添加天禀」本身就是输入框：点整块空白就把光标放进输入框 */
         const focusTraitInput = () => {
             traitAdding.value = true;
             nextTick(() => { if (traitInputEl.value && traitInputEl.value.focus) traitInputEl.value.focus(); });
@@ -396,15 +396,15 @@ const app = createApp({
         const openTraitInput = () => focusTraitInput();
         const cancelTraitInput = () => { traitAdding.value = false; traitInput.value = ''; showTraitMenu.value = false; };
         const addTraitViaDialog = async () => {
-            const name = await VowmonDialog.prompt('输入特性名', {
-                title: '添加特性',
+            const name = await VowmonDialog.prompt('输入天禀名', {
+                title: '添加天禀',
                 placeholder: '',
                 okText: '添加'
             });
             const v = String(name == null ? '' : name).trim();
             if (!v) return;
             if (form.value.traits.includes(v)) {
-                VowmonDialog.toast('这个特性已经添加过了', 'warning');
+                VowmonDialog.toast('这个天禀已经添加过了', 'warning');
                 return;
             }
             form.value.traits.push(v);
@@ -544,7 +544,7 @@ const app = createApp({
             }
             return pool.slice(0, 120);
         });
-        /* 种族自带唯一特性时（ability 字段 / 图鉴特性绑定），选完种族直接自动填上 */
+        /* 种族自带唯一天禀时（ability 字段 / 图鉴天禀绑定），选完种族直接自动填上 */
         const traitsForSpecies = (vow) => {
             if (!vow) return [];
             const found = [vow.ability, vow.ability2, vow.hiddenAbility].filter(Boolean).map(String);
@@ -559,7 +559,7 @@ const app = createApp({
             const auto = traitsForSpecies(vow);
             if (auto.length === 1 && !form.value.traits.includes(auto[0])) {
                 form.value.traits.push(auto[0]);
-                VowmonDialog.toast('已自动填入该种族的特性：' + auto[0], 'success', { duration: 2200 });
+                VowmonDialog.toast('已自动填入该种族的天禀：' + auto[0], 'success', { duration: 2200 });
             }
             showSpeciesModal.value = false;
         };
@@ -699,7 +699,7 @@ const app = createApp({
                 if (savedConfig) config.value = Object.assign({}, config.value, JSON.parse(savedConfig));
             } catch (err) { console.warn('同步配置解析失败', err); }
 
-            /* 点击特性/技能搜索框以外的区域时，收起对应下拉 */
+            /* 点击天禀/技能搜索框以外的区域时，收起对应下拉 */
             document.addEventListener('click', (e) => {
                 const target = e.target && e.target.closest ? e.target : null;
                 if (!target || !target.closest('.trait-wrap')) showTraitMenu.value = false;

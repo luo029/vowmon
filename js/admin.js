@@ -3,7 +3,7 @@ VowmonData.ready(['vows', 'traits'], { fresh: true }).then(function () {
 
 createApp({
     setup() {
-        // 支持通过 URL 参数直接定位到指定标签页（如从技能/特性管理页跳转过来）
+        // 支持通过 URL 参数直接定位到指定标签页（如从技能/天禀管理页跳转过来）
         // 例如 admin.html?tab=settings 会直接打开「同步配置」
         const urlParams = new URLSearchParams(window.location.search);
         const initialTab = (urlParams.get('tab') === 'settings' || urlParams.get('tab') === 'realm') ? urlParams.get('tab') : 'sprites';
@@ -25,7 +25,7 @@ createApp({
         /* 侧边栏（admin/sidebar.js）Tab 点击：无刷新切换 */
         window.addEventListener('admin:tab', (e) => { if (e && e.detail) switchTab(e.detail); });
         const vows = ref([]);
-        // 特性库（game/traits-data.json），用于：① 特性候选池 ② 保存精灵时双向同步特性 ↔ 精灵关联
+        // 天禀库（game/traits-data.json），用于：① 天禀候选池 ② 保存精灵时双向同步天禀 ↔ 精灵关联
         const traits = ref([]);
         const showModal = ref(false);
         const isEdit = ref(false);
@@ -41,7 +41,7 @@ createApp({
         // 列显隐状态
         const showColSettings = ref(false);
         const allColumns = {
-            image: '头像', id: '编号', name: '名称', types: '属性', typeIcon: '属性图标', stage: '阶数', form: '形态', region: '出现地区', ability: '特性',
+            image: '头像', id: '编号', name: '名称', types: '属性', typeIcon: '属性图标', stage: '阶数', form: '形态', region: '出现地区', ability: '天禀',
             hp: 'HP', atk: '攻击', def: '防御', spAtk: '特攻', spDef: '特防', spd: '速度'
         };
         // 显示列状态持久化：localStorage['vowmon_vows_visible_cols']
@@ -114,8 +114,8 @@ createApp({
             /* 阶级（rank）已移除手工输入：位阶由阶数推导（一阶=初灵、二阶=升灵、三阶=族尊），是御兽精灵个体的属性 */
             id: '', name: '', types: [], stage: '一阶', evoPos: '初始', form: '主形态',
             ability: '', abilityEffect: '',
-            ability2: '', ability2Effect: '',           // 第二特性（多特性随机触发其一）
-            hiddenAbility: '', hiddenAbilityEffect: '', // 隐藏特性（不填默认为空）
+            ability2: '', ability2Effect: '',           // 第二天禀（多天禀随机触发其一）
+            hiddenAbility: '', hiddenAbilityEffect: '', // 隐藏天禀（不填默认为空）
             evoFrom: [], evoTo: [],                     // 进化链：进化自 / 进化为（存精灵 id，可多选）
             realmTags: [],                              // 天地图鉴类别：legendary/mythical/starter/late（天地图鉴页按此分组展示）
             eggGroup: '', rideable: '', height: '', weight: '',
@@ -129,7 +129,7 @@ createApp({
 
         const form = reactive(defaultForm());
 
-        // 特性持有者统一存图鉴编号；旧数据里的名字 / {id} 写法由共用解析器归一。
+        // 天禀持有者统一存图鉴编号；旧数据里的名字 / {id} 写法由共用解析器归一。
         let traitVowIndex = VowLearner.createIndex([]);
 
         /* 分类学联动：科 / 属 / 种只要有一个已录入过，就自动补全前面的域界门纲目。
@@ -276,7 +276,7 @@ createApp({
 
         const rawSelectionList = computed(() => {
             if (selectionType.value === 'ability') {
-                // 汇总特性候选：特性库（traits-data）优先，再补精灵档案里的 特性1/特性2/隐藏特性
+                // 汇总天禀候选：天禀库（traits-data）优先，再补精灵档案里的 天禀1/天禀2/隐藏天禀
                 const map = new Map();
                 traits.value.forEach(t => {
                     if (t && t.name && !map.has(t.name)) map.set(t.name, t.effect || '无说明');
@@ -868,14 +868,14 @@ createApp({
             saveToLocal();
             // 写入本机镜像：前台（同一台电脑）立刻就能看到这次改动
             if (window.VowmonStore) VowmonStore.save('vows', { vows: vows.value });
-            // 双向互通：把精灵的特性写回特性库（traits-data）——
-            //   特性1/特性2 → 该特性的 pokemons；隐藏特性 → hiddenPokemons；
-            //   精灵上已删掉的特性会从对应特性条目里移除；特性库里没有的自动创建
+            // 双向互通：把精灵的天禀写回天禀库（traits-data）——
+            //   天禀1/天禀2 → 该天禀的 pokemons；隐藏天禀 → hiddenPokemons；
+            //   精灵上已删掉的天禀会从对应天禀条目里移除；天禀库里没有的自动创建
             syncVowTraitsToTraitList(vowData);
             showModal.value = false;
         };
 
-        // 特性 ↔ 精灵 双向同步（精灵编辑器侧）
+        // 天禀 ↔ 精灵 双向同步（精灵编辑器侧）
         const nextTraitIdLocal = () => {
             let max = 0;
             traits.value.forEach(t => {
@@ -914,7 +914,7 @@ createApp({
                 }
             });
 
-            // 精灵上填写但特性库里不存在的特性 → 自动创建条目
+            // 精灵上填写但天禀库里不存在的天禀 → 自动创建条目
             const ensureTrait = (name, effect, isHidden) => {
                 if (!name || traits.value.some(t => t.name === name)) return;
                 traits.value.unshift({
@@ -1169,7 +1169,7 @@ createApp({
                 // 部分拉取 = 本机还有未推送的改动 → save（保留脏标记）
                 if (res.all && window.VowmonStore) VowmonStore.replace('vows', { vows: vows.value });
                 else if (window.VowmonStore) VowmonStore.save('vows', { vows: vows.value });
-                // 顺带刷新特性库（保持精灵 ↔ 特性关联一致）
+                // 顺带刷新天禀库（保持精灵 ↔ 天禀关联一致）
                 try {
                     const tbag = await GitHubSync.downloadJson(config.value.token, config.value.owner, repo, 'game/traits-data.json');
                     if (tbag && Array.isArray(tbag.traits)) {

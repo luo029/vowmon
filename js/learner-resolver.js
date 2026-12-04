@@ -88,7 +88,7 @@
 
     /**
      * 解析一条记录的两组拥有者，并在控制台逐项报失败。
-     * 技能用 learners / stoneLearners，特性用 pokemons / hiddenPokemons，规则完全一致。
+     * 技能用 learners / stoneLearners，天禀用 pokemons / hiddenPokemons，规则完全一致。
      */
     function resolveFields(item, index, ordinal, label, selfField, stoneField) {
         const selfRes = resolveList(item && item[selfField], index);
@@ -107,9 +107,9 @@
         return resolveFields(skill, index, ordinal, '技能', 'learners', 'stoneLearners');
     }
 
-    /** 特性：pokemons / hiddenPokemons */
+    /** 天禀：pokemons / hiddenPokemons */
     function resolveTrait(trait, index, ordinal) {
-        return resolveFields(trait, index, ordinal, '特性', 'pokemons', 'hiddenPokemons');
+        return resolveFields(trait, index, ordinal, '天禀', 'pokemons', 'hiddenPokemons');
     }
 
     function nameOf(id, index) {

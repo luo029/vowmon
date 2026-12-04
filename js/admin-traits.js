@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vowmon Wiki 后台 —— 特性管理逻辑
+   Vowmon Wiki 后台 —— 天禀管理逻辑
    --------------------------------------------------------------------------
    数据链路（与 admin.js 保持一致）：
      编辑 -> 写入 localStorage['vowmon_traits_data']
@@ -61,13 +61,13 @@ const app = createApp({
             id: '',
             name: '',
             types: [],
-            pokemons: [],        // 常规特性持有者（图鉴编号）
-            hiddenPokemons: [],  // 隐藏特性持有者（图鉴编号）
+            pokemons: [],        // 常规天禀持有者（图鉴编号）
+            hiddenPokemons: [],  // 隐藏天禀持有者（图鉴编号）
             origin: '',          // 原型 / 取材自（自由填写，默认空）
             effect: ''
         });
 
-        // 规整一批特性数据：老数据可能缺 pokemons / hiddenPokemons 字段，统一补齐，
+        // 规整一批天禀数据：老数据可能缺 pokemons / hiddenPokemons 字段，统一补齐，
         // 否则表格渲染 .slice 会抛错导致整页白屏；旧名字 / {id} 写法在这里归一成编号。
         const normalizeTraitList = (list) => (Array.isArray(list) ? list : []).map((t, i) => {
             const res = VowLearner.resolveTrait(t, vowIndex, i + 1);
@@ -84,7 +84,7 @@ const app = createApp({
         /* ------------------------------------------------------------ 显示列 */
         const showColSettings = ref(false);
         const allColumns = {
-            name: '特性名称', types: '属性', pokemons: '拥有精灵', effect: '效果'
+            name: '天禀名称', types: '属性', pokemons: '拥有精灵', effect: '效果'
         };
         // 显示列状态持久化：localStorage['vowmon_traits_visible_cols']
         // 未存过 -> null（默认全选）；存过 -> 数组（可能是空数组，代表用户全取消）
@@ -148,7 +148,7 @@ const app = createApp({
                 const res = VowLearner.resolveList(tokens, vowIndex);
                 form.value.pokemons = res.ids;
                 if (res.errors.length) {
-                    console.warn('[VowLearner] 特性「' + (form.value.name || form.value.id) + '」的 pokemons 输入有 ' +
+                    console.warn('[VowLearner] 天禀「' + (form.value.name || form.value.id) + '」的 pokemons 输入有 ' +
                         res.errors.length + ' 项无法解析，已丢弃');
                 }
             }
@@ -207,7 +207,7 @@ const app = createApp({
 
         const saveTrait = () => {
             if (!form.value.name || !String(form.value.name).trim()) {
-                VowmonDialog.toast('请填写特性名称', 'warning');
+                VowmonDialog.toast('请填写天禀名称', 'warning');
                 return;
             }
             const item = JSON.parse(JSON.stringify(form.value));
@@ -217,7 +217,7 @@ const app = createApp({
             item.pokemons = res.self;
             item.hiddenPokemons = res.stone;
             if (res.errors.length) {
-                console.warn('[VowLearner] 保存特性 ' + item.id + ' 时丢弃了 ' + res.errors.length +
+                console.warn('[VowLearner] 保存天禀 ' + item.id + ' 时丢弃了 ' + res.errors.length +
                     ' 项无法解析的持有者，请先修精灵库');
             }
             item.origin = String(item.origin || '').trim();   // 原型 / 取材自，默认留空
@@ -239,7 +239,7 @@ const app = createApp({
             deleteTargetIndex.value = index;
             deleteTargetName.value = name;
             VowmonDialog.confirm(
-                `确定要删除特性 <strong>${VowmonDialog.esc(name)}</strong> 吗？`,
+                `确定要删除天禀 <strong>${VowmonDialog.esc(name)}</strong> 吗？`,
                 { type: 'danger', title: '确认删除', okText: '确认删除', cancelText: '再想想', html: true }
             ).then((ok) => {
                 if (ok) confirmDelete();
@@ -308,10 +308,10 @@ const app = createApp({
             form.value.hiddenPokemons = form.value.hiddenPokemons.filter(n => String(n) !== key);
         };
 
-        // 保存特性时，把勾选结果双向同步进精灵档案：
+        // 保存天禀时，把勾选结果双向同步进精灵档案：
         //   常规 → 依次落位 vow.ability / vow.ability2（已占则填另一个）
         //   隐藏 → vow.hiddenAbility
-        //   从勾选中移除的精灵，对应槽位上的该特性会被清掉
+        //   从勾选中移除的精灵，对应槽位上的该天禀会被清掉
         const syncTraitToVows = (item) => {
             const name = item.name;
             const effect = item.effect || '';
@@ -366,7 +366,7 @@ const app = createApp({
                     sourceLabel: '本机草稿',
                     targetLabel: '云端仓库（' + repos[0] + '）',
                     sections: [{
-                        label: '特性',
+                        label: '天禀',
                         local: traits.value,
                         remote: remoteBag && Array.isArray(remoteBag.traits) ? remoteBag.traits : [],
                         key: t => t.id,
@@ -389,7 +389,7 @@ const app = createApp({
                 if (res.all && window.VowmonStore) VowmonStore.markSynced('traits');
                 VowmonDialog.toast('已上传 ' + res.count + ' 处修改到 ' + repos.length + ' 个仓库', 'success');
             } catch (err) {
-                VowmonDialog.alert('特性数据同步失败，请检查 Token 权限和仓库名。', {
+                VowmonDialog.alert('天禀数据同步失败，请检查 Token 权限和仓库名。', {
                     type: 'danger',
                     title: '同步失败',
                     detail: err && err.message ? err.message : String(err)
@@ -421,7 +421,7 @@ const app = createApp({
             } else {
                 vows.value = JSON.parse(JSON.stringify(allVowsData));
             }
-            // 特性持有者按编号查名 / 归一，索引要在 vows 就位后建
+            // 天禀持有者按编号查名 / 归一，索引要在 vows 就位后建
             vowIndex = VowLearner.createIndex(vows.value);
 
             const savedTraits = localStorage.getItem('vowmon_traits_data');
@@ -434,7 +434,7 @@ const app = createApp({
                         localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
                     }
                 } catch (err) {
-                    console.warn('本地特性数据解析失败，改用默认数据', err);
+                    console.warn('本地天禀数据解析失败，改用默认数据', err);
                     traits.value = normalizeTraitList(JSON.parse(JSON.stringify(allTraitsData)));
                 }
             } else {
@@ -475,7 +475,7 @@ const app = createApp({
                     sourceLabel: '云端仓库（' + repo + '）',
                     targetLabel: '本机草稿',
                     sections: [{
-                        label: '特性',
+                        label: '天禀',
                         local: traits.value,
                         remote: bag.traits,
                         key: t => t.id,
@@ -491,7 +491,7 @@ const app = createApp({
                 localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
                 if (res.all && window.VowmonStore) VowmonStore.replace('traits', { traits: traits.value });
                 else if (window.VowmonStore) VowmonStore.save('traits', { traits: traits.value });
-                VowmonDialog.toast('已拉取 ' + res.count + ' 处修改（共 ' + traits.value.length + ' 条特性）', 'success', { duration: 3200 });
+                VowmonDialog.toast('已拉取 ' + res.count + ' 处修改（共 ' + traits.value.length + ' 条天禀）', 'success', { duration: 3200 });
             } catch (err) {
                 VowmonDialog.alert('拉取失败，请检查 Token 权限和仓库名。', {
                     type: 'danger', title: '拉取失败', detail: err && err.message ? err.message : String(err)
@@ -531,7 +531,7 @@ const app = createApp({
     }
 });
 
-/* ------------------------------ 特性表格子组件 ------------------------------
+/* ------------------------------ 天禀表格子组件 ------------------------------
    整张表格抽成独立组件：父页面里打字 / 搜索 / 开弹窗等无关数据变化时，
    传进来的 props 不变，子组件直接跳过重渲染，表格越大收益越明显。
    （注意：不用 v-memo —— 它在 CDN 运行时编译 + HTML 内联模板下会崩，
@@ -550,7 +550,7 @@ app.component('trait-table', {
         <table class="data-table">
             <thead>
                 <tr>
-                    <th v-if="visibleCols.includes('name')">特性名称</th>
+                    <th v-if="visibleCols.includes('name')">天禀名称</th>
                     <th v-if="visibleCols.includes('types')">属性</th>
                     <th v-if="visibleCols.includes('pokemons')">拥有精灵</th>
                     <th v-if="visibleCols.includes('effect')">效果</th>

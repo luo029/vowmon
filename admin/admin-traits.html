@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
-    <title>Vowmon Wiki - 特性管理</title>
+    <title>Vowmon Wiki - 天禀管理</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <script src="../js/theme-init.js?v=20261202d"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
@@ -20,13 +20,13 @@
 <body>
 <div id="app" v-cloak>
     <header class="topbar">
-        <h1><i class="fa-solid fa-leaf"></i> 特性管理</h1>
+        <h1><i class="fa-solid fa-leaf"></i> 天禀管理</h1>
         <div class="topbar-actions">
             <button class="btn btn-outline" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> 返回精灵后台</button>
             <button class="btn btn-success" @click="syncToGitHub" :disabled="isSyncing">
                 <i class="fa-brands fa-github" v-if="!isSyncing"></i>
                 <i class="fa-solid fa-spinner fa-spin" v-if="isSyncing"></i>
-                {{ isSyncing ? '正在同步...' : '一键同步特性数据' }}
+                {{ isSyncing ? '正在同步...' : '一键同步天禀数据' }}
             </button>
             <button class="btn btn-outline" @click="pullFromRepo" :disabled="isSyncing" title="从数据仓库读取最新 JSON，覆盖本机草稿"><i class="fa-solid fa-cloud-arrow-down"></i> 从仓库拉取</button>
         </div>
@@ -39,7 +39,7 @@
 
         <main class="main-content">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 style="font-size: 20px;">特性数据 <span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">共 {{ traits.length }} 条</span></h2>
+                <h2 style="font-size: 20px;">天禀数据 <span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">共 {{ traits.length }} 条</span></h2>
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <div class="col-settings-wrap">
                         <button class="btn btn-outline" :class="{ active: showColSettings }" @click.stop="showColSettings = !showColSettings">
@@ -52,7 +52,7 @@
                             </label>
                         </div>
                     </div>
-                    <button class="btn btn-primary" @click="openEditor()"><i class="fa-solid fa-plus"></i> 添加新特性</button>
+                    <button class="btn btn-primary" @click="openEditor()"><i class="fa-solid fa-plus"></i> 添加新天禀</button>
                 </div>
             </div>
             
@@ -76,12 +76,12 @@
     <div class="modal-overlay" v-if="showModal" @vowmon:modal-close="closeModal('edit')">
         <div class="modal" style="width: 650px;" @click.stop>
             <div class="modal-header">
-                <h3>{{ isEdit ? '编辑特性' : '添加特性' }}</h3>
+                <h3>{{ isEdit ? '编辑天禀' : '添加天禀' }}</h3>
                 <button class="btn-close" @click="showModal = false"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="modal-body">
                 <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                    <div class="form-group full" style="grid-column: span 2;"><label>特性名称</label><input v-model="form.name"></div>
+                    <div class="form-group full" style="grid-column: span 2;"><label>天禀名称</label><input v-model="form.name"></div>
                     
                     <div class="form-group full" style="grid-column: span 2;">
                         <label>关联属性 (多选)</label>
@@ -96,24 +96,24 @@
                     </div>
                     
                     <div class="form-group full" style="grid-column: span 2;">
-                        <label>拥有该特性的精灵 <span class="opt">点「隐」可切换为隐藏特性，保存时自动同步到精灵档案</span></label>
+                        <label>拥有该天禀的精灵 <span class="opt">点「隐」可切换为隐藏天禀，保存时自动同步到精灵档案</span></label>
                         <div class="trait-chips">
                             <span class="trait-chip" v-for="n in form.pokemons" :key="'p' + n">
                                 <i class="fa-solid fa-paw" style="color: var(--info);"></i>{{ vowName(n) }}
-                                <button type="button" class="chip-slot-btn" title="切换为隐藏特性" @click="flipPokemonSlot(n)">隐</button>
+                                <button type="button" class="chip-slot-btn" title="切换为隐藏天禀" @click="flipPokemonSlot(n)">隐</button>
                                 <i class="fa-solid fa-xmark chip-x" @click="removePokemon(n)"></i>
                             </span>
                             <span class="trait-chip is-hidden" v-for="n in form.hiddenPokemons" :key="'h' + n">
                                 <i class="fa-solid fa-star" style="color: var(--purple);"></i>{{ vowName(n) }}
-                                <button type="button" class="chip-slot-btn" title="切换为常规特性" @click="flipPokemonSlot(n)">普</button>
+                                <button type="button" class="chip-slot-btn" title="切换为常规天禀" @click="flipPokemonSlot(n)">普</button>
                                 <i class="fa-solid fa-xmark chip-x" @click="removePokemon(n)"></i>
                             </span>
-                            <span v-if="!form.pokemons.length && !form.hiddenPokemons.length" class="trait-chip-empty">还没有精灵持有该特性</span>
+                            <span v-if="!form.pokemons.length && !form.hiddenPokemons.length" class="trait-chip-empty">还没有精灵持有该天禀</span>
                             <button type="button" class="btn btn-outline btn-sm" @click.stop="openPokemonModal"><i class="fa-solid fa-plus"></i> 添加精灵</button>
                         </div>
                     </div>
                     
-                    <div class="form-group full" style="grid-column: span 2;"><label>特性效果</label><textarea v-model="form.effect" class="custom-textarea" rows="3"></textarea></div>
+                    <div class="form-group full" style="grid-column: span 2;"><label>天禀效果</label><textarea v-model="form.effect" class="custom-textarea" rows="3"></textarea></div>
                     <div class="form-group full" style="grid-column: span 2;">
                         <label>原型 <span class="opt">取材自哪里，可留空</span></label>
                         <input v-model="form.origin" placeholder="例如：参考某作品中的某某能力 / 某原型概念 / 原创">
@@ -131,7 +131,7 @@
     <div class="modal-overlay" v-if="showPokemonSearchModal" @vowmon:modal-close="closeModal('pokemon')" style="z-index: 1100;">
         <div class="selection-modal" @click.stop>
             <div class="modal-header">
-                <h3>选择拥有该特性的精灵</h3>
+                <h3>选择拥有该天禀的精灵</h3>
                 <button class="btn-close" @click="showPokemonSearchModal = false"><i class="fa-solid fa-xmark"></i></button>
             </div>
 

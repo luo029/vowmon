@@ -261,9 +261,9 @@
                     <div class="col-btn" :class="{active: cols.image}" @click="cols.image = !cols.image"><i class="fa-solid" :class="cols.image ? 'fa-check-circle' : 'fa-circle'"></i> 头像</div>
                     <div class="col-btn" :class="{active: cols.name}" @click="cols.name = !cols.name"><i class="fa-solid" :class="cols.name ? 'fa-check-circle' : 'fa-circle'"></i> 精灵名称</div>
                     <div class="col-btn" :class="{active: cols.types}" @click="cols.types = !cols.types"><i class="fa-solid" :class="cols.types ? 'fa-check-circle' : 'fa-circle'"></i> 属性</div>
-                    <div class="col-btn" :class="{active: cols.ability}" @click="cols.ability = !cols.ability"><i class="fa-solid" :class="cols.ability ? 'fa-check-circle' : 'fa-circle'"></i> 特性</div>
+                    <div class="col-btn" :class="{active: cols.ability}" @click="cols.ability = !cols.ability"><i class="fa-solid" :class="cols.ability ? 'fa-check-circle' : 'fa-circle'"></i> 天禀</div>
                     
-                    <div class="col-btn" :class="{active: cols.abilityEffect}" @click="cols.abilityEffect = !cols.abilityEffect"><i class="fa-solid" :class="cols.abilityEffect ? 'fa-check-circle' : 'fa-circle'"></i> 特性效果</div>
+                    <div class="col-btn" :class="{active: cols.abilityEffect}" @click="cols.abilityEffect = !cols.abilityEffect"><i class="fa-solid" :class="cols.abilityEffect ? 'fa-check-circle' : 'fa-circle'"></i> 天禀效果</div>
                     <div class="col-btn" :class="{active: cols.form}" @click="cols.form = !cols.form"><i class="fa-solid" :class="cols.form ? 'fa-check-circle' : 'fa-circle'"></i> 形态</div>
                     <div class="col-btn" :class="{active: cols.eggGroup}" @click="cols.eggGroup = !cols.eggGroup"><i class="fa-solid" :class="cols.eggGroup ? 'fa-check-circle' : 'fa-circle'"></i> 蛋组</div>
                     <div class="col-btn" :class="{active: cols.height}" @click="cols.height = !cols.height"><i class="fa-solid" :class="cols.height ? 'fa-check-circle' : 'fa-circle'"></i> 身高</div>
@@ -291,8 +291,8 @@
                         <th v-if="cols.image">头像</th>
                         <th v-if="cols.name" @click="sortBy('name')">精灵名称 <i class="fa-solid" :class="getSortIcon('name')"></i></th>
                         <th v-if="cols.types">属性</th>
-                        <th v-if="cols.ability">特性</th>
-                        <th v-if="cols.abilityEffect">特性效果</th>
+                        <th v-if="cols.ability">天禀</th>
+                        <th v-if="cols.abilityEffect">天禀效果</th>
                         <th v-if="cols.form">形态</th>
                         <th v-if="cols.eggGroup">蛋组</th>
                         <th v-if="cols.height">身高</th>

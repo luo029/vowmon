@@ -1,7 +1,7 @@
 /**
  * 卡片导出：把精灵 / 御兽精灵 / 御兽人物 / 物品渲染成一张 TCG 收藏卡（PNG）
  *
- * 版式：彩色卡框 + 卡名/HP + 半幅大图（属性底纹） + 整块说明区（特性 + 图鉴） + 页脚
+ * 版式：彩色卡框 + 卡名/HP + 半幅大图（属性底纹） + 整块说明区（天禀 + 图鉴） + 页脚
  * 说明区是一整块纸面（不再切成两个盒子），更像真卡牌。
  */
 (function () {
@@ -117,7 +117,7 @@
     let lastFontSample = '';
     let lastFontBadge = '';
     const fontSettledCallbacks = [];
-    const FONT_SETTLE_SAMPLE = '浮水鸥 静时浮于碧波，遇风便扇翅而起；囊中可收纳幼鸟与食物。 特性 湿润之躯 战斗中不会被灼伤。 图鉴说明 当前实力 权柄 身高 体重 水 飞行 1.3 m No.279 VOWMON WIKI';
+    const FONT_SETTLE_SAMPLE = '浮水鸥 静时浮于碧波，遇风便扇翅而起；囊中可收纳幼鸟与食物。 天禀 湿润之躯 战斗中不会被灼伤。 图鉴说明 当前实力 权柄 身高 体重 水 飞行 1.3 m No.279 VOWMON WIKI';
     function warnFontFallback() {
         if (fontWarned) return;
         fontWarned = true;
@@ -331,7 +331,7 @@
         let ab = opt.ability;
         if (!ab && Array.isArray(opt.rows) && opt.rows.length) ab = opt.rows[0];
         const normAb = (x) => x ? {
-            tag: String(x.tag || '特性'),
+            tag: String(x.tag || '天禀'),
             name: String(x.name || ''),
             text: String(x.text || '')
         } : null;
@@ -342,7 +342,7 @@
         if (opt.ability2 && !opt.ability2.name && !opt.ability2.text) opt.ability2 = null;
         opt.desc = String(opt.desc || '');
         opt.descLabel = String(opt.descLabel || '图鉴说明');
-        /* 资料行：主人 / 性格等，逐行显示在特性之下 */
+        /* 资料行：主人 / 性格等，逐行显示在天禀之下 */
         opt.info = Array.isArray(opt.info) ? opt.info.filter(Boolean).map(x => ({
             icon: String(x.icon || ''),
             label: String(x.label || ''),
@@ -497,7 +497,7 @@
         const innerW = W - 52;
         const textW = innerW - 56;
 
-        /* 特性与图鉴说明统一版式：胶囊标题一行 + 缩进正文（26px/行距45） */
+        /* 天禀与图鉴说明统一版式：胶囊标题一行 + 缩进正文（26px/行距45） */
         const bodyW = innerW - 100;
         let abLines = [];
         if (o.ability && o.ability.text) {
@@ -948,7 +948,7 @@
         }
 
         /* 资料条（主人 / 性格 / 身高 / 体重 / 当前实力 / 权柄）：
-           一行长胶囊横在精灵大图与特性之间，小胶囊整行居中、不换行 */
+           一行长胶囊横在精灵大图与天禀之间，小胶囊整行居中、不换行 */
         let py = ay + ah + 16;
         if (L.chips.length) {
             const bandH = L.statsBandH;
@@ -992,7 +992,7 @@
 
         let ty = py + 26;
 
-        /* 特性 / 血脉技能块：与图鉴说明同版式（渐变胶囊标题 + 缩进正文），
+        /* 天禀 / 血脉技能块：与图鉴说明同版式（渐变胶囊标题 + 缩进正文），
            标题胶囊后跟加粗的名字，正文与图鉴说明同字号同缩进 */
         const drawAbBlock = (ab, lines, block) => {
             if (!ab) return;
@@ -1010,7 +1010,7 @@
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            const ico = ab.tag === '特性' ? (faGlyph('fa-solid fa-leaf') || '') : (faGlyph('fa-solid fa-fire-flame-curved') || '');
+            const ico = ab.tag === '天禀' ? (faGlyph('fa-solid fa-leaf') || '') : (faGlyph('fa-solid fa-fire-flame-curved') || '');
             ctx.textAlign = 'left';
             if (ico) {
                 setIconFont(ctx, 16);
@@ -1286,7 +1286,7 @@
 
         /* 内容区块：ability / ability2(技能) / stats(资料条，逐项单独开关) / rank(当前实力) / quan(权柄) / info / desc */
         const DEFT_LABEL = {
-            ability: '特性', ability2: '技能',
+            ability: '天禀', ability2: '技能',
             rank: '当前实力（位阶）', quan: '权柄（掌权者）',
             info: '资料行（主人 · 性格等）', desc: o.descLabel || '图鉴说明'
         };
@@ -1298,7 +1298,7 @@
             key === 'rank' ? !o.rank :
             key === 'quan' ? !o.quan :
             key === 'info' ? !o.info.length : !o.desc;
-        /* 特性/技能默认不勾选；资料条各项 / 当前实力 / 权柄 / 资料行 / 说明默认勾选 */
+        /* 天禀/技能默认不勾选；资料条各项 / 当前实力 / 权柄 / 资料行 / 说明默认勾选 */
         const isOn = (key) => !isEmpty(key) && (key === 'desc' || key === 'info' || key === 'stats' || key === 'rank' || key === 'quan');
         const secs = (opts.sections || ['ability', 'info', 'desc']).map(key => ({
             key, label: labels[key] || DEFT_LABEL[key] || key, empty: isEmpty(key), on: isOn(key)

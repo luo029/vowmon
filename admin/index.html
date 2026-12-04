@@ -125,7 +125,7 @@
                                 <th v-if="visibleCols.includes('stage')">阶数</th>
                                 <th v-if="visibleCols.includes('form')">形态</th>
                                 <th v-if="visibleCols.includes('region')">出现地区</th>
-                                <th v-if="visibleCols.includes('ability')">特性</th>
+                                <th v-if="visibleCols.includes('ability')">天禀</th>
                                 <th v-if="visibleCols.includes('hp')">HP</th>
                                 <th v-if="visibleCols.includes('atk')">攻击</th>
                                 <th v-if="visibleCols.includes('def')">防御</th>
@@ -287,7 +287,7 @@
                     <section class="settings-panel">
                         <div class="panel-head">
                             <span class="panel-icon purple"><i class="fa-solid fa-database"></i></span>
-                            <div><h3>数据仓库</h3><p>存放精灵 / 技能 / 特性数据文件</p></div>
+                            <div><h3>数据仓库</h3><p>存放精灵 / 技能 / 天禀数据文件</p></div>
                         </div>
                         <div class="panel-body">
                             <div class="form-group">
@@ -533,12 +533,12 @@
                 </div>
 
                 <div class="form-section">
-                    <div class="section-title"><i class="fa-solid fa-leaf"></i> 生态与特性</div>
+                    <div class="section-title"><i class="fa-solid fa-leaf"></i> 生态与天禀</div>
                     <div class="form-grid">
                         <div class="form-group">
-                            <label>特性 (点击搜索或直接输入)</label>
+                            <label>天禀 (点击搜索或直接输入)</label>
                             <div class="input-with-btn">
-                                <input v-model="form.ability" placeholder="搜索或新建特性名" @input="activeDropdown = ''">
+                                <input v-model="form.ability" placeholder="搜索或新建天禀名" @input="activeDropdown = ''">
                                 <button class="btn btn-outline btn-icon" @click.stop="openSelectionModal('ability', 'ability')">
                                     <i class="fa-solid fa-magnifying-glass"></i>
                                 </button>
@@ -546,14 +546,14 @@
                         </div>
                         
                         <div class="form-group">
-                            <label>特性效果说明</label>
-                            <input v-model="form.abilityEffect" placeholder="选择已有特性会自动填入">
+                            <label>天禀效果说明</label>
+                            <input v-model="form.abilityEffect" placeholder="选择已有天禀会自动填入">
                         </div>
 
                         <div class="form-group">
-                            <label>特性 2 <span class="opt">可选 · 多特性随机触发其一</span></label>
+                            <label>天禀 2 <span class="opt">可选 · 多天禀随机触发其一</span></label>
                             <div class="input-with-btn">
-                                <input v-model="form.ability2" placeholder="第二特性名，留空则只有特性 1">
+                                <input v-model="form.ability2" placeholder="第二天禀名，留空则只有天禀 1">
                                 <button class="btn btn-outline btn-icon" @click.stop="openSelectionModal('ability', 'ability2')">
                                     <i class="fa-solid fa-magnifying-glass"></i>
                                 </button>
@@ -561,14 +561,14 @@
                         </div>
 
                         <div class="form-group">
-                            <label>特性 2 效果说明</label>
+                            <label>天禀 2 效果说明</label>
                             <input v-model="form.ability2Effect" placeholder="不填写则默认为空">
                         </div>
 
                         <div class="form-group">
-                            <label>隐藏特性 <span class="opt">可选</span></label>
+                            <label>隐藏天禀 <span class="opt">可选</span></label>
                             <div class="input-with-btn">
-                                <input v-model="form.hiddenAbility" placeholder="隐藏特性名，留空默认为空">
+                                <input v-model="form.hiddenAbility" placeholder="隐藏天禀名，留空默认为空">
                                 <button class="btn btn-outline btn-icon" @click.stop="openSelectionModal('ability', 'hiddenAbility')">
                                     <i class="fa-solid fa-magnifying-glass"></i>
                                 </button>
@@ -576,7 +576,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>隐藏特性说明</label>
+                            <label>隐藏天禀说明</label>
                             <input v-model="form.hiddenAbilityEffect" placeholder="不填写则默认为空">
                         </div>
                         
@@ -671,7 +671,7 @@
     <div class="modal-overlay" v-if="showSelectionModal" @vowmon:modal-close="closeModal('selection')" style="z-index: 1100;">
         <div class="selection-modal" @click.stop>
             <div class="modal-header">
-                <h3>选择{{ selectionType === 'ability' ? '特性' : '蛋组' }}</h3>
+                <h3>选择{{ selectionType === 'ability' ? '天禀' : '蛋组' }}</h3>
                 <button class="btn-close" @click="showSelectionModal = false"><i class="fa-solid fa-xmark"></i></button>
             </div>
             

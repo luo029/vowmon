@@ -108,7 +108,7 @@
         .level-row input { flex: 1 1 auto; width: auto; height: 42px; padding: 0 8px; text-align: center; font-size: 16px; font-weight: 900; }
         .level-row .lv-tag { flex: none; min-width: 76px; height: 42px; padding: 0 14px; display: flex; align-items: center; justify-content: center; border-radius: 11px; font-size: 12.5px; font-weight: 900; letter-spacing: .06em; color: var(--on-strong); white-space: nowrap; box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color) 14%, transparent); }
 
-        /* ---- 特性（单行输入框 + 图鉴搜索下拉） ---- */
+        /* ---- 天禀（单行输入框 + 图鉴搜索下拉） ---- */
         .trait-wrap { position: relative; min-width: 0; }
         .trait-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 42px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-hover); cursor: text; transition: border-color .15s, background .15s, box-shadow .15s; }
         .trait-field:hover { border-color: var(--info-weak); }
@@ -348,7 +348,7 @@
                                         @click="form.gender = (form.gender === g ? '' : g)">{{ g }}</button>
                             </div>
                         </div>
-                        <div class="form-group"><label>种族 <i class="tip" data-tip="从精灵图鉴选择；若该种族只有一个特性会自动填入">?</i></label>
+                        <div class="form-group"><label>种族 <i class="tip" data-tip="从精灵图鉴选择；若该种族只有一个天禀会自动填入">?</i></label>
                             <div class="species-pick">
                                 <div class="sp-view">
                                     <img v-if="formSpeciesImage" :src="formSpeciesImage" alt="">
@@ -376,19 +376,19 @@
                             <vow-select v-model="form.nature" :options="natureOptions" placeholder="（未定性格）"></vow-select>
                             <div class="nature-hint" v-if="form.nature && natureHintOf(form.nature)">{{ form.nature }}：{{ natureHintOf(form.nature) }}</div>
                         </div>
-                        <div class="form-group"><label>特性 <i class="tip" data-tip="直接在这里输入或搜索图鉴特性，回车即可添加；已添加的按 × 移除">?</i></label>
+                        <div class="form-group"><label>天禀 <i class="tip" data-tip="直接在这里输入或搜索图鉴天禀，回车即可添加；已添加的按 × 移除">?</i></label>
                             <div class="trait-wrap">
                                 <div class="trait-field" @click="focusTraitInput">
                                     <span class="trait-chip" v-for="t in form.traits" :key="t">{{ t }}<i class="fa-solid fa-xmark chip-x" @click.stop="removeTrait(t)"></i></span>
                                     <input ref="traitInputEl" class="trait-native" v-model="traitInput"
-                                           :placeholder="form.traits.length ? '更换特性…' : '暂未添加特性'"
+                                           :placeholder="form.traits.length ? '更换天禀…' : '暂未添加天禀'"
                                            @focus="onTraitInput" @input="onTraitInput" @keydown.enter="addTrait($event)">
                                 </div>
                                 <div class="trait-drop" v-if="showTraitMenu && traitSuggestions.length">
-                                    <div class="td-head">图鉴特性匹配</div>
+                                    <div class="td-head">图鉴天禀匹配</div>
                                     <div class="td-item" v-for="n in traitSuggestions" :key="n" @click.stop="pickTrait(n)">
                                         <i class="fa-solid fa-crown"></i>{{ n }}
-                                        <span class="td-tag">图鉴特性</span>
+                                        <span class="td-tag">图鉴天禀</span>
                                     </div>
                                 </div>
                             </div>

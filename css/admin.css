@@ -445,7 +445,7 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 }
 
 /* ==========================================================================
-   属性胶囊（精灵 / 技能 / 特性 三后台共用）
+   属性胶囊（精灵 / 技能 / 天禀 三后台共用）
    —— 胶囊内 = 属性图标 + 属性名称，颜色取自 type-config.js
    ========================================================================== */
 
@@ -828,7 +828,7 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 .evo-chip-empty { font-size: 12px; color: var(--text-muted); }
 .evo-chain-arrow { display: flex; align-items: center; color: var(--text-muted); font-size: 14px; }
 
-/* 特性管理：持有精灵芯片（普通/隐藏切换） */
+/* 天禀管理：持有精灵芯片（普通/隐藏切换） */
 .trait-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .trait-chip {
     display: inline-flex; align-items: center; gap: 6px;
@@ -845,7 +845,7 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 .trait-chip .chip-x { cursor: pointer; color: var(--text-muted); font-size: 11px; padding: 2px; }
 .trait-chip .chip-x:hover { color: var(--danger); }
 .trait-chip-empty { font-size: 12px; color: var(--text-muted); }
-/* 特性管理：表格持有精灵列 */
+/* 天禀管理：表格持有精灵列 */
 .trait-owner-list { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .trait-owner-pill {
     display: inline-flex; align-items: center; background: var(--info-weak); color: var(--info-strong);

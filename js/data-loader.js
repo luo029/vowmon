@@ -6,7 +6,7 @@
  *
  *   game/vow-data.json      精灵
  *   game/skills-data.json   技能
- *   game/traits-data.json   特性
+ *   game/traits-data.json   天禀
  *   game/items-data.json    物品
  *   game/natures-data.json  性格
  *   game/stages-data.json   阶段境界（等级 → 境界名/颜色）
@@ -45,7 +45,7 @@
             keys: { skills: 'allSkillsData' }
         },
         traits: {
-            file: 'game/traits-data.json', label: '特性',
+            file: 'game/traits-data.json', label: '天禀',
             keys: { traits: 'allTraitsData' }
         },
         items: {

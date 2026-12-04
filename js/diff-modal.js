@@ -13,7 +13,7 @@
            sourceLabel: '本机草稿',
            targetLabel: '云端仓库',
            sections: [
-               // 数组段：最常见的形态（精灵 / 技能 / 特性 / 物品……）
+               // 数组段：最常见的形态（精灵 / 技能 / 天禀 / 物品……）
                { label: '技能', local: skills.value, remote: bag.skills,
                  key: s => s.id, name: s => s.name },
                // 对象段：键值对形态（血脉技能包 families / 页面文本块 blocks）
@@ -79,7 +79,7 @@
         taxonomy: '分类', evoFrom: '进化自', evoTo: '进化为', realmTags: '境界标签',
         note: '说明', effect: '效果', category: '类别', power: '威力',
         speciesId: '种族', ownerId: '持有者', vowIds: '持有精灵',
-        personality: '习性', nature: '性格', skills: '技能', traits: '特性',
+        personality: '习性', nature: '性格', skills: '技能', traits: '天禀',
         min: '最低等级', max: '最高等级', color: '颜色', icon: '图标',
         pokemons: '拥有精灵', hiddenPokemons: '隐藏精灵', description: '描述',
         text: '文本', html: '内容', title: '标题', label: '标签'

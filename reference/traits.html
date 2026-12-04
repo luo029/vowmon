@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
-    <title>Vowmon Wiki - 特性大全</title>
+    <title>Vowmon Wiki - 天禀大全</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
@@ -66,13 +66,13 @@
 
     <div class="container">
         <div class="header">
-            <h2>特性列表</h2>
+            <h2>天禀列表</h2>
             <a class="all-traits-link" href="all-traits.html"><i class="fa-solid fa-layer-group"></i> 四源特性库</a>
         </div>
 
         <div class="filter-area">
             <div class="filter-top">
-                <div><span class="filter-title"><i class="fa-solid fa-filter"></i>筛选特性</span></div>
+                <div><span class="filter-title"><i class="fa-solid fa-filter"></i>筛选天禀</span></div>
                 <button class="clear-btn" @click="clearFilters">清空筛选</button>
             </div>
             <div class="search-row">
@@ -106,10 +106,10 @@
             <table>
                 <thead>
                     <tr>
-                        <th>特性名称</th>
+                        <th>天禀名称</th>
                         <th>携带精灵系别</th>
                         <th>拥有精灵</th>
-                        <th style="width: 40%;">特性效果</th>
+                        <th style="width: 40%;">天禀效果</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -141,7 +141,7 @@ VowmonData.ready(['traits', 'vows']).then(function () {
 
     createApp({
         setup() {
-            // 特性持有者存图鉴编号；旧名字 / {id} 写法先归一，渲染时按 id 查名
+            // 天禀持有者存图鉴编号；旧名字 / {id} 写法先归一，渲染时按 id 查名
             const vowIndex = VowLearner.createIndex(allVowsData || []);
             const pokemonName = (id) => VowLearner.nameOf(id, vowIndex) || String(id == null ? '' : id);
             const traits = ref((allTraitsData || []).map((t, i) => {

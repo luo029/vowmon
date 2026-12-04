@@ -272,7 +272,7 @@
                 </div>
 
                 <div class="info-card" v-if="ind.traits && ind.traits.length">
-                    <h2><i class="fa-solid fa-crown"></i> 特性</h2>
+                    <h2><i class="fa-solid fa-crown"></i> 天禀</h2>
                     <div class="trait-row">
                         <span class="trait-chip" v-for="t in ind.traits" :key="t"><i class="fa-solid fa-crown"></i>{{ t }}</span>
                     </div>
@@ -577,13 +577,13 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 });
             });
 
-            /* 导出收藏卡（TCG 卡牌风格：大图 + 资料条 + 特性 + 契约记录） */
+            /* 导出收藏卡（TCG 卡牌风格：大图 + 资料条 + 天禀 + 契约记录） */
             const exportCard = () => {
                 const p = ind.value;
                 if (!p || !window.VowmonCard) return;
                 let ability = null;
                 if ((p.traits || []).length) {
-                    ability = { tag: '特性', name: p.traits[0], text: '' };
+                    ability = { tag: '天禀', name: p.traits[0], text: '' };
                 }
                 let skill = null;
                 if (p.bloodlineSkill) {
@@ -620,7 +620,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                     secLabels: {
                         rank: '当前实力（位阶）',
                         quan: '权柄（掌权者）',
-                        ability: '特性',
+                        ability: '天禀',
                         ability2: '血脉技能',
                         desc: '契约记录'
                     },

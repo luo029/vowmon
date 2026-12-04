@@ -14,7 +14,7 @@
         { href: 'index.html', icon: 'fa-solid fa-book', label: '精灵管理', tab: 'sprites' },
         { href: 'index.html?tab=realm', icon: 'fa-solid fa-mountain-sun', label: '天地图鉴', tab: 'realm' },
         { href: 'admin-skills.html', icon: 'fa-solid fa-fire', label: '技能管理' },
-        { href: 'admin-traits.html', icon: 'fa-solid fa-leaf', label: '特性管理' },
+        { href: 'admin-traits.html', icon: 'fa-solid fa-leaf', label: '天禀管理' },
         { href: 'admin-bloodline-skills.html', icon: 'fa-solid fa-dna', label: '血脉技能' },
         { href: 'admin-items.html', icon: 'fa-solid fa-box-open', label: '物品管理' },
         { group: '书内档案' },

@@ -76,7 +76,7 @@
                             { label: '地区形态', href: 'dex/region-forms.html' }
                         ] },
                         { label: '技能图鉴', href: 'reference/skills.html' },
-                        { label: '特性大全', href: 'reference/traits.html' },
+                        { label: '天禀大全', href: 'reference/traits.html' },
                         { label: '性格大全', href: 'reference/natures.html' },
                         { label: '物品图鉴', href: 'reference/items.html', subs: [
                             { label: '精灵果实', soon: true }

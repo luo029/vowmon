@@ -108,7 +108,7 @@
             });
             (i.traits || []).forEach(function (t) {
                 var hit = (data.traits || []).find(function (x) { return x.name === t; });
-                if (t && !hit) add('warn', '引用', i.id, '特性「' + t + '」不在特性库中');
+                if (t && !hit) add('warn', '引用', i.id, '天禀「' + t + '」不在天禀库中');
             });
         });
         characters.forEach(function (c) {
