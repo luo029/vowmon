@@ -235,21 +235,47 @@
         };
     }
 
+    /* 换行断点标点：与 fitLinesBalanced 里的标点集合保持一致 */
+    const BREAK_PUNCT = new Set(Array.from('，。、；：！？…）》”’'));
+
     function wrap(ctx, text, maxW) {
         const str = String(text == null ? '' : text).replace(/\r/g, '');
         const lines = [];
         str.split('\n').forEach(para => {
-            let cur = '';
-            Array.from(para).forEach(ch => {
-                const test = cur + ch;
-                if (cur && ctx.measureText(test).width > maxW) {
-                    lines.push(cur);
-                    cur = ch;
-                } else {
-                    cur = test;
+            const chars = Array.from(para);
+            let pos = 0;
+            while (pos < chars.length) {
+                /* 当前行最多能放多少个字；整段都放得下就直接收行 */
+                let fit = 0;
+                for (let i = 0; i < chars.length - pos; i++) {
+                    const test = chars.slice(pos, pos + i + 1).join('');
+                    if (ctx.measureText(test).width > maxW) break;
+                    fit = i + 1;
                 }
-            });
-            lines.push(cur);
+                if (fit === chars.length - pos) {
+                    lines.push(chars.slice(pos).join(''));
+                    pos = chars.length;
+                    break;
+                }
+                if (fit === 0) fit = 1; /* 单字超宽也至少推进一个字，避免死循环 */
+
+                /* 超宽时回退到本行最后一个标点之后；标点太靠前则保持硬切 */
+                let cut = fit;
+                for (let i = fit - 1; i >= 0; i--) {
+                    if (BREAK_PUNCT.has(chars[pos + i])) { cut = i + 1; break; }
+                }
+                if (cut < fit) {
+                    const head = chars.slice(pos, pos + cut).join('');
+                    if (ctx.measureText(head).width < maxW * 0.6) {
+                        /* 硬切后只剩一两个字时，宁可保留靠前的标点，避免最后一行孤字/孤标点 */
+                        const tailLen = chars.length - (pos + fit);
+                        if (tailLen > 2) cut = fit;
+                    }
+                }
+                lines.push(chars.slice(pos, pos + cut).join(''));
+                pos += cut;
+            }
+            if (!chars.length) lines.push('');
         });
         return lines.length ? lines : [''];
     }
