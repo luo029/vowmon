@@ -352,7 +352,8 @@
     flex-wrap: wrap;
     gap: 6px;
     padding: 0;
-    margin: 0 0 2px;
+    /* 与上方搜索框拉开，避免搜索框 focus 光晕压住胶囊顶边 */
+    margin: 14px 0 2px;
     border: 0;
     background: transparent;
 }
