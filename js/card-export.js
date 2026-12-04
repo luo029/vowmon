@@ -235,14 +235,15 @@
         };
     }
 
-    /* 换行断点标点：与 fitLinesBalanced 里的标点集合保持一致 */
-    const BREAK_PUNCT = new Set(Array.from('，。、；：！？…）》”’'));
+    /* 末行孤标点保护用的集合 */
+    const PUNCT_SET = new Set(Array.from('，。、；：！？…）》”’'));
 
     function wrap(ctx, text, maxW) {
         const str = String(text == null ? '' : text).replace(/\r/g, '');
         const lines = [];
         str.split('\n').forEach(para => {
             const chars = Array.from(para);
+            const paraStart = lines.length;
             let pos = 0;
             while (pos < chars.length) {
                 /* 当前行最多能放多少个字；整段都放得下就直接收行 */
@@ -258,24 +259,18 @@
                     break;
                 }
                 if (fit === 0) fit = 1; /* 单字超宽也至少推进一个字，避免死循环 */
-
-                /* 超宽时回退到本行最后一个标点之后；标点太靠前则保持硬切 */
-                let cut = fit;
-                for (let i = fit - 1; i >= 0; i--) {
-                    if (BREAK_PUNCT.has(chars[pos + i])) { cut = i + 1; break; }
-                }
-                if (cut < fit) {
-                    const head = chars.slice(pos, pos + cut).join('');
-                    if (ctx.measureText(head).width < maxW * 0.6) {
-                        /* 硬切后只剩一两个字时，宁可保留靠前的标点，避免最后一行孤字/孤标点 */
-                        const tailLen = chars.length - (pos + fit);
-                        if (tailLen > 2) cut = fit;
-                    }
-                }
-                lines.push(chars.slice(pos, pos + cut).join(''));
-                pos += cut;
+                lines.push(chars.slice(pos, pos + fit).join(''));
+                pos += fit;
             }
             if (!chars.length) lines.push('');
+            /* 只处理整段最后一行只有一个标点的情况；并回后允许略超 maxW */
+            if (lines.length - paraStart >= 2) {
+                const last = lines[lines.length - 1];
+                if (Array.from(last).length === 1 && PUNCT_SET.has(last)) {
+                    lines[lines.length - 2] += last;
+                    lines.pop();
+                }
+            }
         });
         return lines.length ? lines : [''];
     }
@@ -318,6 +313,27 @@
         }
         if (!ok || idx < total) return lines;
         return out;
+    }
+
+
+    /* 普通行绘制。只有「孤标点并回后超宽」的行，才把末位标点用 0.7 倍字号单独画，
+       并尽量把标点右边缘对齐到 maxW；普通行仍是一次 fillText。 */
+    function drawTextLine(ctx, line, x, y, maxW, fontSize) {
+        const chars = Array.from(line);
+        const last = chars[chars.length - 1];
+        if (chars.length > 1 && PUNCT_SET.has(last) &&
+            ctx.measureText(line).width > maxW) {
+            const body = chars.slice(0, -1).join('');
+            const bodyW = ctx.measureText(body).width;
+            ctx.fillText(body, x, y);
+            setFont(ctx, fontSize * 0.7, 700);
+            const punctW = ctx.measureText(last).width;
+            const punctX = bodyW + punctW <= maxW ? x + maxW - punctW : x + bodyW;
+            ctx.fillText(last, punctX, y);
+            setFont(ctx, fontSize, 700);
+            return;
+        }
+        ctx.fillText(line, x, y);
     }
 
     const imageCache = new Map();
@@ -536,8 +552,8 @@
             ab2Lines = fitLinesBalanced(ctx, o.ability2.text, bodyW, 4);
         }
         setFont(ctx, 26, 700);
-        /* 图鉴正文左缩进加大后，换行宽度同步收窄；用均衡换行避免孤行 */
-        const descLines = o.desc ? fitLinesBalanced(ctx, o.desc, bodyW, 5) : [];
+        /* 图鉴正文左缩进加大后，换行宽度同步收窄；用普通贪心换行 */
+        const descLines = o.desc ? fitLines(ctx, o.desc, bodyW, 5) : [];
 
         const abBlock = o.ability ? (abLines.length ? 96 + abLines.length * 45 : 60) : 0;
         const ab2Block = o.ability2 ? (ab2Lines.length ? 96 + ab2Lines.length * 45 : 60) : 0;
@@ -749,6 +765,7 @@
         const M = 26;
         const innerW = W - M * 2;
         const left = M;
+        const bodyW = innerW - 100;
 
         /* 卡框 */
         const frame = ctx.createLinearGradient(0, 0, W, H);
@@ -1057,7 +1074,7 @@
                 setFont(ctx, 26, 700);
                 ctx.fillStyle = '#2f3945';
                 lines.forEach((ln, i) => {
-                    ctx.fillText(ln, left + 50, ty + 88 + i * 45);
+                    drawTextLine(ctx, ln, left + 50, ty + 88 + i * 45, bodyW, 26);
                 });
             }
             ty += block;
@@ -1090,7 +1107,7 @@
                 ix += 12;
                 setFont(ctx, 21, 700);
                 ctx.fillStyle = '#2f3945';
-                ctx.fillText(L.infoLines[i] || '', ix, ry + 3);
+                drawTextLine(ctx, L.infoLines[i] || '', ix, ry + 3, W - M - 10 - ix, 21);
             });
             ty += L.infoBlock;
         }
@@ -1138,7 +1155,7 @@
             ctx.fillStyle = '#2f3945';
             /* 标题胶囊与正文留一段呼吸感，正文小幅缩进、与标题文字对齐 */
             L.descLines.forEach((ln, i) => {
-                ctx.fillText(ln, left + 50, ty + 88 + i * 45);
+                drawTextLine(ctx, ln, left + 50, ty + 88 + i * 45, bodyW, 26);
             });
         }
 
