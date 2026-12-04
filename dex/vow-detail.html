@@ -101,8 +101,13 @@
         .bl-type { font-size: 11px; font-weight: 900; color: var(--text-inverse); padding: 3px 10px; border-radius: 999px; flex-shrink: 0; }
         .bl-skill-row b { font-size: 13.5px; color: var(--text-main); }
         .bl-note { font-size: 12px; color: var(--text-faint); margin-left: auto; text-align: right; }
-        .tax-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--text-sub); background: var(--bg-soft); border-radius: 999px; padding: 4px 10px; margin: 0 4px 4px 0; }
-        .tax-chip b { font-size: 11px; color: var(--text-faint); font-weight: 600; letter-spacing: .05em; }
+        .tax-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+        .tax-cell { min-width: 0; padding: 9px 11px 10px; background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 10px; }
+        .tax-cell .tax-label { display: block; margin-bottom: 5px; font-size: 10.5px; font-weight: 700; line-height: 1.2; letter-spacing: .1em; color: var(--text-faint); }
+        .tax-cell .tax-value { display: block; font-size: 14px; font-weight: 800; line-height: 1.35; color: var(--text-main); overflow-wrap: anywhere; }
+        .tax-cell.is-domain { background: color-mix(in srgb, var(--info-weak) 72%, var(--bg-card)); border-color: var(--info-border); }
+        .tax-cell.is-domain .tax-label { color: var(--info); }
+        .tax-cell.is-domain .tax-value { color: var(--info-strong); }
         .bl-foot { font-size: 11.5px; color: var(--text-faint); margin-top: 10px; line-height: 1.8; }
 
         /* 种族值条 */
@@ -118,7 +123,7 @@
         .info-box { background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; }
         .info-box .lbl { font-size: 11px; font-weight: 800; color: var(--text-faint); margin-bottom: 4px; }
         .info-box .val { font-size: 14px; font-weight: 800; color: var(--text-main); word-break: break-all; }
-        .info-box .rank-line { display: inline-block; margin-left: 4px; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; color: var(--text-inverse); vertical-align: 1px; }
+        .info-box .rank-line { display: inline-block; margin-left: 4px; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; color: var(--on-strong); text-shadow: 0 1px 1px rgba(0,0,0,.16); vertical-align: 1px; }
         .origin-note { margin-top: 10px; font-size: 11.5px; color: var(--text-faint); line-height: 1.6; }
         .origin-note b { color: var(--text-muted); }
 
@@ -196,6 +201,7 @@
             .page-bg .blob.b1 { width: 380px; height: 380px; }
             .page-bg .blob.b2 { width: 420px; height: 420px; }
             .page-bg .blob.b3 { width: 360px; height: 360px; }
+            .tax-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
     </style>
     <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
@@ -312,10 +318,15 @@
                     </div>
                 </div>
 
-                <!-- 血脉技能 -->
+                <!-- 分类学 -->
                 <div class="info-card" v-if="taxonomyRows.length">
                     <h2><i class="fa-solid fa-sitemap"></i> 分类学</h2>
-                    <div class="tax-chip" v-for="r in taxonomyRows" :key="r.label"><b>{{ r.label }}</b>{{ r.value }}</div>
+                    <div class="tax-grid">
+                        <div class="tax-cell" :class="{ 'is-domain': r.label === '域' }" v-for="r in taxonomyRows" :key="r.label">
+                            <span class="tax-label">{{ r.label }}</span>
+                            <span class="tax-value">{{ r.value }}</span>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- 血脉技能 -->

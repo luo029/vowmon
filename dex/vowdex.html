@@ -135,6 +135,7 @@
     <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
     <script src="../js/navbar.js?v=20261202b" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
+    <link rel="stylesheet" href="../css/filter-panel.css?v=20261204a">
 </head>
 <body>
 
@@ -153,10 +154,10 @@
         </div>
 
         <!-- 高级筛选区 -->
-        <div class="filter-area">
+        <div class="filter-area filter-grid">
             <div class="filter-top">
                 <div>
-                    <span class="filter-title">筛选精灵</span>
+                    <span class="filter-title"><i class="fa-solid fa-filter"></i>筛选精灵</span>
                     <span class="filter-tip">同组可多选，不同组同时满足</span>
                 </div>
                 <button class="clear-btn" @click="clearFilters">

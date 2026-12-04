@@ -125,6 +125,7 @@
     <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
     <script src="../js/navbar.js?v=20261202d" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
+    <link rel="stylesheet" href="../css/filter-panel.css?v=20261204a">
 </head>
 <body>
 
@@ -138,25 +139,37 @@
                 <h1>物品图鉴 <span class="count font-num">{{ filteredItems.length }} / {{ kindItems.length }} 项</span></h1>
             </div>
 
-            <div class="kind-tabs" v-if="kindTabs.length > 1">
-                <button class="kind-tab" v-for="k in kindTabs" :key="k" :class="{ active: currentKind === k }" @click="selectKind(k)">{{ k }}</button>
-            </div>
+            <div class="filter-area">
+                <div class="filter-top">
+                    <div>
+                        <span class="filter-title"><i class="fa-solid fa-filter"></i>筛选物品</span>
+                        <span class="filter-tip">按分类、分组或关键词快速定位</span>
+                    </div>
+                    <button class="clear-btn" v-if="keyword || currentGroup || sortMode !== 'default'" @click="resetFilters">
+                        <i class="fa-solid fa-rotate-left"></i>清空筛选
+                    </button>
+                </div>
 
-            <div class="search-box">
-                <i class="fa-solid fa-magnifying-glass search-ico"></i>
-                <input type="text" v-model="keyword" placeholder="搜索物品名称、描述或获取方式…">
-                <button v-if="keyword" class="search-clear" @click="keyword = ''" title="清空搜索"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+                <div class="kind-tabs" v-if="kindTabs.length > 1">
+                    <button class="kind-tab" v-for="k in kindTabs" :key="k" :class="{ active: currentKind === k }" @click="selectKind(k)">{{ k }}</button>
+                </div>
 
-            <div class="group-bar">
-                <button class="group-chip" :class="{ active: !currentGroup }" @click="currentGroup = ''">
-                    <i :class="allIcon"></i> 全部道具 <span class="badge font-num">{{ kindItems.length }}</span>
-                </button>
-                <button class="group-chip" v-for="g in usedGroups" :key="g.name"
-                        :class="{ active: currentGroup === g.name }" @click="toggleGroup(g.name)">
-                    <i :class="g.icon" :style="{ color: g.color }"></i> {{ g.name }}
-                    <span class="badge font-num">{{ getGroupCount(g.name) }}</span>
-                </button>
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-ico"></i>
+                    <input type="text" v-model="keyword" placeholder="搜索物品名称、描述或获取方式…">
+                    <button v-if="keyword" class="search-clear" @click="keyword = ''" title="清空搜索"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="group-bar">
+                    <button class="group-chip" :class="{ active: !currentGroup }" @click="currentGroup = ''">
+                        <i :class="allIcon"></i> 全部道具 <span class="badge font-num">{{ kindItems.length }}</span>
+                    </button>
+                    <button class="group-chip" v-for="g in usedGroups" :key="g.name"
+                            :class="{ active: currentGroup === g.name }" @click="toggleGroup(g.name)">
+                        <i :class="g.icon" :style="{ color: g.color }"></i> {{ g.name }}
+                        <span class="badge font-num">{{ getGroupCount(g.name) }}</span>
+                    </button>
+                </div>
             </div>
 
             <div class="result-row">
@@ -353,6 +366,12 @@ VowmonData.ready(['items']).then(function () {
                 currentGroup.value = currentGroup.value === name ? '' : name;
             };
 
+            const resetFilters = () => {
+                keyword.value = '';
+                currentGroup.value = '';
+                sortMode.value = 'default';
+            };
+
             const filteredItems = computed(() => {
                 const kw = keyword.value.trim().toLowerCase();
                 let list = kindItems.value.filter(it => {
@@ -424,7 +443,7 @@ VowmonData.ready(['items']).then(function () {
                 items, currentItem, relatedItems, iconUrl,
                 openItem, backToList,
                 keyword, currentGroup, currentKind, kindTabs, kindItems, usedGroups, selectKind,
-                filteredItems, getGroupCount, toggleGroup, sortMode,
+                filteredItems, getGroupCount, toggleGroup, sortMode, resetFilters,
                 exportCard
             };
         }

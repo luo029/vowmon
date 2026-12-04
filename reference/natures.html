@@ -93,6 +93,7 @@
     <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
     <script src="../js/navbar.js?v=20261202d" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
+    <link rel="stylesheet" href="../css/filter-panel.css?v=20261204a">
 </head>
 <body>
 
@@ -143,32 +144,44 @@
             <div class="section-title"><i class="fa-solid fa-address-card"></i> 全部性格</div>
             <div class="section-sub">共 {{ natures.length }} 种性格，可按能力倾向筛选</div>
 
-            <div class="search-row">
-                <div class="search-box">
-                    <i class="fa-solid fa-magnifying-glass search-ico"></i>
-                    <input type="text" v-model="keyword" placeholder="搜索性格名（中文 / 日文 / 英文）...">
+            <div class="filter-area">
+                <div class="filter-top">
+                    <div>
+                        <span class="filter-title"><i class="fa-solid fa-filter"></i>筛选性格</span>
+                        <span class="filter-tip">提高与降低可分别多选，结果同时满足</span>
+                    </div>
+                    <button class="clear-btn" v-if="keyword || selectedUp.length || selectedDown.length" @click="resetFilters">
+                        <i class="fa-solid fa-rotate-left"></i>清空筛选
+                    </button>
                 </div>
-            </div>
 
-            <div class="filter-pairs">
-            <div class="filter-row filter-pair">
-                <div class="filter-label">提高的能力</div>
-                <div class="filter-options">
-                    <div class="filter-btn" :class="{active: selectedUp.includes(s.name)}" v-for="s in stats" :key="s.name" @click="toggleUp(s.name)">
-                        <span class="dot" :style="{backgroundColor: s.color}"></span>{{ s.name }}
+                <div class="search-row">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-ico"></i>
+                        <input type="text" v-model="keyword" placeholder="搜索性格名（中文 / 日文 / 英文）...">
                     </div>
-                    <div class="filter-btn" :class="{active: selectedUp.includes('无')}" @click="toggleUp('无')">无修正</div>
                 </div>
-            </div>
-            <div class="filter-row filter-pair">
-                <div class="filter-label">降低的能力</div>
-                <div class="filter-options">
-                    <div class="filter-btn" :class="{active: selectedDown.includes(s.name)}" v-for="s in stats" :key="s.name" @click="toggleDown(s.name)">
-                        <span class="dot" :style="{backgroundColor: s.color}"></span>{{ s.name }}
+
+                <div class="filter-pairs">
+                    <div class="filter-row filter-pair">
+                        <div class="filter-label">提高的能力</div>
+                        <div class="filter-options">
+                            <div class="filter-btn" :class="{active: selectedUp.includes(s.name)}" v-for="s in stats" :key="s.name" @click="toggleUp(s.name)">
+                                <span class="dot" :style="{backgroundColor: s.color}"></span>{{ s.name }}
+                            </div>
+                            <div class="filter-btn" :class="{active: selectedUp.includes('无')}" @click="toggleUp('无')">无修正</div>
+                        </div>
                     </div>
-                    <div class="filter-btn" :class="{active: selectedDown.includes('无')}" @click="toggleDown('无')">无修正</div>
+                    <div class="filter-row filter-pair">
+                        <div class="filter-label">降低的能力</div>
+                        <div class="filter-options">
+                            <div class="filter-btn" :class="{active: selectedDown.includes(s.name)}" v-for="s in stats" :key="s.name" @click="toggleDown(s.name)">
+                                <span class="dot" :style="{backgroundColor: s.color}"></span>{{ s.name }}
+                            </div>
+                            <div class="filter-btn" :class="{active: selectedDown.includes('无')}" @click="toggleDown('无')">无修正</div>
+                        </div>
+                    </div>
                 </div>
-            </div>
             </div>
 
             <div class="result-count">共 {{ filteredNatures.length }} 种性格</div>
@@ -252,6 +265,11 @@ VowmonData.ready(['natures']).then(function () {
             };
             const toggleUp = (v) => toggleIn(selectedUp, v);
             const toggleDown = (v) => toggleIn(selectedDown, v);
+            const resetFilters = () => {
+                keyword.value = '';
+                selectedUp.value = [];
+                selectedDown.value = [];
+            };
 
             const matchGroup = (selected, value, neutralValue) => {
                 if (!selected.length) return true;
@@ -276,7 +294,7 @@ VowmonData.ready(['natures']).then(function () {
                 natures, stats, neutralNatures,
                 keyword, selectedUp, selectedDown, highlightId,
                 cellText, cellClass, cellStyle, focusNature, focusNeutral,
-                toggleUp, toggleDown, filteredNatures
+                toggleUp, toggleDown, filteredNatures, resetFilters
             };
         }
     }).mount('#app');

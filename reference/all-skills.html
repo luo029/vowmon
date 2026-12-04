@@ -245,6 +245,7 @@
             .page-info { flex-basis: 100%; text-align: center; order: 10; }
         }
     </style>
+    <link rel="stylesheet" href="../css/filter-panel.css?v=20261204a">
 </head>
 <body>
 
@@ -271,14 +272,20 @@
         <div class="data-note"><i class="fa-solid fa-cloud-arrow-down"></i> 数据从 vowmon_data 远端实时读取，不在本站仓库保存副本{{ updated ? ' · 更新于 ' + updated : '' }}</div>
 
         <section class="filters" v-if="state === 'ready'">
+            <div class="filter-top">
+                <div>
+                    <span class="filter-title"><i class="fa-solid fa-sliders"></i>筛选技能</span>
+                    <span class="filter-tip">数据源与技能类型可组合筛选</span>
+                </div>
+                <button class="clear-all" v-if="hasFilter" @click="clearFilters"><i class="fa-solid fa-rotate-left"></i>清空筛选</button>
+            </div>
+
             <div class="search-row">
                 <div class="search-box">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input v-model="searchText" type="search" placeholder="搜技能名、效果、属性或精灵名">
                     <button v-if="searchText" class="search-clear" @click="searchText = ''" title="清空搜索"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <span class="search-hint">支持按可学精灵反查</span>
-                <button class="clear-all" v-if="hasFilter" @click="clearFilters"><i class="fa-solid fa-rotate-left"></i> 清空筛选</button>
             </div>
 
             <div class="filter-row">
