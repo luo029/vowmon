@@ -47,6 +47,7 @@
     --shadow-sm: 0 8px 20px rgba(44, 62, 80, 0.08);
     /* 重阴影：下拉面板、弹窗、浮层 */
     --shadow-md: 0 18px 40px rgba(44, 62, 80, 0.12);
+    --shadow-card: 0 2px 4px rgba(44, 62, 80, 0.04), 0 10px 28px rgba(44, 62, 80, 0.10);
     /* 遮罩色：弹窗 / 抽屉背后的半透明层 */
     --overlay: rgba(15, 23, 42, 0.55);
     /* 阴影本体色：配合 color-mix 生成半透明阴影 */
@@ -269,6 +270,7 @@
     --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.35);
     /* 重阴影：下拉面板、弹窗、浮层 */
     --shadow-md: 0 18px 40px rgba(0, 0, 0, 0.55);
+    --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.22), 0 10px 28px rgba(0, 0, 0, 0.42);
     /* 遮罩色：弹窗 / 抽屉背后的半透明层 */
     --overlay: rgba(0, 0, 0, 0.72);
     /* 阴影本体色：配合 color-mix 生成半透明阴影 */

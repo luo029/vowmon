@@ -77,12 +77,13 @@
         @keyframes shadowPulse { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.72); opacity: .55; } }
 
         .showcase .stage-actions { position: relative; z-index: 3; display: flex; justify-content: center; gap: 8px; padding: 0 0 16px; }
-        .stage-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 18px; border-radius: 999px; background: var(--bg-soft); color: var(--text-sub); border: 1px solid var(--border-soft); box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow-color) 12%, transparent); transition: transform .15s, box-shadow .15s, background .15s, color .15s; }
-        .stage-btn:hover { background: var(--bg-hover); color: var(--text-main); transform: translateY(-1px); box-shadow: 0 5px 14px color-mix(in srgb, var(--shadow-color) 18%, transparent); }
-        .stage-btn.active { background: var(--bg-active); color: var(--text-main); border-color: var(--info-border); font-weight: 800; }
+        .stage-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 18px; border-radius: 999px; background: var(--bg-soft); color: var(--text-sub); border: 1px solid var(--border-soft); box-shadow: var(--shadow-sm); transition: transform .15s, box-shadow .15s, background .15s, color .15s; }
+        .stage-btn:hover { background: var(--bg-hover); color: var(--text-main); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .stage-btn.active { background: #c7dcf5; color: #1f3a56; border-color: #7ea9d6; box-shadow: inset 0 0 0 1px #7ea9d6, var(--shadow-sm); font-weight: 800; }
+        [data-theme="dark"] .stage-btn.active { background: #2e4a64; color: #e6f1fb; border-color: #5f87aa; box-shadow: inset 0 0 0 1px #5f87aa, var(--shadow-sm); }
 
         /* 图鉴记载 */
-        .dex-note { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 18px 20px; margin-top: 14px; }
+        .dex-note { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 20px; padding: 24px; margin-top: 14px; box-shadow: var(--shadow-card); }
         .dex-note h3 { font-size: 13px; font-weight: 900; color: var(--rank-orange); letter-spacing: .06em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; justify-content: space-between; }
         .dex-note h3 span { display: inline-flex; align-items: center; gap: 6px; }
         .card-share-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 1px solid var(--warning-border); border-radius: 999px; background: var(--warning-weak); color: var(--warning); font-size: 12.5px; font-weight: 900; font-family: inherit; cursor: pointer; letter-spacing: 0; transition: all .15s; }
@@ -90,7 +91,8 @@
         .dex-note p { font-size: 14px; line-height: 1.9; color: var(--text-main); }
 
         /* ---------------- 右列：资料卡 ---------------- */
-        .info-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 20px 22px; margin-bottom: 16px; }
+        .info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 20px 22px; margin-bottom: 16px; box-shadow: var(--shadow-card); }
+        html[data-theme] .info-card { border-color: var(--border) !important; }
         .info-card h2 { font-size: 16px; font-weight: 900; color: var(--text-main); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
         .info-card h2 i { color: var(--accent); font-size: 14px; }
         .info-card h2 .total-badge { margin-left: auto; font-size: 14px; color: var(--rank-yellow-deep); background: var(--warning-weak); padding: 3px 14px; border-radius: 999px; }
@@ -99,8 +101,8 @@
         .bl-type { font-size: 11px; font-weight: 900; color: var(--text-inverse); padding: 3px 10px; border-radius: 999px; flex-shrink: 0; }
         .bl-skill-row b { font-size: 13.5px; color: var(--text-main); }
         .bl-note { font-size: 12px; color: var(--text-faint); margin-left: auto; text-align: right; }
-        .tax-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--text-main); background: var(--bg-soft); border-radius: 999px; padding: 5px 12px; margin: 0 6px 6px 0; }
-        .tax-chip b { color: var(--text-muted); font-weight: 600; }
+        .tax-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--text-sub); background: var(--bg-soft); border-radius: 999px; padding: 4px 10px; margin: 0 4px 4px 0; }
+        .tax-chip b { font-size: 11px; color: var(--text-faint); font-weight: 600; letter-spacing: .05em; }
         .bl-foot { font-size: 11.5px; color: var(--text-faint); margin-top: 10px; line-height: 1.8; }
 
         /* 种族值条 */
