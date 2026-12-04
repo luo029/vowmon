@@ -174,10 +174,10 @@
             <div class="panel-header"><h2>进攻面</h2></div>
             <div class="attack-tabs">
                 <button class="tab" :class="{ active: activeTab === 'main' }" @click="activeTab = 'main'">
-                    <div class="type-icon" :style="{ backgroundColor: getColor(mainType) }"><i :class="getIcon(mainType)"></i></div> {{ mainType }} 技能
+                    <div class="type-icon" :style="{ backgroundColor: getColor(mainType) }"><i :class="getIcon(mainType)"></i></div> {{ mainType }} 招式
                 </button>
                 <button class="tab" v-if="subType" :class="{ active: activeTab === 'sub' }" @click="activeTab = 'sub'">
-                    <div class="type-icon" :style="{ backgroundColor: getColor(subType) }"><i :class="getIcon(subType)"></i></div> {{ subType }} 技能
+                    <div class="type-icon" :style="{ backgroundColor: getColor(subType) }"><i :class="getIcon(subType)"></i></div> {{ subType }} 招式
                 </button>
                 <button class="tab" v-if="subType" :class="{ active: activeTab === 'total' }" @click="activeTab = 'total'">
                     <div class="type-icon" style="background:var(--text-muted);"><i class="fa-solid fa-layer-group"></i></div> 汇总

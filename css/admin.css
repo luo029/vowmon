@@ -133,7 +133,7 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 
 .settings-card { background: var(--bg-card); padding: 26px; border-radius: 14px; border: 1px solid var(--border-soft); max-width: 620px; box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 5%, transparent); }
 
-/* 技能编辑：可学会精灵选择器（工具栏 + 紧凑属性胶囊 + 可滚动网格） */
+/* 招式编辑：可学会精灵选择器（工具栏 + 紧凑属性胶囊 + 可滚动网格） */
 .learner-picker { border: 1px solid var(--border); border-radius: 12px; background: var(--info-weak); padding: 12px; }
 .learner-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .learner-search {
@@ -194,7 +194,7 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 .learner-name { font-weight: 700; color: var(--text-main); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .learner-types { display: flex; gap: 3px; flex: 0 0 auto; font-size: 11px; }
 .learner-empty { grid-column: 1 / -1; text-align: center; color: var(--text-muted); font-size: 12px; padding: 10px; }
-/* 技能表：可学精灵列 */
+/* 招式表：可学精灵列 */
 .learner-count-pill {
     display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
     background: var(--info-weak); color: var(--info-strong); font-size: 12px; font-weight: 800;
@@ -445,7 +445,7 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 }
 
 /* ==========================================================================
-   属性胶囊（精灵 / 技能 / 天禀 三后台共用）
+   属性胶囊（精灵 / 招式 / 天禀 三后台共用）
    —— 胶囊内 = 属性图标 + 属性名称，颜色取自 type-config.js
    ========================================================================== */
 
@@ -487,7 +487,7 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 .type-pill-option:hover { transform: translateY(-1px); box-shadow: 0 3px 8px color-mix(in srgb, var(--shadow-color) 9%, transparent); }
 .type-pill-option.active { color: var(--text-inverse); border-color: transparent; box-shadow: 0 3px 9px color-mix(in srgb, var(--shadow-color) 20%, transparent); }
 
-/* 表格里的技能分类胶囊（图标 + 文字，配色取自 category-config.js） */
+/* 表格里的招式分类胶囊（图标 + 文字，配色取自 category-config.js） */
 .category-pill {
     display: inline-flex;
     align-items: center;
@@ -506,7 +506,7 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 .dropdown-item .cat-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 5px; color: var(--text-inverse); font-size: 10px; margin-right: 7px; vertical-align: middle; }
 .select-display .cat-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 5px; color: var(--text-inverse); font-size: 10px; margin-right: 7px; vertical-align: middle; }
 
-/* 技能标签胶囊（表格内 + 表单多选，配色取自 tag-config.js） */
+/* 招式标签胶囊（表格内 + 表单多选，配色取自 tag-config.js） */
 .tag-pill-cell { display: flex; flex-wrap: wrap; gap: 5px; }
 .tag-pill {
     display: inline-flex; align-items: center; gap: 4px;
@@ -525,7 +525,7 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 .tag-pill-option:hover { box-shadow: 0 2px 7px color-mix(in srgb, var(--shadow-color) 9%, transparent); }
 .tag-pill-option.active { color: var(--text-inverse); border-color: transparent; box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow-color) 18%, transparent); }
 
-/* 技能标签选择器：搜索 / 新建 / 删除（替代平铺胶囊） */
+/* 招式标签选择器：搜索 / 新建 / 删除（替代平铺胶囊） */
 .tag-selector { position: relative; }
 .tag-selected { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .tag-chip {

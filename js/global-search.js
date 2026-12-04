@@ -19,7 +19,7 @@
         { key: 'lore', file: 'book/lore-data.json' }
     ];
     var CATS = [
-        { key: 'all', label: '全部' }, { key: 'vow', label: '精灵' }, { key: 'skill', label: '技能' },
+        { key: 'all', label: '全部' }, { key: 'vow', label: '精灵' }, { key: 'skill', label: '招式' },
         { key: 'trait', label: '天禀' }, { key: 'item', label: '物品' },
         { key: 'individual', label: '个体' }, { key: 'character', label: '人物' }, { key: 'lore', label: '世界观' }
     ];
@@ -64,7 +64,7 @@
         head.appendChild(icon);
         input = el('input', 'gs-input');
         input.type = 'search';
-        input.placeholder = '搜索精灵 / 技能 / 天禀 / 物品 / 人物 / 世界观…';
+        input.placeholder = '搜索精灵 / 招式 / 天禀 / 物品 / 人物 / 世界观…';
         input.autocomplete = 'off';
         var esc = el('span', 'gs-esc', 'ESC');
         head.appendChild(input); head.appendChild(esc);

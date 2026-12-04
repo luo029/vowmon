@@ -5,7 +5,7 @@
  * 所有数据都在数据仓库（vowmon_data）里，按用途分目录，以 JSON 存放：
  *
  *   game/vow-data.json      精灵
- *   game/skills-data.json   技能
+ *   game/skills-data.json   招式
  *   game/traits-data.json   天禀
  *   game/items-data.json    物品
  *   game/natures-data.json  性格
@@ -41,7 +41,7 @@
             keys: { vows: 'allVowsData' }
         },
         skills: {
-            file: 'game/skills-data.json', label: '技能',
+            file: 'game/skills-data.json', label: '招式',
             keys: { skills: 'allSkillsData' }
         },
         traits: {
@@ -62,9 +62,9 @@
             file: 'game/natures-data.json', label: '性格',
             keys: { natures: 'allNaturesData', stats: 'natureStats' }
         },
-        // 血脉技能（每个属性一技，后台可维护）
+        // 血脉招式（每个属性一技，后台可维护）
         bloodlineSkills: {
-            file: 'game/bloodline-skills-data.json', label: '血脉技能',
+            file: 'game/bloodline-skills-data.json', label: '血脉招式',
             keys: { skills: 'allBloodlineSkillsData', families: 'allBloodlineFamiliesData' }
         },
         // 书内档案：御兽精灵（书中个体，与图鉴的「种族」分开存）
@@ -168,7 +168,7 @@
     /**
      * 把数据写进全局变量。
      * 如果全局变量已经是 Vue 响应式对象，就**原地替换内容**，
-     * 这样所有引用它的页面（列表 / 图鉴 / 技能…）会立刻重新渲染，不用刷新页面。
+     * 这样所有引用它的页面（列表 / 图鉴 / 招式…）会立刻重新渲染，不用刷新页面。
      */
     function setGlobal(name, value) {
         const cur = window[name];

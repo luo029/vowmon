@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vowmon Wiki 后台 —— 血脉技能管理
+   Vowmon Wiki 后台 —— 血脉招式管理
    数据源：vowmon_data/game/bloodline-skills-data.json  { skills: [{id,name,type,note}] }
    编辑 → VowmonStore.save('bloodlineSkills')  → 一键同步推仓库
    ========================================================================== */
@@ -44,12 +44,12 @@ const app = createApp({
             } });
             activeFamily.value = name;
             saveLocal();
-            VowmonDialog.toast('已保存「' + name + '」的族尊技能包；记得一键同步', 'success');
+            VowmonDialog.toast('已保存「' + name + '」的族尊招式包；记得一键同步', 'success');
         };
         const deleteFamily = () => {
             const name = activeFamily.value;
             if (!name) return;
-            VowmonDialog.confirm('确定删除「' + VowmonDialog.esc(name) + '」的技能包吗？', { type: 'danger', html: true, okText: '删除' }).then(ok => {
+            VowmonDialog.confirm('确定删除「' + VowmonDialog.esc(name) + '」的招式包吗？', { type: 'danger', html: true, okText: '删除' }).then(ok => {
                 if (!ok) return;
                 const next = Object.assign({}, families.value);
                 delete next[name];
@@ -125,7 +125,7 @@ const app = createApp({
         };
         const save = () => {
             const item = normalizeSkill(form.value);
-            if (!item.name) { VowmonDialog.toast('请填写技能名', 'warning'); return; }
+            if (!item.name) { VowmonDialog.toast('请填写招式名', 'warning'); return; }
             if (!item.type) { VowmonDialog.toast('请选择所属属性', 'warning'); return; }
             if (isEdit.value && editIndex.value > -1) skills.value.splice(editIndex.value, 1, item);
             else skills.value.push(item);
@@ -134,7 +134,7 @@ const app = createApp({
             VowmonDialog.toast('已保存到本机；改完记得点「一键同步」', 'success');
         };
         const askDelete = (i, name) => {
-            VowmonDialog.confirm('确定删除血脉技能 <strong>' + VowmonDialog.esc(name) + '</strong> 吗？', {
+            VowmonDialog.confirm('确定删除血脉招式 <strong>' + VowmonDialog.esc(name) + '</strong> 吗？', {
                 type: 'danger', title: '确认删除', html: true, okText: '删除', cancelText: '再想想'
             }).then(ok => {
                 if (!ok) return;
@@ -162,8 +162,8 @@ const app = createApp({
                     sourceLabel: '本机草稿',
                     targetLabel: '云端仓库（' + targetRepos()[0] + '）',
                     sections: [
-                        { label: '血脉技能', local: skills.value, remote: remoteBag && Array.isArray(remoteBag.skills) ? remoteBag.skills : [], key: s => s.id, name: s => s.name || s.id },
-                        { label: '族尊技能包', kind: 'map', local: families.value || {}, remote: (remoteBag && remoteBag.families && typeof remoteBag.families === 'object') ? remoteBag.families : {} }
+                        { label: '血脉招式', local: skills.value, remote: remoteBag && Array.isArray(remoteBag.skills) ? remoteBag.skills : [], key: s => s.id, name: s => s.name || s.id },
+                        { label: '族尊招式包', kind: 'map', local: families.value || {}, remote: (remoteBag && remoteBag.families && typeof remoteBag.families === 'object') ? remoteBag.families : {} }
                     ]
                 });
                 if (!res.ok) {
@@ -200,8 +200,8 @@ const app = createApp({
                     sourceLabel: '云端仓库（' + repo + '）',
                     targetLabel: '本机草稿',
                     sections: [
-                        { label: '血脉技能', local: skills.value, remote: bag.skills, key: s => s.id, name: s => s.name || s.id },
-                        { label: '族尊技能包', kind: 'map', local: families.value || {}, remote: (bag.families && typeof bag.families === 'object') ? bag.families : {} }
+                        { label: '血脉招式', local: skills.value, remote: bag.skills, key: s => s.id, name: s => s.name || s.id },
+                        { label: '族尊招式包', kind: 'map', local: families.value || {}, remote: (bag.families && typeof bag.families === 'object') ? bag.families : {} }
                     ]
                 });
                 if (!res.ok) {
@@ -214,7 +214,7 @@ const app = createApp({
                 loadFamily(Object.keys(families.value)[0] || '');
                 if (res.all && window.VowmonStore) VowmonStore.replace('bloodlineSkills', { skills: skills.value, families: families.value });
                 else if (window.VowmonStore) VowmonStore.save('bloodlineSkills', { skills: skills.value, families: families.value });
-                VowmonDialog.toast('已拉取 ' + res.count + ' 处修改（共 ' + skills.value.length + ' 个血脉技能）', 'success');
+                VowmonDialog.toast('已拉取 ' + res.count + ' 处修改（共 ' + skills.value.length + ' 个血脉招式）', 'success');
             } catch (err) {
                 VowmonDialog.alert('拉取失败，请检查 Token 权限和仓库名。', { type: 'danger', title: '拉取失败', detail: err && err.message ? err.message : String(err) });
             } finally { isSyncing.value = false; }
@@ -235,7 +235,7 @@ const app = createApp({
                     : ((typeof allIndividualsData !== 'undefined' && Array.isArray(allIndividualsData)) ? allIndividualsData : []);
                 families.value = (bag.families && typeof bag.families === 'object') ? bag.families : {};
                 loadFamily(Object.keys(families.value)[0] || '');
-            } catch (e) { console.error('血脉技能初始化失败', e); }
+            } catch (e) { console.error('血脉招式初始化失败', e); }
         });
 
         return {

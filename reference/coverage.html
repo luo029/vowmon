@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
-    <title>Vowmon Wiki - 技能打击面计算器</title>
+    <title>Vowmon Wiki - 招式打击面计算器</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
@@ -73,13 +73,13 @@
 
     <div class="container">
         <div class="header">
-            <h2>技能打击面计算器</h2>
+            <h2>招式打击面计算器</h2>
             <button class="reset-btn" @click="reset">重置</button>
         </div>
 
         <div class="select-box">
             <div class="select-header">
-                <h3>技能系别 (最多 5 个)</h3>
+                <h3>招式系别 (最多 5 个)</h3>
                 <span class="select-badge">{{ selectedTypes.length }} / 5</span>
             </div>
             <div class="type-grid">
@@ -107,42 +107,42 @@
             <div class="coverage-grid">
                 <div class="coverage-box bg-green-deep" v-if="listOf(coverageData.hit4).length > 0">
                     <div class="box-header"><span class="box-title">强力克制面</span><span class="box-mult">×4 倍</span></div>
-                    <span class="box-desc">至少有一种已选技能能打出 4 倍伤害。</span>
+                    <span class="box-desc">至少有一种已选招式能打出 4 倍伤害。</span>
                     <div class="box-content">
                         <span v-for="t in listOf(coverageData.hit4)" :key="t" class="mini-type" :style="comboStyle(t)"><i v-for="p in parts(t)" :key="p" :class="getIcon(p)"></i> <span>{{ t }}</span></span>
                     </div>
                 </div>
                 <div class="coverage-box bg-green-light" v-if="listOf(coverageData.hit2).length > 0">
                     <div class="box-header"><span class="box-title">普通克制面</span><span class="box-mult">×2 倍</span></div>
-                    <span class="box-desc">有技能能造成2倍伤害。</span>
+                    <span class="box-desc">有招式能造成2倍伤害。</span>
                     <div class="box-content">
                         <span v-for="t in listOf(coverageData.hit2)" :key="t" class="mini-type" :style="comboStyle(t)"><i v-for="p in parts(t)" :key="p" :class="getIcon(p)"></i> <span>{{ t }}</span></span>
                     </div>
                 </div>
                 <div class="coverage-box bg-gray-light" v-if="listOf(coverageData.resist0).length > 0">
                     <div class="box-header"><span class="box-title">完全盲点 (免疫)</span><span class="box-mult">×0 倍</span></div>
-                    <span class="box-desc">所有已选技能都被该组合免疫。</span>
+                    <span class="box-desc">所有已选招式都被该组合免疫。</span>
                     <div class="box-content">
                         <span v-for="t in listOf(coverageData.resist0)" :key="t" class="mini-type" :style="comboStyle(t)"><i v-for="p in parts(t)" :key="p" :class="getIcon(p)"></i> <span>{{ t }}</span></span>
                     </div>
                 </div>
                 <div class="coverage-box bg-red-deep" v-if="listOf(coverageData.resist025).length > 0">
                     <div class="box-header"><span class="box-title">严重盲点</span><span class="box-mult">×0.25 倍</span></div>
-                    <span class="box-desc">所有已选技能都被该组合双重抵抗。</span>
+                    <span class="box-desc">所有已选招式都被该组合双重抵抗。</span>
                     <div class="box-content">
                         <span v-for="t in listOf(coverageData.resist025)" :key="t" class="mini-type" :style="comboStyle(t)"><i v-for="p in parts(t)" :key="p" :class="getIcon(p)"></i> <span>{{ t }}</span></span>
                     </div>
                 </div>
                 <div class="coverage-box bg-red-light" v-if="listOf(coverageData.resist05).length > 0">
                     <div class="box-header"><span class="box-title">普通盲点</span><span class="box-mult">×0.5 倍</span></div>
-                    <span class="box-desc">所有已选技能都被该组合抵抗。</span>
+                    <span class="box-desc">所有已选招式都被该组合抵抗。</span>
                     <div class="box-content">
                         <span v-for="t in listOf(coverageData.resist05)" :key="t" class="mini-type" :style="comboStyle(t)"><i v-for="p in parts(t)" :key="p" :class="getIcon(p)"></i> <span>{{ t }}</span></span>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="empty-state" v-else style="text-align: center; color: var(--text-muted); margin-top: 50px;">请在上方选择技能属性以计算打击面。</div>
+        <div class="empty-state" v-else style="text-align: center; color: var(--text-muted); margin-top: 50px;">请在上方选择招式属性以计算打击面。</div>
     </div>
 </div>
 
@@ -200,7 +200,7 @@ function cssVar(name) { return getComputedStyle(document.documentElement).getPro
                 if (selectedTypes.value.length === 0) return buckets;
 
                 defenderCombos.forEach(combo => {
-                    // 该守方组合能承受的最大伤害倍率（取所选技能里最好的那个）
+                    // 该守方组合能承受的最大伤害倍率（取所选招式里最好的那个）
                     let best = 0;
                     selectedTypes.value.forEach(attacker => {
                         const mult = getComboMultiplier(attacker, combo);

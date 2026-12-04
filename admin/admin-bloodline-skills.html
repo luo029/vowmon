@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
-    <title>Vowmon Wiki - 血脉技能管理</title>
+    <title>Vowmon Wiki - 血脉招式管理</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <script src="../js/theme-init.js?v=20261202d"></script>
@@ -50,10 +50,10 @@
 <body>
 <div id="app" v-cloak>
     <header class="topbar">
-        <h1><i class="fa-solid fa-dna"></i> 血脉技能管理</h1>
+        <h1><i class="fa-solid fa-dna"></i> 血脉招式管理</h1>
         <div class="topbar-actions">
             <button class="btn btn-outline" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> 返回精灵后台</button>
-            <button class="btn btn-success" @click="syncToGitHub" :disabled="isSyncing"><i class="fa-brands fa-github"></i> {{ isSyncing ? '正在同步...' : '一键同步血脉技能' }}</button>
+            <button class="btn btn-success" @click="syncToGitHub" :disabled="isSyncing"><i class="fa-brands fa-github"></i> {{ isSyncing ? '正在同步...' : '一键同步血脉招式' }}</button>
             <button class="btn btn-outline" @click="pullFromRepo" :disabled="isSyncing"><i class="fa-solid fa-cloud-arrow-down"></i> 从仓库拉取</button>
         </div>
     </header>
@@ -64,18 +64,18 @@
         </aside>
 
         <main class="main-content">
-            <div class="bs-tip"><i class="fa-solid fa-circle-info"></i> 每个科由一位族尊下发十八系血脉技能。选择或新建科 → 指定族尊（来自御兽精灵档案）→ 填好十八属性技能并保存；同科精灵自动适用。</div>
+            <div class="bs-tip"><i class="fa-solid fa-circle-info"></i> 每个科由一位族尊下发十八系血脉招式。选择或新建科 → 指定族尊（来自御兽精灵档案）→ 填好十八属性招式并保存；同科精灵自动适用。</div>
             <div class="fam-card">
                 <div class="fam-head">
                     <div class="fam-cell"><label>选择 / 新建科 <i class="tip" data-tip="点击下拉选已有科；直接输入新名字即新建科">?</i></label><vow-select creatable :model-value="activeFamily" :options="familyOptions" @update:model-value="loadFamily" placeholder="选择或输入科名"></vow-select></div>
                     <div class="fam-cell"><label>族尊 <i class="tip" data-tip="优先列出御兽精灵里勾了【权】的掌权者，也可直接输入名字">?</i></label><vow-select creatable v-model="familyForm.zun" :options="zunOptions" placeholder="选择或输入族尊"></vow-select></div>
-                    <div class="fam-cell"><label>&nbsp;</label><button class="btn btn-primary btn-sm" @click="saveFamily"><i class="fa-solid fa-check"></i> 保存该科技能包</button></div>
+                    <div class="fam-cell"><label>&nbsp;</label><button class="btn btn-primary btn-sm" @click="saveFamily"><i class="fa-solid fa-check"></i> 保存该科招式包</button></div>
                     <div class="fam-cell" v-if="activeFamily"><label>&nbsp;</label><button class="btn btn-outline btn-sm" @click="deleteFamily">删除该科</button></div>
                 </div>
                 <div class="fam-grid">
                     <div class="fam-cell" v-for="t in typeOptions" :key="t"><span class="bs-tag fam-type" :style="{ background: typeColor(t) }"><i :class="typeIcon(t)"></i>{{ t }}</span><input v-model="familyForm.skills[t]" placeholder=""></div>
                 </div>
-                <div class="fam-actions"><span style="font-size:12px; color:var(--text-muted); font-weight:700;">同一科共用同一位族尊下发的十八系血脉技能；属该科的精灵批量适用。</span></div>
+                <div class="fam-actions"><span style="font-size:12px; color:var(--text-muted); font-weight:700;">同一科共用同一位族尊下发的十八系血脉招式；属该科的精灵批量适用。</span></div>
             </div>
 
         </main>

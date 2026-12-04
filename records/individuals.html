@@ -120,7 +120,7 @@
         .lv-marker { position: absolute; top: -6px; width: 5px; height: 22px; border-radius: 4px; background: var(--text-main); box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color) 35%, transparent); z-index: 2; }
         .lv-track-foot { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10px; font-weight: 800; color: var(--text-faint); }
 
-        /* 技能与熟练度 */
+        /* 招式与熟练度 */
         .skill-row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-soft); margin-bottom: 8px; flex-wrap: wrap; }
         .skill-row:last-child { margin-bottom: 0; }
         .skill-row .sk-name { font-size: 14px; font-weight: 900; color: var(--text-main); min-width: 96px; }
@@ -279,7 +279,7 @@
                 </div>
 
                 <div class="info-card" v-if="ind.skills && ind.skills.length">
-                    <h2><i class="fa-solid fa-bolt"></i> 技能与熟练度</h2>
+                    <h2><i class="fa-solid fa-bolt"></i> 招式与熟练度</h2>
                     <div class="skill-row" v-for="(s, i) in ind.skills" :key="i">
                         <span class="sk-name">{{ s.name }}</span>
                         <span class="lv-chip" :style="{ background: lvColor(s.level) }">{{ s.level }}</span>
@@ -294,11 +294,11 @@
                         <span class="bl-chip" :style="{ background: bloodColor(ind.bloodline) }">{{ ind.bloodline }}血脉</span>
                         <span class="bl-desc">
                             <template v-if="ind.bloodline === '属性'">
-                                属性血脉（不改变属性）<b v-if="ind.bloodlineAttr"> · {{ ind.bloodlineAttr }}系</b><template v-if="ind.bloodlineSkill"> · 血脉技能「{{ ind.bloodlineSkill }}」</template>
+                                属性血脉（不改变属性）<b v-if="ind.bloodlineAttr"> · {{ ind.bloodlineAttr }}系</b><template v-if="ind.bloodlineSkill"> · 血脉招式「{{ ind.bloodlineSkill }}」</template>
                             </template>
                             <template v-else-if="ind.bloodline === '异变'">可控可逆异变，改变形态，战力大增</template>
-                            <template v-else-if="ind.bloodline === '黑暗'">固定四技能，黑暗堕落气息，神智提高易叛逆</template>
-                            <template v-else-if="ind.bloodline === '光明'">固定四技能，光明神圣气息</template>
+                            <template v-else-if="ind.bloodline === '黑暗'">固定四招式，黑暗堕落气息，神智提高易叛逆</template>
+                            <template v-else-if="ind.bloodline === '光明'">固定四招式，光明神圣气息</template>
                             <template v-else>{{ ind.bloodline }}</template>
                         </span>
                     </div>
@@ -587,7 +587,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 }
                 let skill = null;
                 if (p.bloodlineSkill) {
-                    skill = { tag: '血脉技能', name: p.bloodlineSkill, text: (p.bloodline && p.bloodline !== '无') ? p.bloodline + '血脉 · ' + stageName(p) : stageName(p) };
+                    skill = { tag: '血脉招式', name: p.bloodlineSkill, text: (p.bloodline && p.bloodline !== '无') ? p.bloodline + '血脉 · ' + stageName(p) : stageName(p) };
                 }
                 /* 资料条（一行）：主人 / 性格（图鉴性格，影响能力值）/ 身高 / 体重（未填默认取种族图鉴）。
                    身高体重只显示数值胶囊（不带"身高""体重"文字和图标），主人性格保留标签 */
@@ -621,7 +621,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                         rank: '当前实力（位阶）',
                         quan: '权柄（掌权者）',
                         ability: '天禀',
-                        ability2: '血脉技能',
+                        ability2: '血脉招式',
                         desc: '契约记录'
                     },
                     desc: p.experience || p.notes || '',

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
-    <title>Vowmon Wiki - 技能管理</title>
+    <title>Vowmon Wiki - 招式管理</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <script src="../js/theme-init.js?v=20261202d"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
@@ -20,13 +20,13 @@
 <body>
 <div id="app" v-cloak>
     <header class="topbar">
-        <h1><i class="fa-solid fa-fire"></i> 技能管理</h1>
+        <h1><i class="fa-solid fa-fire"></i> 招式管理</h1>
         <div class="topbar-actions">
             <button class="btn btn-outline" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> 返回精灵后台</button>
             <button class="btn btn-success" @click="syncToGitHub" :disabled="isSyncing">
                 <i class="fa-brands fa-github" v-if="!isSyncing"></i>
                 <i class="fa-solid fa-spinner fa-spin" v-if="isSyncing"></i>
-                {{ isSyncing ? '正在同步...' : '一键同步技能数据' }}
+                {{ isSyncing ? '正在同步...' : '一键同步招式数据' }}
             </button>
             <button class="btn btn-outline" @click="pullFromRepo" :disabled="isSyncing" title="从数据仓库读取最新 JSON，覆盖本机草稿"><i class="fa-solid fa-cloud-arrow-down"></i> 从仓库拉取</button>
         </div>
@@ -39,7 +39,7 @@
 
         <main class="main-content">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h2 style="font-size: 20px;">技能数据 <span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">共 {{ skills.length }} 条</span></h2>
+                <h2 style="font-size: 20px;">招式数据 <span style="font-size: 14px; color: var(--text-muted); font-weight: normal;">共 {{ skills.length }} 条</span></h2>
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <div class="col-settings-wrap">
                         <button class="btn btn-outline" :class="{ active: showColSettings }" @click.stop="showColSettings = !showColSettings">
@@ -52,7 +52,7 @@
                             </label>
                         </div>
                     </div>
-                    <button class="btn btn-primary" @click="openEditor()"><i class="fa-solid fa-plus"></i> 添加新技能</button>
+                    <button class="btn btn-primary" @click="openEditor()"><i class="fa-solid fa-plus"></i> 添加新招式</button>
                 </div>
             </div>
 
@@ -60,7 +60,7 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th v-if="visibleCols.includes('name')">技能名称</th>
+                            <th v-if="visibleCols.includes('name')">招式名称</th>
                             <th v-if="visibleCols.includes('type')">属性</th>
                             <th v-if="visibleCols.includes('category')">分类</th>
                             <th v-if="visibleCols.includes('cost')">能耗</th>
@@ -98,7 +98,7 @@
                                 <span class="learner-count-pill" :style="((skill.learners || []).length + (skill.stoneLearners || []).length) ? {} : { background: 'var(--border-soft)', color: 'var(--text-muted)' }">
                                     <i class="fa-solid fa-paw"></i> <span class="font-num">{{ (skill.learners || []).length + (skill.stoneLearners || []).length }}</span> 只
                                 </span>
-                                <span v-if="(skill.stoneLearners || []).length" class="learner-stone-badge" title="其中通过技能石学习的数量">
+                                <span v-if="(skill.stoneLearners || []).length" class="learner-stone-badge" title="其中通过招式石学习的数量">
                                     <i class="fa-solid fa-gem"></i> <span class="font-num">{{ (skill.stoneLearners || []).length }}</span>
                                 </span>
                                 <span v-if="((skill.learners || []).length + (skill.stoneLearners || []).length)" class="learner-names" :title="learnerTitle(skill)">{{ learnerPreview(skill) }}</span>
@@ -120,15 +120,15 @@
     <div class="modal-overlay" v-if="showModal" @vowmon:modal-close="closeModal('edit')">
         <div class="modal" style="width: 650px;" @click.stop>
             <div class="modal-header">
-                <h3>{{ isEdit ? '编辑技能' : '添加技能' }}</h3>
+                <h3>{{ isEdit ? '编辑招式' : '添加招式' }}</h3>
                 <button class="btn-close" @click="showModal = false"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="modal-body">
                 <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                    <div class="form-group full" style="grid-column: span 2;"><label>技能名称</label><input v-model="form.name"></div>
+                    <div class="form-group full" style="grid-column: span 2;"><label>招式名称</label><input v-model="form.name"></div>
                     
                     <div class="form-group full" style="grid-column: span 2;">
-                        <label>技能属性 (单选)</label>
+                        <label>招式属性 (单选)</label>
                         <div class="type-pill-select">
                             <span class="type-pill-option" v-for="t in typeData" :key="t.name"
                                   :class="{ active: form.type === t.name }"
@@ -140,7 +140,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label>技能分类</label>
+                        <label>招式分类</label>
                         <div class="custom-select" :class="{ 'is-open': activeDropdown === 'category' }" @click.stop="activeDropdown = activeDropdown === 'category' ? '' : 'category'" @vowmon-dropdown-close="activeDropdown = ''">
                             <div class="select-display"><span><span class="cat-icon" :style="{ backgroundColor: getCategoryColor(form.category) }"><i :class="getCategoryIcon(form.category)"></i></span>{{ form.category }}</span> <i class="fa-solid fa-chevron-down"></i></div>
                             <div class="dropdown-options" v-show="activeDropdown === 'category'">
@@ -151,7 +151,7 @@
                     <div class="form-group"><label>能耗</label><input type="number" v-model.number="form.cost"></div>
                     <div class="form-group"><label>威力 (无则填0)</label><input type="number" v-model.number="form.power"></div>
                     <div class="form-group full" style="grid-column: span 2;">
-                        <label>技能标签 (可多选，支持搜索 / 新建 / 删除)</label>
+                        <label>招式标签 (可多选，支持搜索 / 新建 / 删除)</label>
                         <div class="tag-selector">
                             <!-- 已选标签：点 × 取消选择 -->
                             <div class="tag-selected" v-if="form.tags && form.tags.length">
@@ -185,14 +185,14 @@
                             </div>
                         </div>
                     </div>
-                    <div class="form-group full" style="grid-column: span 2;"><label>技能效果</label><textarea v-model="form.effect" class="custom-textarea" rows="3"></textarea></div>
+                    <div class="form-group full" style="grid-column: span 2;"><label>招式效果</label><textarea v-model="form.effect" class="custom-textarea" rows="3"></textarea></div>
                     <div class="form-group full" style="grid-column: span 2;">
                         <label>原型 <span class="opt">取材自哪里，可留空</span></label>
                         <input v-model="form.origin" placeholder="例如：参考某作品中的某某招式 / 某原型概念 / 原创">
                     </div>
 
                     <div class="form-group full" style="grid-column: span 2;">
-                        <label>可学会精灵 <span class="opt">已选 <span class="font-num">{{ (form.learners || []).length + (form.stoneLearners || []).length }}</span> 只 · 勾选默认「自学」，点「石」标记为技能石学习（无法自我领悟）</span></label>
+                        <label>可学会精灵 <span class="opt">已选 <span class="font-num">{{ (form.learners || []).length + (form.stoneLearners || []).length }}</span> 只 · 勾选默认「自学」，点「石」标记为招式石学习（无法自我领悟）</span></label>
                         <div v-if="learnerIssues.length" class="opt" style="color:var(--danger); margin-bottom:6px;">
                             <i class="fa-solid fa-triangle-exclamation"></i> 有 {{ learnerIssues.length }} 项旧引用无法解析（已在控制台列出，保存会丢弃，请先补精灵库）
                         </div>
@@ -227,7 +227,7 @@
                                     <button type="button" class="learner-mode-btn"
                                             v-if="hasLearner(p.id)"
                                             :class="{ stone: learnMode(p.id) === 'stone' }"
-                                            :title="learnMode(p.id) === 'stone' ? '技能石学习（点击改回自学）' : '自学领悟（点击改为技能石学习）'"
+                                            :title="learnMode(p.id) === 'stone' ? '招式石学习（点击改回自学）' : '自学领悟（点击改为招式石学习）'"
                                             @click.prevent.stop="toggleStoneLearner(p.id)">
                                         <i :class="learnMode(p.id) === 'stone' ? 'fa-solid fa-gem' : 'fa-solid fa-wand-sparkles'"></i>
                                         {{ learnMode(p.id) === 'stone' ? '石' : '自' }}

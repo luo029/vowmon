@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vowmon Wiki 后台 —— 技能管理逻辑
+   Vowmon Wiki 后台 —— 招式管理逻辑
    --------------------------------------------------------------------------
    数据链路（与 admin.js 保持一致）：
      编辑 -> 写入 localStorage['vowmon_skills_data']
@@ -9,7 +9,7 @@
 
 const { createApp, ref, computed, onMounted, watch } = Vue;
 
-// 技能分类只保留三类：物理 / 特殊 / 变化。
+// 招式分类只保留三类：物理 / 特殊 / 变化。
 // 分类名取自 category-config.js（唯一来源），本文件不再写死。
 // 兼容早期数据里的旧叫法，加载时统一映射成新分类。
 const SKILL_CATEGORIES = categoryNames;
@@ -61,14 +61,14 @@ createApp({
             power: 0,
             tags: [],
             learners: [],        // 自学（自我觉醒领悟）的图鉴编号列表
-            stoneLearners: [],   // 技能石学习（无法自学）的图鉴编号列表
+            stoneLearners: [],   // 招式石学习（无法自学）的图鉴编号列表
             origin: '',          // 原型 / 取材自（自由填写，默认空）
             effect: ''
         });
 
         const form = ref(defaultForm());
 
-        // 把一批技能规整：category 归一到三类、tags / learners 保证是合法字符串数组。
+        // 把一批招式规整：category 归一到三类、tags / learners 保证是合法字符串数组。
         // 注意：自定义标签不一定在内置 tagNames 里，这里不能再按 tagNames 过滤，
         // 否则用户新建的标签会在加载时被清掉。
         const toNameList = (v) => Array.isArray(v)
@@ -112,7 +112,7 @@ createApp({
             saveTagLibrary(tagLibrary.value);
         };
 
-        // 从搜索词新建标签并加入当前技能
+        // 从搜索词新建标签并加入当前招式
         const createTag = () => {
             const name = tagQuery.value.trim();
             if (!name) return;
@@ -125,10 +125,10 @@ createApp({
             showTagDropdown.value = true;
         };
 
-        // 从标签库删除标签，并同步清理所有技能中已使用该标签的记录
+        // 从标签库删除标签，并同步清理所有招式中已使用该标签的记录
         const deleteTag = (name) => {
             VowmonDialog.confirm(
-                `确定删除标签「${VowmonDialog.esc(name)}」吗？<br>该标签会从标签库和所有已使用它的技能中移除。`,
+                `确定删除标签「${VowmonDialog.esc(name)}」吗？<br>该标签会从标签库和所有已使用它的招式中移除。`,
                 { type: 'danger', title: '删除标签', okText: '删除', html: true }
             ).then((ok) => {
                 if (!ok) return;
@@ -153,7 +153,7 @@ createApp({
         /* ------------------------------------------------------------ 显示列 */
         const showColSettings = ref(false);
         const allColumns = {
-            name: '技能名称', type: '属性', category: '分类',
+            name: '招式名称', type: '属性', category: '分类',
             cost: '能耗', power: '威力', tags: '标签', learners: '可学精灵', effect: '效果'
         };
         // 显示列状态持久化：localStorage['vowmon_skills_visible_cols']
@@ -227,7 +227,7 @@ createApp({
             (form.value.learners || []).includes(learnerKey(id)) ||
             (form.value.stoneLearners || []).includes(learnerKey(id));
 
-        // 学习方式：'self' = 自学领悟；'stone' = 技能石学习（无法自我领悟）
+        // 学习方式：'self' = 自学领悟；'stone' = 招式石学习（无法自我领悟）
         const learnMode = (id) =>
             (form.value.stoneLearners || []).includes(learnerKey(id)) ? 'stone' : 'self';
 
@@ -246,7 +246,7 @@ createApp({
             }
         };
 
-        // 自学 ↔ 技能石 互相切换
+        // 自学 ↔ 招式石 互相切换
         const toggleStoneLearner = (id) => {
             const key = learnerKey(id);
             if (!Array.isArray(form.value.learners)) form.value.learners = [];
@@ -325,7 +325,7 @@ createApp({
 
         const saveSkill = () => {
             if (!form.value.name || !String(form.value.name).trim()) {
-                VowmonDialog.toast('请填写技能名称', 'warning');
+                VowmonDialog.toast('请填写招式名称', 'warning');
                 return;
             }
             const item = JSON.parse(JSON.stringify(form.value));
@@ -337,7 +337,7 @@ createApp({
             const selfRes = VowLearner.resolveList(item.learners, vowIndex);
             const stoneRes = VowLearner.resolveList(item.stoneLearners, vowIndex);
             if (selfRes.errors.length || stoneRes.errors.length) {
-                console.warn('[VowLearner] 保存技能 ' + item.id + ' 时丢弃了 ' +
+                console.warn('[VowLearner] 保存招式 ' + item.id + ' 时丢弃了 ' +
                     (selfRes.errors.length + stoneRes.errors.length) + ' 项无法解析的 learners，请先修精灵库');
             }
             item.learners = selfRes.ids;
@@ -360,7 +360,7 @@ createApp({
             deleteTargetIndex.value = index;
             deleteTargetName.value = name;
             VowmonDialog.confirm(
-                `确定要删除技能 <strong>${VowmonDialog.esc(name)}</strong> 吗？`,
+                `确定要删除招式 <strong>${VowmonDialog.esc(name)}</strong> 吗？`,
                 { type: 'danger', title: '确认删除', okText: '确认删除', cancelText: '再想想', html: true }
             ).then((ok) => {
                 if (ok) confirmDelete();
@@ -411,7 +411,7 @@ createApp({
                     sourceLabel: '本机草稿',
                     targetLabel: '云端仓库（' + repos[0] + '）',
                     sections: [{
-                        label: '技能',
+                        label: '招式',
                         local: skills.value,
                         remote: remoteBag && Array.isArray(remoteBag.skills) ? remoteBag.skills : [],
                         key: s => s.id,
@@ -434,7 +434,7 @@ createApp({
                 if (res.all && window.VowmonStore) VowmonStore.markSynced('skills');
                 VowmonDialog.toast('已上传 ' + res.count + ' 处修改到 ' + repos.length + ' 个仓库', 'success');
             } catch (err) {
-                VowmonDialog.alert('技能数据同步失败，请检查 Token 权限和仓库名。', {
+                VowmonDialog.alert('招式数据同步失败，请检查 Token 权限和仓库名。', {
                     type: 'danger',
                     title: '同步失败',
                     detail: err && err.message ? err.message : String(err)
@@ -461,7 +461,7 @@ createApp({
                 try {
                     skills.value = normalizeSkills(JSON.parse(savedData));
                 } catch (err) {
-                    console.warn('本地技能数据解析失败，改用默认数据', err);
+                    console.warn('本地招式数据解析失败，改用默认数据', err);
                     skills.value = normalizeSkills(allSkillsData);
                 }
             } else {
@@ -510,7 +510,7 @@ createApp({
                     sourceLabel: '云端仓库（' + repo + '）',
                     targetLabel: '本机草稿',
                     sections: [{
-                        label: '技能',
+                        label: '招式',
                         local: skills.value,
                         remote: bag.skills,
                         key: s => s.id,
@@ -526,7 +526,7 @@ createApp({
                 localStorage.setItem('vowmon_skills_data', JSON.stringify(skills.value));
                 if (res.all && window.VowmonStore) VowmonStore.replace('skills', { skills: skills.value });
                 else if (window.VowmonStore) VowmonStore.save('skills', { skills: skills.value });
-                VowmonDialog.toast('已拉取 ' + res.count + ' 处修改（共 ' + skills.value.length + ' 条技能）', 'success', { duration: 3200 });
+                VowmonDialog.toast('已拉取 ' + res.count + ' 处修改（共 ' + skills.value.length + ' 条招式）', 'success', { duration: 3200 });
             } catch (err) {
                 VowmonDialog.alert('拉取失败，请检查 Token 权限和仓库名。', {
                     type: 'danger', title: '拉取失败', detail: err && err.message ? err.message : String(err)

@@ -337,7 +337,7 @@
         } : null;
         opt.ability = normAb(ab);
         if (opt.ability && !opt.ability.name && !opt.ability.text) opt.ability = null;
-        /* 第二块（血脉技能等）：与 ability 同构、独立开关 */
+        /* 第二块（血脉招式等）：与 ability 同构、独立开关 */
         opt.ability2 = normAb(opt.ability2);
         if (opt.ability2 && !opt.ability2.name && !opt.ability2.text) opt.ability2 = null;
         opt.desc = String(opt.desc || '');
@@ -992,7 +992,7 @@
 
         let ty = py + 26;
 
-        /* 天禀 / 血脉技能块：与图鉴说明同版式（渐变胶囊标题 + 缩进正文），
+        /* 天禀 / 血脉招式块：与图鉴说明同版式（渐变胶囊标题 + 缩进正文），
            标题胶囊后跟加粗的名字，正文与图鉴说明同字号同缩进 */
         const drawAbBlock = (ab, lines, block) => {
             if (!ab) return;
@@ -1284,9 +1284,9 @@
         if (modalEl && modalEl._close) modalEl._close();
         const o = normalize(opts);
 
-        /* 内容区块：ability / ability2(技能) / stats(资料条，逐项单独开关) / rank(当前实力) / quan(权柄) / info / desc */
+        /* 内容区块：ability / ability2(招式) / stats(资料条，逐项单独开关) / rank(当前实力) / quan(权柄) / info / desc */
         const DEFT_LABEL = {
-            ability: '天禀', ability2: '技能',
+            ability: '天禀', ability2: '招式',
             rank: '当前实力（位阶）', quan: '权柄（掌权者）',
             info: '资料行（主人 · 性格等）', desc: o.descLabel || '图鉴说明'
         };
@@ -1298,7 +1298,7 @@
             key === 'rank' ? !o.rank :
             key === 'quan' ? !o.quan :
             key === 'info' ? !o.info.length : !o.desc;
-        /* 天禀/技能默认不勾选；资料条各项 / 当前实力 / 权柄 / 资料行 / 说明默认勾选 */
+        /* 天禀/招式默认不勾选；资料条各项 / 当前实力 / 权柄 / 资料行 / 说明默认勾选 */
         const isOn = (key) => !isEmpty(key) && (key === 'desc' || key === 'info' || key === 'stats' || key === 'rank' || key === 'quan');
         const secs = (opts.sections || ['ability', 'info', 'desc']).map(key => ({
             key, label: labels[key] || DEFT_LABEL[key] || key, empty: isEmpty(key), on: isOn(key)

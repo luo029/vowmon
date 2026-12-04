@@ -318,15 +318,15 @@
                     <div class="tax-chip" v-for="r in taxonomyRows" :key="r.label"><b>{{ r.label }}</b>{{ r.value }}</div>
                 </div>
 
-                <!-- 血脉技能 -->
+                <!-- 血脉招式 -->
                 <div class="info-card" v-if="bloodlineSkillRows.length">
-                    <h2><i class="fa-solid fa-dna"></i> 可用血脉技能 <span class="total-badge font-num">{{ bloodlineSkillRows.length }}</span></h2>
+                    <h2><i class="fa-solid fa-dna"></i> 可用血脉招式 <span class="total-badge font-num">{{ bloodlineSkillRows.length }}</span></h2>
                     <div class="bl-skill-row" v-for="s in bloodlineSkillRows" :key="s.id">
                         <span class="bl-type" :style="{ background: getTypeColor(s.type) }">{{ s.type }}</span>
                         <b>{{ s.name }}</b>
                         <span class="bl-note">{{ s.note || '族群族尊授予' }}</span>
                     </div>
-                    <div class="bl-foot">按本种族属性匹配；实际血脉技能由所在族群的族尊决定，随时可能改变。</div>
+                    <div class="bl-foot">按本种族属性匹配；实际血脉招式由所在族群的族尊决定，随时可能改变。</div>
                 </div>
 
                 <!-- 进化链 -->
@@ -559,7 +559,7 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                 return rows;
             });
 
-            /* ---------------- 血脉技能（按种族属性匹配） ---------------- */
+            /* ---------------- 血脉招式（按种族属性匹配） ---------------- */
             const bloodlineSkillRows = computed(() => {
                 if (!vow.value) return [];
                 const fam = String((vow.value.taxonomy && vow.value.taxonomy.family) || '');

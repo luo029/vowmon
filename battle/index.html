@@ -256,7 +256,7 @@
                         <div class="stat-cell"><span>速度</span><b>{{ previewStats(side).spe }}</b></div>
                     </div>
                     <div class="skill-preview" v-if="cfg[side].picked.skillList.length">
-                        可用技能：
+                        可用招式：
                         <em v-for="s in cfg[side].picked.skillList" :key="s.name">{{ s.name }}</em>
                         <div v-if="cfg[side].picked.skillNote" style="color:var(--rank-orange-deep); margin-top:4px;">⚠ {{ cfg[side].picked.skillNote }}</div>
                     </div>
@@ -446,7 +446,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                 return pool.filter(p => (p.label + ' ' + p.sub).toLowerCase().includes(q));
             };
 
-            // 个体模式：把个体技能名映射成技能对象；种族模式：从 learners 里找该种族可学的
+            // 个体模式：把个体招式名映射成招式对象；种族模式：从 learners 里找该种族可学的
             const resolveSkills = (picked) => {
                 const note = [];
                 let list = [];
@@ -455,7 +455,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                     (ind.skills || []).forEach(s => {
                         const def = allSkills.find(d => d.name === s.name);
                         if (def) list.push(def);
-                        else note.push('技能「' + s.name + '」在图鉴里找不到，已跳过');
+                        else note.push('招式「' + s.name + '」在图鉴里找不到，已跳过');
                     });
                 } else {
                     const speciesId = String(picked.species.id == null ? '' : picked.species.id);
@@ -465,7 +465,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                 if (!list.length) {
                     const tackle = allSkills.find(d => d.name === '冲撞') || { name: '冲撞', type: '一般', category: '物理', power: 40 };
                     list = [tackle];
-                    note.push('没有找到可学技能，先用「冲撞」凑数');
+                    note.push('没有找到可学招式，先用「冲撞」凑数');
                 }
                 return { list, note: note.join('；') };
             };
@@ -714,13 +714,13 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
 
             const executeTurn = async () => {
                 if (!canExecute.value) return;
-                // 蓝方 AI：随机挑一个技能
+                // 蓝方 AI：随机挑一个招式
                 if (aiB.value && !chosen.b) {
                     const pool = fB.value.skills;
                     chosen.b = pool[Math.floor(Math.random() * pool.length)];
                 }
-                if (!chosen.a) { pushLog('<span class="em-bad">红方还没选技能。</span>'); return; }
-                if (!chosen.b) { pushLog('<span class="em-bad">蓝方还没选技能（可勾选 AI 代打）。</span>'); return; }
+                if (!chosen.a) { pushLog('<span class="em-bad">红方还没选招式。</span>'); return; }
+                if (!chosen.b) { pushLog('<span class="em-bad">蓝方还没选招式（可勾选 AI 代打）。</span>'); return; }
 
                 busy.value = true;
                 turnNo.value++;

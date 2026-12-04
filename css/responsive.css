@@ -135,7 +135,7 @@ a, button, .btn, .action-btn, .filter-btn, .type-btn, .type-pill-option, .vow-ca
     .checkbox-group { max-height: 220px; overflow-y: auto; }
 }
 
-/* ================================================================ 技能 / 天禀前台 */
+/* ================================================================ 招式 / 天禀前台 */
 @media (max-width: 900px) {
     .filter-bar, .toolbar, .search-bar { flex-direction: column; align-items: stretch; gap: 10px; }
     .data-table, table.data-table { min-width: 620px; }

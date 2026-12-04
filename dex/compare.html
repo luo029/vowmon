@@ -93,7 +93,7 @@
                     <tr><td>属性</td><td>{{ (a.types||[]).join(' / ') }}</td><td>{{ (b.types||[]).join(' / ') }}</td></tr>
                     <tr><td>总和</td><td :class="{win:sum(a)>sum(b)}">{{ sum(a) }}</td><td :class="{win:sum(b)>sum(a)}">{{ sum(b) }}</td></tr>
                     <tr><td>身高 / 体重</td><td>{{ a.height || '—' }}m / {{ a.weight || '—' }}kg</td><td>{{ b.height || '—' }}m / {{ b.weight || '—' }}kg</td></tr>
-                    <tr><td>血脉 / 技能简述</td><td>{{ (a.ability||'').slice(0,20) || '—' }}</td><td>{{ (b.ability||'').slice(0,20) || '—' }}</td></tr>
+                    <tr><td>血脉 / 招式简述</td><td>{{ (a.ability||'').slice(0,20) || '—' }}</td><td>{{ (b.ability||'').slice(0,20) || '—' }}</td></tr>
                 </table>
             </div>
         </div>

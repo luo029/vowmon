@@ -13,7 +13,7 @@
      nature    性格（图鉴性格，影响种族值成长倾向，数据来自 game/natures-data.json）
      personality 习性（自由描述这只精灵的脾气，与「性格」是两回事）
      traits    天禀（可从图鉴天禀搜索选择，也可自由输入）
-     skills    技能 + 熟练度（皆传模式迅疾/刚猛是出手时选的，档案里不存）
+     skills    招式 + 熟练度（皆传模式迅疾/刚猛是出手时选的，档案里不存）
    注意：模板里用到的每个方法/状态都必须在 setup 的 return 里
          （undefined 引用会让生产版渲染静默失效，表现为弹窗打不开/白屏）。
    ========================================================================== */
@@ -54,7 +54,7 @@ const RANK_SCOPE = {
 const RANK_FLAGS = [
     { key: 'quan', label: '权', name: '权柄', color: '#c2410c', tip: '权柄：掌辖某一层阶元的掌权者（族尊掌科、基座掌目、灵相掌纲…），掌权后同族借力，也背负整层的托举' },
     { key: 'wei',  label: '位', name: '生态位', color: '#7048e8', tip: '生态位：精灵在生态界中占据的位置，对应八阶阶位' },
-    { key: 'li',   label: '力', name: '战力', color: '#1971c2', tip: '战力：自身的数值面板与技能，对应等级，修炼就能增长' }
+    { key: 'li',   label: '力', name: '战力', color: '#1971c2', tip: '战力：自身的数值面板与招式，对应等级，修炼就能增长' }
 ];
 /* 新建个体默认勾【位】【力】；【权】要明确是某层阶元的掌权者才勾 */
 const DEFAULT_FLAGS = { quan: false, wei: true, li: true };
@@ -411,7 +411,7 @@ const app = createApp({
         };
         const traitFromBook = (name) => traitNames.includes(name);
 
-        /* --------------------------------------------------- 技能与熟练度（默认展示为胶囊，点击才编辑） */
+        /* --------------------------------------------------- 招式与熟练度（默认展示为胶囊，点击才编辑） */
         const editingSkillIndex = ref(-1);
         const newSkill = () => {
             form.value.skills.push({ name: '', level: '入门' });
@@ -427,7 +427,7 @@ const app = createApp({
             form.value.skills.splice(i, 1);
             editingSkillIndex.value = -1;
         };
-        /* 技能属性图标：来自技能表 type → type-config.js 的图标 */
+        /* 招式属性图标：来自招式表 type → type-config.js 的图标 */
         const skillTypeIcon = (name) => {
             const s = (typeof allSkillsData !== 'undefined' && Array.isArray(allSkillsData) ? allSkillsData : [])
                 .find(x => x.name === name);
@@ -501,9 +501,9 @@ const app = createApp({
         /* --------------------------------------------------- 主人下拉选项 */
         const ownerOptions = computed(() => characters.value.map(c => ({ value: c.id, label: c.name })));
 
-        /* --------------------------------------------------- 血脉技能：属性 → 技能两级选择 */
+        /* --------------------------------------------------- 血脉招式：属性 → 招式两级选择 */
         const attrOptions = (typeof typeData !== 'undefined' && Array.isArray(typeData)) ? typeData.map(t => t.name) : [];
-        /* 科优先取个体自带，否则继承种族图鉴的科；决定族尊下发的十八系技能 */
+        /* 科优先取个体自带，否则继承种族图鉴的科；决定族尊下发的十八系招式 */
         const speciesFamily = computed(() => {
             const s = speciesOf(form.value.speciesId);
             return String((s && s.taxonomy && s.taxonomy.family) || '');
@@ -516,7 +516,7 @@ const app = createApp({
             const cur = String(form.value.bloodlineSkill || '');
             let list = [];
             if (fam && families[fam] && Array.isArray(families[fam].skills)) {
-                /* 同一科共用族尊下发的十八系技能；选了血脉属性就优先显示对应系 */
+                /* 同一科共用族尊下发的十八系招式；选了血脉属性就优先显示对应系 */
                 const rows = families[fam].skills;
                 let picked = rows.filter(s => s && s.type === form.value.bloodlineAttr).map(s => String(s.name || ''));
                 if (!picked.length) picked = rows.map(s => String((s && s.name) || '')).filter(Boolean);
@@ -528,7 +528,7 @@ const app = createApp({
             if (cur && !list.includes(cur)) list = list.concat([cur]);   // 兼容旧数据 / 自定义名
             return list.filter(Boolean);
         });
-        /* 换属性时清空已选技能，避免选到别的属性的技能 */
+        /* 换属性时清空已选招式，避免选到别的属性的招式 */
         const bloodlineAttrModel = computed({
             get: () => form.value.bloodlineAttr,
             set: (v) => { form.value.bloodlineAttr = v; form.value.bloodlineSkill = ''; }
@@ -699,7 +699,7 @@ const app = createApp({
                 if (savedConfig) config.value = Object.assign({}, config.value, JSON.parse(savedConfig));
             } catch (err) { console.warn('同步配置解析失败', err); }
 
-            /* 点击天禀/技能搜索框以外的区域时，收起对应下拉 */
+            /* 点击天禀/招式搜索框以外的区域时，收起对应下拉 */
             document.addEventListener('click', (e) => {
                 const target = e.target && e.target.closest ? e.target : null;
                 if (!target || !target.closest('.trait-wrap')) showTraitMenu.value = false;

@@ -3,7 +3,7 @@ VowmonData.ready(['vows', 'traits'], { fresh: true }).then(function () {
 
 createApp({
     setup() {
-        // 支持通过 URL 参数直接定位到指定标签页（如从技能/天禀管理页跳转过来）
+        // 支持通过 URL 参数直接定位到指定标签页（如从招式/天禀管理页跳转过来）
         // 例如 admin.html?tab=settings 会直接打开「同步配置」
         const urlParams = new URLSearchParams(window.location.search);
         const initialTab = (urlParams.get('tab') === 'settings' || urlParams.get('tab') === 'realm') ? urlParams.get('tab') : 'sprites';
@@ -119,7 +119,7 @@ createApp({
             evoFrom: [], evoTo: [],                     // 进化链：进化自 / 进化为（存精灵 id，可多选）
             realmTags: [],                              // 天地图鉴类别：legendary/mythical/starter/late（天地图鉴页按此分组展示）
             eggGroup: '', rideable: '', height: '', weight: '',
-            // 分类学：域界门纲目科属种（科决定族尊下发的十八系血脉技能；同一条进化链共用同一套，保存时自动同步）
+            // 分类学：域界门纲目科属种（科决定族尊下发的十八系血脉招式；同一条进化链共用同一套，保存时自动同步）
             taxonomy: { domain: '', kingdom: '', phylum: '', class: '', order: '', family: '', genus: '', species: '' },
             region: [],                                 // 出现地区（多选数组，如 ['九牧地区']；空数组 = 不限地区 / 全域）
             origin: '',                                 // 原型 / 取材自（自由填写，默认空）

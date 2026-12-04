@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
-    <title>Vowmon Wiki - 技能详情</title>
+    <title>Vowmon Wiki - 招式详情</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
@@ -28,7 +28,7 @@
 
         .container { max-width: 1200px; margin: 16px auto 40px; padding: 0 20px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
 
-        /* ---------------- 左侧：技能信息 ---------------- */
+        /* ---------------- 左侧：招式信息 ---------------- */
         .info-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 22px; margin-bottom: 16px; }
         .skill-head { display: flex; gap: 14px; align-items: center; }
         .skill-icon { width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--on-strong); flex-shrink: 0; box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--shadow-color) 12%, transparent); }
@@ -119,10 +119,10 @@
 <div id="app">
     <div id="site-navbar"></div>
 
-    <!-- 顶部：面包屑 + 右侧技能名大字 -->
+    <!-- 顶部：面包屑 + 右侧招式名大字 -->
     <div class="crumb-bar">
         <div class="crumb-left">
-            <a href="skills.html"><i class="fa-solid fa-arrow-left"></i> 技能图鉴</a>
+            <a href="skills.html"><i class="fa-solid fa-arrow-left"></i> 招式图鉴</a>
             <span class="sep">›</span>
             <a href="skills.html">详细列表</a>
             <span class="sep">›</span>
@@ -132,7 +132,7 @@
     </div>
 
     <div class="container" v-if="skill">
-        <!-- 左列：技能信息 -->
+        <!-- 左列：招式信息 -->
         <div>
             <div class="info-card">
                 <div class="skill-head">
@@ -151,7 +151,7 @@
             </div>
 
             <div class="info-card">
-                <div class="sec-label">技能效果</div>
+                <div class="sec-label">招式效果</div>
                 <div class="skill-effect" v-html="renderEffect(skill.effect)"></div>
             </div>
 
@@ -172,7 +172,7 @@
                 </div>
                 <div class="learn-mode-row stone">
                     <div class="learn-mode-ico"><i class="fa-solid fa-gem"></i></div>
-                    <div class="learn-mode-txt"><b>技能石学习</b><span>无法自我领悟，需通过技能石学会</span></div>
+                    <div class="learn-mode-txt"><b>招式石学习</b><span>无法自我领悟，需通过招式石学会</span></div>
                     <div class="learn-mode-num font-num">{{ stoneIds.length }}</div>
                 </div>
             </div>
@@ -193,7 +193,7 @@
                     <i class="fa-solid fa-wand-sparkles"></i> 自学 <span class="badge font-num">{{ selfEntries.length }}</span>
                 </span>
                 <span class="mode-tab" :class="{ active: modeFilter === 'stone' }" @click="setMode('stone')">
-                    <i class="fa-solid fa-gem"></i> 技能石 <span class="badge font-num">{{ stoneEntries.length }}</span>
+                    <i class="fa-solid fa-gem"></i> 招式石 <span class="badge font-num">{{ stoneEntries.length }}</span>
                 </span>
             </div>
 
@@ -211,7 +211,7 @@
                      @click="gotoVow(entry.vow)">
                     <div class="lc-top">
                         <span class="lc-no font-num">NO.{{ entry.vow.id }}</span>
-                        <span class="lc-mode" :title="entry.mode === 'stone' ? '技能石学习' : '自学领悟'">
+                        <span class="lc-mode" :title="entry.mode === 'stone' ? '招式石学习' : '自学领悟'">
                             <i :class="entry.mode === 'stone' ? 'fa-solid fa-gem' : 'fa-solid fa-wand-sparkles'"></i>
                         </span>
                     </div>
@@ -244,9 +244,9 @@
     <div class="container" v-else style="display: block;">
         <div class="empty-state" style="background:var(--bg-card); border-radius: 18px; border: 1px solid var(--border-soft);">
             <i class="fa-solid fa-fire"></i>
-            <template v-if="notFound">没有找到这个技能，可能已被删除或链接有误</template>
-            <template v-else>正在加载技能数据…</template>
-            <div style="margin-top: 14px;"><a href="skills.html" style="color:var(--info-strong); font-weight:800; text-decoration:none;">← 返回技能图鉴</a></div>
+            <template v-if="notFound">没有找到这个招式，可能已被删除或链接有误</template>
+            <template v-else>正在加载招式数据…</template>
+            <div style="margin-top: 14px;"><a href="skills.html" style="color:var(--info-strong); font-weight:800; text-decoration:none;">← 返回招式图鉴</a></div>
         </div>
     </div>
 </div>
@@ -272,13 +272,13 @@ VowmonData.ready(['skills', 'vows']).then(function () {
 
     createApp({
         setup() {
-            /* ---------------- URL 参数：?id=s001（也兼容 ?name=技能名） ---------------- */
+            /* ---------------- URL 参数：?id=s001（也兼容 ?name=招式名） ---------------- */
             const params = new URLSearchParams(window.location.search);
             const urlId = (params.get('id') || '').trim();
             const urlName = (params.get('name') || '').trim();
             const notFound = ref(false);
 
-            // 技能数据（本地镜像秒开，后台改动经 VowmonData.onChange 实时刷新）
+            // 招式数据（本地镜像秒开，后台改动经 VowmonData.onChange 实时刷新）
             // learners / stoneLearners 统一归一成图鉴编号；旧名字写法在这里解析，失败的会在控制台报下标
             const vowIndex = VowLearner.createIndex(allVowsData || []);
             const toSkill = (s, ordinal) => {
@@ -303,7 +303,7 @@ VowmonData.ready(['skills', 'vows']).then(function () {
                 return null;
             });
 
-            /* ---------------- 技能效果里的状态词 ---------------- */
+            /* ---------------- 招式效果里的状态词 ---------------- */
             const statusIndex = new Map((window.STATUS_CONFIG || []).map(s => [s.key, s]));
             const statusNames = Object.keys(window.STATUS_BY_NAME || {}).sort((a, b) => b.length - a.length);
             const statusPattern = statusNames.length
@@ -392,7 +392,7 @@ VowmonData.ready(['skills', 'vows']).then(function () {
                 return m;
             });
 
-            // 统一构造条目列表：自学在前、技能石在后；同组内按图鉴编号排序
+            // 统一构造条目列表：自学在前、招式石在后；同组内按图鉴编号排序
             const buildEntries = (ids, mode) => {
                 const out = [];
                 ids.forEach(id => {

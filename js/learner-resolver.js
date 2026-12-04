@@ -1,5 +1,5 @@
 /**
- * 技能 learners / stoneLearners 统一解析器（前台 + 后台共用）
+ * 招式 learners / stoneLearners 统一解析器（前台 + 后台共用）
  *
  * 历史上有三种写法，一律归一成图鉴编号字符串：
  *   "909"              -> "909"（编号）
@@ -8,7 +8,7 @@
  *
  * 解析只认精灵库：编号在库里不存在、名字查不到，一律算失败。
  * 失败的项不进入结果，但会带下标返回，由调用方用 logSkill() 打到控制台，
- * 不许静默忽略（格式：第 N 条技能的第 M 项无法解析）。
+ * 不许静默忽略（格式：第 N 条招式的第 M 项无法解析）。
  */
 (function (global) {
     'use strict';
@@ -88,7 +88,7 @@
 
     /**
      * 解析一条记录的两组拥有者，并在控制台逐项报失败。
-     * 技能用 learners / stoneLearners，天禀用 pokemons / hiddenPokemons，规则完全一致。
+     * 招式用 learners / stoneLearners，天禀用 pokemons / hiddenPokemons，规则完全一致。
      */
     function resolveFields(item, index, ordinal, label, selfField, stoneField) {
         const selfRes = resolveList(item && item[selfField], index);
@@ -102,9 +102,9 @@
         return { self: selfRes.ids, stone: stoneRes.ids, errors: errors };
     }
 
-    /** 技能：learners / stoneLearners */
+    /** 招式：learners / stoneLearners */
     function resolveSkill(skill, index, ordinal) {
-        return resolveFields(skill, index, ordinal, '技能', 'learners', 'stoneLearners');
+        return resolveFields(skill, index, ordinal, '招式', 'learners', 'stoneLearners');
     }
 
     /** 天禀：pokemons / hiddenPokemons */

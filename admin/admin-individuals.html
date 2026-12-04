@@ -127,7 +127,7 @@
         .td-head { font-size: 10.5px; font-weight: 900; color: var(--text-muted); letter-spacing: .05em; padding: 5px 9px 4px; }
         .td-none { padding: 10px 11px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
 
-        /* ---- 技能与熟练度 ---- */
+        /* ---- 招式与熟练度 ---- */
         .skill-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
         .skill-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; transition: filter .14s, transform .14s, box-shadow .14s; }
         .skill-chip:hover { filter: saturate(1.35) brightness(1.06); transform: translateY(-2px); box-shadow: 0 5px 14px color-mix(in srgb, var(--shadow-color) 16%, transparent); }
@@ -309,7 +309,7 @@
                             <span class="mini-chip" v-if="item.rankFlags && item.rankFlags.wei" style="background: var(--info);"><i class="fa-solid fa-layer-group"></i>{{ stageName(item.level) }}</span>
                             <span class="mini-chip" v-if="item.bloodline && item.bloodline !== '无'" :style="{ background: bloodColorOf(item.bloodline) }"><i class="fa-solid fa-dna"></i>{{ item.bloodline }}血脉</span>
                             <span class="mini-chip" v-for="t in (item.traits || []).slice(0, 2)" :key="t" style="background: var(--info-strong);"><i class="fa-solid fa-crown"></i>{{ t }}</span>
-                            <span class="mini-chip plain" v-if="(item.skills || []).length"><i class="fa-solid fa-bolt"></i>{{ (item.skills || []).length }} 技能</span>
+                            <span class="mini-chip plain" v-if="(item.skills || []).length"><i class="fa-solid fa-bolt"></i>{{ (item.skills || []).length }} 招式</span>
                         </div>
                         <div class="owner-line">
                             <i class="fa-solid fa-user-shield"></i> {{ ownerLabel(item.ownerId) }}
@@ -425,14 +425,14 @@
                     <vow-textarea v-model="form.personality" :rows="2" placeholder="如：温和、粘人，饿了会撒娇；战斗中不退缩…"></vow-textarea>
                 </div>
 
-                <!-- 技能与熟练度 -->
+                <!-- 招式与熟练度 -->
                 <div class="sect">
-                    <div class="sect-title"><i class="fa-solid fa-bolt"></i> 技能与熟练度 <i class="tip" data-tip="点击技能胶囊可修改熟练度；新增时输入关键词搜索技能表。熟练度：入门(80%威力)→熟练(满威力)→专精(不失败，可开皆传)→完美(0.1s，可组合技)。皆传的迅疾/刚猛在出手时再选。">?</i></div>
+                    <div class="sect-title"><i class="fa-solid fa-bolt"></i> 招式与熟练度 <i class="tip" data-tip="点击招式胶囊可修改熟练度；新增时输入关键词搜索招式表。熟练度：入门(80%威力)→熟练(满威力)→专精(不失败，可开皆传)→完美(0.1s，可组合技)。皆传的迅疾/刚猛在出手时再选。">?</i></div>
                     <div class="skill-chips">
                         <template v-for="(s, i) in form.skills" :key="i">
                             <button v-if="editingSkillIndex !== i && s.name" type="button" class="skill-chip"
                                     :style="{ background: lvColorOf(s.level) + '1c', borderColor: lvColorOf(s.level), color: lvColorOf(s.level) }"
-                                    @click="editSkill(i)" title="点击修改技能">
+                                    @click="editSkill(i)" title="点击修改招式">
                                 <i :class="skillTypeIcon(s.name)"></i>{{ s.name }}<small>{{ s.level }}</small>
                             </button>
                             <div class="skill-edit-wrap" v-else-if="editingSkillIndex === i">
@@ -440,7 +440,7 @@
                                     <div class="skill-input-wrap">
                                         <input class="sk-name" v-model="s.name" placeholder="" @focus="activeSkillIndex = i" @input="activeSkillIndex = i">
                                         <div class="skill-drop" v-if="activeSkillIndex === i && s.name.trim() && skillSuggestions.length">
-                                            <div class="td-head">技能表匹配</div>
+                                            <div class="td-head">招式表匹配</div>
                                             <div class="td-item" v-for="n in skillSuggestions" :key="n" @click.stop="setSkillName(i, n)">
                                                 <i :class="skillTypeIcon(n)"></i>{{ n }}
                                             </div>
@@ -452,12 +452,12 @@
                                                 @click="s.level = lv">{{ lv }}</button>
                                     </div>
                                     <button type="button" class="skill-ok" @click="finishSkill(i)" title="完成"><i class="fa-solid fa-check"></i></button>
-                                    <button type="button" class="row-x" @click="removeSkill(i)" title="删除该技能"><i class="fa-solid fa-xmark"></i></button>
+                                    <button type="button" class="row-x" @click="removeSkill(i)" title="删除该招式"><i class="fa-solid fa-xmark"></i></button>
                                 </div>
                             </div>
                         </template>
                     </div>
-                    <button type="button" class="btn btn-outline btn-sm" @click="newSkill"><i class="fa-solid fa-plus"></i> 添加技能</button>
+                    <button type="button" class="btn btn-outline btn-sm" @click="newSkill"><i class="fa-solid fa-plus"></i> 添加招式</button>
                 </div>
 
                 <!-- 血脉 -->
@@ -472,15 +472,15 @@
                                         @click="form.bloodline = b">{{ b }}</button>
                             </div>
                         </div>
-                        <div class="form-group"><label>血脉属性 <i class="tip" data-tip="属性血脉时先选属性，再从对应技能里挑选">?</i></label>
+                        <div class="form-group"><label>血脉属性 <i class="tip" data-tip="属性血脉时先选属性，再从对应招式里挑选">?</i></label>
                             <vow-select v-model="bloodlineAttrModel" :options="attrOptions" placeholder="选择属性" :disabled="form.bloodline !== '属性'"></vow-select>
                         </div>
-                        <div class="form-group"><label>血脉技能 <i class="tip" data-tip="由族群族尊授予；每个属性一个，可在「血脉技能」页维护">?</i></label>
-                            <vow-select v-model="form.bloodlineSkill" :options="bloodlineSkillOptions" placeholder="选择血脉技能" :disabled="form.bloodline !== '属性'"></vow-select>
+                        <div class="form-group"><label>血脉招式 <i class="tip" data-tip="由族群族尊授予；每个属性一个，可在「血脉招式」页维护">?</i></label>
+                            <vow-select v-model="form.bloodlineSkill" :options="bloodlineSkillOptions" placeholder="选择血脉招式" :disabled="form.bloodline !== '属性'"></vow-select>
                         </div>
                         <div style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; font-size:12.5px; font-weight:800; color:var(--text-muted);">
-                            <span>所属科：<b style="color:var(--info-strong);">{{ effectiveFamily || '未记录' }}</b> <i class="tip" data-tip="科来自种族图鉴；同科共用族尊下发的十八系血脉技能">?</i></span>
-                            <a href="admin-bloodline-skills.html" style="color:var(--info-strong); text-decoration:none;"><i class="fa-solid fa-gear"></i> 管理血脉技能清单</a>
+                            <span>所属科：<b style="color:var(--info-strong);">{{ effectiveFamily || '未记录' }}</b> <i class="tip" data-tip="科来自种族图鉴；同科共用族尊下发的十八系血脉招式">?</i></span>
+                            <a href="admin-bloodline-skills.html" style="color:var(--info-strong); text-decoration:none;"><i class="fa-solid fa-gear"></i> 管理血脉招式清单</a>
                         </div>
                     </div>
                 </div>

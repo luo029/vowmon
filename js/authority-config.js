@@ -11,7 +11,7 @@
     var LAWS = [
         {
             key: 'power', name: '力', sub: '战力', icon: 'fa-solid fa-fist-raised', color: '#e8590c',
-            desc: '精灵自身的数值面板与技能，是纯粹的实力。有【力】不需要争夺，修炼就能增长。'
+            desc: '精灵自身的数值面板与招式，是纯粹的实力。有【力】不需要争夺，修炼就能增长。'
         },
         {
             key: 'niche', name: '位', sub: '生态位', icon: 'fa-solid fa-layer-group', color: '#1971c2',
@@ -26,17 +26,17 @@
     // 精灵八阶 ↔ 御兽师八阶 ↔ 掌权权限（rank / stage name 与 game/stages-data.json 对齐）
     var RANKS = [
         { stage: '初灵', level: '1-15', trainer: '初生', title: '—', authority: '无权限',
-          power: '基础觉醒：掌握本能技能，纯看数值。', note: '一阶一界，先有【位】再修【力】。' },
+          power: '基础觉醒：掌握本能招式，纯看数值。', note: '一阶一界，先有【位】再修【力】。' },
         { stage: '升灵', level: '16-35', trainer: '精英', title: '—', authority: '无权限',
-          power: '形态跃迁：完成进化，技能体系成型。', note: '种族值低的精灵可能没有升灵期。' },
+          power: '形态跃迁：完成进化，招式体系成型。', note: '种族值低的精灵可能没有升灵期。' },
         { stage: '族尊', level: '36-50', trainer: '职业', title: '—', authority: '同族借力',
-          power: '种群之主：统御同科，技能产生共鸣。', note: '一吼借来同科力量，代价是背负整个「科」的托举。' },
-        { stage: '基座', level: '51-60', trainer: '枢座', title: '首座（各属性最强枢座）', authority: '修改技能特效',
-          power: '生命支点：统合多科特征，技能绝对特效。', note: '如火系定下【不灭法则】，全境火系技能浇灭后仍燃烧。' },
+          power: '种群之主：统御同科，招式产生共鸣。', note: '一吼借来同科力量，代价是背负整个「科」的托举。' },
+        { stage: '基座', level: '51-60', trainer: '枢座', title: '首座（各属性最强枢座）', authority: '修改招式特效',
+          power: '生命支点：统合多科特征，招式绝对特效。', note: '如火系定下【不灭法则】，全境火系招式浇灭后仍燃烧。' },
         { stage: '灵相', level: '61-70', trainer: '承相', title: '太宰（地区四大承相）', authority: '修改环境规则',
           power: '自然之踪：行为与现象的极致概念。', note: '火山地形从此火克水——局部改写环境。' },
         { stage: '律冠', level: '71-89', trainer: '司律', title: '大冠（地区最强训练家，动态头衔）', authority: '反转全图克制',
-          power: '生态化身：生态界的外在表现。', note: '全图广播：火系技能全变爆炸；正面夺权成功即全图改克制。' },
+          power: '生态化身：生态界的外在表现。', note: '全图广播：火系招式全变爆炸；正面夺权成功即全图改克制。' },
         { stage: '元灵', level: '90-99', trainer: '掌元', title: '盟主 / 戎枢（联盟权职）', authority: '重写底层法则',
           power: '界主：生态界本身。', note: '宇宙根目录级改写，永久生效；不可被契约。' },
         { stage: '元', level: '100+', trainer: '无对应', title: '—', authority: '不可达',

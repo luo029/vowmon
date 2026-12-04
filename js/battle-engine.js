@@ -17,7 +17,7 @@
        · 状态变化   混乱(1~4回合，50%自伤40威力)、畏缩(本回合未行动则无法行动)
        · 优先度     先制招式优先行动（知名先制技名单 + 效果文本含「先制」）
        · 追加效果   异常状态 / 能力升降 / 畏缩 / 混乱 / 吸取回复 / 反作用力伤害
-                    —— 全部由技能「效果」文案关键词解析，改文案即可生效
+                    —— 全部由招式「效果」文案关键词解析，改文案即可生效
        · 天气/场地  大晴天/下雨/沙暴/冰雹/下雪/大雾/大日照/大雨 + 四场地，持续 5 回合
    ========================================================================== */
 
@@ -32,7 +32,7 @@ const BattleEngine = (function () {
         sand:     { key: 'sand',     name: '沙暴',   icon: '🌪️', color: '#b45309', desc: '回合末非地面/岩石/钢系受 1/16 伤害；岩石系特防 ×1.5' },
         hail:     { key: 'hail',     name: '冰雹',   icon: '🧊', color: '#3b82f6', desc: '回合末非冰系受 1/16 伤害；暴风雪必中' },
         snow:     { key: 'snow',     name: '下雪',   icon: '🌨️', color: '#93c5fd', desc: '冰系防御 ×1.5（无回合末伤害）' },
-        fog:      { key: 'fog',      name: '大雾',   icon: '🌫️', color: '#6b7280', desc: '技能命中率 ×0.6' },
+        fog:      { key: 'fog',      name: '大雾',   icon: '🌫️', color: '#6b7280', desc: '招式命中率 ×0.6' },
         desolate: { key: 'desolate', name: '大日照', icon: '🔥', color: '#c2410c', desc: '火系 ×1.5，水系招式完全失效' },
         deluge:   { key: 'deluge',   name: '大雨',   icon: '🌊', color: '#1d4ed8', desc: '水系 ×1.5，火系招式完全失效' }
     };
@@ -44,7 +44,7 @@ const BattleEngine = (function () {
         misty:    { key: 'misty',    name: '迷雾场地', icon: '💨', color: '#c084fc', vsType: '龙',        desc: '龙系伤害 ×0.5；不会陷入异常状态' }
     };
 
-    /* 技能触发天气/场地的持续回合（宝可梦标准：5 回合） */
+    /* 招式触发天气/场地的持续回合（宝可梦标准：5 回合） */
     const FIELD_TURNS = 5;
 
     /* 天气触发关键词：按优先级依次匹配（大日照/大雨要在普通晴雨之前，避免「日照」「大雨」误匹配） */
@@ -67,8 +67,8 @@ const BattleEngine = (function () {
     ];
 
     /**
-     * 识别一个技能是否改变天气/场地。
-     * 规则：只在变化类技能里找，避免攻击技能效果描述里带「下雨」被误伤。
+     * 识别一个招式是否改变天气/场地。
+     * 规则：只在变化类招式里找，避免攻击招式效果描述里带「下雨」被误伤。
      * 返回 { type: 'weather'|'terrain', key } 或 null。
      */
     function detectFieldSkill(skill) {
@@ -196,7 +196,7 @@ const BattleEngine = (function () {
     /* ------------------------------------------------------------ 追加效果解析 */
 
     /**
-     * 从技能「效果」文案解析追加效果。全部来自 52poke「追加效果」条目分类：
+     * 从招式「效果」文案解析追加效果。全部来自 52poke「追加效果」条目分类：
      *   异常状态 / 能力升降 / 畏缩 / 混乱 / 吸取回复 / 反作用力
      * 返回数组，元素形如：
      *   { type:'status', key:'burn', chance:0.1 }
@@ -270,7 +270,7 @@ const BattleEngine = (function () {
 
     /* ------------------------------------------------------------ 伤害计算 */
 
-    /** 天气对技能威力的影响。返回 { mult, failed }，failed 表示招式完全失效 */
+    /** 天气对招式威力的影响。返回 { mult, failed }，failed 表示招式完全失效 */
     function weatherDamageMult(weatherKey, skillType) {
         if (weatherKey === 'sun') {
             if (skillType === '火') return { mult: 1.5 };
@@ -532,7 +532,7 @@ const BattleEngine = (function () {
     /**
      * 执行一个回合。
      * a / b     两名参战精灵（buildFighter 产物，已 initHp）
-     * skillA/B  双方本回合选的技能对象
+     * skillA/B  双方本回合选的招式对象
      * field     { weather, terrain, weatherTurns, terrainTurns }（会被本函数修改）
      * rng       可注入的随机函数
      * 返回 { events: [...], over: bool, winner: name|null }
@@ -606,7 +606,7 @@ const BattleEngine = (function () {
                 return;
             }
 
-            // 天气 / 场地技能
+            // 天气 / 场地招式
             const fieldChange = detectFieldSkill(skill);
             if (fieldChange) {
                 if (fieldChange.type === 'weather') {

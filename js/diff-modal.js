@@ -13,11 +13,11 @@
            sourceLabel: '本机草稿',
            targetLabel: '云端仓库',
            sections: [
-               // 数组段：最常见的形态（精灵 / 技能 / 天禀 / 物品……）
-               { label: '技能', local: skills.value, remote: bag.skills,
+               // 数组段：最常见的形态（精灵 / 招式 / 天禀 / 物品……）
+               { label: '招式', local: skills.value, remote: bag.skills,
                  key: s => s.id, name: s => s.name },
-               // 对象段：键值对形态（血脉技能包 families / 页面文本块 blocks）
-               { label: '技能包', kind: 'map', local: families.value, remote: bag.families }
+               // 对象段：键值对形态（血脉招式包 families / 页面文本块 blocks）
+               { label: '招式包', kind: 'map', local: families.value, remote: bag.families }
            ]
        });
        if (!res.ok) return;                 // 用户取消，或两边本来就一致
@@ -79,7 +79,7 @@
         taxonomy: '分类', evoFrom: '进化自', evoTo: '进化为', realmTags: '境界标签',
         note: '说明', effect: '效果', category: '类别', power: '威力',
         speciesId: '种族', ownerId: '持有者', vowIds: '持有精灵',
-        personality: '习性', nature: '性格', skills: '技能', traits: '天禀',
+        personality: '习性', nature: '性格', skills: '招式', traits: '天禀',
         min: '最低等级', max: '最高等级', color: '颜色', icon: '图标',
         pokemons: '拥有精灵', hiddenPokemons: '隐藏精灵', description: '描述',
         text: '文本', html: '内容', title: '标题', label: '标签'
@@ -88,7 +88,7 @@
 
     // 两份数据的字段级差异（from → to 方向由调用方决定谁先传）
     function fieldChanges(a, b) {
-        // 数组值（如技能包里的技能列表）不做键拆分，整包一行显示
+        // 数组值（如招式包里的招式列表）不做键拆分，整包一行显示
         if (Array.isArray(a) || Array.isArray(b)) {
             if (same(a, b)) return [];
             return [{ field: '内容', from: fmt(a), to: fmt(b) }];

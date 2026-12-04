@@ -353,7 +353,7 @@ VowmonData.ready(['items']).then(function () {
 
             const kindItems = computed(() => items.value.filter(it => it.kind === currentKind.value));
 
-            // 只在当前大类里、且确实有物品的分组才显示（和技能标签的「只显示用到的」一致）
+            // 只在当前大类里、且确实有物品的分组才显示（和招式标签的「只显示用到的」一致）
             const usedGroups = computed(() => {
                 const count = new Map();
                 kindItems.value.forEach(it => count.set(it.group, (count.get(it.group) || 0) + 1));

@@ -10,7 +10,7 @@
      });
      report.issues → [{ level:'error'|'warn'|'info', type, target, message }]
    检查项：等级↔阶元 / taxonomy 进化链 / 引用完整性 / 图片缺失 /
-           region 冲突 / 血脉技能 / 重复 ID / 进化链闭环
+           region 冲突 / 血脉招式 / 重复 ID / 进化链闭环
    ========================================================================== */
 (function (root) {
     'use strict';
@@ -104,7 +104,7 @@
             (i.skills || []).forEach(function (s) {
                 var name = typeof s === 'string' ? s : s.name;
                 var hit = (data.skills || []).find(function (x) { return x.name === name; });
-                if (name && !hit) add('warn', '引用', i.id, '技能「' + name + '」不在技能库中');
+                if (name && !hit) add('warn', '引用', i.id, '招式「' + name + '」不在招式库中');
             });
             (i.traits || []).forEach(function (t) {
                 var hit = (data.traits || []).find(function (x) { return x.name === t; });
@@ -146,18 +146,18 @@
             });
         });
 
-        /* 6. 血脉技能 */
+        /* 6. 血脉招式 */
         var bsNames = (data.bloodlineSkills || []).map(function (s) { return s.name; });
         individuals.forEach(function (i) {
             if (i.bloodlineSkill && bsNames.length && !bsNames.includes(i.bloodlineSkill)) {
-                add('warn', '血脉技能', i.id, '血脉技能「' + i.bloodlineSkill + '」不在血脉技能库中');
+                add('warn', '血脉招式', i.id, '血脉招式「' + i.bloodlineSkill + '」不在血脉招式库中');
             }
         });
         var families = data.families || {};
         Object.keys(families).forEach(function (fam) {
             var g = families[fam];
-            if (!g.zun) add('info', '血脉技能', fam, '族群未登记族尊（zun）');
-            if (!(g.skills || []).length) add('warn', '血脉技能', fam, '族群技能包为空');
+            if (!g.zun) add('info', '血脉招式', fam, '族群未登记族尊（zun）');
+            if (!(g.skills || []).length) add('warn', '血脉招式', fam, '族群招式包为空');
         });
 
         var counts = { error: 0, warn: 0, info: 0 };
