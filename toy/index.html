@@ -529,6 +529,18 @@ img{display:block}
 .shiny-toggle:hover{background:rgba(255,255,255,.55)}
 .shiny-toggle input{accent-color:var(--violet);width:12px;height:12px;margin:0}
 .change-btn{margin-left:auto;position:relative;z-index:2}
+.individual-meta{
+    margin:8px 2px 0;
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.55;
+    font-weight:700;
+}
+.archive-tag{
+    background:rgba(109,91,210,.08);
+    border-color:rgba(109,91,210,.2);
+    color:#6d5bd2;
+}
 
 .control-grid{
     display:grid;
@@ -712,6 +724,11 @@ img{display:block}
     border-radius:9px;background:rgba(255,244,230,.9);
     color:#9a5a2b;font-size:10px;line-height:1.55;font-weight:800;
 }
+.archive-skill-card{
+    border-style:dashed;
+    background:linear-gradient(145deg, rgba(248,246,255,.92), rgba(242,238,250,.58));
+}
+.archive-skill-card .tag{background:rgba(109,91,210,.1);color:#6d5bd2}
 
 /* 结算台 */
 .result-card{
@@ -761,6 +778,24 @@ img{display:block}
 .damage-number.zero{color:var(--muted)}
 .damage-sub{font-size:11px;color:var(--sub);font-weight:700;margin-top:2px}
 .damage-sub b{font-family:var(--mono);color:var(--ink-2)}
+.archive-note{
+    margin-top:15px;padding:11px 12px;
+    border:1px dashed rgba(109,91,210,.25);
+    border-radius:11px;
+    background:rgba(246,243,255,.72);
+    color:#6255a3;font-size:10.5px;line-height:1.65;font-weight:700;
+}
+.archive-result .damage-number{
+    font-family:inherit;
+    font-size:clamp(64px, 6vw, 92px);
+    letter-spacing:0;
+    line-height:.9;
+    color:var(--muted);
+}
+.archive-hint{
+    margin-top:10px;color:var(--muted);
+    font-size:10px;line-height:1.6;font-weight:700;
+}
 .hp-block{margin-top:15px}
 .hp-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted);font-weight:700}
 .hp-head b{font-family:var(--mono);color:var(--ink-2);font-size:11px}
@@ -1220,6 +1255,35 @@ img{display:block}
 .modal-body{padding:15px 19px;overflow:auto}
 .picker-search{display:flex;gap:8px;align-items:center;margin-bottom:12px}
 .picker-search .input{flex:1}
+.source-switch{
+    display:inline-flex;align-items:center;gap:2px;
+    padding:3px;margin:0 0 12px;
+    max-width:100%;
+    border:1px solid rgba(221,203,183,.9);
+    border-radius:12px;
+    background:rgba(241,230,217,.62);
+}
+.source-tab{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 11px;border:0;border-radius:9px;
+    background:transparent;color:var(--muted);
+    font-size:11px;font-weight:900;line-height:1.2;
+    white-space:nowrap;cursor:pointer;
+}
+.source-tab:hover{color:var(--ink-2)}
+.source-tab.active{
+    background:#fffdfa;color:var(--ink);
+    box-shadow:0 1px 4px rgba(90,56,31,.12);
+}
+.source-tab b{
+    font-family:var(--mono);font-size:9px;font-weight:800;
+    color:var(--faint);
+}
+.source-tab.active b{color:var(--orange-deep)}
+.picker-empty{
+    padding:26px 10px;text-align:center;
+    color:var(--muted);font-size:11px;
+}
 .picker-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .picker-card{
     border:1px solid var(--line);border-radius:13px;
@@ -1227,7 +1291,12 @@ img{display:block}
     padding:8px 8px 7px;text-align:left;cursor:pointer;
     min-width:0;transition:transform .14s,border-color .14s,box-shadow .14s;
 }
+.picker-card.current{
+    border-color:rgba(201,104,62,.72);
+    box-shadow:0 0 0 2px rgba(201,104,62,.09) inset;
+}
 .picker-card:hover{transform:translateY(-2px);border-color:#d9c1a9;box-shadow:0 8px 17px rgba(90,56,31,.08)}
+.picker-card.current:hover{border-color:var(--orange)}
 .picker-card .picker-art{
     height:70px;border-radius:9px;background:rgba(255,252,247,.55);
     display:grid;place-items:center;overflow:hidden;position:relative;
@@ -1235,6 +1304,7 @@ img{display:block}
 .picker-card .picker-art img{width:74px;height:70px;object-fit:contain;position:relative;z-index:1}
 .picker-card .picker-art .sprite-fallback{font-size:22px}
 .picker-card b{display:block;margin-top:4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picker-card b.pick-name-ind{white-space:normal;line-height:1.35;font-size:10.5px}
 .picker-card .pick-id{font-family:var(--mono);font-size:8px;color:var(--faint)}
 .picker-card .type-row{margin-top:3px;gap:3px}
 .picker-card .type-pill{font-size:8px;padding:1px 4px;min-height:16px}
@@ -1348,6 +1418,20 @@ img{display:block}
     scrollbar-width:thin;
 }
 .dd.open .dd-pop{opacity:1;transform:none;pointer-events:auto}
+.dd-group{
+    padding:7px 9px 3px;
+    color:var(--faint);
+    font-family:var(--mono);
+    font-size:9px;
+    font-weight:900;
+    letter-spacing:.06em;
+    line-height:1.2;
+}
+.dd-group:not(:first-child){
+    margin-top:3px;
+    border-top:1px solid rgba(221,203,183,.65);
+    padding-top:8px;
+}
 .dd-item{
     display:flex;align-items:center;gap:8px;
     width:100%;padding:8px 10px;
@@ -1355,6 +1439,7 @@ img{display:block}
     color:var(--ink-2);font-size:12.5px;font-weight:600;text-align:left;
     white-space:nowrap;cursor:pointer;
 }
+.dd-item:disabled{opacity:.45;cursor:default}
 .dd-item:hover{background:var(--violet-soft);color:var(--violet-deep)}
 .dd-item.on{background:var(--violet-soft);color:var(--violet-deep);font-weight:800}
 .dd-item.on::after{
@@ -1489,6 +1574,64 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
     const findNature = (name) => NATURES.find(n => n.name === name) || NATURES.find(n => n.name === '勤奋') || NATURES[0];
     const byName = new Map(VOWS.map(v => [v.name, v]));
     const byId = new Map(VOWS.map(v => [v.id, v]));
+
+    /* ------------------------------ VOW-068 · 书中个体 ------------------------------ */
+    const archiveSkillIndex = (id) => {
+        const m = /^archive:(\d+)$/.exec(String(id == null ? '' : id));
+        return m ? Number(m[1]) : null;
+    };
+    function normalizeIndividual(raw) {
+        if (!raw || raw.id == null || raw.speciesId == null) return null;
+        const sidRaw = String(raw.speciesId);
+        const speciesId = byId.has(sidRaw) ? sidRaw : (byId.has(padId(sidRaw)) ? padId(sidRaw) : '');
+        if (!speciesId) return null;
+        const vow = byId.get(speciesId);
+        const skills = (Array.isArray(raw.skills) ? raw.skills : []).map(skill => {
+            if (typeof skill === 'string') return { name: skill, level: '', mode: '' };
+            if (!skill || skill.name == null || String(skill.name).trim() === '') return null;
+            return {
+                name: String(skill.name),
+                level: skill.level == null ? '' : String(skill.level),
+                mode: skill.mode == null ? '' : String(skill.mode)
+            };
+        }).filter(Boolean);
+        return Object.assign({}, raw, {
+            id: String(raw.id),
+            nickname: raw.nickname == null || String(raw.nickname).trim() === '' ? vow.name : String(raw.nickname),
+            speciesId: speciesId,
+            level: clamp(raw.level == null ? 50 : raw.level, 1, 100),
+            skills: skills
+        });
+    }
+    function findIndividual(id) {
+        if (id == null) return null;
+        return (state.individuals || []).find(ind => ind.id === String(id)) || null;
+    }
+    function archiveSkillsFor(side) {
+        if (!side || side.source !== 'individual') return [];
+        const ind = findIndividual(side.individualId);
+        return ind && Array.isArray(ind.skills) ? ind.skills : [];
+    }
+    function getArchiveSelection(side) {
+        if (!side || side.source !== 'individual') return null;
+        const index = archiveSkillIndex(side.skillId);
+        if (index == null) return null;
+        const ind = findIndividual(side.individualId);
+        if (!ind || !Array.isArray(ind.skills) || !ind.skills[index]) return null;
+        return { individual: ind, skill: ind.skills[index], index: index };
+    }
+    function individualMetaText(ind) {
+        if (!ind) return '';
+        const parts = [];
+        if (ind.ownerId != null && String(ind.ownerId).trim() !== '') parts.push(`主人 ${String(ind.ownerId).trim()}`);
+        if (ind.contractChapter != null && String(ind.contractChapter).trim() !== '') parts.push(`契约 ${String(ind.contractChapter).trim()}`);
+        let items = ind.items;
+        if (Array.isArray(items)) items = items.filter(item => item != null && String(item).trim() !== '').map(item => String(item).trim()).join('、');
+        else if (typeof items === 'string') items = items.trim();
+        else items = '';
+        if (items) parts.push(`道具 ${items}`);
+        return parts.join(' · ');
+    }
 
     function hexToRgb(hex) {
         const h = String(hex || '').replace('#', '');
@@ -1748,6 +1891,10 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
     const defaultIVs = () => ({ hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 });
     const newSide = (speciesId, nature) => ({
         speciesId: String(speciesId),
+        dexSpeciesId: String(speciesId),
+        individualId: null,
+        source: 'dex',
+        dexLevel: 50,
         level: 50,
         nature: nature || '勤奋',
         ivs: defaultIVs(),
@@ -1769,6 +1916,8 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         teams: [],
         teamEdit: null,
         matchup: { my: '', opp: '' },
+        individuals: [],
+        individualsRequested: false,
         toastTimer: 0
     };
 
@@ -1850,6 +1999,35 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         state.matchup.my = state.teams[0] ? state.teams[0].id : '';
         state.matchup.opp = state.teams[1] ? state.teams[1].id : '';
     }
+    function individualsUrl() {
+        return location.protocol === 'file:' ? '../../datas/book/individuals-data.json' : '/data/book/individuals-data.json';
+    }
+    async function loadIndividuals() {
+        if (state.individualsRequested) return;
+        state.individualsRequested = true;
+        let timer = 0;
+        try {
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            if (controller) timer = setTimeout(() => controller.abort(), 6500);
+            const res = await fetch(individualsUrl(), controller ? { signal: controller.signal, cache: 'no-store' } : { cache: 'no-store' });
+            if (!res.ok) return;
+            const payload = await res.json();
+            const rawList = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.individuals) ? payload.individuals : []);
+            const seen = new Set();
+            const clean = rawList.map(normalizeIndividual).filter(ind => {
+                if (!ind || seen.has(ind.id)) return false;
+                seen.add(ind.id);
+                return true;
+            });
+            if (!clean.length) return;
+            state.individuals = clean;
+            if (!state.configModal && !state.teamEdit) render();
+        } catch (e) {
+            /* 请求失败 / 超时 / 空数据：静默降级，只保留图鉴精灵。 */
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
     function saveConfigs() {
         if (!storageSet(CONFIG_KEY, state.configs)) toast('本地存储不可用，配置只保留在本次页面内存。', 'warn');
     }
@@ -1920,30 +2098,63 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         if (!vow) return [];
         return SKILLS.filter(skill => (skill.learners || []).some(learner => String(learner) === String(vow.id)));
     }
+    function atkDexPool(side) {
+        const learned = learnableSkills(findVow(side.speciesId));
+        return { learned, pool: learned.length ? learned : SKILLS };
+    }
     function ensureAtkSkill() {
-        const vow = findVow(state.atk.speciesId);
-        const learned = learnableSkills(vow);
-        const pool = learned.length ? learned : SKILLS;
-        if (pool.length && !pool.some(skill => skill.id === state.atk.skillId)) {
-            state.atk.skillId = pool[0].id;
+        const side = state.atk;
+        const info = atkDexPool(side);
+        const archive = archiveSkillsFor(side);
+        const index = archiveSkillIndex(side.skillId);
+        const archiveValid = index != null && index < archive.length;
+        const dexValid = info.pool.some(skill => skill.id === side.skillId);
+        if (!archiveValid && !dexValid) {
+            if (archive.length) side.skillId = 'archive:0';
+            else if (info.pool.length) side.skillId = info.pool[0].id;
         }
-        return { learned, pool };
+        return { learned: info.learned, pool: info.pool, archive: archive };
+    }
+    function archiveSkillCard(selection) {
+        if (!selection) return '';
+        const skill = selection.skill;
+        return `<div class="skill-card archive-skill-card">
+            <div class="skill-card-top">
+                <span class="tag">档案招式</span>
+                <span class="skill-card-name">${esc(skill.name)}</span>
+                <span class="skill-meta">${skill.level ? `<span>${esc(skill.level)}</span>` : ''}</span>
+            </div>
+            <p class="skill-desc">暂无威力 / 分类 / 属性数据；不参与伤害计算。</p>
+        </div>`;
     }
     function skillSelect(sideKey) {
         const side = state[sideKey];
         const isAtk = sideKey === 'atk';
-        if (isAtk) ensureAtkSkill();
-        const learned = isAtk ? learnableSkills(findVow(side.speciesId)) : [];
-        const options = isAtk && learned.length ? learned : SKILLS;
-        const selected = options.find(skill => skill.id === side.skillId) || options[0] || null;
-        if (isAtk && selected) side.skillId = selected.id;
+        if (!isAtk) return '';
+        const info = ensureAtkSkill();
+        const isIndividual = side.source === 'individual';
+        const selectedArchive = getArchiveSelection(side);
+        const selectedDex = selectedArchive ? null : (info.pool.find(skill => skill.id === side.skillId) || info.pool[0] || null);
+        if (selectedArchive) side.skillId = `archive:${selectedArchive.index}`;
+        else if (selectedDex) side.skillId = selectedDex.id;
+        const archiveOptions = info.archive.map((skill, i) => `<option value="archive:${i}" ${selectedArchive && selectedArchive.index === i ? 'selected' : ''}>${esc(skill.name)}（暂无战斗数据） · ${esc(skill.level || '未标级')}</option>`).join('');
+        const dexOptions = info.pool.map(skill => `<option value="${esc(skill.id)}" ${selectedDex && skill.id === selectedDex.id ? 'selected' : ''}>${esc(skill.type)} · ${esc(skill.name)} · ${esc(skill.category)} · 威力 ${skill.power || '—'}</option>`).join('');
+        const options = isIndividual
+            ? `<optgroup label="档案招式">${archiveOptions || '<option disabled>该个体暂无档案招式</option>'}</optgroup><optgroup label="图鉴招式">${dexOptions}</optgroup>`
+            : dexOptions;
+        const hint = isIndividual
+            ? `档案 ${info.archive.length} 条 · 图鉴 ${info.learned.length ? `${info.learned.length} 条` : `全部 ${SKILLS.length} 条`}`
+            : (info.learned.length ? `可学 ${info.learned.length} 条` : `全部 ${SKILLS.length} 条 · 暂无登记`);
+        const fallback = info.learned.length ? '' : (isIndividual
+            ? '<div class="skill-fallback">图鉴招式：该精灵在招式库中暂无登记，暂列全部</div>'
+            : '<div class="skill-fallback">该精灵在招式库中暂无登记，暂列全部</div>');
         return `<div class="skill-select-wrap">
-            <div class="section-mini-head"><span class="section-kicker">招式选择</span><span class="hint">${isAtk ? (learned.length ? `可学 ${learned.length} 条` : `全部 ${SKILLS.length} 条 · 暂无登记`) : `14 条 · 全部内联`}</span></div>
-            ${isAtk && !learned.length ? '<div class="skill-fallback">该精灵在招式库中暂无登记，暂列全部</div>' : ''}
+            <div class="section-mini-head"><span class="section-kicker">招式选择</span><span class="hint">${hint}</span></div>
+            ${fallback}
             <select class="select" data-field="${sideKey}.skillId" aria-label="${sideKey === 'atk' ? '攻击方' : '防守方'}招式">
-                ${options.map(s => `<option value="${esc(s.id)}" ${s.id === (selected && selected.id) ? 'selected' : ''}>${esc(s.type)} · ${esc(s.name)} · ${s.category} · 威力 ${s.power || '—'}</option>`).join('')}
+                ${options}
             </select>
-            ${skillCard(selected)}
+            ${selectedArchive ? archiveSkillCard(selectedArchive) : skillCard(selectedDex)}
         </div>`;
     }
     function defStatusSelect() {
@@ -2004,6 +2215,8 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         const stage = stageOf(side.level);
         const ability = abilityModFor(vow);
         const color = sideKey === 'atk' ? '#c9683e' : '#6d5bd2';
+        const individual = side.source === 'individual' ? findIndividual(side.individualId) : null;
+        const metaText = individual ? individualMetaText(individual) : '';
         const statCells = STAT_KEYS.map(k => {
             const up = STAT_TO_KEY[nature.up] === k;
             const down = STAT_TO_KEY[nature.down] === k;
@@ -2023,9 +2236,10 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
                     <div class="pokemon-main">
                         <div class="pokemon-name-row"><span class="pokemon-name">${esc(vow.name)}</span><span class="pokemon-id">NO.${esc(padId(vow.id))}</span></div>
                         ${typeRow(vow.types)}
-                        <div class="pokemon-side-meta"><span class="mini-tag">${esc(vow.stage || '阶元待定')}</span><label class="shiny-toggle"><input type="checkbox" data-field="${sideKey}.shiny" ${side.shiny ? 'checked' : ''}>异色</label><button class="btn btn-sm change-btn" data-act="open-picker" data-side="${sideKey}">更换</button></div>
+                        <div class="pokemon-side-meta">${individual ? `<span class="mini-tag archive-tag">档案 · ${esc(individual.nickname)}</span>` : ''}<span class="mini-tag">${esc(vow.stage || '阶元待定')}</span><label class="shiny-toggle"><input type="checkbox" data-field="${sideKey}.shiny" ${side.shiny ? 'checked' : ''}>异色</label><button class="btn btn-sm change-btn" data-act="open-picker" data-side="${sideKey}">更换</button></div>
                     </div>
                 </div>
+                ${metaText ? `<div class="individual-meta">${esc(metaText)}</div>` : ''}
 
                 <div class="control-grid">
                     <div class="control-box">
@@ -2060,7 +2274,26 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
     }
 
     /* ------------------------------ 结算台 ------------------------------ */
+    function archiveResultPanel(selection) {
+        const atkC = combatantFromState(state.atk);
+        const defC = combatantFromState(state.def);
+        const skill = selection.skill;
+        const sub = [`${skill.name}（暂无战斗数据）`, skill.level].filter(Boolean).map(esc).join(' · ');
+        return `<aside class="result-card archive-result">
+            <div class="result-head"><div><div class="result-title">结算台<small>DAMAGE SETTLEMENT</small></div></div><span class="result-badge">ARCHIVE · Lv.${atkC.level}</span></div>
+            <div class="damage-hero">
+                <div class="damage-label">档案招式 / 暂无战斗数据</div>
+                <div class="damage-number zero">—</div>
+                <div class="damage-sub">${sub}</div>
+            </div>
+            <div class="archive-note">该招式来自御兽个体档案，只有名称与等级，没有威力 / 分类 / 属性数据，未参与伤害计算。</div>
+            <div class="speed-box"><span>目标 ${esc(defC.vow.name)} · Lv.${defC.level}</span><span class="speed-values">HP ${defC.stats.hp} · 不结算</span></div>
+            <div class="archive-hint">要算伤害，请在「图鉴招式」区块选择该物种登记过的招式。</div>
+        </aside>`;
+    }
     function resultPanel() {
+        const archive = getArchiveSelection(state.atk);
+        if (archive) return archiveResultPanel(archive);
         const r = damageCalc();
         const damage = r.damage;
         const hp = r.hp || 1;
@@ -2301,12 +2534,40 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         if (!state.picker) return '';
         const side = state.picker;
         const q = state.pickerQuery.trim().toLowerCase();
-        const list = VOWS.filter(v => !q || [v.name, v.id, v.types.join(' '), v.stage].join(' ').toLowerCase().includes(q));
+        const hasIndividuals = Array.isArray(state.individuals) && state.individuals.length > 0;
+        const source = hasIndividuals && state[side].source === 'individual' ? 'individual' : 'dex';
+        const dexList = VOWS.filter(v => !q || [v.name, v.id, (v.types || []).join(' '), v.stage].join(' ').toLowerCase().includes(q));
+        const individualList = state.individuals.filter(ind => {
+            const vow = byId.get(ind.speciesId);
+            if (!vow) return false;
+            if (!q) return true;
+            return [ind.nickname, ind.id, ind.speciesId, vow.name, (vow.types || []).join(' '), `Lv.${ind.level}`, ind.ownerId || ''].join(' ').toLowerCase().includes(q);
+        });
+        const list = source === 'individual' ? individualList : dexList;
+        const total = source === 'individual' ? state.individuals.length : VOWS.length;
+        const cards = source === 'individual'
+            ? list.map(ind => {
+                const vow = byId.get(ind.speciesId);
+                const current = state[side].source === 'individual' && state[side].individualId === ind.id;
+                return `<button class="picker-card${current ? ' current' : ''}" data-act="pick-individual" data-side="${side}" data-id="${esc(ind.id)}"><span class="picker-art">${artInner(vow, false)}</span><span class="pick-id">IND · ${esc(ind.id)} · Lv.${ind.level}</span><b class="pick-name-ind">${esc(ind.nickname)} · ${esc(vow.name)} Lv.${ind.level}</b><span class="type-row">${(vow.types || []).map(typePill).join('')}</span></button>`;
+            }).join('')
+            : list.map(v => {
+                const current = state[side].source === 'dex' && state[side].speciesId === v.id;
+                return `<button class="picker-card${current ? ' current' : ''}" data-act="pick" data-side="${side}" data-id="${esc(v.id)}"><span class="picker-art">${artInner(v, false)}</span><span class="pick-id">NO.${esc(padId(v.id))} · ${esc(v.stage)}</span><b>${esc(v.name)}</b><span class="type-row">${(v.types || []).map(typePill).join('')}</span></button>`;
+            }).join('');
+        const sourceSwitch = hasIndividuals ? `<div class="source-switch" role="tablist" aria-label="精灵数据源">
+            <button class="source-tab ${source === 'dex' ? 'active' : ''}" data-act="picker-source" data-side="${side}" data-source="dex" role="tab" aria-selected="${source === 'dex'}">图鉴精灵 <b>${VOWS.length}</b></button>
+            <button class="source-tab ${source === 'individual' ? 'active' : ''}" data-act="picker-source" data-side="${side}" data-source="individual" role="tab" aria-selected="${source === 'individual'}">御兽精灵 <b>${state.individuals.length}</b></button>
+        </div>` : '';
+        const subtitle = source === 'individual'
+            ? `${total} 条 · 来自书中个体 individuals-data.json`
+            : `${total} 只 · 立绘来自本地 imgs/sprites，不复制、不请求网络`;
         return `<div class="modal-backdrop" data-modal="picker"><div class="modal" role="dialog" aria-modal="true" aria-label="选择精灵">
-            <div class="modal-head"><div><h2>选择${side === 'atk' ? '攻击方' : '防守方'}</h2><p>22 只 · 立绘来自本地 imgs/sprites，不复制、不请求网络</p></div><button class="modal-close" data-act="close-picker" aria-label="关闭">×</button></div>
+            <div class="modal-head"><div><h2>选择${side === 'atk' ? '攻击方' : '防守方'}</h2><p>${subtitle}</p></div><button class="modal-close" data-act="close-picker" aria-label="关闭">×</button></div>
             <div class="modal-body">
-                <div class="picker-search"><input class="input" type="search" placeholder="搜名字、编号、属性…" value="${esc(state.pickerQuery)}" data-field="picker.query"><span class="hint">${list.length} / ${VOWS.length}</span></div>
-                <div class="picker-grid">${list.map(v => `<button class="picker-card" data-act="pick" data-side="${side}" data-id="${esc(v.id)}"><span class="picker-art">${artInner(v, false)}</span><span class="pick-id">NO.${esc(padId(v.id))} · ${esc(v.stage)}</span><b>${esc(v.name)}</b><span class="type-row">${(v.types || []).map(typePill).join('')}</span></button>`).join('')}</div>
+                ${sourceSwitch}
+                <div class="picker-search"><input class="input" type="search" placeholder="${source === 'individual' ? '搜昵称、物种、档案编号…' : '搜名字、编号、属性…'}" value="${esc(state.pickerQuery)}" data-field="picker.query"><span class="hint">${list.length} / ${total}</span></div>
+                ${list.length ? `<div class="picker-grid">${cards}</div>` : `<div class="picker-empty">没有匹配的${source === 'individual' ? '御兽精灵' : '图鉴精灵'}。</div>`}
             </div>
         </div></div>`;
     }
@@ -2369,7 +2630,11 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         if (el.type === 'checkbox') value = !!el.checked;
         else if (el.type === 'range' || el.type === 'number') value = Number(el.value);
         else value = el.value;
-        if (field.endsWith('.level')) value = clamp(value, 1, 100);
+        if (field.endsWith('.level')) {
+            value = clamp(value, 1, 100);
+            const sideKey = field.split('.')[0];
+            if ((sideKey === 'atk' || sideKey === 'def') && state[sideKey].source === 'dex') state[sideKey].dexLevel = value;
+        }
         if (field.includes('.ivs.')) value = clamp(value, 0, 31);
         if (field === 'adv.atkStage' || field === 'adv.defStage') value = clamp(value, -6, 6);
         if (field.startsWith('adv.')) state.adv.open = true;
@@ -2388,7 +2653,31 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         if (name === 'wb-tab') { state.wbTab = el.dataset.tab; render(); return; }
         if (name === 'open-picker') { state.picker = el.dataset.side; state.pickerQuery = ''; render(); return; }
         if (name === 'close-picker') { state.picker = null; state.pickerQuery = ''; render(); return; }
-        if (name === 'pick') { const side = el.dataset.side; if (side === 'atk' || side === 'def') state[side].speciesId = el.dataset.id; state.picker = null; state.pickerQuery = ''; render(); return; }
+        if (name === 'picker-source') { switchPickerSource(el.dataset.side, el.dataset.source); return; }
+        if (name === 'pick') {
+            const side = el.dataset.side;
+            const id = el.dataset.id;
+            if ((side === 'atk' || side === 'def') && byId.has(String(id))) {
+                state[side].source = 'dex';
+                state[side].speciesId = String(id);
+                state[side].dexSpeciesId = String(id);
+                state[side].dexLevel = clamp(state[side].level, 1, 100);
+                if (side === 'atk') ensureAtkSkill();
+            }
+            state.picker = null;
+            state.pickerQuery = '';
+            render();
+            return;
+        }
+        if (name === 'pick-individual') {
+            const side = el.dataset.side;
+            const ind = findIndividual(el.dataset.id);
+            if ((side === 'atk' || side === 'def') && ind) applyIndividual(side, ind);
+            state.picker = null;
+            state.pickerQuery = '';
+            render();
+            return;
+        }
         if (name === 'iv-preset') { const side = el.dataset.side; const value = clamp(el.dataset.value, 0, 31); if (state[side]) { state[side].ivs = Object.fromEntries(STAT_KEYS.map(k => [k, value])); render(); } return; }
         if (name === 'new-config') { state.configModal = { mode: 'new', config: { speciesId: '401', nature: '胆小', level: 50, ivs: defaultIVs(), skills: ['s019', 's018', 's015', 's017'], shiny: false } }; render(); return; }
         if (name === 'edit-config') { const c = state.configs.find(x => x.id === el.dataset.id); if (c) { state.configModal = { mode: 'edit', config: JSON.parse(JSON.stringify(c)) }; render(); } return; }
@@ -2447,6 +2736,41 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         saveTeams();
         render();
         toast('阵容已保存', 'ok');
+    }
+    function applyIndividual(sideKey, ind) {
+        const side = state[sideKey];
+        if (!side || !ind) return;
+        side.source = 'individual';
+        side.individualId = ind.id;
+        side.speciesId = ind.speciesId;
+        side.level = clamp(ind.level, 1, 100);
+        if (sideKey === 'atk') {
+            const archive = archiveSkillsFor(side);
+            const info = atkDexPool(side);
+            side.skillId = archive.length ? 'archive:0' : (info.pool[0] ? info.pool[0].id : side.skillId);
+        }
+    }
+    function switchPickerSource(sideKey, source) {
+        const side = state[sideKey];
+        if (!side || (source !== 'dex' && source !== 'individual')) return;
+        if (side.source === source) return;
+        if (source === 'individual') {
+            if (!state.individuals.length) return;
+            if (side.source === 'dex') side.dexLevel = clamp(side.level, 1, 100);
+            const ind = findIndividual(side.individualId) || state.individuals[0];
+            if (!ind) return;
+            applyIndividual(sideKey, ind);
+        } else {
+            if (side.source === 'dex') return;
+            const vow = byId.get(String(side.dexSpeciesId)) || byId.get(String(side.speciesId)) || VOWS[0];
+            side.source = 'dex';
+            side.speciesId = vow.id;
+            side.dexSpeciesId = vow.id;
+            side.level = clamp(side.dexLevel == null ? 50 : side.dexLevel, 1, 100);
+            if (sideKey === 'atk') ensureAtkSkill();
+        }
+        state.pickerQuery = '';
+        render();
     }
 
     /* ------------------------------ 渲染 / 事件绑定 ------------------------------ */
@@ -2534,6 +2858,10 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
             pop.style.bottom = Math.round(window.innerHeight - r.top + gap) + 'px';
         }
     }
+    function ddOptionMarkup(option, index, selectedIndex) {
+        if (!option) return '';
+        return `<button type="button" class="dd-item${index === selectedIndex ? ' on' : ''}" data-dd-i="${index}" role="option" aria-selected="${index === selectedIndex}"${option.disabled ? ' disabled' : ''}>${esc(String(option.textContent || '').trim())}</button>`;
+    }
     function syncDropdown(wrap) {
         if (!wrap) return;
         const sel = wrap.querySelector('select');
@@ -2545,9 +2873,18 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         const cur = opts[idx];
         const lab = btn.querySelector('.dd-label');
         if (lab) lab.textContent = cur ? String(cur.textContent || '').trim() : '';
-        pop.innerHTML = opts.map((o, i) =>
-            `<button type="button" class="dd-item${i === idx ? ' on' : ''}" data-dd-i="${i}" role="option" aria-selected="${i === idx}">${esc(String(o.textContent || '').trim())}</button>`
-        ).join('');
+        if (sel.querySelector('optgroup')) {
+            pop.innerHTML = Array.from(sel.children).map(node => {
+                if (node.tagName === 'OPTGROUP') {
+                    const group = `<div class="dd-group">${esc(node.label)}</div>`;
+                    return group + Array.from(node.children).map(option => ddOptionMarkup(option, opts.indexOf(option), idx)).join('');
+                }
+                if (node.tagName === 'OPTION') return ddOptionMarkup(node, opts.indexOf(node), idx);
+                return '';
+            }).join('');
+        } else {
+            pop.innerHTML = opts.map((o, i) => ddOptionMarkup(o, i, idx)).join('');
+        }
     }
     function syncAllDropdowns() {
         document.querySelectorAll('.dd').forEach(syncDropdown);
@@ -2586,6 +2923,8 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
                 ev.stopPropagation();
                 const i = Number(item.dataset.ddI);
                 if (Number.isNaN(i)) return;
+                const option = sel.options[i];
+                if (!option || option.disabled) return;
                 sel.selectedIndex = i;
                 wrap.classList.remove('open');
                 btn.setAttribute('aria-expanded', 'false');
@@ -2625,6 +2964,8 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
     ddObserver.observe(document.body, { childList: true, subtree: true });
     loadAll();
     render();
+    /* 首屏先渲染；御兽数据异步补入，失败静默降级。 */
+    loadIndividuals();
     enhanceSelects();
 })();
 </script>
