@@ -2577,7 +2577,23 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
     document.addEventListener('click', () => closeAllDropdowns(null));
     document.addEventListener('change', () => requestAnimationFrame(syncAllDropdowns), true);
     window.addEventListener('resize', () => closeAllDropdowns(null));
-    window.addEventListener('scroll', () => closeAllDropdowns(null), true);
+    // 滚动策略：
+    //   1. 弹层自己的滚动不算——长列表（25 个性情、14 条招式）必须能滚，不能一滚就关；
+    //   2. 页面滚动时弹层跟着按钮走（fixed 定位按按钮 rect 重算）；
+    //   3. 按钮滚出视口就直接收起，避免弹层飘在空处。
+    let ddScrollRaf = 0;
+    window.addEventListener('scroll', (ev) => {
+        const t = ev.target;
+        if (t && t.closest && t.closest('.dd-pop')) return;
+        const open = document.querySelector('.dd.open');
+        if (!open) return;
+        const btn = open.querySelector('.dd-btn');
+        if (!btn) return;
+        const r = btn.getBoundingClientRect();
+        if (r.bottom < 6 || r.top > window.innerHeight - 6) { closeAllDropdowns(null); return; }
+        cancelAnimationFrame(ddScrollRaf);
+        ddScrollRaf = requestAnimationFrame(() => placeDropdown(open));
+    }, true);
 
     /* ------------------------------ 启动 ------------------------------ */
     ddObserver.observe(document.body, { childList: true, subtree: true });
