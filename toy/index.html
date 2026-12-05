@@ -1301,6 +1301,99 @@ img{display:block}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.ok{background:rgba(38,100,79,.94)}
 .toast.warn{background:rgba(132,80,34,.94)}
+
+/* ==========================================================================
+   VOW-066 · 视觉精修
+   1. 自定义下拉（渐进增强，原生 select 仍是唯一数据源）
+   2. 细节打磨：焦点环 / 滚动条 / 卡片层次
+   ========================================================================== */
+.dd{position:relative;width:100%}
+.dd > select.select{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;clip-path:inset(50%)}
+.dd-btn{
+    display:flex;align-items:center;gap:8px;width:100%;
+    padding:9px 12px;
+    border:1px solid var(--line-2);border-radius:12px;
+    background:linear-gradient(180deg,#fffefb 0%,#fdf6ec 100%);
+    color:var(--ink-2);
+    font-size:13px;font-weight:650;line-height:1.35;text-align:left;
+    cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(87,58,36,.045);
+    transition:border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.dd-btn:hover{border-color:#cfb9a2;background:linear-gradient(180deg,#fffefb 0%,#fbf1e4 100%)}
+.dd.open .dd-btn{border-color:var(--violet);box-shadow:0 0 0 3px rgba(109,91,210,.13)}
+.dd-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-caret{
+    flex:none;width:8px;height:8px;margin-top:-4px;
+    border-right:1.8px solid var(--faint);border-bottom:1.8px solid var(--faint);
+    transform:rotate(45deg);
+    transition:transform .18s ease, border-color .18s ease;
+}
+.dd.open .dd-caret{transform:rotate(-135deg);margin-top:2px;border-color:var(--violet)}
+.dd-pop{
+    position:fixed;z-index:140;
+    display:flex;flex-direction:column;gap:1px;
+    padding:6px;
+    background:#fffdf9;border:1px solid var(--line-2);border-radius:14px;
+    box-shadow:0 24px 52px rgba(87,58,36,.19), 0 2px 8px rgba(87,58,36,.07);
+    max-height:min(330px, 58vh);overflow:auto;
+    opacity:0;transform:translateY(-5px) scale(.985);pointer-events:none;
+    transition:opacity .14s ease, transform .14s ease;
+    scrollbar-width:thin;
+}
+.dd.open .dd-pop{opacity:1;transform:none;pointer-events:auto}
+.dd-item{
+    display:flex;align-items:center;gap:8px;
+    width:100%;padding:8px 10px;
+    border:0;border-radius:9px;background:transparent;
+    color:var(--ink-2);font-size:12.5px;font-weight:600;text-align:left;
+    white-space:nowrap;cursor:pointer;
+}
+.dd-item:hover{background:var(--violet-soft);color:var(--violet-deep)}
+.dd-item.on{background:var(--violet-soft);color:var(--violet-deep);font-weight:800}
+.dd-item.on::after{
+    content:"";margin-left:auto;width:5px;height:9px;margin-right:2px;
+    border-right:2px solid var(--violet);border-bottom:2px solid var(--violet);
+    transform:rotate(45deg);
+}
+.dd-pop::-webkit-scrollbar{width:8px}
+.dd-pop::-webkit-scrollbar-thumb{background:#decdb9;border-radius:8px}
+
+:where(button, a, input, .dd-btn):focus-visible{
+    outline:2px solid rgba(109,91,210,.55);
+    outline-offset:2px;
+}
+
+/* 结算台主角数字：渐变实心，比纯色更有重量 */
+.damage-number:not(.zero){
+    background:linear-gradient(168deg, #dc7c3f 0%, #bd4a22 58%, #9a3416 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 3px 12px rgba(184,69,31,.15));
+}
+/* 卡片轻微浮起 */
+.card{transition:box-shadow .22s ease, border-color .22s ease}
+@media (hover:hover){
+    .card:hover{box-shadow:0 22px 52px rgba(87,58,36,.10); border-color:#e6d4bf}
+}
+/* 页面级滚动条 */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#ddcab3;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#cbb49a;border:2px solid transparent;background-clip:padding-box}
+
+/* 窄屏收口：顶栏与六维在图鉴卡里不再被裁 */
+@media (max-width:430px){
+    .topbar-inner{height:58px;gap:8px}
+    .brand-copy b{font-size:13px}
+    .nav-pill{padding:6px 9px;font-size:11.5px;gap:5px}
+    .nav-pill .nav-glyph{display:none}
+    .stat-visual{grid-template-columns:1fr;gap:9px}
+    .radar-wrap{width:auto;height:156px}
+    .stat-grid{grid-template-columns:repeat(3, minmax(0, 1fr));gap:5px 7px}
+    .stat-cell{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -2384,9 +2477,113 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         }
     });
 
+    /* ==========================================================================
+       VOW-066 · 自定义下拉
+       渐进增强：原生 select 留在 DOM 里当唯一数据源，负责取值和 change 事件；
+       上面盖一层自绘按钮 + 弹出层，只做展示和点击代理。
+       好处：不动任何既有 data-field 绑定，新增的 select 也自动生效。
+       ========================================================================== */
+    function closeAllDropdowns(except) {
+        document.querySelectorAll('.dd.open').forEach(wrap => {
+            if (wrap === except) return;
+            wrap.classList.remove('open');
+            const b = wrap.querySelector('.dd-btn');
+            if (b) b.setAttribute('aria-expanded', 'false');
+        });
+    }
+    function placeDropdown(wrap) {
+        const btn = wrap.querySelector('.dd-btn');
+        const pop = wrap.querySelector('.dd-pop');
+        if (!btn || !pop) return;
+        const r = btn.getBoundingClientRect();
+        const gap = 6;
+        pop.style.left = Math.round(r.left) + 'px';
+        pop.style.width = Math.round(r.width) + 'px';
+        pop.style.top = Math.round(r.bottom + gap) + 'px';
+        pop.style.bottom = 'auto';
+        // 下方放不下且上方更宽裕时，翻到按钮上方
+        const h = pop.scrollHeight;
+        if (r.bottom + gap + h > window.innerHeight - 8 && r.top - gap - h > 8) {
+            pop.style.top = 'auto';
+            pop.style.bottom = Math.round(window.innerHeight - r.top + gap) + 'px';
+        }
+    }
+    function syncDropdown(wrap) {
+        if (!wrap) return;
+        const sel = wrap.querySelector('select');
+        const btn = wrap.querySelector('.dd-btn');
+        const pop = wrap.querySelector('.dd-pop');
+        if (!sel || !btn || !pop) return;
+        const opts = Array.from(sel.options);
+        const idx = sel.selectedIndex < 0 ? 0 : sel.selectedIndex;
+        const cur = opts[idx];
+        const lab = btn.querySelector('.dd-label');
+        if (lab) lab.textContent = cur ? String(cur.textContent || '').trim() : '';
+        pop.innerHTML = opts.map((o, i) =>
+            `<button type="button" class="dd-item${i === idx ? ' on' : ''}" data-dd-i="${i}" role="option" aria-selected="${i === idx}">${esc(String(o.textContent || '').trim())}</button>`
+        ).join('');
+    }
+    function syncAllDropdowns() {
+        document.querySelectorAll('.dd').forEach(syncDropdown);
+    }
+    function enhanceSelects(scope) {
+        (scope || document).querySelectorAll('select.select').forEach(sel => {
+            if (sel.closest('.dd')) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'dd';
+            sel.parentNode.insertBefore(wrap, sel);
+            wrap.appendChild(sel);
+            sel.setAttribute('tabindex', '-1');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dd-btn';
+            btn.setAttribute('aria-haspopup', 'listbox');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.innerHTML = '<span class="dd-label"></span><i class="dd-caret" aria-hidden="true"></i>';
+            const pop = document.createElement('div');
+            pop.className = 'dd-pop';
+            pop.setAttribute('role', 'listbox');
+            wrap.appendChild(btn);
+            wrap.appendChild(pop);
+            syncDropdown(wrap);
+            btn.addEventListener('click', ev => {
+                ev.stopPropagation();
+                const willOpen = !wrap.classList.contains('open');
+                closeAllDropdowns(wrap);
+                wrap.classList.toggle('open', willOpen);
+                btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                if (willOpen) placeDropdown(wrap);
+            });
+            pop.addEventListener('click', ev => {
+                const item = ev.target.closest('.dd-item');
+                if (!item) return;
+                ev.stopPropagation();
+                const i = Number(item.dataset.ddI);
+                if (Number.isNaN(i)) return;
+                sel.selectedIndex = i;
+                wrap.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+                syncDropdown(wrap);
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        });
+    }
+    // 页面内容每次 render 全量重建，靠观察器补齐新出现的 select
+    let ddEnhanceTimer = 0;
+    const ddObserver = new MutationObserver(() => {
+        clearTimeout(ddEnhanceTimer);
+        ddEnhanceTimer = setTimeout(() => { enhanceSelects(); }, 0);
+    });
+    document.addEventListener('click', () => closeAllDropdowns(null));
+    document.addEventListener('change', () => requestAnimationFrame(syncAllDropdowns), true);
+    window.addEventListener('resize', () => closeAllDropdowns(null));
+    window.addEventListener('scroll', () => closeAllDropdowns(null), true);
+
     /* ------------------------------ 启动 ------------------------------ */
+    ddObserver.observe(document.body, { childList: true, subtree: true });
     loadAll();
     render();
+    enhanceSelects();
 })();
 </script>
 </body>
