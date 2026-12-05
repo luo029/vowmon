@@ -1412,7 +1412,7 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
     }
     const IMG_BASE = (typeof location !== 'undefined' && location.protocol === 'file:')
         ? '../../imgs/'
-        : 'https://cdn.jsdelivr.net/gh/luo029/vowmon_imgs@main/';
+        : '/img/';
     function spriteUrl(vow, shiny) {
         if (!vow) return '';
         const file = shiny && vow.shiny ? vow.shiny : vow.image;
