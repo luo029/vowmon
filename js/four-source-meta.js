@@ -7,7 +7,8 @@
         pk: { key: 'pk', label: '宝可梦', short: 'PK', color: '#d48a0b', order: 0 },
         rk: { key: 'rk', label: '洛克王国', short: 'RK', color: '#3b82f6', order: 1 },
         aq: { key: 'aq', label: '奥奇传说', short: 'AQ', color: '#8b5cf6', order: 2 },
-        se: { key: 'se', label: '赛尔号', short: 'SE', color: '#0ea5e9', order: 3 }
+        se: { key: 'se', label: '赛尔号', short: 'SE', color: '#0ea5e9', order: 3 },
+        pw: { key: 'pw', label: '幻兽帕鲁', short: 'PW', color: '#0f9d8a', order: 4 }
     };
 
     /* 洛克王国原生属性名（技能数据里的「一般/地面/飞行/超能力/钢/格斗/妖精/幽灵」是抓取时的宝可梦译名，这里换回游戏叫法）。 */
@@ -35,6 +36,21 @@
         '武': { color: '#C03028', icon: 'fa-solid fa-hand-fist' },
         '龙': { color: '#7038F8', icon: 'fa-solid fa-dragon' }
     };
+
+    /* 幻兽帕鲁九属性：显示帕鲁原生名称，颜色/图标复用现有属性表，不新造色。 */
+    var PW_TYPE_ALIAS = { '无': '一般', '地': '地面', '雷': '电', '暗': '恶' };
+    function pwType(raw) {
+        var text = String(raw || '').trim().replace(/属性$/, '').trim();
+        if (!text) return [];
+        var out = [];
+        text.split(/[\/、,，·\s]+/).filter(Boolean).forEach(function (part) {
+            var alias = PW_TYPE_ALIAS[part] || part;
+            var list = pkType(alias);
+            if (list.length) list[0].text = part;
+            out = out.concat(list);
+        });
+        return out;
+    }
 
     /* 赛尔号原生属性原子。复合属性（光飞行系、战斗地面系）会拆成多个原生属性胶囊。 */
     var SE_TYPES = {
@@ -112,9 +128,15 @@
 
     /* 给一条技能/特性算原生属性胶囊。奥奇技能数据只有「普通技/超杀技」，没有元素属性，返回空数组。 */
     function attrs(src, raw, iconUrl) {
+        if (Array.isArray(raw)) {
+            return raw.reduce(function (out, item) {
+                return out.concat(attrs(src, item, iconUrl));
+            }, []);
+        }
         if (src === 'rk') return rkType(raw, iconUrl);
         if (src === 'se') return seType(raw);
         if (src === 'pk') return pkType(raw);
+        if (src === 'pw') return pwType(raw);
         return [];
     }
 

@@ -113,8 +113,9 @@
                         { label: '属性克制', href: 'reference/calculator.html', icon: 'fa-solid fa-scale-balanced' },
                         { label: '打击面计算', href: 'reference/coverage.html', icon: 'fa-solid fa-crosshairs' },
                         { label: '每日精灵灵感', href: 'tools/daily-pokemon.html', icon: 'fa-solid fa-lightbulb' },
-                        { label: '四源技能库', href: 'reference/all-skills.html', icon: 'fa-solid fa-wand-magic-sparkles' },
-                        { label: '四源特性库', href: 'reference/all-traits.html', icon: 'fa-solid fa-gem' },
+                        { label: '五源技能库', href: 'reference/all-skills.html', icon: 'fa-solid fa-wand-magic-sparkles' },
+                        { label: '五源特性库', href: 'reference/all-traits.html', icon: 'fa-solid fa-gem' },
+                        { label: '五源精灵库', href: 'reference/all-pals.html', icon: 'fa-solid fa-paw' },
                         { label: '神话原型库', href: 'reference/mythology.html', icon: 'fa-solid fa-dragon' }
                     ]
                 },
@@ -143,6 +144,7 @@
         'skills.html': 'dex',
         'all-skills.html': 'tools',
         'all-traits.html': 'tools',
+        'all-pals.html': 'tools',
         'skill-detail.html': 'dex',
         'traits.html': 'dex',
         'natures.html': 'dex',

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
-    <title>Vowmon Wiki - 四源特性库</title>
+    <title>Vowmon Wiki - 五源特性库</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
@@ -210,8 +210,8 @@
         <header class="hero">
             <div>
                 <div class="eyebrow">TOOLS · TRAIT ARCHIVE</div>
-                <h1><span class="head-icon"><i class="fa-solid fa-gem"></i></span>四源特性库</h1>
-                <p>宝可梦、洛克王国、奥奇传说、赛尔号的特性总表。看完整效果和对应精灵；点精灵名可以反查它还拥有哪些特性。</p>
+                <h1><span class="head-icon"><i class="fa-solid fa-gem"></i></span>五源特性库</h1>
+                <p>宝可梦、洛克王国、奥奇传说、赛尔号、幻兽帕鲁的特性总表。看完整效果和对应精灵；点精灵名可以反查它还拥有哪些特性。</p>
             </div>
             <div class="hero-side">
                 <div class="hero-stats">
@@ -219,7 +219,8 @@
                     <div class="stat-pill"><b class="font-num">{{ activeSourceCount }}</b><span>数据源</span></div>
                     <div class="stat-pill"><b class="font-num">{{ fmt(learnerTotal) }}</b><span>精灵关联</span></div>
                 </div>
-                <a class="hero-link" href="all-skills.html"><i class="fa-solid fa-wand-magic-sparkles"></i> 四源技能库</a>
+                <a class="hero-link" href="all-pals.html"><i class="fa-solid fa-paw"></i> 五源精灵库</a>
+                <a class="hero-link" href="all-skills.html"><i class="fa-solid fa-wand-magic-sparkles"></i> 五源技能库</a>
             </div>
         </header>
 
@@ -253,7 +254,7 @@
             </div>
         </section>
 
-        <div v-if="state === 'loading'" class="loading-state"><span class="spinner"></span><div>正在拉取四源特性数据…</div></div>
+        <div v-if="state === 'loading'" class="loading-state"><span class="spinner"></span><div>正在拉取五源特性数据…</div></div>
         <div v-else-if="state === 'error'" class="error-state">
             <i class="fa-solid fa-cloud-bolt" style="font-size:28px; margin-bottom:8px; display:block"></i>
             {{ errorMsg || '特性数据加载失败' }}
@@ -386,8 +387,8 @@
 </div>
 
 <script src="../js/type-config.js?v=20261126s"></script>
-<script src="../js/four-source-meta.js?v=20261130d"></script>
-<script src="../js/navbar.js?v=20261201a" defer></script>
+<script src="../js/four-source-meta.js?v=20261205a"></script>
+<script src="../js/navbar.js?v=20261205a" defer></script>
 <script>
     const { createApp, ref, computed, onMounted, watch } = Vue;
 
@@ -468,7 +469,7 @@
             const sourceOptions = computed(() => {
                 const count = new Map();
                 traits.value.forEach(t => count.set(t.src, (count.get(t.src) || 0) + 1));
-                return ['pk', 'rk', 'aq', 'se'].map(k => ({ ...SOURCE_META[k], count: count.get(k) || 0 }));
+                return ['pk', 'rk', 'aq', 'se', 'pw'].map(k => ({ ...SOURCE_META[k], count: count.get(k) || 0 }));
             });
             const activeSourceCount = computed(() => sourceOptions.value.filter(s => s.count > 0).length);
             const learnerTotal = computed(() => traits.value.reduce((n, t) => n + t.learners.length, 0));
@@ -486,7 +487,7 @@
                 const list = filtered.value.slice();
                 const key = sortKey.value;
                 const dir = sortOrder.value === 'desc' ? -1 : 1;
-                const sourceSeq = ['pk', 'rk', 'aq', 'se'];
+                const sourceSeq = ['pk', 'rk', 'aq', 'se', 'pw'];
                 return list.sort((a, b) => {
                     let cmp = 0;
                     if (key === 'learners') cmp = a.learners.length - b.learners.length;
