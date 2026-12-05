@@ -1,0 +1,2393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Vowmon 小工具集 · 伤害计算器 / 对战助手</title>
+<style>
+/* ==========================================================================
+   VOW-065 · 单文件 H5
+   伤害计算器 + 对战助手
+   数据全部内联；不引 CDN、不引外部字体、不复制图片。
+   ========================================================================== */
+:root{
+    --bg:#f6ede1;
+    --bg-soft:#fbf6ef;
+    --card:#fffdf9;
+    --card-2:#fff9f1;
+    --ink:#2c2825;
+    --ink-2:#443c36;
+    --sub:#70645b;
+    --muted:#97887b;
+    --faint:#b8a99b;
+    --line:#eadccb;
+    --line-2:#e0d0bc;
+    --violet:#6d5bd2;
+    --violet-deep:#5744bd;
+    --violet-soft:#eee9ff;
+    --orange:#c9683e;
+    --orange-deep:#a94f2b;
+    --orange-soft:#fbe7db;
+    --green:#2f8067;
+    --green-soft:#e6f3ed;
+    --red:#bf4f49;
+    --red-soft:#f8e3e0;
+    --blue:#4377bd;
+    --blue-soft:#e8f0fb;
+    --shadow:0 18px 45px rgba(87,58,36,.085);
+    --shadow-soft:0 8px 22px rgba(87,58,36,.055);
+    --radius:20px;
+    --mono:"SFMono-Regular", "Cascadia Code", "Consolas", "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+    margin:0;
+    color:var(--ink);
+    background:
+        radial-gradient(900px 520px at 96% -8%, rgba(244,196,158,.55) 0%, rgba(244,196,158,0) 60%),
+        radial-gradient(760px 520px at -8% 14%, rgba(238,220,201,.85) 0%, rgba(238,220,201,0) 58%),
+        linear-gradient(180deg, #fcf8f2 0%, var(--bg) 58%, #f4eadd 100%);
+    font-family:"Noto Sans SC", "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    font-size:14px;
+    line-height:1.55;
+    min-width:320px;
+    overflow-x:hidden;
+}
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:.18;
+    background-image:repeating-linear-gradient(115deg, rgba(120,83,53,.04) 0 1px, transparent 1px 6px);
+    z-index:-1;
+}
+button, input, select{font:inherit}
+button{color:inherit}
+a{color:inherit}
+img{display:block}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.wrap{width:min(1480px, 100% - 52px); margin-inline:auto}
+@media (max-width:760px){.wrap{width:calc(100% - 28px)}}
+
+/* ============================== 顶栏 ============================== */
+.topbar{
+    position:sticky;
+    top:0;
+    z-index:60;
+    border-bottom:1px solid rgba(225,208,188,.75);
+    background:rgba(255,251,246,.86);
+    backdrop-filter:blur(16px) saturate(1.1);
+}
+.topbar-inner{
+    height:68px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+}
+.brand{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    text-decoration:none;
+    border:0;
+    background:transparent;
+    padding:0;
+    cursor:pointer;
+    flex:0 0 auto;
+}
+.brand-mark{
+    width:36px;
+    height:36px;
+    border-radius:12px;
+    background:linear-gradient(145deg, var(--orange), #dc9363);
+    box-shadow:0 7px 16px rgba(184,100,59,.22);
+    display:grid;
+    place-items:center;
+    color:#fff;
+}
+.brand-mark svg{width:21px;height:21px}
+.brand-copy{display:flex;flex-direction:column;line-height:1.08;text-align:left}
+.brand-copy small{
+    font-family:var(--mono);
+    font-size:9px;
+    letter-spacing:.18em;
+    color:var(--muted);
+    font-weight:700;
+}
+.brand-copy b{font-size:16px;letter-spacing:.01em}
+.topnav{
+    display:flex;
+    align-items:center;
+    gap:3px;
+    padding:4px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(255,252,247,.72);
+    margin-left:auto;
+    max-width:100%;
+    overflow-x:auto;
+    scrollbar-width:none;
+}
+.topnav::-webkit-scrollbar{display:none}
+.nav-pill{
+    border:1px solid transparent;
+    background:transparent;
+    border-radius:999px;
+    padding:8px 15px;
+    cursor:pointer;
+    color:var(--sub);
+    font-size:13px;
+    font-weight:800;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    white-space:nowrap;
+    transition:border-color .16s, background .16s, color .16s, box-shadow .16s;
+}
+.nav-pill:hover{color:var(--ink)}
+.nav-pill.active{
+    background:#fffdfa;
+    border-color:var(--line-2);
+    color:var(--orange-deep);
+    box-shadow:0 4px 12px rgba(112,71,42,.09);
+}
+.nav-glyph{
+    width:17px;
+    height:17px;
+    display:inline-grid;
+    place-items:center;
+    border-radius:6px;
+    background:var(--orange-soft);
+    color:var(--orange-deep);
+    font-size:10px;
+    font-family:var(--mono);
+    font-weight:900;
+}
+.nav-pill[data-act="view-team"] .nav-glyph{background:var(--violet-soft);color:var(--violet-deep)}
+.offline{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-family:var(--mono);
+    font-size:9px;
+    letter-spacing:.08em;
+    color:var(--muted);
+    white-space:nowrap;
+    flex:0 0 auto;
+}
+.offline .live-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 0 4px rgba(47,128,103,.12);
+}
+@media (max-width:760px){
+    .topbar-inner{height:62px;gap:10px}
+    .brand-copy small{display:none}
+    .brand-copy b{font-size:14px}
+    .brand-mark{width:32px;height:32px;border-radius:10px}
+    .offline{display:none}
+    .topnav{padding:3px}
+    .nav-pill{padding:7px 11px;font-size:12px}
+    .nav-pill .nav-glyph{width:15px;height:15px}
+}
+
+/* ============================== 页头 ============================== */
+.hero{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:28px;
+    padding:36px 0 20px;
+}
+.hero-copy{min-width:0}
+.eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-family:var(--mono);
+    font-size:9px;
+    letter-spacing:.2em;
+    font-weight:800;
+    text-transform:uppercase;
+    color:var(--violet-deep);
+    background:var(--violet-soft);
+    border:1px solid rgba(109,91,210,.13);
+    padding:5px 10px;
+    border-radius:999px;
+}
+.eyebrow .eyebrow-dash{width:14px;height:1px;background:currentColor;opacity:.55}
+.hero h1{
+    margin:13px 0 7px;
+    font-size:clamp(30px, 3.6vw, 45px);
+    line-height:1.02;
+    letter-spacing:-.055em;
+    font-weight:950;
+    color:var(--ink);
+}
+.hero p{
+    margin:0;
+    max-width:640px;
+    color:var(--sub);
+    font-size:13px;
+    line-height:1.75;
+}
+.hero-stats{
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    flex:0 0 auto;
+}
+.hero-stat{
+    min-width:92px;
+    padding:11px 14px 10px;
+    background:rgba(255,253,249,.64);
+    border:1px solid rgba(228,211,192,.9);
+    border-radius:15px;
+    box-shadow:0 7px 18px rgba(104,69,44,.04);
+}
+.hero-stat b{
+    display:block;
+    font-family:var(--mono);
+    font-size:21px;
+    line-height:1.1;
+    letter-spacing:-.06em;
+    color:var(--orange-deep);
+}
+.hero-stat span{
+    display:block;
+    margin-top:4px;
+    font-size:10px;
+    color:var(--muted);
+    font-weight:700;
+    letter-spacing:.03em;
+}
+@media (max-width:900px){
+    .hero{align-items:flex-start;flex-direction:column;gap:18px;padding-top:24px}
+    .hero-stats{justify-content:flex-start}
+}
+@media (max-width:760px){
+    .hero{padding:20px 0 15px}
+    .hero h1{font-size:31px}
+    .hero p{font-size:12.5px}
+    .hero-stat{padding:9px 11px;min-width:78px}
+    .hero-stat b{font-size:18px}
+}
+
+/* ============================== 通用 ============================== */
+.section-kicker{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.03em;
+    color:var(--sub);
+}
+.section-kicker::before{
+    content:"";
+    width:5px;height:5px;border-radius:50%;
+    background:var(--orange);
+    box-shadow:0 0 0 3px rgba(201,104,62,.12);
+}
+.card{
+    background:rgba(255,253,249,.9);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-soft);
+}
+.btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    border:1px solid var(--line-2);
+    background:#fffdfa;
+    color:var(--ink-2);
+    border-radius:11px;
+    padding:8px 12px;
+    cursor:pointer;
+    font-size:12px;
+    font-weight:800;
+    transition:transform .14s, box-shadow .14s, border-color .14s, background .14s;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(104,69,44,.08);border-color:#d6c1a9}
+.btn:active{transform:translateY(0)}
+.btn-primary{
+    border-color:var(--orange);
+    background:linear-gradient(135deg, var(--orange), #d68155);
+    color:#fff;
+    box-shadow:0 8px 18px rgba(185,98,55,.18);
+}
+.btn-primary:hover{box-shadow:0 10px 22px rgba(185,98,55,.26)}
+.btn-violet{
+    border-color:rgba(109,91,210,.22);
+    background:var(--violet-soft);
+    color:var(--violet-deep);
+}
+.btn-ghost{
+    border-color:transparent;
+    background:transparent;
+    color:var(--muted);
+}
+.btn-ghost:hover{background:rgba(120,83,53,.06);color:var(--ink)}
+.btn-sm{padding:6px 9px;font-size:11px;border-radius:9px}
+.btn-icon{
+    width:28px;height:28px;padding:0;border-radius:8px;
+    border-color:transparent;background:transparent;color:var(--muted);
+}
+.btn-icon:hover{background:rgba(120,83,53,.07);color:var(--ink)}
+.input, .select, .textarea{
+    width:100%;
+    border:1px solid var(--line);
+    background:#fffdfa;
+    color:var(--ink);
+    border-radius:10px;
+    padding:9px 11px;
+    outline:none;
+    font-size:13px;
+    transition:border-color .15s, box-shadow .15s;
+}
+.input:focus, .select:focus, .textarea:focus{
+    border-color:rgba(201,104,62,.65);
+    box-shadow:0 0 0 3px rgba(201,104,62,.10);
+}
+.select{
+    appearance:none;
+    background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position:calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+    background-size:5px 5px, 5px 5px;
+    background-repeat:no-repeat;
+    padding-right:28px;
+}
+.label{
+    display:block;
+    margin-bottom:6px;
+    color:var(--muted);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.02em;
+}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+@media (max-width:420px){.field-row,.field-row-3{grid-template-columns:1fr}}
+.hint{font-size:11px;color:var(--muted);line-height:1.6}
+.empty{
+    padding:44px 22px;
+    text-align:center;
+    border:1px dashed var(--line-2);
+    border-radius:16px;
+    background:rgba(255,252,247,.6);
+    color:var(--muted);
+}
+.empty b{display:block;color:var(--ink-2);margin-bottom:6px;font-size:15px}
+.empty p{margin:0;font-size:12px;line-height:1.7}
+
+/* ============================== 伤害计算器 ============================== */
+.calc-grid{
+    display:grid;
+    grid-template-columns:minmax(304px, .95fr) minmax(304px, .95fr) minmax(360px, 1.16fr);
+    gap:16px;
+    align-items:start;
+    padding-bottom:50px;
+}
+.side-card{
+    position:relative;
+    min-width:0;
+    background:rgba(255,253,249,.94);
+    border:1px solid var(--line);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+}
+.side-card::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg, var(--orange), #e5a477 52%, transparent);
+}
+.side-card[data-side="def"]::before{background:linear-gradient(90deg, #8d9bd2, var(--violet) 56%, transparent)}
+.side-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:17px 18px 13px;
+    border-bottom:1px solid rgba(234,220,203,.7);
+}
+.side-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:15px;
+    font-weight:950;
+    letter-spacing:-.02em;
+}
+.side-title .side-role{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--orange);
+    box-shadow:0 0 0 4px rgba(201,104,62,.12);
+}
+.side-card[data-side="def"] .side-title .side-role{background:var(--violet);box-shadow:0 0 0 4px rgba(109,91,210,.12)}
+.side-sub{
+    font-family:var(--mono);
+    font-size:9px;
+    color:var(--muted);
+    letter-spacing:.12em;
+    font-weight:800;
+}
+.side-body{padding:15px 16px 18px}
+
+.pokemon-card{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    padding:11px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:linear-gradient(140deg, rgba(255,250,244,.98), rgba(247,237,225,.72));
+    position:relative;
+    overflow:hidden;
+}
+.pokemon-card::after{
+    content:"";
+    position:absolute;
+    right:-24px;bottom:-35px;
+    width:115px;height:115px;border-radius:50%;
+    background:radial-gradient(circle, rgba(201,104,62,.11), transparent 68%);
+    pointer-events:none;
+}
+.side-card[data-side="def"] .pokemon-card::after{background:radial-gradient(circle, rgba(109,91,210,.11), transparent 68%)}
+.pokemon-art{
+    width:76px;height:76px;border-radius:14px;
+    flex:0 0 auto;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg, #fffaf2, #f2e3d1);
+    border:1px solid rgba(225,207,186,.75);
+    position:relative;
+    overflow:hidden;
+}
+.side-card[data-side="def"] .pokemon-art{background:linear-gradient(145deg, #fbfaff, #eee9ff)}
+.pokemon-art img{width:100%;height:100%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 5px 4px rgba(90,56,31,.10))}
+.sprite-fallback{
+    position:absolute;inset:0;
+    display:grid;place-items:center;
+    font-size:25px;font-weight:950;color:rgba(110,75,48,.28);
+    font-family:var(--mono);
+}
+.pokemon-main{min-width:0;flex:1;position:relative;z-index:1}
+.pokemon-name-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pokemon-name{
+    font-size:19px;
+    font-weight:950;
+    letter-spacing:-.045em;
+}
+.pokemon-id{font-family:var(--mono);font-size:10px;color:var(--faint);font-weight:700}
+.type-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.type-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    min-height:21px;
+    padding:2px 7px 2px 5px;
+    border-radius:7px;
+    border:1px solid var(--tc-border, rgba(120,83,53,.16));
+    background:var(--tc-soft, rgba(120,83,53,.07));
+    color:var(--tc-ink, #5c493b);
+    font-size:10px;
+    font-weight:900;
+    line-height:1.2;
+    white-space:nowrap;
+}
+.type-glyph{font-size:9px;line-height:1;opacity:.8}
+.pokemon-side-meta{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-top:8px;
+    flex-wrap:wrap;
+}
+.mini-tag{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:3px 7px;border-radius:6px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(221,203,183,.8);
+    color:var(--muted);
+    font-size:10px;font-weight:800;
+    white-space:nowrap;
+}
+.shiny-toggle{
+    margin-left:auto;
+    display:inline-flex;align-items:center;gap:5px;
+    color:var(--muted);font-size:10px;font-weight:800;
+    cursor:pointer;user-select:none;
+    padding:3px 6px;border-radius:6px;
+}
+.shiny-toggle:hover{background:rgba(255,255,255,.55)}
+.shiny-toggle input{accent-color:var(--violet);width:12px;height:12px;margin:0}
+.change-btn{margin-left:auto;position:relative;z-index:2}
+
+.control-grid{
+    display:grid;
+    grid-template-columns:1fr 1.28fr;
+    gap:10px;
+    margin-top:13px;
+}
+.control-box{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:8px 9px;
+    background:rgba(255,252,247,.68);
+}
+.control-box .label{margin-bottom:5px}
+.level-line{display:flex;align-items:center;gap:6px}
+.level-line .input{padding:6px 8px;font-weight:900;font-family:var(--mono);text-align:center}
+.stage-chip{
+    display:inline-flex;align-items:center;
+    padding:4px 7px;border-radius:6px;
+    font-size:9px;font-weight:900;white-space:nowrap;
+}
+.nature-effect{
+    min-height:16px;
+    margin-top:4px;
+    display:flex;gap:4px;flex-wrap:wrap;
+}
+.nature-mark{
+    display:inline-flex;align-items:center;gap:2px;
+    font-size:9px;font-weight:900;
+    padding:2px 5px;border-radius:5px;
+}
+.nature-mark.up{color:var(--green);background:var(--green-soft)}
+.nature-mark.down{color:var(--red);background:var(--red-soft)}
+.nature-mark.flat{color:var(--muted);background:rgba(120,83,53,.06)}
+
+.section-mini-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin:16px 0 9px;
+}
+.section-mini-head .section-kicker{font-size:10.5px}
+.section-mini-head .tiny-actions{display:flex;gap:4px}
+
+/* 个体值 */
+.iv-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px 12px;
+    padding:10px 11px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:rgba(255,252,247,.62);
+}
+.iv-item{
+    display:grid;
+    grid-template-columns:34px 1fr 22px;
+    align-items:center;
+    gap:6px;
+    min-width:0;
+}
+.iv-item > span{font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iv-item input[type="range"]{
+    width:100%;height:3px;margin:0;
+    accent-color:var(--orange);
+    cursor:pointer;
+}
+.side-card[data-side="def"] .iv-item input[type="range"]{accent-color:var(--violet)}
+.iv-item b{
+    text-align:right;
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--ink-2);
+}
+
+/* 六维 */
+.stat-visual{
+    display:grid;
+    grid-template-columns:142px 1fr;
+    gap:8px;
+    align-items:center;
+    margin-top:12px;
+}
+.radar-wrap{
+    width:142px;height:132px;
+    border-radius:14px;
+    background:linear-gradient(160deg, rgba(255,253,249,.9), rgba(246,235,222,.55));
+    border:1px solid var(--line);
+    display:grid;place-items:center;
+    overflow:hidden;
+}
+.radar-wrap svg{width:100%;height:100%}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 7px}
+.stat-cell{
+    min-width:0;
+    padding:5px 7px;
+    border-radius:9px;
+    background:rgba(255,252,247,.82);
+    border:1px solid rgba(234,220,203,.82);
+}
+.stat-cell .stat-label{
+    display:flex;align-items:center;gap:2px;
+    color:var(--muted);font-size:9px;font-weight:800;
+    white-space:nowrap;
+}
+.stat-cell .stat-value{
+    display:block;
+    font-family:var(--mono);
+    font-size:14px;font-weight:900;
+    line-height:1.2;
+    color:var(--ink-2);
+}
+.stat-cell .stat-value.up{color:var(--green)}
+.stat-cell .stat-value.down{color:var(--red)}
+.stat-arrow{font-size:9px;line-height:1}
+.stat-arrow.up{color:var(--green)}
+.stat-arrow.down{color:var(--red)}
+
+/* 天禀 */
+.ability-box{
+    margin-top:12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:rgba(255,252,247,.6);
+    padding:9px 10px;
+}
+.ability-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ability-name{font-size:11px;font-weight:900;color:var(--ink-2)}
+.ability-kind{font-size:9px;color:var(--faint);font-weight:800}
+.ability-text{margin:4px 0 0;font-size:10.5px;line-height:1.65;color:var(--muted)}
+.ability-empty{font-size:11px;color:var(--faint);padding:1px 0}
+.ability-toggle{
+    display:flex;align-items:center;gap:6px;
+    margin-top:7px;padding-top:7px;
+    border-top:1px dashed rgba(225,207,186,.8);
+    font-size:10px;color:var(--sub);font-weight:700;
+    cursor:pointer;
+}
+.ability-toggle input{accent-color:var(--orange);width:12px;height:12px;margin:0}
+.ability-toggle .ability-mult{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--orange-deep);font-weight:900}
+
+/* 招式 */
+.skill-select-wrap{margin-top:12px}
+.skill-card{
+    margin-top:7px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:linear-gradient(145deg, rgba(255,252,247,.92), rgba(249,240,229,.58));
+    padding:9px 10px;
+}
+.skill-card-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.skill-card-name{font-size:12px;font-weight:950}
+.skill-meta{
+    margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:9px;color:var(--muted);
+}
+.skill-meta span{white-space:nowrap}
+.skill-desc{
+    margin:6px 0 0;font-size:10.5px;line-height:1.65;color:var(--sub);
+    white-space:pre-wrap;
+}
+.skill-effect{
+    margin:5px 0 0;font-size:10px;line-height:1.6;color:var(--muted);
+    border-left:2px solid rgba(201,104,62,.25);
+    padding-left:7px;
+    white-space:pre-wrap;
+}
+.skill-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tag{
+    padding:2px 6px;border-radius:5px;
+    background:rgba(109,91,210,.07);
+    color:#7364b7;
+    font-size:9px;font-weight:800;
+}
+.def-note{
+    margin-top:7px;padding:7px 9px;
+    border-radius:9px;background:var(--violet-soft);
+    color:#5f50ad;font-size:10px;line-height:1.55;
+}
+
+/* 结算台 */
+.result-card{
+    position:sticky;
+    top:84px;
+    min-width:0;
+    border-radius:24px;
+    border:1px solid rgba(224,206,186,.9);
+    background:linear-gradient(165deg, rgba(255,253,249,.98), rgba(255,249,241,.96));
+    box-shadow:var(--shadow);
+    padding:20px 21px 18px;
+    overflow:hidden;
+}
+.result-card::before{
+    content:"";
+    position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg, var(--orange), #e3a474 46%, rgba(109,91,210,.55));
+}
+.result-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.result-title{font-size:13px;font-weight:950;letter-spacing:-.01em}
+.result-title small{
+    display:block;margin-top:2px;
+    font-family:var(--mono);font-size:8px;letter-spacing:.15em;
+    color:var(--faint);font-weight:700;
+}
+.result-badge{
+    font-family:var(--mono);font-size:9px;font-weight:800;
+    color:var(--orange-deep);background:var(--orange-soft);
+    border:1px solid rgba(201,104,62,.14);
+    padding:4px 7px;border-radius:6px;white-space:nowrap;
+}
+.damage-hero{
+    margin-top:13px;
+    text-align:center;
+    padding:5px 0 2px;
+}
+.damage-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.06em}
+.damage-number{
+    font-family:var(--mono);
+    font-size:clamp(54px, 5.4vw, 78px);
+    line-height:1.02;
+    letter-spacing:-.09em;
+    font-weight:950;
+    color:var(--orange-deep);
+    margin:2px 0 0;
+}
+.damage-number.zero{color:var(--muted)}
+.damage-sub{font-size:11px;color:var(--sub);font-weight:700;margin-top:2px}
+.damage-sub b{font-family:var(--mono);color:var(--ink-2)}
+.hp-block{margin-top:15px}
+.hp-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted);font-weight:700}
+.hp-head b{font-family:var(--mono);color:var(--ink-2);font-size:11px}
+.hp-track{
+    height:9px;margin-top:6px;border-radius:999px;
+    background:rgba(120,83,53,.10);
+    box-shadow:inset 0 1px 2px rgba(80,50,30,.08);
+    overflow:hidden;
+}
+.hp-fill{
+    height:100%;border-radius:999px;
+    background:linear-gradient(90deg, #d7794d, #c9683e);
+    transition:width .35s ease;
+}
+.hp-fill.low{background:linear-gradient(90deg, #c95048, #b73f3a)}
+.hp-foot{display:flex;justify-content:space-between;margin-top:4px;font-family:var(--mono);font-size:9px;color:var(--faint)}
+.speed-box{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-top:15px;padding:9px 11px;
+    border:1px solid rgba(109,91,210,.13);
+    border-radius:11px;
+    background:linear-gradient(135deg, rgba(238,233,255,.82), rgba(255,250,245,.78));
+    font-size:11px;font-weight:900;color:var(--violet-deep);
+}
+.speed-box .speed-values{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:700}
+.breakdown{margin-top:17px;border-top:1px solid var(--line);padding-top:4px}
+.breakdown-title{display:flex;justify-content:space-between;align-items:center;margin:7px 0 3px}
+.breakdown-title b{font-size:11px;font-weight:900}
+.breakdown-title span{font-family:var(--mono);font-size:9px;color:var(--faint)}
+.breakdown-row{
+    display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;
+    padding:7px 1px;
+    border-bottom:1px dashed rgba(225,207,186,.68);
+    font-size:11px;
+}
+.breakdown-row:last-child{border-bottom:0}
+.breakdown-row .bk-label{color:var(--muted);font-weight:700}
+.breakdown-row .bk-val{font-family:var(--mono);font-size:11px;font-weight:900;color:var(--ink-2);text-align:right}
+.breakdown-row.total{
+    margin-top:3px;padding:10px 1px 4px;
+    border-top:1px solid var(--line);border-bottom:0;
+}
+.breakdown-row.total .bk-label{color:var(--ink);font-weight:950}
+.breakdown-row.total .bk-val{font-size:18px;color:var(--orange-deep);letter-spacing:-.03em}
+.formula-box{
+    margin-top:14px;padding:10px 11px;
+    border:1px dashed var(--line-2);
+    border-radius:10px;
+    background:rgba(247,240,230,.66);
+    font-family:var(--mono);
+    font-size:9.5px;line-height:1.75;color:var(--sub);
+    word-break:break-word;
+}
+.formula-box b{color:var(--ink-2)}
+.notes{margin:12px 0 0;padding:0;list-style:none}
+.notes li{
+    position:relative;padding-left:11px;margin:4px 0;
+    color:var(--muted);font-size:10px;line-height:1.55;
+}
+.notes li::before{content:"·";position:absolute;left:1px;top:-1px;color:var(--orange);font-weight:900}
+.adv-box{
+    margin-top:14px;border-top:1px solid var(--line);padding-top:11px;
+}
+.adv-box summary{
+    cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;
+    color:var(--sub);font-size:11px;font-weight:900;
+}
+.adv-box summary::-webkit-details-marker{display:none}
+.adv-box summary::after{content:"＋";font-family:var(--mono);color:var(--faint);font-size:13px}
+.adv-box[open] summary::after{content:"－"}
+.adv-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;
+    margin-top:10px;
+}
+.adv-grid .full{grid-column:1/-1}
+.adv-grid .label{font-size:10px;margin-bottom:4px}
+.adv-grid .select{padding:7px 9px;font-size:11px}
+.adv-check{
+    display:flex;align-items:center;gap:7px;
+    min-height:30px;padding:6px 8px;
+    border:1px solid var(--line);border-radius:9px;
+    background:rgba(255,252,247,.7);
+    font-size:10px;font-weight:700;color:var(--sub);
+    cursor:pointer;
+}
+.adv-check input{accent-color:var(--orange);width:13px;height:13px;margin:0}
+
+@media (max-width:1180px){
+    .calc-grid{grid-template-columns:minmax(300px,1fr) minmax(300px,1fr)}
+    .result-card{grid-column:1/-1;position:static}
+}
+@media (max-width:760px){
+    .calc-grid{grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:32px}
+    .side-body{padding:13px 13px 15px}
+    .stat-visual{grid-template-columns:130px 1fr;gap:6px}
+    .radar-wrap{width:130px;height:122px}
+    .iv-grid{grid-template-columns:1fr 1fr;gap:5px 9px;padding:9px}
+    .result-card{padding:17px 15px 15px;border-radius:20px}
+    .damage-number{font-size:56px}
+    .adv-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:390px){
+    .stat-visual{grid-template-columns:118px 1fr}
+    .radar-wrap{width:118px;height:114px}
+    .iv-grid{grid-template-columns:1fr}
+}
+
+/* ============================== 对战助手 ============================== */
+.workbench-tabs{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:10px;
+    padding-bottom:15px;
+}
+.wb-tab{
+    display:flex;align-items:center;gap:10px;
+    min-width:0;text-align:left;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:rgba(255,253,249,.7);
+    padding:12px 14px;
+    cursor:pointer;
+    transition:border-color .16s, background .16s, box-shadow .16s, transform .16s;
+}
+.wb-tab:hover{transform:translateY(-1px);box-shadow:var(--shadow-soft)}
+.wb-tab.active{
+    border-color:rgba(201,104,62,.48);
+    background:linear-gradient(135deg, rgba(255,247,239,.98), rgba(255,252,247,.84));
+    box-shadow:0 9px 22px rgba(151,85,47,.08);
+}
+.wb-tab-glyph{
+    width:30px;height:30px;border-radius:10px;
+    display:grid;place-items:center;flex:0 0 auto;
+    background:rgba(201,104,62,.10);color:var(--orange-deep);
+    font-size:13px;font-weight:900;
+}
+.wb-tab:nth-child(2) .wb-tab-glyph{background:rgba(109,91,210,.10);color:var(--violet-deep)}
+.wb-tab:nth-child(3) .wb-tab-glyph{background:rgba(47,128,103,.10);color:var(--green)}
+.wb-tab-copy{min-width:0}
+.wb-tab-copy b{display:block;font-size:12px;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-tab-copy span{display:block;margin-top:2px;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workspace{
+    background:rgba(255,253,249,.92);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    padding:20px;
+    margin-bottom:46px;
+}
+.workspace-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+    padding-bottom:14px;border-bottom:1px solid rgba(234,220,203,.72);
+}
+.workspace-head h2{margin:0;font-size:18px;font-weight:950;letter-spacing:-.035em}
+.workspace-head p{margin:4px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+.workspace-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
+/* 仓库卡片 */
+.config-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:12px;
+    padding-top:15px;
+}
+.config-card{
+    display:grid;
+    grid-template-columns:118px minmax(0,1fr);
+    min-width:0;
+    border:1px solid var(--line);
+    border-radius:18px;
+    background:linear-gradient(145deg, rgba(255,253,249,.98), rgba(255,249,241,.86));
+    overflow:hidden;
+    box-shadow:0 6px 18px rgba(89,59,38,.045);
+    transition:transform .16s, box-shadow .16s, border-color .16s;
+}
+.config-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(89,59,38,.09);border-color:#dfc9b1}
+.config-art{
+    position:relative;
+    min-height:165px;
+    display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 35%, rgba(245,216,188,.72), rgba(251,242,231,.8) 58%, rgba(255,252,247,.9));
+    border-right:1px solid rgba(234,220,203,.7);
+    overflow:hidden;
+}
+.config-art::after{
+    content:"";
+    position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+    width:76px;height:12px;border-radius:50%;
+    background:rgba(111,73,43,.12);filter:blur(2px);
+}
+.config-art img{width:106px;height:116px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 8px 5px rgba(83,51,28,.13))}
+.config-art .sprite-fallback{font-size:31px}
+.config-level{
+    position:absolute;left:9px;bottom:9px;z-index:2;
+    font-family:var(--mono);font-size:9px;font-weight:900;
+    padding:4px 6px;border-radius:6px;
+    background:rgba(255,253,249,.86);
+    border:1px solid rgba(220,201,180,.9);
+    color:var(--sub);
+}
+.config-body{padding:12px 12px 11px;min-width:0}
+.config-title-row{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.config-title{font-size:14px;font-weight:950;letter-spacing:-.03em;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seed-tag{
+    flex:0 0 auto;font-size:8px;font-weight:900;color:var(--muted);
+    background:rgba(120,83,53,.06);border:1px solid rgba(120,83,53,.08);
+    padding:2px 5px;border-radius:5px;
+}
+.config-actions{display:flex;gap:2px;margin-left:auto;flex:0 0 auto}
+.config-sub{font-family:var(--mono);font-size:9px;color:var(--faint);margin-top:3px}
+.config-types{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.config-meta{
+    display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;
+}
+.config-meta .mini-tag{padding:2px 5px;font-size:9px}
+.config-line{
+    display:flex;align-items:flex-start;gap:5px;
+    margin-top:6px;font-size:10px;line-height:1.5;color:var(--sub);
+}
+.config-line .key{color:var(--faint);white-space:nowrap;font-weight:800}
+.config-line .val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.config-skills{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:4px;margin-top:8px;
+}
+.config-skill{
+    min-width:0;
+    border:1px solid rgba(226,209,190,.82);
+    border-radius:7px;
+    background:rgba(255,252,247,.76);
+    padding:4px 4px 3px;
+    cursor:default;
+}
+.config-skill .cs-type{
+    display:block;font-size:8px;font-weight:900;
+    line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.config-skill .cs-name{
+    display:block;margin-top:1px;
+    font-size:9px;font-weight:800;color:var(--ink-2);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.config-skill.empty{background:rgba(120,83,53,.035);border-style:dashed;color:var(--faint)}
+.config-skill.empty .cs-name{color:var(--faint)}
+
+@media (max-width:1150px){.config-grid{grid-template-columns:1fr}}
+@media (max-width:760px){
+    .workspace{padding:13px;border-radius:19px;margin-bottom:30px}
+    .workspace-head{flex-direction:column;gap:10px}
+    .workspace-actions{justify-content:flex-start}
+    .wb-tab{padding:9px 8px;gap:7px;min-width:0}
+    .wb-tab-glyph{width:25px;height:25px;border-radius:8px;font-size:12px}
+    .wb-tab-copy b{font-size:11px}
+    .wb-tab-copy span{display:none}
+    .config-grid{gap:9px;padding-top:12px}
+    .config-card{grid-template-columns:96px minmax(0,1fr)}
+    .config-art{min-height:150px}
+    .config-art img{width:82px;height:96px}
+    .config-body{padding:10px 9px 9px}
+    .config-title{font-size:13px}
+    .config-skills{gap:3px}
+    .config-skill .cs-name{font-size:8px}
+    .config-skill .cs-type{font-size:7px}
+}
+@media (max-width:390px){
+    .config-card{grid-template-columns:86px minmax(0,1fr)}
+    .config-art img{width:74px;height:88px}
+}
+
+/* 阵容 */
+.team-layout{
+    display:grid;
+    grid-template-columns:306px minmax(0,1fr);
+    gap:16px;
+    padding-top:15px;
+    align-items:start;
+}
+.team-side{min-width:0}
+.team-list{display:flex;flex-direction:column;gap:8px}
+.team-card{
+    border:1px solid var(--line);
+    border-radius:15px;
+    background:rgba(255,252,247,.7);
+    padding:11px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s, box-shadow .15s;
+}
+.team-card:hover{border-color:#dcc5ad;box-shadow:var(--shadow-soft)}
+.team-card.active{border-color:rgba(201,104,62,.48);background:linear-gradient(145deg, #fff9f2, #fffdfa);box-shadow:0 7px 16px rgba(151,85,47,.06)}
+.team-card-head{display:flex;align-items:center;gap:8px}
+.team-card-name{font-size:12px;font-weight:950;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team-card-count{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--faint);white-space:nowrap}
+.team-del{
+    width:17px;height:17px;padding:0;border:0;border-radius:50%;
+    background:rgba(120,83,53,.06);color:var(--faint);
+    font-size:11px;line-height:1;cursor:pointer;flex:0 0 auto;
+}
+.team-del:hover{background:var(--red-soft);color:var(--red)}
+.team-avatars{display:flex;gap:3px;margin-top:8px}
+.team-avatar{
+    width:31px;height:31px;border-radius:8px;
+    background:linear-gradient(145deg,#fffaf2,#f1e2d0);
+    border:1px solid rgba(226,209,190,.8);
+    display:grid;place-items:center;position:relative;overflow:hidden;
+}
+.team-avatar img{width:100%;height:100%;object-fit:contain}
+.team-avatar .sprite-fallback{font-size:12px}
+.team-avatar.empty{background:rgba(120,83,53,.035);border-style:dashed;color:var(--faint);font-family:var(--mono);font-size:10px}
+.team-editor{
+    border:1px solid var(--line);
+    border-radius:18px;
+    background:rgba(255,253,249,.82);
+    padding:15px;
+    min-width:0;
+}
+.team-editor-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.team-name-input{max-width:280px;flex:1 1 180px}
+.team-slot-grid{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
+    margin-bottom:13px;
+}
+.team-slot{
+    min-width:0;border:1px dashed var(--line-2);border-radius:11px;
+    background:rgba(255,252,247,.55);padding:6px;text-align:center;
+    position:relative;
+}
+.team-slot.filled{border-style:solid;background:linear-gradient(145deg,#fffdfa,#fbf2e7)}
+.team-slot img{width:100%;height:57px;object-fit:contain;margin:auto}
+.team-slot .slot-name{display:block;margin-top:2px;font-size:9px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.team-slot .slot-x{
+    position:absolute;top:2px;right:2px;width:16px;height:16px;
+    border:0;border-radius:50%;background:rgba(120,83,53,.12);color:var(--muted);
+    font-size:10px;line-height:1;cursor:pointer;
+}
+.team-pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pool-card{
+    text-align:left;border:1px solid var(--line);border-radius:10px;
+    background:rgba(255,252,247,.7);padding:7px;
+    display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0;
+}
+.pool-card:hover{border-color:#d9c2aa}
+.pool-card.selected{border-color:rgba(201,104,62,.45);background:var(--orange-soft)}
+.pool-card img{width:37px;height:37px;object-fit:contain;flex:0 0 auto}
+.pool-card .pool-copy{min-width:0}
+.pool-card b{display:block;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pool-card span{display:block;font-size:8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-editor-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.team-editor-foot .hint{margin-left:auto}
+@media (max-width:1050px){.team-layout{grid-template-columns:1fr}.team-slot-grid{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:760px){
+    .team-layout{grid-template-columns:1fr;gap:10px}
+    .team-slot-grid{grid-template-columns:repeat(3,1fr)}
+    .team-pool{grid-template-columns:repeat(2,1fr)}
+    .team-editor{padding:11px}
+    .team-slot img{height:50px}
+}
+@media (max-width:390px){.team-pool{grid-template-columns:1fr 1fr}.team-slot-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* 对阵分析 */
+.matchup-toolbar{
+    display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;
+    padding:15px 0 13px;
+}
+.matchup-toolbar .m-field{min-width:170px;flex:1 1 200px}
+.matchup-toolbar .m-vs{
+    align-self:center;font-family:var(--mono);font-size:11px;color:var(--violet-deep);
+    background:var(--violet-soft);border-radius:7px;padding:5px 8px;font-weight:900;
+}
+.matrix-wrap{
+    border:1px solid var(--line);border-radius:16px;overflow:auto;
+    background:rgba(255,252,247,.65);
+}
+.matrix{border-collapse:separate;border-spacing:0;width:100%;min-width:620px}
+.matrix th,.matrix td{
+    border-bottom:1px solid rgba(234,220,203,.7);
+    border-right:1px solid rgba(234,220,203,.62);
+    padding:8px 7px;font-size:10px;text-align:center;vertical-align:middle;
+}
+.matrix tr:last-child th,.matrix tr:last-child td{border-bottom:0}
+.matrix th:last-child,.matrix td:last-child{border-right:0}
+.matrix thead th{
+    background:rgba(247,237,225,.6);
+    color:var(--muted);font-weight:800;font-size:9px;line-height:1.4;
+    position:sticky;top:0;z-index:1;
+}
+.matrix thead th:first-child{left:0;z-index:2}
+.matrix tbody th{
+    position:sticky;left:0;z-index:1;
+    background:rgba(255,252,247,.95);
+    text-align:left;font-weight:900;color:var(--ink-2);
+    min-width:118px;
+}
+.matrix tbody th .mh-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:132px}
+.matrix tbody th .mh-sub{display:block;margin-top:1px;font-size:8px;color:var(--faint);font-weight:700}
+.matrix tbody tr:nth-child(even) td{background:rgba(255,252,247,.42)}
+.match-cell{min-width:70px}
+.match-cell .mc-mult{display:block;font-family:var(--mono);font-size:14px;font-weight:950;line-height:1.2}
+.match-cell .mc-skill{display:block;margin-top:1px;font-size:8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.match-cell .mc-speed{display:block;margin-top:1px;font-size:8px;color:var(--faint);font-weight:800}
+.match-cell.m4 .mc-mult{color:#b13d37}
+.match-cell.m2 .mc-mult{color:var(--orange-deep)}
+.match-cell.m05 .mc-mult{color:var(--blue)}
+.match-cell.m025 .mc-mult{color:#6d88a8}
+.match-cell.m0 .mc-mult{color:var(--faint)}
+.match-cell.m1 .mc-mult{color:var(--ink-2)}
+.matrix-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:9px 2px 0;font-size:9px;color:var(--muted)}
+.matrix-legend b{font-family:var(--mono);font-weight:900}
+.window-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.window-box{border:1px solid var(--line);border-radius:14px;background:rgba(255,252,247,.62);padding:11px 12px}
+.window-box h3{margin:0 0 7px;font-size:11px;font-weight:950;display:flex;align-items:center;gap:6px}
+.window-box h3 span{font-family:var(--mono);font-size:9px;color:var(--faint)}
+.window-box.danger h3{color:var(--red)}
+.window-box.attack h3{color:var(--green)}
+.window-list{margin:0;padding:0;list-style:none}
+.window-list li{font-size:10px;line-height:1.55;color:var(--sub);padding:4px 0;border-bottom:1px dashed rgba(225,207,186,.55)}
+.window-list li:last-child{border-bottom:0}
+.window-list b{font-weight:900;color:var(--ink-2)}
+.window-list .wm{font-family:var(--mono);font-weight:900;color:var(--orange-deep)}
+.window-box.danger .wm{color:var(--red)}
+@media (max-width:760px){
+    .window-grid{grid-template-columns:1fr}
+    .matchup-toolbar{gap:7px}
+    .matchup-toolbar .m-field{min-width:0;flex:1 1 100%}
+    .matchup-toolbar .m-vs{display:none}
+    .matrix{min-width:560px}
+}
+
+/* ============================== 弹层 / 选择器 ============================== */
+.modal-backdrop{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(46,32,22,.34);
+    backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;
+    padding:18px;
+}
+.modal{
+    width:min(920px, 100%);
+    max-height:min(86vh, 900px);
+    background:var(--card);
+    border:1px solid rgba(224,206,186,.94);
+    border-radius:22px;
+    box-shadow:0 30px 80px rgba(54,34,20,.25);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+}
+.modal-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+    padding:17px 19px 13px;border-bottom:1px solid var(--line);
+}
+.modal-head h2{margin:0;font-size:17px;font-weight:950;letter-spacing:-.03em}
+.modal-head p{margin:3px 0 0;font-size:10px;color:var(--muted);line-height:1.55}
+.modal-close{
+    width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
+    background:#fffdfa;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;
+}
+.modal-close:hover{background:var(--orange-soft);color:var(--orange-deep)}
+.modal-body{padding:15px 19px;overflow:auto}
+.picker-search{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.picker-search .input{flex:1}
+.picker-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.picker-card{
+    border:1px solid var(--line);border-radius:13px;
+    background:linear-gradient(145deg,#fffdfa,#fbf2e8);
+    padding:8px 8px 7px;text-align:left;cursor:pointer;
+    min-width:0;transition:transform .14s,border-color .14s,box-shadow .14s;
+}
+.picker-card:hover{transform:translateY(-2px);border-color:#d9c1a9;box-shadow:0 8px 17px rgba(90,56,31,.08)}
+.picker-card .picker-art{
+    height:70px;border-radius:9px;background:rgba(255,252,247,.55);
+    display:grid;place-items:center;overflow:hidden;position:relative;
+}
+.picker-card .picker-art img{width:74px;height:70px;object-fit:contain;position:relative;z-index:1}
+.picker-card .picker-art .sprite-fallback{font-size:22px}
+.picker-card b{display:block;margin-top:4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picker-card .pick-id{font-family:var(--mono);font-size:8px;color:var(--faint)}
+.picker-card .type-row{margin-top:3px;gap:3px}
+.picker-card .type-pill{font-size:8px;padding:1px 4px;min-height:16px}
+.picker-card .type-glyph{font-size:7px}
+@media (max-width:760px){
+    .modal-backdrop{padding:8px}
+    .modal{max-height:92vh;border-radius:18px}
+    .modal-head{padding:13px 13px 10px}
+    .modal-body{padding:12px 13px}
+    .picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .picker-card .picker-art{height:60px}
+    .picker-card .picker-art img{width:60px;height:60px}
+}
+
+/* 配置表单 */
+.config-form{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}
+.cfg-preview{
+    border:1px solid var(--line);border-radius:16px;
+    background:linear-gradient(160deg,#fffaf3,#f5e7d6);
+    padding:12px;text-align:center;align-self:start;
+    position:sticky;top:0;
+}
+.cfg-preview-art{
+    height:160px;border-radius:12px;background:rgba(255,252,247,.55);
+    display:grid;place-items:center;overflow:hidden;position:relative;
+}
+.cfg-preview-art img{width:150px;height:155px;object-fit:contain;position:relative;z-index:1}
+.cfg-preview-art .sprite-fallback{font-size:35px}
+.cfg-preview h3{margin:8px 0 2px;font-size:16px;font-weight:950;letter-spacing:-.03em}
+.cfg-preview .cfg-preview-id{font-family:var(--mono);font-size:9px;color:var(--faint)}
+.cfg-preview .type-row{justify-content:center;margin-top:6px}
+.cfg-fields{min-width:0}
+.cfg-section{margin-bottom:14px}
+.cfg-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;font-size:11px;font-weight:950;color:var(--ink-2)}
+.cfg-section-title span{font-family:var(--mono);font-size:9px;color:var(--faint);font-weight:700}
+.cfg-iv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cfg-iv{display:grid;grid-template-columns:34px 1fr 22px;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;background:rgba(255,252,247,.7);padding:5px 7px}
+.cfg-iv span{font-size:9px;color:var(--muted);font-weight:800;white-space:nowrap}
+.cfg-iv input[type="range"]{width:100%;height:3px;margin:0;accent-color:var(--orange)}
+.cfg-iv b{text-align:right;font-family:var(--mono);font-size:9px}
+.cfg-skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cfg-skill-select label{display:block;margin-bottom:3px;font-size:9px;color:var(--muted);font-weight:800}
+.cfg-skill-select .select{font-size:11px;padding:7px 9px}
+.cfg-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.cfg-footer .hint{margin-left:auto}
+@media (max-width:760px){
+    .config-form{grid-template-columns:1fr}
+    .cfg-preview{display:grid;grid-template-columns:78px 1fr;text-align:left;align-items:center;gap:8px;position:static;padding:8px}
+    .cfg-preview-art{height:78px}
+    .cfg-preview-art img{width:78px;height:78px}
+    .cfg-preview h3{margin:0;font-size:14px}
+    .cfg-preview .type-row{justify-content:flex-start}
+    .cfg-iv-grid{grid-template-columns:1fr 1fr}
+    .cfg-skills-grid{grid-template-columns:1fr}
+}
+@media (max-width:390px){.cfg-iv-grid{grid-template-columns:1fr}}
+
+/* toast */
+.toast{
+    position:fixed;z-index:200;
+    left:50%;bottom:22px;transform:translate(-50%, 14px);
+    max-width:min(420px, calc(100vw - 30px));
+    padding:10px 15px;border-radius:11px;
+    background:rgba(42,33,26,.92);
+    color:#fffaf3;font-size:11px;font-weight:700;line-height:1.5;
+    box-shadow:0 12px 30px rgba(40,25,15,.22);
+    opacity:0;pointer-events:none;
+    transition:opacity .18s, transform .18s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{background:rgba(38,100,79,.94)}
+.toast.warn{background:rgba(132,80,34,.94)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><div style="padding:30px;text-align:center">本工具需要 JavaScript；请允许脚本后刷新。</div></noscript>
+<script>
+/* ==========================================================================
+   数据：构建时从 datas/game 内联；不请求网络。
+   ========================================================================== */
+const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"三阶","image":"sprites/068.png","shiny":"sprites/068_s.png","description":"武中豪杰，长年淬炼而成的角质甲坚如精钢，尾锤砸落之时，大地都会为之震颤。传闻它一拳便可轰碎巨岩，这片土地的武者都以与它交手为荣。","stats":{"hp":90,"atk":130,"def":80,"spa":65,"spd":85,"spe":55},"abilities":[]},{"id":"067","name":"武徒","types":["格斗"],"stage":"二阶","image":"sprites/067.png","shiny":"sprites/067_s.png","description":"武道虔诚的学徒，鳞皮坚硬，可以格挡冲击，懂得调动全身配合拳脚发力。","stats":{"hp":80,"atk":100,"def":70,"spa":50,"spd":60,"spe":45},"abilities":[]},{"id":"066","name":"武小狗","types":["格斗"],"stage":"一阶","image":"sprites/066.png","shiny":"sprites/066_s.png","description":"依靠尾巴辅助站稳桩功，热爱练习武道。","stats":{"hp":70,"atk":80,"def":50,"spa":35,"spd":35,"spe":30},"abilities":[]},{"id":"279","name":"浮水鸥","types":["水","飞行"],"stage":"二阶","image":"sprites/279.png","shiny":"sprites/279_s.png","description":"平静时浮于碧波，遇风浪便扇翅而起，囊中可收纳幼鸟与食物。","stats":{"hp":60,"atk":50,"def":100,"spa":95,"spd":70,"spe":61},"abilities":[]},{"id":"278","name":"随浪鸥","types":["水","飞行"],"stage":"一阶","image":"sprites/278.png","shiny":"sprites/278_s.png","description":"追随海潮之风远行，累了便浮在浪头休憩。","stats":{"hp":40,"atk":30,"def":30,"spa":55,"spd":30,"spe":85},"abilities":[]},{"id":"402","name":"鸣笙君","types":["虫"],"stage":"二阶","image":"sprites/402.png","shiny":"sprites/402_s.png","description":"栖于深林丘壑间吹奏笙乐，清风载着它的旋律传遍山野。","stats":{"hp":77,"atk":55,"def":51,"spa":85,"spd":51,"spe":65},"abilities":[]},{"id":"401","name":"圆笙童子","types":["虫"],"stage":"一阶","image":"sprites/401.png","shiny":"sprites/401_s.png","description":"圆滚滚的身子不善奔走，晃动触角时，便能吹出细碎柔和的笙声。","stats":{"hp":37,"atk":25,"def":41,"spa":25,"spd":41,"spe":22},"abilities":[]},{"id":"009","name":"沧水獭","types":["水"],"stage":"三阶","image":"sprites/009.png","shiny":"sprites/009_s.png","description":"潜抱江海，不动而暗流自生。","stats":{"hp":85,"atk":89,"def":115,"spa":90,"spd":115,"spe":55},"abilities":[]},{"id":"008","name":"浪浪獭","types":["水"],"stage":"二阶","image":"sprites/008.png","shiny":"sprites/008_s.png","description":"尾巴划开水面，留下一串水泡轨迹。","stats":{"hp":65,"atk":63,"def":84,"spa":65,"spd":84,"spe":55},"abilities":[]},{"id":"007","name":"水珠獭","types":["水"],"stage":"一阶","image":"sprites/007.png","shiny":"sprites/007_s.png","description":"水叶耳朵能感知水流与水下震动。","stats":{"hp":50,"atk":48,"def":64,"spa":50,"spd":64,"spe":42},"abilities":[]},{"id":"006","name":"煌焰猫","types":["火"],"stage":"三阶","image":"sprites/006.png","shiny":"sprites/006_s.png","description":"燃烧的鬃毛能产生灼热的冲击波，抬眼便引赤风横生。","stats":{"hp":74,"atk":115,"def":75,"spa":85,"spd":75,"spe":126},"abilities":[]},{"id":"005","name":"炎炎猫","types":["火"],"stage":"二阶","image":"sprites/005.png","shiny":"sprites/005_s.png","description":"鬃毛般的火焰能向四周喷射火花。","stats":{"hp":54,"atk":82,"def":58,"spa":65,"spd":58,"spe":86},"abilities":[]},{"id":"004","name":"火绒猫","types":["火"],"stage":"一阶","image":"sprites/004.png","shiny":"sprites/004_s.png","description":"激动时火星四溅，用尾巴保持平衡。","stats":{"hp":39,"atk":62,"def":43,"spa":50,"spd":43,"spe":71},"abilities":[]},{"id":"003","name":"古森鹿","types":["草"],"stage":"三阶","image":"sprites/003.png","shiny":"sprites/003_s.png","description":"枝角承载着森林记忆，踏过之处，草木复苏。","stats":{"hp":79,"atk":85,"def":90,"spa":110,"spd":110,"spe":75},"abilities":[]},{"id":"002","name":"青青鹿","types":["草"],"stage":"二阶","image":"sprites/002.png","shiny":"sprites/002_s.png","description":"枝叶随风摇曳，可释放催眠的花粉。","stats":{"hp":60,"atk":64,"def":64,"spa":85,"spd":85,"spe":54},"abilities":[]},{"id":"001","name":"叶芽鹿","types":["草"],"stage":"一阶","image":"sprites/001.png","shiny":"sprites/001_s.png","description":"以嫩叶感知周围，生气时会抖落叶片。","stats":{"hp":45,"atk":49,"def":39,"spa":65,"spd":65,"spe":49},"abilities":[{"name":"阳光涌动","effect":"晴天环境下，自身速度提升至2倍。","kind":"普通"}]},{"id":"498","name":"小牙豚","types":["地面","草"],"stage":"一阶","image":"sprites/498.png","shiny":"sprites/498_s.png","description":"小牙豚会用前蹄刨开田土，捡食收割后漏下的谷粒。吃饱后，它常在原地踏步。农人把这个动作叫作「穰舞」，并相信它踏得越欢，当年的收成越好。","stats":{"hp":68,"atk":44,"def":68,"spa":22,"spd":52,"spe":20},"abilities":[]},{"id":"499","name":"谷牙豚","types":["地面","草"],"stage":"二阶","image":"sprites/499.png","shiny":"sprites/499_s.png","description":"谷牙豚能拱开收割后变硬的田土，把埋在土里的漏谷翻出来。农人收完谷后常留一垄给它，因为它翻过的地更松，来年更好下种。","stats":{"hp":100,"atk":55,"def":95,"spa":31,"spd":75,"spe":40},"abilities":[]},{"id":"500","name":"丰收豕","types":["地面","草"],"stage":"三阶","image":"sprites/500.png","shiny":"sprites/500_s.png","description":"丰收豕会带领族群在田里捡食落谷，不碰未收割的庄稼。据说丰收豕走过田埂，庄稼会大丰收。","stats":{"hp":135,"atk":80,"def":120,"spa":40,"spd":105,"spe":50},"abilities":[]},{"id":"909","name":"泥坯蜥","types":["火"],"stage":"一阶","image":"sprites/909.png","shiny":"sprites/909_s.png","description":"常出没于废灶与灰堆，靠余温保温，受惊时缩成土块状。","stats":{"hp":56,"atk":45,"def":60,"spa":60,"spd":42,"spe":25},"abilities":[{"name":"烧心","effect":"自身 HP 不高于最大 HP 的 1/2 时，自身火系招式威力提升 50%。","kind":"普通"}]},{"id":"910","name":"陶胎蜥","types":["火","岩石"],"stage":"二阶","image":"sprites/910.png","shiny":"sprites/910_s.png","description":"背脊的陶片在窑火边烧结成陶，常守在窑口吸收余热。","stats":{"hp":82,"atk":56,"def":88,"spa":80,"spd":62,"spe":32},"abilities":[{"name":"蓄炉","effect":"回合结束时若本回合未受到水系或冰系招式伤害，获得 1 层炉热（最多 3 层）；离场时，炉热清零。","kind":"普通"}]},{"id":"911","name":"窑变龙","types":["火","岩石"],"stage":"三阶","image":"sprites/911.png","shiny":"sprites/911_s.png","description":"身子像一条伏地的龙窑，走过之处，泥土也被烤成砖块。","stats":{"hp":110,"atk":64,"def":106,"spa":109,"spd":88,"spe":58},"abilities":[{"name":"蓄炉","effect":"回合结束时若本回合未受到水系或冰系招式伤害，获得 1 层炉热（最多 3 层）；离场时，炉热清零。","kind":"普通"}]}],"skills":[{"id":"s008","name":"鸣响","type":"一般","category":"变化","power":0,"cost":1,"priority":null,"desc":"发出剧烈响声，震荡四方。","effect":"令目标的攻击降低 1 级。\n\n对静音天禀的精灵无效。\n\n该招式无视目标的替身状态。","tags":["削弱"],"learners":["叶芽鹿","火绒猫","水珠獭","浪浪獭","炎炎猫","青青鹿","古森鹿","煌焰猫","沧水獭"],"stoneLearners":[]},{"id":"s007","name":"冲撞","type":"一般","category":"物理","power":40,"cost":1,"priority":null,"desc":"蓄力短冲，用躯体撞击目标。","effect":"","tags":["进攻"],"learners":["水珠獭","火绒猫","叶芽鹿","青青鹿","炎炎猫","浪浪獭","古森鹿","煌焰猫","沧水獭"],"stoneLearners":[]},{"id":"s009","name":"灶火","type":"火","category":"特殊","power":40,"cost":1,"priority":null,"desc":"喷出灶膛里蓄着的火苗。","effect":"","tags":["进攻"],"learners":["909","910","911"],"stoneLearners":[]},{"id":"s010","name":"掷陶","type":"岩石","category":"物理","power":55,"cost":1,"priority":null,"desc":"生成一片烧硬的陶片甩向目标。","effect":"命中后有 50% 的几率令目标的防御降低 1 级。","tags":["进攻","削弱"],"learners":["910","911"],"stoneLearners":[]},{"id":"s011","name":"闷窑","type":"火","category":"变化","power":0,"cost":1,"priority":null,"desc":"封死窑门，把热气闷在窑里。","effect":"自身速度降低 2 级，防御、特防各提高 1 级，进入「闷窑」状态，持续 3 回合；每有 1 层炉热，持续回合减 1。\n\n闷窑期间无法使用其他招式，只能接开窑；不受任何天禀影响。","tags":["削弱"],"learners":["911"],"stoneLearners":[]},{"id":"s012","name":"开窑","type":"火","category":"特殊","power":120,"cost":3,"priority":null,"desc":"一把轰开窑门，将整窑积热尽数喷出。","effect":"有 30% 的几率使目标陷入灼伤状态。\n\n仅在自身处于「闷窑」状态时才能使用。使用后解除闷窑，速度降低与防御、特防提升一并取消，改为自身速度提高 1 级；炉热层数清零。","tags":["进攻"],"learners":["911"],"stoneLearners":[]},{"id":"s013","name":"添柴","type":"火","category":"变化","power":0,"cost":1,"priority":null,"desc":"往灶膛里添一把柴，火苗腾地窜高。","effect":"自身获得 1 层炉热（最多 3 层）。","tags":["强化"],"learners":["909","910","911"],"stoneLearners":[]},{"id":"s014","name":"清啸","type":"一般","category":"变化","power":0,"cost":1,"priority":null,"desc":"仰头送出一声清亮的长啸，声浪贴着地面推过去。","effect":"自身特攻提高 1 级。","tags":["强化"],"learners":["401","402"],"stoneLearners":[]},{"id":"s015","name":"绕梁","type":"一般","category":"特殊","power":55,"cost":1,"priority":null,"desc":"一声拖得极长的余音绕在目标耳侧，久久不散。","effect":"命中后有 50% 的几率令目标的特防降低 1 级。\n\n对静音天禀的精灵无效。","tags":["进攻","削弱"],"learners":["401","402"],"stoneLearners":[]},{"id":"s016","name":"合声","type":"一般","category":"特殊","power":90,"cost":2,"priority":null,"desc":"先起一个长音，而后与周围的回响叠成更厚音层。","effect":"本招式分两段：第一回合发声，造成伤害；第二回合可自由行动——若再次使用本招式，则与回响交叠，自身特攻提高 2 级；若改用其他招式，则拿不到这次强化。\n\n对静音天禀的精灵无效。","tags":["进攻","强化"],"learners":["401","402"],"stoneLearners":[]},{"id":"s017","name":"变球","type":"一般","category":"变化","power":0,"cost":1,"priority":null,"desc":"身子缩成一团。","effect":"自身防御提高 1 级，特防提高 1 级。","tags":["强化"],"learners":["401","402"],"stoneLearners":[]},{"id":"s018","name":"虫噬","type":"虫","category":"物理","power":60,"cost":1,"priority":null,"desc":"咬住对面造成攻击。","effect":"","tags":["进攻"],"learners":["401","402"],"stoneLearners":[]},{"id":"s019","name":"初簧","type":"虫","category":"特殊","power":35,"cost":0,"priority":null,"desc":"触角轻轻一颤，吹出刚学会的第一声笙音，细得像风穿过草茎。","effect":"有 10% 的几率使目标陷入混乱状态。\n\n对静音天禀的精灵无效。","tags":["进攻","混乱"],"learners":["401"],"stoneLearners":[]},{"id":"s020","name":"笙律","type":"虫","category":"变化","power":0,"cost":2,"priority":null,"desc":"把身子当乐器，发出好听的笙音。","effect":"自身特攻提高 1 级，速度提高 1 级。","tags":["强化"],"learners":["402"],"stoneLearners":[]}],"natures":[{"id":1,"name":"勤奋","en":"Hardy","up":"","down":""},{"id":2,"name":"坦率","en":"Docile","up":"","down":""},{"id":3,"name":"害羞","en":"Bashful","up":"","down":""},{"id":4,"name":"浮躁","en":"Quirky","up":"","down":""},{"id":5,"name":"认真","en":"Serious","up":"","down":""},{"id":6,"name":"怕寂寞","en":"Lonely","up":"攻击","down":"防御"},{"id":7,"name":"固执","en":"Adamant","up":"攻击","down":"特攻"},{"id":8,"name":"顽皮","en":"Naughty","up":"攻击","down":"特防"},{"id":9,"name":"勇敢","en":"Brave","up":"攻击","down":"速度"},{"id":10,"name":"大胆","en":"Bold","up":"防御","down":"攻击"},{"id":11,"name":"淘气","en":"Impish","up":"防御","down":"特攻"},{"id":12,"name":"乐天","en":"Lax","up":"防御","down":"特防"},{"id":13,"name":"悠闲","en":"Relaxed","up":"防御","down":"速度"},{"id":14,"name":"内敛","en":"Modest","up":"特攻","down":"攻击"},{"id":15,"name":"慢吞吞","en":"Mild","up":"特攻","down":"防御"},{"id":16,"name":"马虎","en":"Rash","up":"特攻","down":"特防"},{"id":17,"name":"冷静","en":"Quiet","up":"特攻","down":"速度"},{"id":18,"name":"温和","en":"Calm","up":"特防","down":"攻击"},{"id":19,"name":"温顺","en":"Gentle","up":"特防","down":"防御"},{"id":20,"name":"慎重","en":"Careful","up":"特防","down":"特攻"},{"id":21,"name":"自大","en":"Sassy","up":"特防","down":"速度"},{"id":22,"name":"胆小","en":"Timid","up":"速度","down":"攻击"},{"id":23,"name":"急躁","en":"Hasty","up":"速度","down":"防御"},{"id":24,"name":"爽朗","en":"Jolly","up":"速度","down":"特攻"},{"id":25,"name":"天真","en":"Naive","up":"速度","down":"特防"}],"traits":[{"id":"t001","name":"日光涌动","types":["草","火"],"effect":"晴天环境下，自身速度提升至2倍。"},{"id":"t002","name":"蓄炉","types":["火"],"effect":"回合结束时若本回合未受到水系或冰系招式伤害，获得 1 层炉热（最多 3 层）；离场时，炉热清零。"},{"id":"t003","name":"烧心","types":["火"],"effect":"自身 HP 不高于最大 HP 的 1/2 时，自身火系招式威力提升 50%。"}],"stages":[{"name":"初灵","min":1,"max":15,"color":"#8bc34a"},{"name":"升灵","min":16,"max":35,"color":"#26a69a"},{"name":"族尊","min":36,"max":50,"color":"#5c6bc0"},{"name":"基座","min":51,"max":60,"color":"#ba7517"},{"name":"灵相","min":61,"max":70,"color":"#1971c2"},{"name":"律冠","min":71,"max":89,"color":"#7048e8"},{"name":"元灵","min":90,"max":99,"color":"#d4a017"},{"name":"元","min":100,"max":null,"color":"#e24b4a"}],"typeChart":{"一般":{"岩石":0.5,"钢":0.5,"幽灵":0},"格斗":{"一般":2,"岩石":2,"钢":2,"冰":2,"恶":2,"飞行":0.5,"毒":0.5,"虫":0.5,"超能力":0.5,"妖精":0.5,"幽灵":0},"飞行":{"格斗":2,"虫":2,"草":2,"岩石":0.5,"钢":0.5,"电":0.5},"毒":{"草":2,"妖精":2,"毒":0.5,"地面":0.5,"岩石":0.5,"幽灵":0.5,"钢":0},"地面":{"毒":2,"岩石":2,"钢":2,"火":2,"电":2,"虫":0.5,"草":0.5,"飞行":0},"岩石":{"飞行":2,"虫":2,"火":2,"冰":2,"格斗":0.5,"地面":0.5,"钢":0.5},"虫":{"草":2,"超能力":2,"恶":2,"格斗":0.5,"飞行":0.5,"毒":0.5,"幽灵":0.5,"钢":0.5,"火":0.5,"妖精":0.5},"幽灵":{"幽灵":2,"超能力":2,"恶":0.5,"一般":0},"钢":{"岩石":2,"冰":2,"妖精":2,"钢":0.5,"火":0.5,"水":0.5,"电":0.5},"火":{"虫":2,"钢":2,"草":2,"冰":2,"岩石":0.5,"火":0.5,"水":0.5,"龙":0.5},"水":{"地面":2,"岩石":2,"火":2,"水":0.5,"草":0.5,"龙":0.5},"草":{"地面":2,"岩石":2,"水":2,"飞行":0.5,"毒":0.5,"虫":0.5,"钢":0.5,"火":0.5,"草":0.5,"龙":0.5},"电":{"飞行":2,"水":2,"草":0.5,"电":0.5,"龙":0.5,"地面":0},"超能力":{"格斗":2,"毒":2,"钢":0.5,"超能力":0.5,"恶":0},"冰":{"飞行":2,"地面":2,"草":2,"龙":2,"钢":0.5,"火":0.5,"水":0.5,"冰":0.5},"龙":{"龙":2,"钢":0.5,"妖精":0},"恶":{"幽灵":2,"超能力":2,"格斗":0.5,"恶":0.5,"妖精":0.5},"妖精":{"格斗":2,"龙":2,"恶":2,"毒":0.5,"钢":0.5,"火":0.5}}};
+
+(function () {
+    'use strict';
+
+    /* ------------------------------ 数据 / 常量 ------------------------------ */
+    const VOWS = DATA.vows || [];
+    const SKILLS = DATA.skills || [];
+    const NATURES = DATA.natures || [];
+    const STAGES = DATA.stages || [];
+    const TYPE_CHART = DATA.typeChart || {};
+    const TYPE_NAMES = Object.keys(TYPE_CHART);
+    const STAT_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+    const STAT_LABELS = { hp: '生命', atk: '攻击', def: '防御', spa: '特攻', spd: '特防', spe: '速度' };
+    const STAT_TO_KEY = { '攻击': 'atk', '防御': 'def', '特攻': 'spa', '特防': 'spd', '速度': 'spe' };
+    const TYPE_COLORS = {
+        '一般': '#A8A77A', '格斗': '#C22E28', '飞行': '#A98FF3', '毒': '#A33EA1',
+        '地面': '#E2BF65', '岩石': '#B6A136', '虫': '#A6B91A', '幽灵': '#735797',
+        '钢': '#B7B7CE', '火': '#EE8130', '水': '#6390F0', '草': '#7AC74C',
+        '电': '#F7D02C', '超能力': '#F95587', '冰': '#96D9D6', '龙': '#6F35FC',
+        '恶': '#705746', '妖精': '#EE99AC'
+    };
+    const TYPE_GLYPHS = {
+        '一般': '✦', '格斗': '✹', '飞行': '⌁', '毒': '✚', '地面': '◈', '岩石': '◆',
+        '虫': '❋', '幽灵': '◐', '钢': '⬢', '火': '▲', '水': '●', '草': '❖',
+        '电': 'ϟ', '超能力': '◎', '冰': '✳', '龙': '◇', '恶': '◒', '妖精': '✧'
+    };
+    const WEATHERS = [
+        { key: 'none', name: '无天气' },
+        { key: 'sun', name: '大晴天' },
+        { key: 'rain', name: '下雨' },
+        { key: 'sand', name: '沙暴' },
+        { key: 'hail', name: '冰雹' },
+        { key: 'snow', name: '下雪' },
+        { key: 'fog', name: '大雾' },
+        { key: 'desolate', name: '大日照' },
+        { key: 'deluge', name: '大雨' }
+    ];
+    const TERRAINS = [
+        { key: 'none', name: '无场地' },
+        { key: 'electric', name: '电气场地' },
+        { key: 'grassy', name: '青草场地' },
+        { key: 'psychic', name: '精神场地' },
+        { key: 'misty', name: '迷雾场地' }
+    ];
+    const STATUSES = [
+        { key: 'none', name: '无异常状态' },
+        { key: 'burn', name: '灼伤（物理伤害 ×0.5）' },
+        { key: 'para', name: '麻痹（速度 ×0.5）' },
+        { key: 'poison', name: '中毒（回合末伤害，不直接改伤害）' },
+        { key: 'badpoison', name: '剧毒（回合末递增，不直接改伤害）' },
+        { key: 'sleep', name: '睡眠（不直接改伤害）' },
+        { key: 'freeze', name: '冰冻（不直接改伤害）' }
+    ];
+    const DEF_STATUSES = [
+        { key: 'none', name: '无额外防守状态' },
+        { key: 'ball', name: '变球 · 防御 +1 / 特防 +1' },
+        { key: 'kiln', name: '闷窑 · 防御 +1 / 特防 +1 / 速度 -2' }
+    ];
+    const CONFIG_KEY = 'vowmon.toy.configs.v1';
+    const TEAM_KEY = 'vowmon.toy.teams.v1';
+    const PAGE_SIZE = 60;
+
+    /* ------------------------------ 小工具 ------------------------------ */
+    const $ = (sel, root) => (root || document).querySelector(sel);
+    const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+    const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || 0));
+    const fmt = (v) => Number(v || 0).toLocaleString('zh-CN');
+    const padId = (id) => String(id == null ? '' : id).padStart(3, '0');
+    const uid = (p) => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    const findVow = (id) => VOWS.find(v => v.id === String(id)) || VOWS[0];
+    const findSkill = (id) => SKILLS.find(s => s.id === String(id)) || null;
+    const findSkillByName = (name) => SKILLS.find(s => s.name === name) || null;
+    const findNature = (name) => NATURES.find(n => n.name === name) || NATURES.find(n => n.name === '勤奋') || NATURES[0];
+    const byName = new Map(VOWS.map(v => [v.name, v]));
+    const byId = new Map(VOWS.map(v => [v.id, v]));
+
+    function hexToRgb(hex) {
+        const h = String(hex || '').replace('#', '');
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    function mixHex(hex, target, weight) {
+        const a = hexToRgb(hex), b = hexToRgb(target), w = clamp(weight, 0, 1);
+        return '#' + a.map((x, i) => Math.round(x * (1 - w) + b[i] * w).toString(16).padStart(2, '0')).join('');
+    }
+    function typeStyle(type) {
+        const c = TYPE_COLORS[type] || '#9b8f84';
+        const rgb = hexToRgb(c).join(',');
+        return `--tc:${c};--tc-soft:rgba(${rgb},.12);--tc-border:rgba(${rgb},.28);--tc-ink:${mixHex(c, '#3b3029', .48)}`;
+    }
+    function typePill(type) {
+        return `<span class="type-pill" style="${typeStyle(type)}"><span class="type-glyph">${esc(TYPE_GLYPHS[type] || '·')}</span><span>${esc(type)}</span></span>`;
+    }
+    function typeRow(types) {
+        return `<div class="type-row">${(types || []).map(typePill).join('')}</div>`;
+    }
+    const IMG_BASE = (typeof location !== 'undefined' && location.protocol === 'file:')
+        ? '../../imgs/'
+        : 'https://cdn.jsdelivr.net/gh/luo029/vowmon_imgs@main/';
+    function spriteUrl(vow, shiny) {
+        if (!vow) return '';
+        const file = shiny && vow.shiny ? vow.shiny : vow.image;
+        return IMG_BASE + String(file || '').replace(/^\.?\//, '');
+    }
+    function artInner(vow, shiny) {
+        const url = spriteUrl(vow, shiny);
+        const initial = esc((vow && vow.name || '?').slice(0, 1));
+        return `<span class="sprite-fallback">${initial}</span><img src="${esc(url)}" alt="${esc(vow && vow.name || '')}" loading="eager" onerror="this.style.display='none'">`;
+    }
+    function stageOf(level) {
+        const n = clamp(level, 1, 100);
+        return STAGES.find(s => n >= s.min && (s.max == null || n <= s.max)) || STAGES[STAGES.length - 1] || { name: '元', color: '#e24b4a' };
+    }
+    function stageChip(level) {
+        const s = stageOf(level);
+        return `<span class="stage-chip" style="background:${esc(s.color)}1f;color:${mixHex(s.color, '#3b3029', .35)}">${esc(s.name)}</span>`;
+    }
+    function natureMark(nature, key) {
+        const up = STAT_TO_KEY[nature && nature.up];
+        const down = STAT_TO_KEY[nature && nature.down];
+        if (up === key) return `<span class="stat-arrow up">↑</span>`;
+        if (down === key) return `<span class="stat-arrow down">↓</span>`;
+        return '';
+    }
+    function natureText(nature) {
+        if (!nature) return '<span class="nature-mark flat">中性</span>';
+        if (!nature.up && !nature.down) return '<span class="nature-mark flat">中性</span>';
+        return `${nature.up ? `<span class="nature-mark up">↑ ${esc(nature.up)}</span>` : ''}${nature.down ? `<span class="nature-mark down">↓ ${esc(nature.down)}</span>` : ''}`;
+    }
+    function natureValue(nature) {
+        if (!nature || (!nature.up && !nature.down)) return '无修正';
+        return `${nature.up ? '↑' + nature.up : ''}${nature.down ? ' ↓' + nature.down : ''}`;
+    }
+
+    /* ------------------------------ 公式 ------------------------------ */
+    function stageMult(stage) {
+        const s = clamp(stage | 0, -6, 6);
+        return s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
+    }
+    function computeStats(vow, level, nature, ivs) {
+        const L = clamp(level, 1, 100);
+        const iv = Object.assign({ hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, ivs || {});
+        const base = vow.stats || {};
+        const get = (k) => Number(base[k] == null ? 1 : base[k]);
+        const out = {
+            hp: Math.floor((2 * get('hp') + clamp(iv.hp, 0, 31)) * L / 100) + L + 10,
+            atk: Math.floor((2 * get('atk') + clamp(iv.atk, 0, 31)) * L / 100) + 5,
+            def: Math.floor((2 * get('def') + clamp(iv.def, 0, 31)) * L / 100) + 5,
+            spa: Math.floor((2 * get('spa') + clamp(iv.spa, 0, 31)) * L / 100) + 5,
+            spd: Math.floor((2 * get('spd') + clamp(iv.spd, 0, 31)) * L / 100) + 5,
+            spe: Math.floor((2 * get('spe') + clamp(iv.spe, 0, 31)) * L / 100) + 5
+        };
+        if (nature) {
+            const up = STAT_TO_KEY[nature.up];
+            const down = STAT_TO_KEY[nature.down];
+            if (up && up !== 'hp') out[up] = Math.floor(out[up] * 1.1);
+            if (down && down !== 'hp') out[down] = Math.floor(out[down] * 0.9);
+        }
+        return out;
+    }
+    function combatantFromConfig(c) {
+        const vow = findVow(c.speciesId);
+        const nature = findNature(c.nature);
+        return {
+            vow,
+            nature,
+            level: clamp(c.level, 1, 100),
+            ivs: Object.assign({ hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, c.ivs || {}),
+            stats: computeStats(vow, c.level, nature, c.ivs || {}),
+            shiny: !!c.shiny
+        };
+    }
+    function combatantFromState(side) {
+        const vow = findVow(side.speciesId);
+        const nature = findNature(side.nature);
+        const level = clamp(side.level, 1, 100);
+        return {
+            vow,
+            nature,
+            level,
+            ivs: Object.assign({ hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 }, side.ivs || {}),
+            stats: computeStats(vow, level, nature, side.ivs || {}),
+            shiny: !!side.shiny
+        };
+    }
+    function getTypeMultiplier(attacker, defender) {
+        const row = TYPE_CHART[attacker];
+        if (!row) return 1;
+        const v = row[defender];
+        return v === undefined ? 1 : v;
+    }
+    function getComboMultiplier(attacker, defenders) {
+        return (defenders || []).reduce((acc, d) => acc * getTypeMultiplier(attacker, d), 1);
+    }
+    function effSpeed(stats, stage, statusKey, abilitySpeed) {
+        let v = stats.spe * stageMult(stage || 0);
+        if (statusKey === 'para') v *= 0.5;
+        if (abilitySpeed) v *= abilitySpeed;
+        return v;
+    }
+    function abilityModFor(vow) {
+        for (const ab of (vow.abilities || [])) {
+            const text = String(ab.effect || '');
+            if (/火系招式威力提升\s*(\d+)%/.test(text)) {
+                const p = Number(text.match(/火系招式威力提升\s*(\d+)%/)[1]);
+                return { kind: 'damage', mult: 1 + p / 100, type: '火', label: `HP≤1/2 时火系 ×${(1 + p / 100).toFixed(2)}`, name: ab.name };
+            }
+            if (/速度提升至\s*(\d+(?:\.\d+)?)\s*倍/.test(text)) {
+                const m = Number(text.match(/速度提升至\s*(\d+(?:\.\d+)?)\s*倍/)[1]);
+                return { kind: 'speed', mult: m, label: `晴天下速度 ×${m}`, name: ab.name };
+            }
+        }
+        return null;
+    }
+    function damageCalc() {
+        const atkC = combatantFromState(state.atk);
+        const defC = combatantFromState(state.def);
+        const skill = findSkill(state.atk.skillId) || SKILLS[0];
+        const adv = state.adv;
+        const atkAbility = abilityModFor(atkC.vow);
+        const defAbility = abilityModFor(defC.vow);
+        const abilityOn = !!state.atk.abilityOn;
+        const defAbilityOn = !!state.def.abilityOn;
+        const isPhysical = skill.category === '物理';
+        const offKey = isPhysical ? 'atk' : 'spa';
+        const defKey = isPhysical ? 'def' : 'spd';
+        const defStatus = state.def.defStatus || 'none';
+        const defStatusStages = defStatus === 'ball' ? { def: 1, spd: 1, spe: 0 } : defStatus === 'kiln' ? { def: 1, spd: 1, spe: -2 } : { def: 0, spd: 0, spe: 0 };
+        const atkStage = clamp(adv.atkStage, -6, 6);
+        const defStage = clamp(adv.defStage, -6, 6) + (defStatusStages[defKey] || 0);
+        const crit = !!adv.crit;
+        const effOffStage = crit ? Math.max(0, atkStage) : atkStage;
+        const effDefStage = crit ? Math.min(0, defStage) : defStage;
+        const A = Math.floor(atkC.stats[offKey] * stageMult(effOffStage));
+        let D = Math.floor(defC.stats[defKey] * stageMult(effDefStage));
+        const defTypes = defC.vow.types || [];
+        const weather = adv.weather || 'none';
+        const terrain = adv.terrain || 'none';
+        const status = adv.status || 'none';
+
+        const notes = [];
+        let failed = false;
+        let weatherMult = 1;
+        if (weather === 'desolate' && skill.type === '水') { failed = true; notes.push('大日照：水系招式完全失效。'); }
+        if (weather === 'deluge' && skill.type === '火') { failed = true; notes.push('大雨：火系招式完全失效。'); }
+        if (!failed) {
+            if (weather === 'sun') {
+                if (skill.type === '火') weatherMult = 1.5;
+                if (skill.type === '水') weatherMult = 0.5;
+            } else if (weather === 'rain') {
+                if (skill.type === '水') weatherMult = 1.5;
+                if (skill.type === '火') weatherMult = 0.5;
+            } else if (weather === 'desolate' && skill.type === '火') weatherMult = 1.5;
+            else if (weather === 'deluge' && skill.type === '水') weatherMult = 1.5;
+        }
+        if (weather === 'sand' && !isPhysical && defTypes.indexOf('岩石') !== -1) {
+            D = Math.floor(D * 1.5);
+            notes.push('沙暴：岩石系特防 ×1.5（已计入攻/防）。');
+        }
+        if (weather === 'snow' && isPhysical && defTypes.indexOf('冰') !== -1) {
+            D = Math.floor(D * 1.5);
+            notes.push('下雪：冰系防御 ×1.5（已计入攻/防）。');
+        }
+        if (weather === 'fog') notes.push('大雾：命中率 ×0.6 未计入。');
+        if (weather === 'hail') notes.push('冰雹：回合末伤害未计入。');
+
+        const power = Number(skill.power || 0);
+        if (power <= 0) {
+            return {
+                skill, atkC, defC, isPhysical, A, D, power, base: 0, damage: 0,
+                typeMult: getComboMultiplier(skill.type, defTypes),
+                stab: (atkC.vow.types || []).includes(skill.type),
+                weatherMult, terrainMult: 1, abilityMult: 1, burnMult: 1, crit,
+                hp: defC.stats.hp, percent: 0, ko: null, speed: speedPair(atkC, defC, atkStage, defStatusStages, atkAbility, defAbility, abilityOn, defAbilityOn, status, weather),
+                notes: ['变化招式，无直接伤害；效果文案见上方。'], failed: false, statusMove: true
+            };
+        }
+        const typeMult = getComboMultiplier(skill.type, defTypes);
+        const stab = (atkC.vow.types || []).includes(skill.type);
+        let terrainMult = 1;
+        if (terrain === 'electric' && skill.type === '电') terrainMult = 1.3;
+        else if (terrain === 'grassy' && skill.type === '草') terrainMult = 1.3;
+        else if (terrain === 'psychic' && skill.type === '超能力') terrainMult = 1.3;
+        else if (terrain === 'misty' && skill.type === '龙') terrainMult = 0.5;
+        const burnMult = (status === 'burn' && isPhysical) ? 0.5 : 1;
+        if (weatherMult !== 1) notes.push(`天气「${(WEATHERS.find(w => w.key === weather) || {}).name || weather}」×${weatherMult} 已计入。`);
+        if (terrainMult !== 1) notes.push(`场地「${(TERRAINS.find(t => t.key === terrain) || {}).name || terrain}」×${terrainMult} 已计入。`);
+        if (status === 'burn' && !isPhysical) notes.push('灼伤只削物理伤害；当前为特殊招式，不乘 0.5。');
+        if (['poison', 'badpoison', 'sleep', 'freeze', 'para'].includes(status)) notes.push('该异常状态不改变本击伤害；麻痹只影响速度，其余为行动/回合末效果。');
+        const abilityMult = (abilityOn && atkAbility && atkAbility.kind === 'damage' && skill.type === atkAbility.type) ? atkAbility.mult : 1;
+        if (abilityOn && atkAbility && abilityMult === 1) notes.push(`天禀「${atkAbility.name}」不适用于当前招式属性，未乘倍率。`);
+        if (abilityOn && atkAbility && abilityMult !== 1) notes.push(`天禀「${atkAbility.name}」×${abilityMult} 已计入。`);
+
+        const levelCoef = Math.floor(2 * atkC.level / 5) + 2;
+        const base = Math.floor(Math.floor(levelCoef * power * A / D) / 50) + 2;
+        let mult = 1;
+        if (crit) mult *= 1.5;
+        if (stab) mult *= 1.5;
+        if (typeMult !== 1) mult *= typeMult;
+        if (weatherMult !== 1) mult *= weatherMult;
+        if (terrainMult !== 1) mult *= terrainMult;
+        if (burnMult !== 1) mult *= burnMult;
+        if (abilityMult !== 1) mult *= abilityMult;
+        const damage = failed || typeMult === 0 ? 0 : Math.max(1, Math.floor(base * mult));
+        if (typeMult === 0) notes.push('属性免疫：伤害为 0。');
+        if (typeMult === 4) notes.push('双属性被克制：×4。');
+        if (typeMult === 0.25) notes.push('双属性抵抗：×0.25。');
+        if (!adv.crit) notes.push('随机波动 0.85–1.00、击中要害 1/24 未计入；当前是基准伤害（随机 1.00、无要害）。');
+        else notes.push('已计入击中要害 ×1.5；随机波动仍按 1.00。');
+        notes.push('招式标签只作分类，effect 文案中的追加效果不自动结算。');
+        return {
+            skill, atkC, defC, isPhysical, A, D, power, levelCoef, base, damage,
+            typeMult, stab, weatherMult, terrainMult, abilityMult, burnMult, crit,
+            hp: defC.stats.hp, percent: damage / Math.max(1, defC.stats.hp) * 100,
+            ko: damage > 0 ? Math.ceil(defC.stats.hp / damage) : null,
+            speed: speedPair(atkC, defC, atkStage, defStatusStages, atkAbility, defAbility, abilityOn, defAbilityOn, status, weather),
+            notes, failed, statusMove: false
+        };
+    }
+    function speedPair(atkC, defC, atkStage, defStatusStages, atkAbility, defAbility, abilityOn, defAbilityOn, status, weather) {
+        const atkAbilitySpeed = abilityOn && atkAbility && atkAbility.kind === 'speed' && weather === 'sun' ? atkAbility.mult : 1;
+        const defAbilitySpeed = defAbilityOn && defAbility && defAbility.kind === 'speed' && weather === 'sun' ? defAbility.mult : 1;
+        const atkSpe = effSpeed(atkC.stats, atkStage, status, atkAbilitySpeed);
+        const defSpe = effSpeed(defC.stats, (defStatusStages.spe || 0), 'none', defAbilitySpeed);
+        let winner = 'tie';
+        if (atkSpe > defSpe) winner = 'atk';
+        else if (defSpe > atkSpe) winner = 'def';
+        return { atk: atkSpe, def: defSpe, winner };
+    }
+
+    /* ------------------------------ 状态 ------------------------------ */
+    const defaultIVs = () => ({ hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 });
+    const newSide = (speciesId, nature) => ({
+        speciesId: String(speciesId),
+        level: 50,
+        nature: nature || '勤奋',
+        ivs: defaultIVs(),
+        abilityOn: false,
+        shiny: false,
+        skillId: 's009',
+        defStatus: 'none'
+    });
+    const state = {
+        view: 'calc',
+        wbTab: 'configs',
+        atk: newSide('911'),
+        def: newSide('401'),
+        adv: { weather: 'none', terrain: 'none', status: 'none', atkStage: 0, defStage: 0, crit: false, open: false },
+        picker: null,
+        pickerQuery: '',
+        configModal: null,
+        configs: [],
+        teams: [],
+        teamEdit: null,
+        matchup: { my: '', opp: '' },
+        toastTimer: 0
+    };
+
+    /* ------------------------------ 本地存储 ------------------------------ */
+    function storageGet(key) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+    function storageSet(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+    }
+    function cleanConfig(c) {
+        if (!c || !c.speciesId || !byId.has(String(c.speciesId))) return null;
+        const skills = Array.isArray(c.skills) ? c.skills.map(String).filter(id => findSkill(id)).slice(0, 4) : [];
+        return {
+            id: String(c.id || uid('cfg')),
+            name: String(c.name || '').trim() || findVow(c.speciesId).name,
+            speciesId: String(c.speciesId),
+            level: clamp(c.level, 1, 100),
+            nature: findNature(c.nature).name,
+            ivs: Object.assign(defaultIVs(), c.ivs || {}),
+            shiny: !!c.shiny,
+            skills,
+            seed: !!c.seed
+        };
+    }
+    function seedConfigs() {
+        const picks = [
+            ['401', '胆小', ['s019', 's018', 's015', 's017']],
+            ['402', '内敛', ['s014', 's016', 's018', 's020']],
+            ['911', '冷静', ['s009', 's010', 's011', 's012']],
+            ['910', '固执', ['s009', 's010', 's013', 's007']],
+            ['001', '爽朗', ['s008', 's007', 's014', 's017']],
+            ['009', '固执', ['s007', 's008', 's017', 's014']],
+            ['279', '大胆', ['s007', 's008', 's015', 's016']],
+            ['006', '固执', ['s008', 's007', 's009', 's013']],
+            ['003', '温和', ['s008', 's007', 's015', 's017']],
+            ['008', '淘气', ['s007', 's008', 's017', 's019']],
+            ['500', '勇敢', ['s007', 's008', 's015', 's016']],
+            ['068', '固执', ['s007', 's008', 's014', 's017']]
+        ];
+        return picks.map(([id, nature, skills], i) => ({
+            id: 'seed-' + id,
+            name: findVow(id).name + ' · ' + findNature(nature).name,
+            speciesId: id,
+            level: 50,
+            nature: findNature(nature).name,
+            ivs: Object.assign(defaultIVs(), i % 3 === 0 ? { hp: 26, atk: 28, spe: 30 } : {}),
+            shiny: false,
+            skills,
+            seed: true
+        }));
+    }
+    function seedTeams(configs) {
+        const ids = configs.map(c => c.id);
+        return [
+            { id: 'seed-team-a', name: '示例队 · 窑火', memberIds: ids.slice(0, 6) },
+            { id: 'seed-team-b', name: '示例队 · 笙虫', memberIds: ids.slice(6, 12) }
+        ];
+    }
+    function loadAll() {
+        let loaded = storageGet(CONFIG_KEY);
+        if (!Array.isArray(loaded)) {
+            state.configs = seedConfigs();
+            storageSet(CONFIG_KEY, state.configs);
+        } else {
+            state.configs = loaded.map(cleanConfig).filter(Boolean);
+        }
+        let teams = storageGet(TEAM_KEY);
+        if (!Array.isArray(teams)) {
+            state.teams = seedTeams(state.configs);
+            storageSet(TEAM_KEY, state.teams);
+        } else {
+            state.teams = teams.filter(t => t && Array.isArray(t.memberIds)).map(t => ({
+                id: String(t.id || uid('team')),
+                name: String(t.name || '未命名阵容'),
+                memberIds: t.memberIds.map(String).filter(id => state.configs.some(c => c.id === id)).slice(0, 6)
+            }));
+        }
+        state.matchup.my = state.teams[0] ? state.teams[0].id : '';
+        state.matchup.opp = state.teams[1] ? state.teams[1].id : '';
+    }
+    function saveConfigs() {
+        if (!storageSet(CONFIG_KEY, state.configs)) toast('本地存储不可用，配置只保留在本次页面内存。', 'warn');
+    }
+    function saveTeams() {
+        if (!storageSet(TEAM_KEY, state.teams)) toast('本地存储不可用，阵容只保留在本次页面内存。', 'warn');
+    }
+
+    /* ------------------------------ 通用渲染片段 ------------------------------ */
+    function topbar() {
+        return `<header class="topbar"><div class="topbar-inner wrap">
+            <button class="brand" data-act="view-calc" aria-label="回到伤害计算器">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="5" fill="currentColor" opacity=".95"/><circle cx="6.4" cy="7.1" r="2.3" fill="currentColor" opacity=".82"/><circle cx="10.2" cy="5.2" r="2.1" fill="currentColor" opacity=".82"/><circle cx="14.2" cy="5.2" r="2.1" fill="currentColor" opacity=".82"/><circle cx="18" cy="7.1" r="2.3" fill="currentColor" opacity=".82"/></svg></span>
+                <span class="brand-copy"><small>VOWMON / TOOLBOX</small><b>小工具集</b></span>
+            </button>
+            <nav class="topnav" aria-label="工具切换">
+                <button class="nav-pill ${state.view === 'calc' ? 'active' : ''}" data-act="view-calc"><span class="nav-glyph">∑</span>伤害计算器</button>
+                <button class="nav-pill ${state.view === 'team' ? 'active' : ''}" data-act="view-team"><span class="nav-glyph">⌁</span>对战助手</button>
+            </nav>
+            <span class="offline"><span class="live-dot"></span>LOCAL · 数据内联</span>
+        </div></header>`;
+    }
+    function hero() {
+        if (state.view === 'calc') {
+            return `<section class="hero wrap">
+                <div class="hero-copy">
+                    <span class="eyebrow"><span class="eyebrow-dash"></span>PVP DAMAGE CALC</span>
+                    <h1>伤害计算器</h1>
+                    <p>实时结算 · 显示威力按「等级系数 × 威力 × 攻 ÷ 防」逐项拆开；天禀、能力阶级与异常状态只算有明确数值的部分。</p>
+                </div>
+                <div class="hero-stats" aria-label="数据规模">
+                    <div class="hero-stat"><b>${VOWS.length}</b><span>精灵</span></div>
+                    <div class="hero-stat"><b>${SKILLS.length}</b><span>招式</span></div>
+                    <div class="hero-stat"><b>${NATURES.length}</b><span>性格</span></div>
+                </div>
+            </section>`;
+        }
+        return `<section class="hero wrap">
+            <div class="hero-copy">
+                <span class="eyebrow"><span class="eyebrow-dash"></span>BATTLE WORKBENCH</span>
+                <h1>对战助手</h1>
+                <p>配置精灵与阵容，再用 6×6 对位矩阵推演四技能、速度线与克制窗口。数据落在本机 localStorage，不写后端。</p>
+            </div>
+            <div class="hero-stats" aria-label="仓库统计">
+                <div class="hero-stat"><b>${state.configs.length}</b><span>精灵仓库</span></div>
+                <div class="hero-stat"><b>${state.teams.length}</b><span>阵容仓库</span></div>
+                <div class="hero-stat"><b>${Math.min(6, state.configs.length)}</b><span>单队上限</span></div>
+            </div>
+        </section>`;
+    }
+    function skillMeta(skill) {
+        return `${skill.type} · ${skill.category} · 威力 ${skill.power || '—'} · 耗能 ${skill.cost}`;
+    }
+    function skillCard(skill) {
+        if (!skill) return '';
+        return `<div class="skill-card">
+            <div class="skill-card-top">
+                <span class="tag">${esc(skill.id)}</span>
+                <span class="skill-card-name">${esc(skill.name)}</span>
+                ${typePill(skill.type)}
+                <span class="skill-meta"><span>${esc(skill.category)}</span><span>威力 ${skill.power || '—'}</span><span>耗能 ${skill.cost}</span></span>
+            </div>
+            <p class="skill-desc">${esc(skill.desc || '暂无说明')}</p>
+            ${skill.effect ? `<p class="skill-effect">${esc(skill.effect)}</p>` : ''}
+            <div class="skill-tags">${(skill.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('') || '<span class="tag">无标签</span>'}</div>
+        </div>`;
+    }
+    function skillSelect(sideKey) {
+        const side = state[sideKey];
+        const selected = findSkill(side.skillId);
+        return `<div class="skill-select-wrap">
+            <div class="section-mini-head"><span class="section-kicker">招式选择</span><span class="hint">14 条 · 全部内联</span></div>
+            <select class="select" data-field="${sideKey}.skillId" aria-label="${sideKey === 'atk' ? '攻击方' : '防守方'}招式">
+                ${SKILLS.map(s => `<option value="${esc(s.id)}" ${s.id === (selected && selected.id) ? 'selected' : ''}>${esc(s.type)} · ${esc(s.name)} · ${s.category} · 威力 ${s.power || '—'}</option>`).join('')}
+            </select>
+            ${skillCard(selected)}
+        </div>`;
+    }
+    function defStatusSelect() {
+        const current = state.def.defStatus || 'none';
+        const item = DEF_STATUSES.find(s => s.key === current) || DEF_STATUSES[0];
+        return `<div class="skill-select-wrap">
+            <div class="section-mini-head"><span class="section-kicker">防守技能 / 状态</span><span class="hint">只列数据里有明确阶级的</span></div>
+            <select class="select" data-field="def.defStatus" aria-label="防守技能或状态">
+                ${DEF_STATUSES.map(s => `<option value="${esc(s.key)}" ${s.key === current ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+            <div class="def-note">${esc(item.key === 'none' ? '无额外防守状态；不伪造不存在的 70% 减伤。' : item.name + '：变化招式效果，按防御/特防能力阶级计入。')}</div>
+        </div>`;
+    }
+
+    /* ------------------------------ 雷达图 ------------------------------ */
+    function radar(stats, color) {
+        const vals = STAT_KEYS.map(k => Number(stats[k] || 0));
+        const max = Math.max(160, Math.ceil(Math.max.apply(null, vals) / 50) * 50);
+        const cx = 110, cy = 84, R = 55;
+        const point = (i, r) => {
+            const a = -Math.PI / 2 + i * Math.PI / 3;
+            return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+        };
+        const poly = (scale) => STAT_KEYS.map((k, i) => point(i, R * scale).map(n => n.toFixed(1)).join(',')).join(' ');
+        const rings = [0.25, 0.5, 0.75, 1].map(s => `<polygon points="${poly(s)}" fill="none" stroke="rgba(134,112,91,.16)" stroke-width=".8"/>`).join('');
+        const axes = STAT_KEYS.map((k, i) => {
+            const [x, y] = point(i, R);
+            return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(134,112,91,.16)" stroke-width=".8"/>`;
+        }).join('');
+        const shape = STAT_KEYS.map((k, i) => {
+            const r = R * clamp(vals[i] / max, 0.08, 1);
+            return point(i, r).map(n => n.toFixed(1)).join(',');
+        }).join(' ');
+        const labels = STAT_KEYS.map((k, i) => {
+            const [x, y] = point(i, R + 15);
+            const anchors = ['middle', 'start', 'start', 'middle', 'end', 'end'];
+            const dy = i === 0 ? -1 : i === 3 ? 7 : 2;
+            return `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchors[i]}" font-size="7.5" fill="#9b8a7b" font-weight="700">${STAT_LABELS[k]}</text>`;
+        }).join('');
+        return `<svg viewBox="0 0 220 170" role="img" aria-label="六维雷达图">
+            ${rings}${axes}
+            <polygon points="${shape}" fill="${color}2e" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>
+            ${STAT_KEYS.map((k, i) => {
+                const r = R * clamp(vals[i] / max, 0.08, 1);
+                const [x, y] = point(i, r);
+                return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.1" fill="${color}" stroke="#fffdf9" stroke-width=".8"/>`;
+            }).join('')}
+            ${labels}
+        </svg>`;
+    }
+
+    /* ------------------------------ 计算器侧栏 ------------------------------ */
+    function sidePanel(sideKey) {
+        const side = state[sideKey];
+        const vow = findVow(side.speciesId);
+        const nature = findNature(side.nature);
+        const stats = computeStats(vow, side.level, nature, side.ivs);
+        const stage = stageOf(side.level);
+        const ability = abilityModFor(vow);
+        const color = sideKey === 'atk' ? '#c9683e' : '#6d5bd2';
+        const statCells = STAT_KEYS.map(k => {
+            const up = STAT_TO_KEY[nature.up] === k;
+            const down = STAT_TO_KEY[nature.down] === k;
+            return `<div class="stat-cell"><span class="stat-label">${STAT_LABELS[k]} ${natureMark(nature, k)}</span><span class="stat-value ${up ? 'up' : down ? 'down' : ''}">${stats[k]}</span></div>`;
+        }).join('');
+        const ivCells = STAT_KEYS.map(k => `<label class="iv-item"><span>${STAT_LABELS[k]}</span><input type="range" min="0" max="31" step="1" value="${clamp(side.ivs[k], 0, 31)}" data-field="${sideKey}.ivs.${k}" aria-label="${STAT_LABELS[k]}个体值"><b>${clamp(side.ivs[k], 0, 31)}</b></label>`).join('');
+        const abilities = (vow.abilities || []).map(ab => `<div class="ability-head"><span class="ability-name">${esc(ab.name)}</span><span class="ability-kind">${esc(ab.kind)}</span></div><p class="ability-text">${esc(ab.effect || '暂无文案')}</p>`).join('');
+        const abilityToggle = ability ? `<label class="ability-toggle"><input type="checkbox" data-field="${sideKey}.abilityOn" ${side.abilityOn ? 'checked' : ''}> 计入「${esc(ability.name)}」<span class="ability-mult">${esc(ability.label)}</span></label>` : '';
+        return `<section class="side-card" data-side="${sideKey}">
+            <div class="side-head">
+                <div class="side-title"><span class="side-role"></span>${sideKey === 'atk' ? '攻击方' : '防守方'}</div>
+                <span class="side-sub">${sideKey === 'atk' ? 'ATTACKER' : 'DEFENDER'}</span>
+            </div>
+            <div class="side-body">
+                <div class="pokemon-card">
+                    <div class="pokemon-art">${artInner(vow, side.shiny)}</div>
+                    <div class="pokemon-main">
+                        <div class="pokemon-name-row"><span class="pokemon-name">${esc(vow.name)}</span><span class="pokemon-id">NO.${esc(padId(vow.id))}</span></div>
+                        ${typeRow(vow.types)}
+                        <div class="pokemon-side-meta"><span class="mini-tag">${esc(vow.stage || '阶元待定')}</span><label class="shiny-toggle"><input type="checkbox" data-field="${sideKey}.shiny" ${side.shiny ? 'checked' : ''}>异色</label><button class="btn btn-sm change-btn" data-act="open-picker" data-side="${sideKey}">更换</button></div>
+                    </div>
+                </div>
+
+                <div class="control-grid">
+                    <div class="control-box">
+                        <label class="label">等级</label>
+                        <div class="level-line"><input class="input" type="number" min="1" max="100" step="1" value="${clamp(side.level, 1, 100)}" data-field="${sideKey}.level"><span class="stage-chip" style="background:${esc(stage.color)}1f;color:${mixHex(stage.color, '#3b3029', .35)}">${esc(stage.name)}</span></div>
+                    </div>
+                    <div class="control-box">
+                        <label class="label">性格 · ${esc(nature.en || nature.name)}</label>
+                        <select class="select" data-field="${sideKey}.nature" aria-label="${sideKey === 'atk' ? '攻击方' : '防守方'}性格">
+                            ${NATURES.map(n => `<option value="${esc(n.name)}" ${n.name === nature.name ? 'selected' : ''}>${esc(n.name)}${n.up ? ` ↑${n.up} / ↓${n.down}` : ' · 中性'}</option>`).join('')}
+                        </select>
+                        <div class="nature-effect">${natureText(nature)}</div>
+                    </div>
+                </div>
+
+                <div class="section-mini-head"><span class="section-kicker">六维 / 个体值</span><div class="tiny-actions"><button class="btn btn-ghost btn-sm" data-act="iv-preset" data-side="${sideKey}" data-value="31">满 31</button><button class="btn btn-ghost btn-sm" data-act="iv-preset" data-side="${sideKey}" data-value="0">归零</button></div></div>
+                <div class="stat-visual">
+                    <div class="radar-wrap">${radar(stats, color)}</div>
+                    <div class="stat-grid">${statCells}</div>
+                </div>
+                <div class="iv-grid">${ivCells}</div>
+
+                <div class="section-mini-head"><span class="section-kicker">天禀</span><span class="hint">${vow.abilities && vow.abilities.length ? '按数据文案' : '数据未登记'}</span></div>
+                <div class="ability-box">
+                    ${abilities || '<div class="ability-empty">这只精灵在 vow-data.json 里没有登记天禀；不硬造。</div>'}
+                    ${abilityToggle}
+                </div>
+
+                ${sideKey === 'atk' ? skillSelect('atk') : defStatusSelect()}
+            </div>
+        </section>`;
+    }
+
+    /* ------------------------------ 结算台 ------------------------------ */
+    function resultPanel() {
+        const r = damageCalc();
+        const damage = r.damage;
+        const hp = r.hp || 1;
+        const remain = Math.max(0, hp - damage);
+        const hpPct = Math.max(0, Math.min(100, remain / hp * 100));
+        const speedText = r.speed.winner === 'atk' ? '攻击方先手' : r.speed.winner === 'def' ? '防守方先手' : '同速 · 随机先后';
+        const speedSub = `攻 ${r.speed.atk} / 守 ${r.speed.def}`;
+        const typeText = r.statusMove ? '—' : `×${r.typeMult}`;
+        const weatherText = r.statusMove ? '—' : (r.weatherMult === 1 ? '×1.0' : `×${r.weatherMult}`);
+        const terrainText = r.statusMove ? '—' : (r.terrainMult === 1 ? '×1.0' : `×${r.terrainMult}`);
+        const reductions = [];
+        if (r.burnMult !== 1) reductions.push('灼伤 ×0.5');
+        if (r.abilityMult !== 1) reductions.push(`天禀 ×${r.abilityMult}`);
+        const reduceText = reductions.length ? reductions.join(' / ') : '—';
+        const rows = [
+            ['基础威力', r.statusMove ? '—' : `${r.power}`],
+            ['显示威力', r.statusMove ? '—' : `${r.power}`],
+            ['攻 / 防', `${r.A} / ${r.D}`],
+            ['等级系数', `${r.levelCoef || 0} · Lv.${r.atkC.level}`],
+            ['前段伤害', `${r.base}`],
+            ['本系加成', r.stab ? '×1.5' : '×1.0'],
+            ['克制倍率', typeText],
+            ['天气修正', weatherText],
+            ['场地修正', terrainText],
+            ['减伤', reduceText],
+            ['最终伤害', `${damage}`]
+        ];
+        const percentText = r.statusMove ? '变化招式' : `${r.percent.toFixed(1)}%`;
+        const koText = r.statusMove ? '—' : (r.ko ? `${r.ko} 次击倒` : '—');
+        const formula = `前段 = floor( floor(等级系数 ${r.levelCoef || 0} × 威力 ${r.statusMove ? 0 : r.power} × 攻 ${r.A} ÷ 防 ${r.D}) ÷ 50 ) + 2<br>伤害 = 前段 ${r.base} × 本系 ${r.stab ? '1.5' : '1.0'} × 克制 ${r.statusMove ? '—' : r.typeMult} × 天气 ${r.statusMove ? '—' : r.weatherMult} × 场地 ${r.statusMove ? '—' : r.terrainMult} × 减伤 ${r.burnMult !== 1 ? '0.5' : '1.0'}${r.abilityMult !== 1 ? ' × 天禀 ' + r.abilityMult : ''}${r.crit ? ' × 要害 1.5' : ''}<br>${r.statusMove ? '变化招式无直接伤害。' : '基准随机 1.00；随机波动与 1/24 要害未计入。'}`;
+        return `<aside class="result-card">
+            <div class="result-head"><div><div class="result-title">结算台<small>DAMAGE SETTLEMENT</small></div></div><span class="result-badge">VOWMON · Lv.${r.atkC.level}</span></div>
+            <div class="damage-hero">
+                <div class="damage-label">预计伤害 / 基准</div>
+                <div class="damage-number ${damage ? '' : 'zero'}">${damage}</div>
+                <div class="damage-sub">占目标生命 <b>${percentText}</b> · ${koText}</div>
+            </div>
+            <div class="hp-block">
+                <div class="hp-head"><span>${esc(r.defC.vow.name)} 剩余生命</span><b>${remain} / ${hp}</b></div>
+                <div class="hp-track"><div class="hp-fill ${hpPct <= 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
+                <div class="hp-foot"><span>HP ${remain}</span><span>${hpPct.toFixed(1)}%</span></div>
+            </div>
+            <div class="speed-box"><span>${speedText}</span><span class="speed-values">${speedSub}</span></div>
+            <div class="breakdown">
+                <div class="breakdown-title"><b>伤害明细</b><span>DETERMINISTIC · NO RNG</span></div>
+                ${rows.map(([k, v], i) => `<div class="breakdown-row ${i === rows.length - 1 ? 'total' : ''}"><span class="bk-label">${k}</span><span class="bk-val">${v}</span></div>`).join('')}
+            </div>
+            <div class="formula-box"><b>公式（与 battle-engine 同口径）</b><br>${formula}</div>
+            <ul class="notes">${r.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+            <details class="adv-box" ${state.adv.open ? 'open' : ''}>
+                <summary>进阶修正 · 状态 / 天气 / 能力阶级</summary>
+                <div class="adv-grid">
+                    <div><label class="label">天气</label><select class="select" data-field="adv.weather">${WEATHERS.map(w => `<option value="${w.key}" ${state.adv.weather === w.key ? 'selected' : ''}>${w.name}</option>`).join('')}</select></div>
+                    <div><label class="label">场地</label><select class="select" data-field="adv.terrain">${TERRAINS.map(t => `<option value="${t.key}" ${state.adv.terrain === t.key ? 'selected' : ''}>${t.name}</option>`).join('')}</select></div>
+                    <div><label class="label">攻方异常状态</label><select class="select" data-field="adv.status">${STATUSES.map(s => `<option value="${s.key}" ${state.adv.status === s.key ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div>
+                    <div><label class="label">攻方攻击 / 特攻阶级</label><select class="select" data-field="adv.atkStage">${Array.from({length:13}, (_, i) => i - 6).map(n => `<option value="${n}" ${state.adv.atkStage === n ? 'selected' : ''}>${n > 0 ? '+' : ''}${n}</option>`).join('')}</select></div>
+                    <div><label class="label">守方防御 / 特防阶级</label><select class="select" data-field="adv.defStage">${Array.from({length:13}, (_, i) => i - 6).map(n => `<option value="${n}" ${state.adv.defStage === n ? 'selected' : ''}>${n > 0 ? '+' : ''}${n}</option>`).join('')}</select></div>
+                    <label class="adv-check"><input type="checkbox" data-field="adv.crit" ${state.adv.crit ? 'checked' : ''}> 计入击中要害 ×1.5</label>
+                </div>
+                <p class="hint" style="margin:7px 0 0">天气/场地按 battle-engine 的倍率；命中率、回合末伤害、追加效果不自动结算。</p>
+            </details>
+        </aside>`;
+    }
+
+    /* ------------------------------ 伤害视图 ------------------------------ */
+    function calculatorView() {
+        return `<main class="calc-grid wrap">
+            ${sidePanel('atk')}
+            ${sidePanel('def')}
+            ${resultPanel()}
+        </main>`;
+    }
+
+    /* ------------------------------ 对战助手 ------------------------------ */
+    function wbTabs() {
+        const tabs = [
+            ['configs', '▦', '配置精灵', '天分 · 性格 · 四技能'],
+            ['teams', '◫', '配置阵容', '从精灵仓库编队'],
+            ['matchup', '⌁', '对阵分析', '双队对位 · 输出面板']
+        ];
+        return `<div class="workbench-tabs">${tabs.map(([key, glyph, title, sub]) => `<button class="wb-tab ${state.wbTab === key ? 'active' : ''}" data-act="wb-tab" data-tab="${key}"><span class="wb-tab-glyph">${glyph}</span><span class="wb-tab-copy"><b>${title}</b><span>${sub}</span></span></button>`).join('')}</div>`;
+    }
+    function workbenchView() {
+        return `<main class="wrap">${wbTabs()}${state.wbTab === 'configs' ? configsView() : state.wbTab === 'teams' ? teamsView() : matchupView()}</main>`;
+    }
+
+    function configsView() {
+        return `<section class="workspace">
+            <div class="workspace-head">
+                <div><h2>精灵仓库</h2><p>同一只精灵可以保存多套性格、个体值与四技能方案；${state.configs.length} 个配置。</p></div>
+                <div class="workspace-actions"><button class="btn btn-primary" data-act="new-config">＋ 新建配置</button></div>
+            </div>
+            ${state.configs.length ? `<div class="config-grid">${state.configs.map(configCard).join('')}</div>` : `<div class="empty" style="margin-top:15px"><b>仓库还是空的</b><p>点右上角「＋ 新建配置」，选精灵、性格、个体值和四个招式。</p></div>`}
+        </section>`;
+    }
+    function configCard(c) {
+        const vow = findVow(c.speciesId);
+        const nature = findNature(c.nature);
+        const stats = computeStats(vow, c.level, nature, c.ivs);
+        const skills = (c.skills || []).map(id => findSkill(id)).filter(Boolean);
+        const ability = (vow.abilities || [])[0];
+        const ivMin = Math.min.apply(null, STAT_KEYS.map(k => Number(c.ivs[k] || 0)));
+        const ivMax = Math.max.apply(null, STAT_KEYS.map(k => Number(c.ivs[k] || 0)));
+        return `<article class="config-card">
+            <div class="config-art">
+                ${artInner(vow, c.shiny)}
+                <span class="config-level">Lv.${c.level} · ${esc(stageOf(c.level).name)}</span>
+            </div>
+            <div class="config-body">
+                <div class="config-title-row"><span class="config-title" title="${esc(c.name)}">${esc(c.name)}</span>${c.seed ? '<span class="seed-tag">示例</span>' : ''}<div class="config-actions"><button class="btn-icon btn" title="复制配置" data-act="copy-config" data-id="${esc(c.id)}">⧉</button><button class="btn-icon btn" title="编辑配置" data-act="edit-config" data-id="${esc(c.id)}">✎</button><button class="btn-icon btn" title="删除配置" data-act="delete-config" data-id="${esc(c.id)}">⌫</button></div></div>
+                <div class="config-sub">${esc(vow.name)} · ${esc(nature.name)} · ${esc(natureValue(nature))}</div>
+                <div class="config-types">${(vow.types || []).map(typePill).join('')}</div>
+                <div class="config-meta"><span class="mini-tag">Lv.${c.level}</span><span class="mini-tag">${esc(stageOf(c.level).name)}</span><span class="mini-tag">速度 ${stats.spe}</span><span class="mini-tag">IV ${ivMin}–${ivMax}</span></div>
+                <div class="config-line"><span class="key">天禀</span><span class="val" title="${esc(ability ? ability.effect : '')}">${esc(ability ? ability.name : '未登记')}</span></div>
+                <div class="config-skills">${Array.from({length:4}, (_, i) => {
+                    const s = skills[i];
+                    return s ? `<div class="config-skill" title="${esc(s.desc || s.effect || '')}"><span class="cs-type" style="color:${TYPE_COLORS[s.type] || '#9b8f84'}">${esc(s.type)}</span><span class="cs-name">${esc(s.name)}</span></div>` : `<div class="config-skill empty"><span class="cs-type">—</span><span class="cs-name">空</span></div>`;
+                }).join('')}</div>
+            </div>
+        </article>`;
+    }
+
+    function teamsView() {
+        let list = state.teams.map(t => {
+            const members = t.memberIds.map(id => state.configs.find(c => c.id === id)).filter(Boolean);
+            return `<div class="team-card ${state.teamEdit && state.teamEdit.id === t.id ? 'active' : ''}" data-act="edit-team" data-id="${esc(t.id)}">
+                <div class="team-card-head"><span class="team-card-name">${esc(t.name)}</span><button class="team-del" data-act="delete-team" data-id="${esc(t.id)}" title="删除阵容" aria-label="删除阵容">×</button><span class="team-card-count">${members.length}/6</span></div>
+                <div class="team-avatars">${Array.from({length:6}, (_, i) => {
+                    const c = members[i];
+                    return c ? `<span class="team-avatar" title="${esc(c.name)}">${artInner(findVow(c.speciesId), c.shiny)}</span>` : '<span class="team-avatar empty">＋</span>';
+                }).join('')}</div>
+            </div>`;
+        }).join('');
+        if (!state.teams.length) list = `<div class="empty"><b>还没有阵容</b><p>先建一队，最多 6 只。</p></div>`;
+        return `<section class="workspace">
+            <div class="workspace-head">
+                <div><h2>配置阵容</h2><p>从精灵仓库挑最多 6 只；阵容与配置分开存，可多队保存。</p></div>
+                <div class="workspace-actions"><button class="btn btn-primary" data-act="new-team">＋ 新建阵容</button></div>
+            </div>
+            <div class="team-layout">
+                <aside class="team-side"><div class="team-list">${list}</div></aside>
+                <div>${state.teamEdit ? teamEditor() : `<div class="empty"><b>选一队开始编辑</b><p>点左侧阵容卡，或新建一支队伍。</p></div>`}</div>
+            </div>
+        </section>`;
+    }
+    function teamEditor() {
+        const t = state.teamEdit;
+        const members = t.memberIds.map(id => state.configs.find(c => c.id === id)).filter(Boolean);
+        return `<section class="team-editor">
+            <div class="team-editor-head"><input class="input team-name-input" value="${esc(t.name)}" data-field="teamEdit.name" aria-label="阵容名称" maxlength="24"><span class="mini-tag">${members.length}/6</span><span class="hint">点击下方精灵加入 / 移出</span></div>
+            <div class="team-slot-grid">${Array.from({length:6}, (_, i) => {
+                const c = members[i];
+                return c ? `<div class="team-slot filled"><button class="slot-x" data-act="team-slot-remove" data-id="${esc(c.id)}" title="移出">×</button>${artInner(findVow(c.speciesId), c.shiny)}<span class="slot-name">${esc(c.name)}</span></div>` : `<div class="team-slot"><span class="slot-name" style="color:var(--faint)">空位 ${i + 1}</span></div>`;
+            }).join('')}</div>
+            <div class="section-mini-head" style="margin-top:0"><span class="section-kicker">可加入的配置</span><span class="hint">最多 6 只</span></div>
+            <div class="team-pool">${state.configs.map(c => {
+                const selected = t.memberIds.includes(c.id);
+                const vow = findVow(c.speciesId);
+                return `<button class="pool-card ${selected ? 'selected' : ''}" data-act="team-toggle" data-id="${esc(c.id)}"><img src="${esc(spriteUrl(vow, c.shiny))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="pool-copy"><b>${esc(c.name)}</b><span>${esc(stageOf(c.level).name)} · 速度 ${computeStats(vow, c.level, findNature(c.nature), c.ivs).spe}</span></span></button>`;
+            }).join('')}</div>
+            <div class="team-editor-foot"><button class="btn btn-primary" data-act="team-save">保存阵容</button><button class="btn" data-act="team-cancel">取消</button><span class="hint">${members.length === 6 ? '满编 6 只' : '可先少于 6 只，最多 6 只'}</span></div>
+        </section>`;
+    }
+
+    function matchupView() {
+        const teamsA = state.teams;
+        if (teamsA.length < 2) {
+            return `<section class="workspace"><div class="workspace-head"><div><h2>对阵分析</h2><p>要有两支阵容才能开 6×6 面板。</p></div></div><div class="empty"><b>阵容不够</b><p>先到「配置阵容」建至少两支队伍，再回来分析。</p></div></section>`;
+        }
+        if (!teamsA.find(t => t.id === state.matchup.my)) state.matchup.my = teamsA[0].id;
+        if (!teamsA.find(t => t.id === state.matchup.opp) || state.matchup.opp === state.matchup.my) state.matchup.opp = teamsA.find(t => t.id !== state.matchup.my)?.id || '';
+        const my = teamsA.find(t => t.id === state.matchup.my);
+        const opp = teamsA.find(t => t.id === state.matchup.opp);
+        if (!my || !opp) return `<section class="workspace"><div class="empty"><b>选择两支阵容</b><p>刷新后重选。</p></div></section>`;
+        const myMembers = my.memberIds.map(id => state.configs.find(c => c.id === id)).filter(Boolean);
+        const oppMembers = opp.memberIds.map(id => state.configs.find(c => c.id === id)).filter(Boolean);
+        if (!myMembers.length || !oppMembers.length) return `<section class="workspace"><div class="empty"><b>阵容为空</b><p>先给两支队伍加入配置。</p></div></section>`;
+        const matrix = myMembers.map(m => {
+            const mC = combatantFromConfig(m);
+            const mStats = mC.stats;
+            return `<tr><th><span class="mh-name">${esc(m.name)}</span><span class="mh-sub">速度 ${mStats.spe} · Lv.${m.level}</span></th>${oppMembers.map(o => {
+                const oC = combatantFromConfig(o);
+                const best = bestSkill(m, oC.vow);
+                const speed = mStats.spe > oC.stats.spe ? '我先' : mStats.spe < oC.stats.spe ? '敌先' : '同速';
+                const cls = best ? multClass(best.mult) : 'm1';
+                return `<td class="match-cell ${cls}" title="${esc(best ? best.skill.name + ' · ' + best.skill.type : '无攻击招式')}"><span class="mc-mult">${best ? '×' + best.mult : '—'}</span><span class="mc-skill">${esc(best ? best.skill.name : '无攻击招式')}</span><span class="mc-speed">${speed}</span></td>`;
+            }).join('')}</tr>`;
+        }).join('');
+        const attackWindows = [];
+        myMembers.forEach(m => {
+            oppMembers.forEach(o => {
+                const best = bestSkill(m, combatFromVow(o.speciesId));
+                if (best && best.mult >= 2) attackWindows.push(`<li><b>${esc(m.name)}</b> 对 <b>${esc(o.name)}</b>：${esc(best.skill.name)} <span class="wm">×${best.mult}</span></li>`);
+            });
+        });
+        const dangerWindows = [];
+        oppMembers.forEach(o => {
+            myMembers.forEach(m => {
+                const best = bestSkill(o, combatFromVow(m.speciesId));
+                if (best && best.mult >= 2) dangerWindows.push(`<li><b>${esc(o.name)}</b> 对 <b>${esc(m.name)}</b>：${esc(best.skill.name)} <span class="wm">×${best.mult}</span></li>`);
+            });
+        });
+        return `<section class="workspace">
+            <div class="workspace-head"><div><h2>对阵分析</h2><p>每格取该配置四个招式中对目标最有利的一个；小字为技能与速度先后。</p></div></div>
+            <div class="matchup-toolbar">
+                <div class="m-field"><label class="label">我方阵容</label><select class="select" data-field="matchup.my">${teamsA.map(t => `<option value="${esc(t.id)}" ${t.id === my.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
+                <span class="m-vs">VS</span>
+                <div class="m-field"><label class="label">对方阵容</label><select class="select" data-field="matchup.opp">${teamsA.filter(t => t.id !== my.id).map(t => `<option value="${esc(t.id)}" ${t.id === opp.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
+            </div>
+            <div class="matrix-wrap"><table class="matrix"><thead><tr><th>我方 / 对方</th>${oppMembers.map(o => `<th>${esc(o.name)}<br><span style="font-family:var(--mono);font-size:8px">速度 ${combatantFromConfig(o).stats.spe}</span></th>`).join('')}</tr></thead><tbody>${matrix}</tbody></table></div>
+            <div class="matrix-legend"><span><b>×0</b> 无效</span><span><b>×0.25 / ×0.5</b> 抵抗</span><span><b>×1</b> 常规</span><span><b>×2</b> 克制</span><span><b>×4</b> 双克制</span><span>格内小字：最优技能 / 速度先后</span></div>
+            <div class="window-grid">
+                <div class="window-box attack"><h3>技能窗口 <span>我方 ×2 以上</span></h3>${attackWindows.length ? `<ul class="window-list">${attackWindows.slice(0, 12).join('')}</ul>` : `<ul class="window-list"><li>当前四技能里没有 ×2 以上的对位窗口。</li></ul>`}</div>
+                <div class="window-box danger"><h3>危险窗口 <span>对方 ×2 以上</span></h3>${dangerWindows.length ? `<ul class="window-list">${dangerWindows.slice(0, 12).join('')}</ul>` : `<ul class="window-list"><li>对方四技能里没有 ×2 以上的对位窗口。</li></ul>`}</div>
+            </div>
+        </section>`;
+    }
+    function combatFromVow(id) {
+        const v = findVow(id);
+        return { vow: v, stats: computeStats(v, 50, findNature('勤奋'), defaultIVs()), level: 50 };
+    }
+    function bestSkill(config, defenderVow) {
+        const defTypes = defenderVow.types || [];
+        let best = null;
+        (config.skills || []).map(id => findSkill(id)).filter(Boolean).forEach(s => {
+            if (s.category === '变化' || !s.power) return;
+            const mult = getComboMultiplier(s.type, defTypes);
+            if (!best || mult > best.mult) best = { skill: s, mult: mult };
+        });
+        return best;
+    }
+    function multClass(mult) {
+        return mult === 0 ? 'm0' : mult >= 4 ? 'm4' : mult >= 2 ? 'm2' : mult === 1 ? 'm1' : mult === 0.5 ? 'm05' : 'm025';
+    }
+
+    /* ------------------------------ 弹层 ------------------------------ */
+    function pickerModal() {
+        if (!state.picker) return '';
+        const side = state.picker;
+        const q = state.pickerQuery.trim().toLowerCase();
+        const list = VOWS.filter(v => !q || [v.name, v.id, v.types.join(' '), v.stage].join(' ').toLowerCase().includes(q));
+        return `<div class="modal-backdrop" data-modal="picker"><div class="modal" role="dialog" aria-modal="true" aria-label="选择精灵">
+            <div class="modal-head"><div><h2>选择${side === 'atk' ? '攻击方' : '防守方'}</h2><p>22 只 · 立绘来自本地 imgs/sprites，不复制、不请求网络</p></div><button class="modal-close" data-act="close-picker" aria-label="关闭">×</button></div>
+            <div class="modal-body">
+                <div class="picker-search"><input class="input" type="search" placeholder="搜名字、编号、属性…" value="${esc(state.pickerQuery)}" data-field="picker.query"><span class="hint">${list.length} / ${VOWS.length}</span></div>
+                <div class="picker-grid">${list.map(v => `<button class="picker-card" data-act="pick" data-side="${side}" data-id="${esc(v.id)}"><span class="picker-art">${artInner(v, false)}</span><span class="pick-id">NO.${esc(padId(v.id))} · ${esc(v.stage)}</span><b>${esc(v.name)}</b><span class="type-row">${(v.types || []).map(typePill).join('')}</span></button>`).join('')}</div>
+            </div>
+        </div></div>`;
+    }
+    function configModal() {
+        const m = state.configModal;
+        if (!m) return '';
+        const isEdit = m.mode === 'edit';
+        const c = m.config || { speciesId: '401', nature: '勤奋', level: 50, ivs: defaultIVs(), skills: ['s019', 's018', 's015', 's017'], shiny: false, name: '' };
+        const vow = findVow(c.speciesId);
+        const nature = findNature(c.nature);
+        const ivs = Object.assign(defaultIVs(), c.ivs || {});
+        return `<div class="modal-backdrop" data-modal="config"><div class="modal" role="dialog" aria-modal="true" aria-label="${isEdit ? '编辑配置' : '新建配置'}">
+            <div class="modal-head"><div><h2>${isEdit ? '编辑配置' : '新建配置'}</h2><p>先选精灵 → 性格 → 个体值 → 四技能；保存到本机 localStorage。</p></div><button class="modal-close" data-act="config-cancel" aria-label="关闭">×</button></div>
+            <div class="modal-body">
+                <div class="config-form">
+                    <div class="cfg-preview"><div class="cfg-preview-art" id="cfg-preview-art">${artInner(vow, c.shiny)}</div><h3 id="cfg-preview-name">${esc(vow.name)}</h3><div class="cfg-preview-id" id="cfg-preview-id">NO.${esc(padId(vow.id))} · ${esc(vow.stage)}</div><div class="type-row" id="cfg-preview-types">${(vow.types || []).map(typePill).join('')}</div></div>
+                    <div class="cfg-fields">
+                        <div class="cfg-section"><div class="cfg-section-title">基本 <span>NAME / SPECIES</span></div><div class="field-row"><div><label class="label">配置名</label><input class="input" id="cfg-name" value="${esc(c.name || vow.name + ' · ' + nature.name)}" maxlength="24"></div><div><label class="label">精灵</label><select class="select" id="cfg-species">${VOWS.map(v => `<option value="${esc(v.id)}" ${v.id === c.speciesId ? 'selected' : ''}>${esc(v.name)} · ${esc(v.stage)}</option>`).join('')}</select></div></div></div>
+                        <div class="cfg-section"><div class="cfg-section-title">等级 / 性格 <span>LEVEL / NATURE</span></div><div class="field-row"><div><label class="label">等级</label><input class="input" id="cfg-level" type="number" min="1" max="100" value="${clamp(c.level, 1, 100)}"></div><div><label class="label">性格</label><select class="select" id="cfg-nature">${NATURES.map(n => `<option value="${esc(n.name)}" ${n.name === nature.name ? 'selected' : ''}>${esc(n.name)}${n.up ? ' ↑' + n.up + ' / ↓' + n.down : ' · 中性'}</option>`).join('')}</select></div></div><label class="adv-check" style="margin-top:7px"><input type="checkbox" id="cfg-shiny" ${c.shiny ? 'checked' : ''}> 使用异色立绘</label></div>
+                        <div class="cfg-section"><div class="cfg-section-title">个体值 <span>IV 0–31 · 满值 31 与 battle-engine 一致</span></div><div class="cfg-iv-grid">${STAT_KEYS.map(k => `<label class="cfg-iv"><span>${STAT_LABELS[k]}</span><input type="range" min="0" max="31" value="${clamp(ivs[k], 0, 31)}" data-iv="${k}"><b id="cfg-iv-${k}">${clamp(ivs[k], 0, 31)}</b></label>`).join('')}</div><div class="hint" style="margin-top:5px">默认 31（战斗引擎口径）；降低个体值只按同一公式替换该一项。</div></div>
+                        <div class="cfg-section"><div class="cfg-section-title">四技能 <span>SKILLS · 14 内联</span></div><div class="cfg-skills-grid">${[0,1,2,3].map(i => `<div class="cfg-skill-select"><label>技能 ${i + 1}</label><select class="select" data-skill-slot="${i}"><option value="">— 未选 —</option>${SKILLS.map(s => `<option value="${esc(s.id)}" ${c.skills && c.skills[i] === s.id ? 'selected' : ''}>${esc(s.type)} · ${esc(s.name)} · ${esc(s.category)} · 威力 ${s.power || '—'}</option>`).join('')}</select></div>`).join('')}</div></div>
+                        <div class="cfg-footer"><button class="btn btn-primary" data-act="config-save">${isEdit ? '保存修改' : '保存配置'}</button><button class="btn" data-act="config-cancel">取消</button><span class="hint">${isEdit ? '原 ID 保留' : '保存后写入本机'}</span></div>
+                    </div>
+                </div>
+            </div>
+        </div></div>`;
+    }
+
+    /* ------------------------------ 事件 ------------------------------ */
+    function toast(message, kind) {
+        const el = $('#toast');
+        if (!el) return;
+        el.textContent = message;
+        el.className = 'toast show ' + (kind || '');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => { el.className = 'toast ' + (kind || ''); }, 2800);
+    }
+    function setField(path, value) {
+        const parts = path.split('.');
+        if (parts[0] === 'teamEdit') {
+            if (!state.teamEdit) state.teamEdit = { id: null, name: '新阵容', memberIds: [] };
+            state.teamEdit[parts[1]] = value;
+            return;
+        }
+        if (parts[0] === 'matchup') {
+            state.matchup[parts[1]] = value;
+            return;
+        }
+        let obj = state;
+        for (let i = 0; i < parts.length - 1; i++) {
+            if (!obj[parts[i]]) obj[parts[i]] = {};
+            obj = obj[parts[i]];
+        }
+        obj[parts[parts.length - 1]] = value;
+    }
+    function onFieldChange(el) {
+        const field = el.dataset.field;
+        if (!field) return;
+        let value;
+        if (el.type === 'checkbox') value = !!el.checked;
+        else if (el.type === 'range' || el.type === 'number') value = Number(el.value);
+        else value = el.value;
+        if (field.endsWith('.level')) value = clamp(value, 1, 100);
+        if (field.includes('.ivs.')) value = clamp(value, 0, 31);
+        if (field === 'adv.atkStage' || field === 'adv.defStage') value = clamp(value, -6, 6);
+        if (field.startsWith('adv.')) state.adv.open = true;
+        if (field === 'teamEdit.name') { if (state.teamEdit) state.teamEdit.name = value; render(); return; }
+        if (field === 'picker.query') { state.pickerQuery = value; render(); return; }
+        setField(field, value);
+        if (field === 'matchup.my') {
+            const other = state.teams.find(t => t.id !== value);
+            if (other) state.matchup.opp = other.id;
+        }
+        render();
+    }
+    function action(name, el) {
+        if (name === 'view-calc') { state.view = 'calc'; state.picker = null; state.configModal = null; render(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+        if (name === 'view-team') { state.view = 'team'; state.picker = null; state.configModal = null; render(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+        if (name === 'wb-tab') { state.wbTab = el.dataset.tab; render(); return; }
+        if (name === 'open-picker') { state.picker = el.dataset.side; state.pickerQuery = ''; render(); return; }
+        if (name === 'close-picker') { state.picker = null; state.pickerQuery = ''; render(); return; }
+        if (name === 'pick') { const side = el.dataset.side; if (side === 'atk' || side === 'def') state[side].speciesId = el.dataset.id; state.picker = null; state.pickerQuery = ''; render(); return; }
+        if (name === 'iv-preset') { const side = el.dataset.side; const value = clamp(el.dataset.value, 0, 31); if (state[side]) { state[side].ivs = Object.fromEntries(STAT_KEYS.map(k => [k, value])); render(); } return; }
+        if (name === 'new-config') { state.configModal = { mode: 'new', config: { speciesId: '401', nature: '胆小', level: 50, ivs: defaultIVs(), skills: ['s019', 's018', 's015', 's017'], shiny: false } }; render(); return; }
+        if (name === 'edit-config') { const c = state.configs.find(x => x.id === el.dataset.id); if (c) { state.configModal = { mode: 'edit', config: JSON.parse(JSON.stringify(c)) }; render(); } return; }
+        if (name === 'copy-config') { const c = state.configs.find(x => x.id === el.dataset.id); if (!c) return; const copy = Object.assign({}, JSON.parse(JSON.stringify(c)), { id: uid('cfg'), name: c.name + ' 副本', seed: false }); state.configs.push(copy); saveConfigs(); render(); toast('已复制配置'); return; }
+        if (name === 'delete-config') { const c = state.configs.find(x => x.id === el.dataset.id); if (!c) return; if (!window.confirm('删除配置「' + c.name + '」？')) return; state.configs = state.configs.filter(x => x.id !== c.id); state.teams.forEach(t => { t.memberIds = t.memberIds.filter(id => id !== c.id); }); saveConfigs(); saveTeams(); render(); toast('已删除配置'); return; }
+        if (name === 'config-save') { saveConfigModal(); return; }
+        if (name === 'config-cancel') { state.configModal = null; render(); return; }
+        if (name === 'new-team') { state.teamEdit = { id: null, name: '新阵容', memberIds: [] }; render(); return; }
+        if (name === 'edit-team') { const t = state.teams.find(x => x.id === el.dataset.id); if (t) { state.teamEdit = { id: t.id, name: t.name, memberIds: t.memberIds.slice() }; render(); } return; }
+        if (name === 'team-toggle') { if (!state.teamEdit) return; const id = el.dataset.id; const i = state.teamEdit.memberIds.indexOf(id); if (i >= 0) state.teamEdit.memberIds.splice(i, 1); else if (state.teamEdit.memberIds.length >= 6) toast('一队最多 6 只；先移出一只再加。', 'warn'); else state.teamEdit.memberIds.push(id); render(); return; }
+        if (name === 'team-slot-remove') { if (!state.teamEdit) return; state.teamEdit.memberIds = state.teamEdit.memberIds.filter(id => id !== el.dataset.id); render(); return; }
+        if (name === 'team-save') { saveTeamEdit(); return; }
+        if (name === 'team-cancel') { state.teamEdit = null; render(); return; }
+        if (name === 'delete-team') { const t = state.teams.find(x => x.id === el.dataset.id); if (!t) return; if (!window.confirm('删除阵容「' + t.name + '」？')) return; state.teams = state.teams.filter(x => x.id !== t.id); if (state.teamEdit && state.teamEdit.id === t.id) state.teamEdit = null; saveTeams(); render(); toast('已删除阵容'); return; }
+    }
+    function saveConfigModal() {
+        const m = state.configModal;
+        if (!m) return;
+        const speciesId = $('#cfg-species')?.value || '401';
+        const nature = $('#cfg-nature')?.value || '勤奋';
+        const level = clamp($('#cfg-level')?.value, 1, 100);
+        const name = ($('#cfg-name')?.value || '').trim() || (findVow(speciesId).name + ' · ' + findNature(nature).name);
+        const ivs = {};
+        STAT_KEYS.forEach(k => { ivs[k] = clamp($('#cfg-iv-' + k)?.textContent || 31, 0, 31); });
+        const skills = [0,1,2,3].map(i => $(`[data-skill-slot="${i}"]`)?.value).filter(Boolean);
+        if (new Set(skills).size !== skills.length) { toast('四个招式不能重复。', 'warn'); return; }
+        if (skills.length < 4) { toast('请选满四个招式再保存。', 'warn'); return; }
+        const base = {
+            name, speciesId, level, nature, ivs, shiny: !!$('#cfg-shiny')?.checked, skills,
+            seed: false
+        };
+        if (m.mode === 'edit' && m.config && m.config.id) {
+            const idx = state.configs.findIndex(c => c.id === m.config.id);
+            if (idx >= 0) state.configs.splice(idx, 1, Object.assign({}, m.config, base, { id: m.config.id }));
+        } else {
+            state.configs.push(Object.assign({ id: uid('cfg') }, base));
+        }
+        saveConfigs();
+        state.configModal = null;
+        render();
+        toast(m.mode === 'edit' ? '配置已保存' : '配置已加入仓库', 'ok');
+    }
+    function saveTeamEdit() {
+        const t = state.teamEdit;
+        if (!t) return;
+        const name = String(t.name || '').trim() || '未命名阵容';
+        if (!t.memberIds.length) { toast('至少放一只精灵。', 'warn'); return; }
+        if (t.id) {
+            const idx = state.teams.findIndex(x => x.id === t.id);
+            if (idx >= 0) state.teams.splice(idx, 1, { id: t.id, name, memberIds: t.memberIds.slice(0, 6) });
+        } else {
+            const team = { id: uid('team'), name, memberIds: t.memberIds.slice(0, 6) };
+            state.teams.push(team);
+            state.teamEdit = { id: team.id, name: team.name, memberIds: team.memberIds.slice() };
+        }
+        saveTeams();
+        render();
+        toast('阵容已保存', 'ok');
+    }
+
+    /* ------------------------------ 渲染 / 事件绑定 ------------------------------ */
+    function render() {
+        const y = window.scrollY;
+        const app = $('#app');
+        if (!app) return;
+        app.innerHTML = `${topbar()}${hero()}${state.view === 'calc' ? calculatorView() : workbenchView()}${pickerModal()}${configModal()}`;
+        window.scrollTo(0, y);
+        if (state.configModal) {
+            const species = $('#cfg-species');
+            if (species) species.addEventListener('change', () => {
+                const v = findVow(species.value);
+                const artBox = $('#cfg-preview-art');
+                if (artBox) artBox.innerHTML = artInner(v, !!$('#cfg-shiny')?.checked);
+                const nameEl = $('#cfg-preview-name'); if (nameEl) nameEl.textContent = v.name;
+                const idEl = $('#cfg-preview-id'); if (idEl) idEl.textContent = 'NO.' + padId(v.id) + ' · ' + v.stage;
+                const typesEl = $('#cfg-preview-types'); if (typesEl) typesEl.innerHTML = (v.types || []).map(typePill).join('');
+                const nameInput = $('#cfg-name');
+                if (nameInput && (!nameInput.value || nameInput.value === findVow(state.configModal.config.speciesId).name)) nameInput.value = v.name + ' · ' + ($('#cfg-nature')?.value || '勤奋');
+            });
+            const shiny = $('#cfg-shiny');
+            if (shiny) shiny.addEventListener('change', () => {
+                const v = findVow($('#cfg-species')?.value || '401');
+                const artBox = $('#cfg-preview-art');
+                if (artBox) artBox.innerHTML = artInner(v, shiny.checked);
+            });
+            $$('.cfg-iv input[type="range"]').forEach(input => {
+                input.addEventListener('input', () => { const b = $('#cfg-iv-' + input.dataset.iv); if (b) b.textContent = input.value; });
+            });
+        }
+    }
+    document.addEventListener('click', (ev) => {
+        const modal = ev.target.closest('.modal-backdrop');
+        if (modal && ev.target === modal) {
+            if (modal.dataset.modal === 'picker') state.picker = null;
+            if (modal.dataset.modal === 'config') state.configModal = null;
+            render();
+            return;
+        }
+        const btn = ev.target.closest('[data-act]');
+        if (!btn) return;
+        ev.preventDefault();
+        action(btn.dataset.act, btn);
+    });
+    document.addEventListener('change', (ev) => {
+        const el = ev.target.closest('[data-field]');
+        if (el) onFieldChange(el);
+    });
+    document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+            if (state.picker) { state.picker = null; render(); }
+            else if (state.configModal) { state.configModal = null; render(); }
+        }
+    });
+
+    /* ------------------------------ 启动 ------------------------------ */
+    loadAll();
+    render();
+})();
+</script>
+</body>
+</html>
