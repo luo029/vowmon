@@ -128,7 +128,7 @@
             <div class="search-row">
                 <div class="search-box">
                     <i class="fa-solid fa-magnifying-glass search-ico"></i>
-                    <input type="text" v-model="searchName" placeholder="输入招式名称、效果或标签...">
+                    <input type="text" v-model="searchName" placeholder="输入招式名称、说明、效果或标签...">
                     <button v-if="searchName" class="search-clear" @click="searchName = ''" title="清空搜索"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
@@ -192,7 +192,7 @@
                         <th class="sortable" @click="sortBy('category')">招式类型<span class="sort-indicator" v-html="sortArrow('category')"></span></th>
                         <th class="sortable" @click="sortBy('cost')">能耗<span class="sort-indicator" v-html="sortArrow('cost')"></span></th>
                         <th class="sortable" @click="sortBy('power')">威力<span class="sort-indicator" v-html="sortArrow('power')"></span></th>
-                        <th style="width: 32%;">招式效果</th>
+                        <th style="width: 32%;">招式说明</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -212,7 +212,7 @@
                         </td>
                         <td class="font-num">{{ skill.cost }}</td>
                         <td class="font-num">{{ skill.power || '-' }}</td>
-                        <td style="color: var(--text-muted);">{{ skill.effect }}</td>
+                        <td style="color: var(--text-muted);">{{ listDesc(skill) }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -248,6 +248,15 @@ VowmonData.ready(['skills']).then(function () {
                 // 保留所有字符串标签（含后台新建的自定义标签），不能按内置 tagNames 过滤
                 tags: Array.isArray(s.tags) ? s.tags.map(t => String(t)).filter(t => t && t.trim()) : []
             });
+
+            /* 列表页只显示说明；老数据没有 desc 时退回 effect 第一段，不能留空格子。 */
+            const listDesc = (s) => {
+                const desc = String((s && s.desc) || '').trim();
+                if (desc) return desc;
+                const effect = String((s && s.effect) || '').trim();
+                if (effect) return effect.split(/\n\s*\n/)[0].trim();
+                return '暂无说明';
+            };
             const skills = ref((allSkillsData || []).map(toSkill));
             // 后台改了招式数据 → 这里立刻刷新，不用刷新页面
             VowmonData.onChange('skills', (data) => {
@@ -337,8 +346,8 @@ VowmonData.ready(['skills']).then(function () {
             const filteredSkills = computed(() => {
                 const kw = searchName.value.trim().toLowerCase();
                 return skills.value.filter(s => {
-                    // 搜索：名称 / 效果 / 标签名
-                    const hay = [s.name, s.effect, ...(s.tags || [])].join(' ').toLowerCase();
+                    // 搜索：名称 / 说明 / 效果 / 标签名
+                    const hay = [s.name, s.desc, s.effect, ...(s.tags || [])].join(' ').toLowerCase();
                     const matchName = !kw || hay.includes(kw);
                     // 组内 OR、组间 AND
                     const matchCat = !selectedCategories.value.length || selectedCategories.value.includes(s.category);
@@ -376,7 +385,7 @@ VowmonData.ready(['skills']).then(function () {
 
             return {
                 searchName, categories, usedTagNames, selectedCategories, selectedCosts, selectedTags, selectedTypes, typeOpen, typeQuery, filteredTypeOptions,
-                costOptions, typeOptions, filteredSkills, sortedSkills, sortKey, sortOrder, sortBy, sortArrow,
+                costOptions, typeOptions, filteredSkills, sortedSkills, sortKey, sortOrder, sortBy, sortArrow, listDesc,
                 toggleCategory, toggleCost, toggleTag, toggleType, clearFilters,
                 getCategoryCount, getCostCount, getTagCount, getTypeCount,
                 getTypeColor, getTypeIcon, getCategoryIcon, getCategoryColor, getTagIcon, getTagColor

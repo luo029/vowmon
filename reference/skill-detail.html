@@ -41,6 +41,8 @@
 
         .sec-label { font-size: 12px; font-weight: 900; color: var(--text-muted); letter-spacing: .06em; margin-bottom: 8px; }
         .skill-effect { font-size: 14px; line-height: 1.9; color: var(--text-sub); white-space: pre-line; word-break: break-word; }
+        .skill-desc { font-size: 14px; line-height: 1.9; color: var(--text-sub); white-space: pre-wrap; word-break: break-word; }
+        .info-card.skill-desc-card { margin-bottom: 18px; }
         .status-term { border-bottom: 1px dashed currentColor; cursor: help; }
         .status-term-tip { position: fixed; z-index: 2000; max-width: 300px; padding: 9px 12px; border-radius: 10px; background: var(--text-main); color: var(--on-strong); font-size: 13px; line-height: 1.7; box-shadow: 0 12px 30px color-mix(in srgb, var(--shadow-color) 34%, transparent); opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity .1s, transform .1s; }
         .status-term-tip.is-show { opacity: 1; transform: translateY(0); }
@@ -150,7 +152,12 @@
                 </div>
             </div>
 
-            <div class="info-card">
+            <div class="info-card skill-desc-card" v-if="skill.desc">
+                <div class="sec-label">招式说明</div>
+                <div class="skill-desc">{{ skill.desc }}</div>
+            </div>
+
+            <div class="info-card" v-if="skill.effect">
                 <div class="sec-label">招式效果</div>
                 <div class="skill-effect" v-html="renderEffect(skill.effect)"></div>
             </div>
