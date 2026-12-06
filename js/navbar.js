@@ -109,6 +109,7 @@
                 {
                     title: '查询与计算',
                     links: [
+                        { label: '小工具集', href: 'toy/', icon: 'fa-solid fa-toolbox' },
                         { label: '精灵对战', href: 'battle/', icon: 'fa-solid fa-swords' },
                         { label: '属性克制', href: 'reference/calculator.html', icon: 'fa-solid fa-scale-balanced' },
                         { label: '打击面计算', href: 'reference/coverage.html', icon: 'fa-solid fa-crosshairs' },
@@ -135,6 +136,7 @@
     // 文件名 -> 高亮哪个菜单
     var ACTIVE_MAP = {
         'index.html': 'home',
+        'toy.html': 'tools',
         'individuals.html': 'records',
         'characters.html': 'records',
         'vowdex.html': 'dex',
@@ -206,6 +208,8 @@
         if (/\/admin\/(index\.html)?$/.test(path)) return 'admin.html';
         // /battle/ 与 /battle/rules.html 一律按 battle.html 高亮「工具」菜单
         if (/\/battle\//.test(path)) return 'battle.html';
+        // /toy/ 一律按 toy.html 高亮「工具」菜单
+        if (/\/toy\//.test(path)) return 'toy.html';
         var file = parts[parts.length - 1] || parts[parts.length - 2] || 'index.html';
         // Cloudflare Pages 会把 /dex/vowdex.html 308 到无扩展名的 /dex/vowdex，
         // 这里补回 .html 再查高亮表，否则线上所有页面都没有高亮态

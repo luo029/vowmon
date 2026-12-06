@@ -1663,7 +1663,7 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
     function artInner(vow, shiny) {
         const url = spriteUrl(vow, shiny);
         const initial = esc((vow && vow.name || '?').slice(0, 1));
-        return `<span class="sprite-fallback">${initial}</span><img src="${esc(url)}" alt="${esc(vow && vow.name || '')}" loading="eager" onerror="this.style.display='none'">`;
+        return `<span class="sprite-fallback">${initial}</span><img src="${esc(url)}" alt="${esc(vow && vow.name || '')}" loading="eager" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'">`;
     }
     function stageOf(level) {
         const n = clamp(level, 1, 100);
