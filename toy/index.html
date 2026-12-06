@@ -2732,8 +2732,11 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
                 return;
             }
         }
+        const poolSize = learned.length || SKILLS.length;
+        const cap = Math.min(4, poolSize);
         if (new Set(skills).size !== skills.length) { toast('四个招式不能重复。', 'warn'); return; }
-        if (skills.length < 4) { toast('请选满四个招式再保存。', 'warn'); return; }
+        if (skills.length === 0) { toast('请至少选一个招式再保存。', 'warn'); return; }
+        if (learned.length >= 4 && skills.length < cap) { toast('请选满四个招式再保存。', 'warn'); return; }
         const base = {
             name, speciesId, level, nature, ivs, shiny: !!$('#cfg-shiny')?.checked, skills,
             seed: false
