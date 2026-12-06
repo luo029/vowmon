@@ -2571,6 +2571,24 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
             </div>
         </div></div>`;
     }
+    function cfgSkillSlotsHTML(speciesId, keepSkills) {
+        const vow = findVow(speciesId);
+        const learned = learnableSkills(vow);
+        const pool = learned.length ? learned : SKILLS;
+        const list = keepSkills || [];
+        return [0, 1, 2, 3].map(i => {
+            const cur = list[i];
+            const curSkill = cur ? findSkill(cur) : null;
+            const extra = (curSkill && !pool.some(s => String(s.id) === String(curSkill.id))) ? curSkill : null;
+            const opts = extra ? [extra].concat(pool) : pool;
+            return `<div class="cfg-skill-select"><label>技能 ${i + 1}</label><select class="select" data-skill-slot="${i}"><option value="">— 未选 —</option>${opts.map(s => `<option value="${esc(s.id)}" ${cur === s.id ? 'selected' : ''}>${esc(s.type)} · ${esc(s.name)} · ${esc(s.category)} · 威力 ${s.power || '—'}${extra && String(s.id) === String(extra.id) ? '（非本系可学）' : ''}</option>`).join('')}</select></div>`;
+        }).join('');
+    }
+    function cfgSkillSectionHTML(speciesId, keepSkills) {
+        const learned = learnableSkills(findVow(speciesId));
+        const title = learned.length ? `SKILLS · 可学 ${learned.length} 条` : 'SKILLS · 该精灵暂无登记，暂列全部';
+        return `<div class="cfg-section" id="cfg-skills-section"><div class="cfg-section-title">四技能 <span>${title}</span></div><div class="cfg-skills-grid">${cfgSkillSlotsHTML(speciesId, keepSkills)}</div></div>`;
+    }
     function configModal() {
         const m = state.configModal;
         if (!m) return '';
@@ -2588,7 +2606,7 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
                         <div class="cfg-section"><div class="cfg-section-title">基本 <span>NAME / SPECIES</span></div><div class="field-row"><div><label class="label">配置名</label><input class="input" id="cfg-name" value="${esc(c.name || vow.name + ' · ' + nature.name)}" maxlength="24"></div><div><label class="label">精灵</label><select class="select" id="cfg-species">${VOWS.map(v => `<option value="${esc(v.id)}" ${v.id === c.speciesId ? 'selected' : ''}>${esc(v.name)} · ${esc(v.stage)}</option>`).join('')}</select></div></div></div>
                         <div class="cfg-section"><div class="cfg-section-title">等级 / 性格 <span>LEVEL / NATURE</span></div><div class="field-row"><div><label class="label">等级</label><input class="input" id="cfg-level" type="number" min="1" max="100" value="${clamp(c.level, 1, 100)}"></div><div><label class="label">性格</label><select class="select" id="cfg-nature">${NATURES.map(n => `<option value="${esc(n.name)}" ${n.name === nature.name ? 'selected' : ''}>${esc(n.name)}${n.up ? ' ↑' + n.up + ' / ↓' + n.down : ' · 中性'}</option>`).join('')}</select></div></div><label class="adv-check" style="margin-top:7px"><input type="checkbox" id="cfg-shiny" ${c.shiny ? 'checked' : ''}> 使用异色立绘</label></div>
                         <div class="cfg-section"><div class="cfg-section-title">个体值 <span>IV 0–31 · 满值 31 与 battle-engine 一致</span></div><div class="cfg-iv-grid">${STAT_KEYS.map(k => `<label class="cfg-iv"><span>${STAT_LABELS[k]}</span><input type="range" min="0" max="31" value="${clamp(ivs[k], 0, 31)}" data-iv="${k}"><b id="cfg-iv-${k}">${clamp(ivs[k], 0, 31)}</b></label>`).join('')}</div><div class="hint" style="margin-top:5px">默认 31（战斗引擎口径）；降低个体值只按同一公式替换该一项。</div></div>
-                        <div class="cfg-section"><div class="cfg-section-title">四技能 <span>SKILLS · 14 内联</span></div><div class="cfg-skills-grid">${[0,1,2,3].map(i => `<div class="cfg-skill-select"><label>技能 ${i + 1}</label><select class="select" data-skill-slot="${i}"><option value="">— 未选 —</option>${SKILLS.map(s => `<option value="${esc(s.id)}" ${c.skills && c.skills[i] === s.id ? 'selected' : ''}>${esc(s.type)} · ${esc(s.name)} · ${esc(s.category)} · 威力 ${s.power || '—'}</option>`).join('')}</select></div>`).join('')}</div></div>
+                        ${cfgSkillSectionHTML(c.speciesId, c.skills)}
                         <div class="cfg-footer"><button class="btn btn-primary" data-act="config-save">${isEdit ? '保存修改' : '保存配置'}</button><button class="btn" data-act="config-cancel">取消</button><span class="hint">${isEdit ? '原 ID 保留' : '保存后写入本机'}</span></div>
                     </div>
                 </div>
@@ -2791,6 +2809,12 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
                 const typesEl = $('#cfg-preview-types'); if (typesEl) typesEl.innerHTML = (v.types || []).map(typePill).join('');
                 const nameInput = $('#cfg-name');
                 if (nameInput && (!nameInput.value || nameInput.value === findVow(state.configModal.config.speciesId).name)) nameInput.value = v.name + ' · ' + ($('#cfg-nature')?.value || '勤奋');
+                const sec = $('#cfg-skills-section');
+                if (sec) {
+                    const keep = [...sec.querySelectorAll('[data-skill-slot]')].map(s => s.value).filter(Boolean);
+                    if (typeof closeAllDropdowns === 'function') closeAllDropdowns();
+                    sec.outerHTML = cfgSkillSectionHTML(species.value, keep);
+                }
             });
             const shiny = $('#cfg-shiny');
             if (shiny) shiny.addEventListener('change', () => {
