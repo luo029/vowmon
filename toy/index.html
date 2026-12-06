@@ -1663,7 +1663,7 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
     function artInner(vow, shiny) {
         const url = spriteUrl(vow, shiny);
         const initial = esc((vow && vow.name || '?').slice(0, 1));
-        return `<span class="sprite-fallback">${initial}</span><img src="${esc(url)}" alt="${esc(vow && vow.name || '')}" loading="eager" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'">`;
+        return `<span class="sprite-fallback">${initial}</span><img src="${esc(url)}" alt="${esc(vow && vow.name || '')}" loading="eager" onload="if (this.previousElementSibling) this.previousElementSibling.style.display='none'" onerror="this.style.display='none'">`;
     }
     function stageOf(level) {
         const n = clamp(level, 1, 100);
@@ -2720,7 +2720,18 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
         const name = ($('#cfg-name')?.value || '').trim() || (findVow(speciesId).name + ' · ' + findNature(nature).name);
         const ivs = {};
         STAT_KEYS.forEach(k => { ivs[k] = clamp($('#cfg-iv-' + k)?.textContent || 31, 0, 31); });
-        const skills = [0,1,2,3].map(i => $(`[data-skill-slot="${i}"]`)?.value).filter(Boolean);
+        let skills = [0,1,2,3].map(i => $(`[data-skill-slot="${i}"]`)?.value).filter(Boolean);
+        const learned = learnableSkills(findVow(speciesId));
+        if (learned.length) {
+            const legalIds = new Set(learned.map(s => String(s.id)));
+            const invalid = skills.filter(id => !legalIds.has(String(id)));
+            if (invalid.length) {
+                const names = invalid.map(id => (findSkill(id) || {}).name || id).join('、');
+                skills = skills.filter(id => legalIds.has(String(id)));
+                toast(`已过滤掉 ${names}：${findVow(speciesId).name} 学不了；请补满四个招式再保存。`, 'warn');
+                return;
+            }
+        }
         if (new Set(skills).size !== skills.length) { toast('四个招式不能重复。', 'warn'); return; }
         if (skills.length < 4) { toast('请选满四个招式再保存。', 'warn'); return; }
         const base = {
@@ -2811,9 +2822,8 @@ const DATA = {"vows":[{"id":"068","name":"武豪","types":["格斗"],"stage":"�
                 if (nameInput && (!nameInput.value || nameInput.value === findVow(state.configModal.config.speciesId).name)) nameInput.value = v.name + ' · ' + ($('#cfg-nature')?.value || '勤奋');
                 const sec = $('#cfg-skills-section');
                 if (sec) {
-                    const keep = [...sec.querySelectorAll('[data-skill-slot]')].map(s => s.value).filter(Boolean);
                     if (typeof closeAllDropdowns === 'function') closeAllDropdowns();
-                    sec.outerHTML = cfgSkillSectionHTML(species.value, keep);
+                    sec.outerHTML = cfgSkillSectionHTML(species.value);
                 }
             });
             const shiny = $('#cfg-shiny');
