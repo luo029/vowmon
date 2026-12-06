@@ -25,8 +25,12 @@
         .sec h2 i{color:var(--accent)}
         .pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
         .field label{display:block;font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:6px}
-        .field select{width:100%;height:40px;padding:0 12px;border:1px solid var(--border-soft);border-radius:10px;font-size:13.5px;color:var(--ink);background:var(--bg-subtle);font-weight:600;outline:none}
-        .field select:focus{border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 12%,transparent);background:var(--bg-card)}
+        .field .vsel-search{width:100%;height:34px;line-height:16px;margin:0 0 5px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--ink-2);font:inherit;font-size:13px;outline:none}
+        .field .vsel-search:focus{border-color:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 12%,transparent)}
+        .legend{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:-2px 0 12px;font-size:12px;font-weight:700;color:var(--ink-3)}
+        .legend .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+        .legend .dot.a{background:var(--rank-purple-deep)}
+        .legend .dot.b{background:var(--text-sub);margin-left:8px}
         .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
         .card{border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;gap:16px;align-items:center;background:var(--bg-card)}
         .card.b{border-color:var(--info-weak);background:var(--bg-subtle)}
@@ -34,23 +38,30 @@
         .card h3{font-size:19px;color:var(--ink)}
         .card .meta{font-size:12px;color:var(--ink-3);margin:4px 0}
         .total{font-size:13px;font-weight:800;color:var(--accent)}
-        .core{display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:center;margin-top:22px}
-        .radar{width:100%;max-width:420px;height:auto}
-        .statrows{display:flex;flex-direction:column;gap:9px}
-        .srow{display:grid;grid-template-columns:46px 1fr 46px;gap:10px;align-items:center;font-size:12px}
+        .core{display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start;margin-top:22px}
+        .radar{width:100%;max-width:420px;height:auto;margin-top:6px}
+        .statrows{display:flex;flex-direction:column;gap:10px}
+        .srow{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:12px}
         .srow .lbl{color:var(--ink-3);text-align:center}
-        .bar{height:14px;border-radius:8px;background:var(--info-weak);position:relative;overflow:hidden}
-        .bar .a{position:absolute;left:0;top:0;height:7px;background:var(--rank-purple-deep);border-radius:8px}
-        .bar .b{position:absolute;left:0;bottom:0;height:7px;background:var(--text-sub);border-radius:8px}
+        .bars{display:flex;flex-direction:column;gap:3px;min-width:0}
+        .track{height:8px;border-radius:999px;background:var(--info-weak);overflow:hidden}
+        .track i{display:block;height:100%;border-radius:999px;transition:width .25s}
+        .track.a i{background:var(--rank-purple-deep)}
+        .track.b i{background:var(--text-sub)}
+        .vals{display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1;text-align:right}
+        .vals b{display:block;height:8px;line-height:8px;font-weight:800;font-variant-numeric:tabular-nums}
+        .vals .va{color:var(--rank-purple-deep)}
+        .vals .vb{color:var(--text-sub)}
         .cmp-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
         .cmp-table th,.cmp-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center}
         .cmp-table th{color:var(--ink-3);font-size:11px;background:var(--bg-card)}
         .cmp-table td:first-child{text-align:left;color:var(--ink-3);width:130px}
         .win{color:var(--danger);font-weight:800}
-        @media(max-width:900px){.core{grid-template-columns:1fr}.radar{max-width:340px;margin:0 auto}}
+        @media(max-width:900px){.core{grid-template-columns:1fr}.radar{max-width:340px;margin:6px auto 0}.cmp-table td:first-child{width:100px;font-size:12px !important}}
         @media(max-width:640px){.page{padding:18px 12px 60px}.hero{padding:22px 18px}.hero h1{font-size:23px}.sec{padding:18px 14px}.pick,.cards{grid-template-columns:1fr}}
     </style>
     <link rel="stylesheet" href="../css/filter-panel.css?v=20261204a">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202d">
 </head>
 <body>
 <div id="site-navbar"></div>
@@ -62,9 +73,10 @@
     </div>
     <section class="sec">
         <h2><i class="fa-solid fa-user-group"></i> 选择对比对象</h2>
+        <div class="legend" v-if="a && b"><i class="dot a"></i>{{ a.name }} <i class="dot b"></i>{{ b.name }}</div>
         <div class="pick">
-            <div class="field"><label>A · 左侧</label><select v-model="idA"><option v-for="v in vows" :key="v.id" :value="v.id">{{ v.id }} · {{ v.name }}</option></select></div>
-            <div class="field"><label>B · 右侧</label><select v-model="idB"><option v-for="v in vows" :key="v.id" :value="v.id">{{ v.id }} · {{ v.name }}</option></select></div>
+            <div class="field"><label>A · 左侧</label><vow-select v-model="idA" :options="vowOptions" searchable placeholder="选择左侧精灵"></vow-select></div>
+            <div class="field"><label>B · 右侧</label><vow-select v-model="idB" :options="vowOptions" searchable placeholder="选择右侧精灵"></vow-select></div>
         </div>
         <div class="cards" v-if="a && b">
             <div class="card"><img v-if="a.image" :src="imgUrl(a.image)" :alt="a.name"><div><h3>{{ a.name }}</h3><div class="meta">No.{{ a.id }} · {{ (a.types||[]).join(' / ') }}</div><div class="meta">{{ a.stage || '—' }} · {{ a.form || '—' }}</div><div class="total">总和 {{ sum(a) }}</div></div></div>
@@ -84,8 +96,11 @@
                 <div class="statrows">
                     <div class="srow" v-for="k in statKeys" :key="k">
                         <span class="lbl">{{ statLabel[k] }}</span>
-                        <div class="bar"><div class="a" :style="{width:pct(a,k)+'%'}"></div><div class="b" :style="{width:pct(b,k)+'%'}"></div></div>
-                        <span class="lbl">{{ stat(a,k) }} / {{ stat(b,k) }}</span>
+                        <div class="bars">
+                            <div class="track a"><i :style="{width:pct(a,k)+'%'}"></i></div>
+                            <div class="track b"><i :style="{width:pct(b,k)+'%'}"></i></div>
+                        </div>
+                        <span class="vals"><b class="va">{{ stat(a,k) }}</b><b class="vb">{{ stat(b,k) }}</b></span>
                     </div>
                 </div>
                 <table class="cmp-table">
@@ -106,11 +121,12 @@
 <script src="../js/type-chart.js?v=20261126s"></script>
 <script src="../js/vowmon-utils.js?v=20261126s"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/vow-select.js?v=20261127a"></script>
 <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 <script>
 const { createApp, ref, computed } = Vue;
 VowmonData.ready(['vows']).then(function () {
-    createApp({
+    const app = createApp({
         setup() {
             const vows = ref(VowmonUtils.normalizeAll(allVowsData));
             VowmonData.onChange('vows', d => { vows.value = VowmonUtils.normalizeAll((d && d.vows) || allVowsData); });
@@ -118,6 +134,12 @@ VowmonData.ready(['vows']).then(function () {
             const idB = ref((vows.value[1] || {}).id || (vows.value[0] || {}).id || '');
             const a = computed(() => vows.value.find(v => v.id === idA.value) || null);
             const b = computed(() => vows.value.find(v => v.id === idB.value) || null);
+            const padId = id => String(id == null ? '' : id).padStart(3, '0');
+            const vowOptions = computed(() => vows.value.map(v => ({
+                value: v.id,
+                label: `${padId(v.id)} · ${v.name}`,
+                hint: [v.stage, (v.types || []).join('/')].filter(Boolean).join(' · ')
+            })));
             const statKeys = ['hp','atk','def','spAtk','spDef','spd'];
             const statLabel = { hp:'生命', atk:'攻击', def:'防御', spAtk:'特攻', spDef:'特防', spd:'速度' };
             const stat = (v,k) => Number((v && v.stats && v.stats[k]) || 0);
@@ -141,9 +163,11 @@ VowmonData.ready(['vows']).then(function () {
                 const ver = cfg.imgVer ? '?v=' + cfg.imgVer : '';
                 return (base ? base + '/' : '/img/') + String(p).replace(/^\/+/, '') + ver;
             };
-            return { vows, idA, idB, a, b, statKeys, statLabel, stat, sum, pct, point, poly, polyFor, imgUrl: getImgUrl };
+            return { vows, idA, idB, a, b, vowOptions, statKeys, statLabel, stat, sum, pct, point, poly, polyFor, imgUrl: getImgUrl };
         }
-    }).mount('#app');
+    });
+    app.component('vow-select', window.VowSelect);
+    app.mount('#app');
 });
 </script>
 </body>
