@@ -93,6 +93,16 @@ function normalizeCharacter(c) {
         : [];
     p.appearance = String(p.appearance == null ? '' : p.appearance);
     p.avatar = String(p.avatar == null ? '' : p.avatar);
+    /* 圆头像：上传立绘时由前端裁头生成，384×384 透明 PNG；老数据没有就留空，前台回落到整图 */
+    p.avatarFace = String(p.avatarFace == null ? '' : p.avatarFace);
+    /* 联盟编号变更记录：[{ no, at, note }]，at 为 YYYY-MM-DD，旧值在前（新值 push 到末尾） */
+    p.leagueNoHistory = Array.isArray(p.leagueNoHistory)
+        ? p.leagueNoHistory.map(h => ({
+            no: String((h && h.no) == null ? '' : h.no).trim(),
+            at: String((h && h.at) == null ? '' : h.at).trim(),
+            note: String((h && h.note) == null ? '' : h.note).trim()
+        })).filter(h => h.no)
+        : [];
     p.strength = String(p.strength == null ? '' : p.strength);
     p.notes = String(p.notes == null ? '' : p.notes);
     /* 自定义分组（groupId 对应分组列表里的 name）与自定义属性（[{label, value}]，作家助手式自由字段） */
@@ -141,7 +151,7 @@ const app = createApp({
             id: '', name: '', title: '', faction: '', birthplace: '', position: '', leagueNo: '', intlNo: '', money: 0,
             inventory: [], vowIds: [], links: [],
             bio: '', background: '', personality: '', relations: '', appearance: '', strength: '',
-            avatar: '', milestones: [], groupId: '', customFields: []
+            avatar: '', avatarFace: '', leagueNoHistory: [], milestones: [], groupId: '', customFields: []
         });
         const form = ref(defaultForm());
 
@@ -161,6 +171,68 @@ const app = createApp({
         /* ------------------------------------------------- 人物立绘上传 */
         const avatarUploading = ref(false);
         const avatarInput = ref(null);
+
+        /* 圆头像边长：输出固定 384×384，透明底保留 */
+        const FACE_SIZE = 384;
+        /* 从压缩后的 PNG 里读 alpha 通道求非透明包围盒，再从 bbox 顶部取 1:1 方形裁成圆头像。
+           纯前端处理，不依赖外部服务；整张不透明的图 bbox 即整张画布，同样按顶部 34% 裁头。 */
+        const cropAvatarFace = (base64Png) => new Promise((resolve, reject) => {
+            const im = new Image();
+            im.onload = () => {
+                try {
+                    const w = im.naturalWidth || im.width;
+                    const h = im.naturalHeight || im.height;
+                    if (!w || !h) throw new Error('立绘尺寸异常，无法裁头像');
+                    const src = document.createElement('canvas');
+                    src.width = w; src.height = h;
+                    const sc = src.getContext('2d');
+                    sc.clearRect(0, 0, w, h);
+                    sc.drawImage(im, 0, 0, w, h);
+                    const px = sc.getImageData(0, 0, w, h).data;
+
+                    let minX = w, minY = h, maxX = -1, maxY = -1;
+                    for (let y = 0; y < h; y++) {
+                        const row = y * w * 4;
+                        for (let x = 0; x < w; x++) {
+                            if (px[row + x * 4 + 3] > 8) {
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                            }
+                        }
+                    }
+                    if (maxX < 0) { minX = 0; minY = 0; maxX = w - 1; maxY = h - 1; }
+
+                    const bboxW = maxX - minX + 1;
+                    const bboxH = maxY - minY + 1;
+                    /* 高度取 bbox 高的 34%（大约头 + 肩）；不小于 96px 逻辑；宽不足时按 bbox 宽收窄 */
+                    let side = Math.max(96, Math.min(bboxW, bboxH * 0.34));
+                    side = Math.min(side, bboxW, w, h);
+                    side = Math.max(1, Math.round(side));
+                    let sx = Math.round((minX + maxX) / 2 - side / 2);
+                    sx = Math.max(0, Math.min(w - side, sx));
+                    let sy = Math.round(minY);
+                    sy = Math.max(0, Math.min(h - side, sy));
+
+                    const out = document.createElement('canvas');
+                    out.width = FACE_SIZE; out.height = FACE_SIZE;
+                    const oc = out.getContext('2d');
+                    oc.imageSmoothingEnabled = true;
+                    oc.imageSmoothingQuality = 'high';
+                    oc.clearRect(0, 0, FACE_SIZE, FACE_SIZE);
+                    oc.drawImage(src, sx, sy, side, side, 0, 0, FACE_SIZE, FACE_SIZE);
+
+                    resolve({
+                        base64: out.toDataURL('image/png').split(',')[1] || '',
+                        box: { x: sx, y: sy, side: side, bboxW: bboxW, bboxH: bboxH, canvasW: w, canvasH: h }
+                    });
+                } catch (err) { reject(err); }
+            };
+            im.onerror = () => reject(new Error('立绘解码失败，请换一张 PNG / JPG 再试'));
+            im.src = 'data:image/png;base64,' + base64Png;
+        });
+
         const triggerAvatarUpload = () => {
             if (!config.value.token || !config.value.owner || !config.value.imgRepos) {
                 VowmonDialog.alert('请先在「精灵管理 → 同步配置」里填写 Token、用户名和图片仓库名。', {
@@ -177,16 +249,23 @@ const app = createApp({
             try {
                 if (!window.ImageUtils) throw new Error('图片处理模块未加载，请强制刷新页面（Ctrl + F5）后重试');
                 const img = await ImageUtils.compressToPng(file, 1024);
+                const face = await cropAvatarFace(img.base64);
                 const repo = String(config.value.imgRepos || '').split(',')[0].trim();
                 if (!repo) throw new Error('请先在【同步配置】中填写图片仓库名');
                 const id = String(form.value.id || '').trim() || ('char-' + Date.now());
                 const path = 'characters/' + id + '.png';
+                const facePath = 'characters/' + id + '-face.png';
                 await GitHubSync.uploadFile(
                     config.value.token, config.value.owner, repo,
                     path, img.base64, 'Upload character portrait: ' + path, true
                 );
+                await GitHubSync.uploadFile(
+                    config.value.token, config.value.owner, repo,
+                    facePath, face.base64, 'Upload character face: ' + facePath, true
+                );
                 form.value.avatar = path;
-                VowmonDialog.toast('立绘已上传：' + path + '\n已压缩为 ' + img.canvasSize + '×' + img.canvasSize + '（' + ImageUtils.formatBytes(img.bytes) + '）', 'success', { duration: 3600 });
+                form.value.avatarFace = facePath;
+                VowmonDialog.toast('立绘已上传：' + path + '\n圆头像：' + facePath + '（384×384 透明底）\n原图 ' + img.canvasSize + '×' + img.canvasSize + '（' + ImageUtils.formatBytes(img.bytes) + '）', 'success', { duration: 4200 });
             } catch (err) {
                 VowmonDialog.alert('立绘上传失败，请检查 Token 权限 / 图片仓库名。', {
                     type: 'danger', title: '上传失败',
@@ -197,7 +276,7 @@ const app = createApp({
                 event.target.value = '';
             }
         };
-        const clearAvatar = () => { form.value.avatar = ''; };
+        const clearAvatar = () => { form.value.avatar = ''; form.value.avatarFace = ''; };
 
         /* ------------------------------------------------------------- 工具 */
         const indById = computed(() => {
@@ -442,6 +521,39 @@ const app = createApp({
             });
         };
 
+        /* ------------------------------------------------- 联盟编号变更记录 */
+        const todayStr = () => {
+            const d = new Date();
+            const p = (n) => String(n).padStart(2, '0');
+            return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+        };
+        const lhDraft = ref({ no: '', at: todayStr(), note: '' });
+        /* 展示用：按日期倒序（同一天新加的排前面），_i 指回原始数组下标，删除时不会错位 */
+        const leagueHistoryView = computed(() => {
+            const list = Array.isArray(form.value.leagueNoHistory) ? form.value.leagueNoHistory : [];
+            return list.map((h, i) => ({ no: h.no, at: h.at, note: h.note, _i: i }))
+                .sort((a, b) => {
+                    const at = String(a.at || '');
+                    const bt = String(b.at || '');
+                    if (at === bt) return b._i - a._i;
+                    return bt.localeCompare(at);
+                });
+        });
+        const addLeagueHistory = () => {
+            const no = String(lhDraft.value.no || '').trim();
+            if (!no) { VowmonDialog.toast('请填写编号', 'warning'); return; }
+            const at = String(lhDraft.value.at || '').trim() || todayStr();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(at)) { VowmonDialog.toast('日期格式要 YYYY-MM-DD', 'warning'); return; }
+            if (!Array.isArray(form.value.leagueNoHistory)) form.value.leagueNoHistory = [];
+            form.value.leagueNoHistory.push({ no: no, at: at, note: String(lhDraft.value.note || '').trim() });
+            /* 数据按时间升序存（旧值在前），展示层再倒序 */
+            form.value.leagueNoHistory.sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
+            lhDraft.value = { no: '', at: todayStr(), note: '' };
+        };
+        const removeLeagueHistory = (i) => {
+            if (Array.isArray(form.value.leagueNoHistory)) form.value.leagueNoHistory.splice(i, 1);
+        };
+
         const saveItem = () => {
             if (!form.value.name || !String(form.value.name).trim()) {
                 VowmonDialog.toast('请填写姓名', 'warning');
@@ -451,6 +563,18 @@ const app = createApp({
             ensureOrg('faction', form.value.faction);
             ensureOrg('group', form.value.groupId);
             const item = normalizeCharacter(form.value);
+            const prev = (isEdit.value && editIndex.value > -1) ? characters.value[editIndex.value] : null;
+            const prevNo = prev ? String(prev.leagueNo || '').trim() : '';
+            /* 联盟编号变了且新值非空才记一条；旧值先补成一条，防止第一次改号就把旧号丢掉 */
+            if (item.leagueNo && item.leagueNo !== prevNo) {
+                const today = todayStr();
+                const list = item.leagueNoHistory;
+                if (prevNo && !list.some(h => String(h.no) === prevNo)) {
+                    list.unshift({ no: prevNo, at: today, note: '旧编号（自动补录）' });
+                }
+                const last = list[list.length - 1];
+                if (!last || String(last.no) !== item.leagueNo) list.push({ no: item.leagueNo, at: today, note: '' });
+            }
             if (isEdit.value && editIndex.value > -1) {
                 characters.value.splice(editIndex.value, 1, item);
             } else {
@@ -730,6 +854,8 @@ const app = createApp({
             openEditor, addInventory, addMilestone, saveItem, openDeleteConfirm, closeModal,
             /* 立绘 */
             avatarUploading, avatarInput, triggerAvatarUpload, handleAvatarUpload, clearAvatar, getImgUrl,
+            /* 联盟编号历程 */
+            leagueHistoryView, lhDraft, addLeagueHistory, removeLeagueHistory, todayStr,
             showVowModal, vowSearchInput, filteredVows, toggleVow, removeVow, openVowModal,
             /* 人物关系 */
             showLinkModal, linkSearch, linkCandidates, linkChar, linkName, linkTitle,

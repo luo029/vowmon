@@ -138,6 +138,23 @@
         .skill-drop { position: absolute; left: 0; right: auto; width: 100%; top: calc(100% + 6px); z-index: 1200; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 34px color-mix(in srgb, var(--shadow-color) 18%, transparent); padding: 6px; max-height: 260px; overflow-y: auto; }
         .skill-row input.sk-name { width: 100%; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; font-family: inherit; background: var(--bg-card); color: var(--text-main); transition: border-color .15s, box-shadow .15s; }
         .skill-row input.sk-name:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        /* 招式输入右侧「从种族可学里选」按钮 + 自绘下拉（不用原生 select） */
+        .skill-row input.sk-name.has-pick { padding-right: 40px; }
+        .sk-pick { position: absolute; right: 5px; top: 5px; width: 28px; height: 28px; border: none; border-radius: 8px; background: var(--info-weak); color: var(--info-strong); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .12s, color .12s; }
+        .sk-pick:hover, .sk-pick.on { background: var(--info); color: var(--on-strong); }
+        .skill-pick-drop { width: 340px; max-width: 72vw; max-height: 330px; padding: 6px; }
+        .skd-head { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 900; color: var(--text-muted); letter-spacing: .05em; padding: 7px 9px 4px; }
+        .skd-count { font-size: 10px; font-weight: 900; color: var(--info-strong); background: var(--info-weak); border-radius: 999px; padding: 1px 7px; }
+        .skd-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 9px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 700; transition: background .12s; }
+        .skd-item:hover { background: var(--info-weak); }
+        .skd-name { color: var(--text-main); font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .skd-meta { color: var(--text-muted); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+        .skd-empty { padding: 6px 9px; font-size: 12px; font-weight: 700; color: var(--text-faint); }
+        .skd-search { width: 100%; height: 32px; padding: 0 10px; margin: 2px 0 4px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); color: var(--text-main); font-size: 12.5px; font-family: inherit; outline: none; }
+        .skd-search:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        .skd-hint { padding: 2px 9px 6px; font-size: 11px; font-weight: 700; color: var(--text-faint); }
+        .skd-manual { position: sticky; bottom: 0; margin-top: 4px; border-top: 1px solid var(--border-soft); border-radius: 0 0 8px 8px; background: var(--bg-card); color: var(--info-strong); justify-content: flex-start; gap: 8px; }
+        .skd-manual:hover { background: var(--info-weak); }
         .skill-lv-group { display: flex; gap: 4px; flex: none; }
         .skill-lv { height: 38px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-card); font-size: 12px; font-weight: 800; color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all .13s; }
         .skill-lv:hover { border-color: var(--info-border); background: var(--info-weak); color: var(--info-strong); }
@@ -173,16 +190,16 @@
         .scope-note .sn-clear:hover { background: var(--warning-weak); }
 
         /* ============ 契约信息 + 成就经历 ============ */
-        .contract-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; background: var(--bg-card); border: 1px solid var(--warning-weak); border-radius: 12px; padding: 13px 14px; margin-bottom: 14px; }
-        .contract-panel label { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: var(--rank-orange-deep); margin-bottom: 7px; }
-        .contract-panel input { width: 100%; height: 40px; padding: 0 11px; border: 1px solid var(--warning-weak); border-radius: 10px; font-size: 13.5px; font-family: inherit; color: var(--text-main); outline: none; background: var(--bg-card); transition: border-color .15s, box-shadow .15s; }
-        .contract-panel input:focus { border-color: var(--rank-gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rank-gold-deep) 14%, transparent); }
-        .contract-panel input::placeholder { color: var(--warning-border); font-weight: 600; }
+        .contract-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; margin-bottom: 14px; }
+        .contract-panel label { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: var(--text-muted); margin-bottom: 7px; }
+        .contract-panel input { width: 100%; height: 40px; padding: 0 11px; border: 1px solid var(--border); border-radius: 10px; font-size: 13.5px; font-family: inherit; color: var(--text-main); outline: none; background: var(--bg-card); transition: border-color .15s, box-shadow .15s; }
+        .contract-panel input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        .contract-panel input::placeholder { color: var(--text-faint); font-weight: 600; }
         .ms-cols { display: grid; grid-template-columns: 28px 96px minmax(110px, 1fr) 156px 38px; gap: 8px; padding: 0 2px 6px; font-size: 10.5px; font-weight: 900; color: var(--text-muted); letter-spacing: .05em; }
         .ms-item { background: var(--bg-hover); border: 1px solid var(--info-weak); border-radius: 12px; padding: 10px 11px; margin-bottom: 10px; }
         /* 与 .ms-cols 列宽完全一致；事件列不再抢占空间，日期列固定 156px 保证完整显示 */
         .ms-head-row { display: grid; grid-template-columns: 28px 96px minmax(110px, 1fr) 156px 38px; gap: 8px; align-items: center; }
-        .ms-num { width: 26px; height: 26px; border-radius: 50%; background: var(--warning-weak); color: var(--rank-orange); font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+        .ms-num { width: 26px; height: 26px; border-radius: 50%; background: var(--info-weak); color: var(--info-strong); font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
         .ms-item input { width: 100%; height: 38px; padding: 0 11px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px; outline: none; font-family: inherit; background: var(--bg-card); color: var(--text-main); min-width: 0; }
         .ms-item input::placeholder { color: var(--text-faint); font-weight: 600; }
         /* 日期列窄一点、字号略小，和时间信息的轻量感一致 */
@@ -438,12 +455,29 @@
                             <div class="skill-edit-wrap" v-else-if="editingSkillIndex === i">
                                 <div class="skill-row">
                                     <div class="skill-input-wrap">
-                                        <input class="sk-name" v-model="s.name" placeholder="" @focus="activeSkillIndex = i" @input="activeSkillIndex = i">
+                                        <input class="sk-name has-pick" v-model="s.name" placeholder="" @focus="onSkillFocus(i)" @input="activeSkillIndex = i">
+                                        <button type="button" class="sk-pick" :class="{ on: speciesPickerIndex === i }" @click.stop="toggleSpeciesPicker(i)" title="从种族可学招式里选"><i class="fa-solid fa-list-ul"></i></button>
                                         <div class="skill-drop" v-if="activeSkillIndex === i && s.name.trim() && skillSuggestions.length">
                                             <div class="td-head">招式表匹配</div>
                                             <div class="td-item" v-for="n in skillSuggestions" :key="n" @click.stop="setSkillName(i, n)">
                                                 <i :class="skillTypeIcon(n)"></i>{{ n }}
                                             </div>
+                                        </div>
+                                        <div class="skill-drop skill-pick-drop" v-if="speciesPickerIndex === i">
+                                            <div class="skd-head">本族可学 <span class="skd-count font-num">{{ speciesSkillList.length }}</span></div>
+                                            <div class="skd-item" v-for="sk in speciesSkillList" :key="sk.id" @click.stop="pickSpeciesSkill(i, sk.name)">
+                                                <span class="skd-name">{{ sk.name }}</span>
+                                                <span class="skd-meta">{{ sk.type }} · 威力 {{ sk.power }}</span>
+                                            </div>
+                                            <div class="skd-empty" v-if="!speciesSkillList.length">该种族在招式表里没有可学记录，可手动输入</div>
+                                            <div class="skd-head">全表搜索</div>
+                                            <input class="skd-search" v-model="speciesPickerKw" placeholder="输入关键词过滤全表…" @click.stop>
+                                            <div class="skd-item" v-for="sk in speciesSkillHits" :key="'all-' + sk.id" @click.stop="pickSpeciesSkill(i, sk.name)">
+                                                <span class="skd-name">{{ sk.name }}</span>
+                                                <span class="skd-meta">{{ sk.type }} · 威力 {{ sk.power }}</span>
+                                            </div>
+                                            <div class="skd-hint" v-if="!speciesPickerKw.trim()">输入关键词搜索全表其他招式</div>
+                                            <div class="skd-item skd-manual" @click.stop="manualSkill(i)"><i class="fa-solid fa-keyboard"></i> 手动输入（特殊招式）</div>
                                         </div>
                                     </div>
                                     <div class="skill-lv-group">

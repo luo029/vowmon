@@ -413,9 +413,54 @@ const app = createApp({
 
         /* --------------------------------------------------- 招式与熟练度（默认展示为胶囊，点击才编辑） */
         const editingSkillIndex = ref(-1);
+        /* 种族可学下拉：添加招式时直接展开，不用先打字 */
+        const speciesPickerIndex = ref(-1);
+        const speciesPickerKw = ref('');
+        const speciesSkillList = computed(() => {
+            const id = String(form.value.speciesId || '');
+            if (!id || typeof allSkillsData === 'undefined' || !Array.isArray(allSkillsData)) return [];
+            return allSkillsData.filter(s => (s.learners || []).some(l => String(l) === id));
+        });
+        /* 全表搜索：关键词过滤，排除本族已列出的，最多 12 条 */
+        const speciesSkillHits = computed(() => {
+            if (!speciesPickerKw.value.trim() || typeof allSkillsData === 'undefined' || !Array.isArray(allSkillsData)) return [];
+            const kw = speciesPickerKw.value.trim().toLowerCase();
+            const mine = new Set(speciesSkillList.value.map(s => s.id));
+            return allSkillsData.filter(s => !mine.has(s.id) && String(s.name || '').toLowerCase().includes(kw)).slice(0, 12);
+        });
+        const toggleSpeciesPicker = (i) => {
+            speciesPickerKw.value = '';
+            speciesPickerIndex.value = speciesPickerIndex.value === i ? -1 : i;
+        };
+        const onSkillFocus = (i) => {
+            activeSkillIndex.value = i;
+            speciesPickerIndex.value = -1;
+        };
+        const pickSpeciesSkill = (i, name) => {
+            if (form.value.skills[i]) form.value.skills[i].name = name;
+            speciesPickerIndex.value = -1;
+            speciesPickerKw.value = '';
+            activeSkillIndex.value = -1;
+        };
+        const manualSkill = (i) => {
+            speciesPickerIndex.value = -1;
+            speciesPickerKw.value = '';
+            activeSkillIndex.value = -1;
+            nextTick(() => {
+                const el = document.querySelector('.skill-edit-wrap .sk-name');
+                if (el) el.focus();
+            });
+        };
         const newSkill = () => {
+            if (!form.value.speciesId) {
+                VowmonDialog.toast('请先选择种族，再添加招式', 'warning');
+                return;
+            }
             form.value.skills.push({ name: '', level: '入门' });
             editingSkillIndex.value = form.value.skills.length - 1;
+            activeSkillIndex.value = -1;
+            speciesPickerKw.value = '';
+            speciesPickerIndex.value = editingSkillIndex.value;
         };
         const editSkill = (i) => { editingSkillIndex.value = i; };
         const finishSkill = (i) => {
@@ -449,6 +494,7 @@ const app = createApp({
         const setSkillName = (i, name) => {
             if (form.value.skills[i]) form.value.skills[i].name = name;
             activeSkillIndex.value = -1;
+            speciesPickerIndex.value = -1;
         };
 
         /* --------------------------------------------------- 成就经历 */
@@ -703,7 +749,7 @@ const app = createApp({
             document.addEventListener('click', (e) => {
                 const target = e.target && e.target.closest ? e.target : null;
                 if (!target || !target.closest('.trait-wrap')) showTraitMenu.value = false;
-                if (!target || !target.closest('.skill-edit-wrap')) activeSkillIndex.value = -1;
+                if (!target || !target.closest('.skill-edit-wrap')) { activeSkillIndex.value = -1; speciesPickerIndex.value = -1; }
             });
 
             try {
@@ -737,6 +783,8 @@ const app = createApp({
             traitAdding, openTraitInput, focusTraitInput, cancelTraitInput,
             activeSkillIndex, skillSuggestions, setSkillName,
             editingSkillIndex, skillTypeIcon, newSkill, editSkill, finishSkill, removeSkill,
+            speciesPickerIndex, speciesPickerKw, speciesSkillList, speciesSkillHits,
+            toggleSpeciesPicker, onSkillFocus, pickSpeciesSkill, manualSkill,
             addMilestone,
             fieldTemplates, addCustomField, removeCustomField,
             knownFieldLabels, isTemplateField, toggleTemplateField, applyFieldToAll,

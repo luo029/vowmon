@@ -43,6 +43,26 @@
         .avatar-up { display: flex; gap: 14px; align-items: center; padding: 12px; margin-bottom: 14px; background: var(--bg-hover); border: 1px solid var(--info-weak); border-radius: 14px; }
         .au-preview { flex: none; width: 96px; height: 96px; border-radius: 12px; background: var(--bg-card); border: 1px dashed var(--info-weak); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--info-border); font-size: 30px; }
         .au-preview img { width: 100%; height: 100%; object-fit: cover; }
+        /* 圆头像预览：裁头效果一眼可见；没有 face 时用整图按 top 18% 兜底 */
+        .au-preview.is-face { border-radius: 50%; border-style: solid; border-color: var(--info-border); }
+        .au-preview img.au-orig { object-position: center 18%; }
+        .au-thumb { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .au-thumb img { width: 46px; height: 62px; object-fit: cover; object-position: center top; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); }
+        .au-thumb span { font-size: 10px; font-weight: 800; color: var(--text-faint); }
+        /* 编号历程：联盟编号下方整行块 */
+        .lh-block { grid-column: 1 / -1; }
+        .lh-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+        .lh-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); font-size: 12.5px; }
+        .lh-no { color: var(--info-strong); font-weight: 900; white-space: nowrap; }
+        .lh-at { color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+        .lh-note { flex: 1; min-width: 0; color: var(--text-muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lh-x { flex: none; width: 26px; height: 26px; border: none; border-radius: 7px; background: var(--danger-weak); color: var(--danger); cursor: pointer; font-size: 11px; }
+        .lh-empty { font-size: 12px; font-weight: 700; color: var(--text-faint); padding: 2px 0 8px; }
+        .lh-add { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .lh-add input { flex: 1; min-width: 120px; height: 36px; padding: 0 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); color: var(--text-main); font-size: 13px; font-family: inherit; outline: none; }
+        .lh-add input.lh-at-input { max-width: 130px; }
+        .lh-add input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        .lh-add input::placeholder { color: var(--text-faint); font-weight: 600; }
         .au-body { flex: 1; min-width: 0; }
         .au-title { font-size: 13px; font-weight: 900; color: var(--text-main); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
         .au-desc { font-size: 11.5px; color: var(--text-muted); font-weight: 700; line-height: 1.6; margin-bottom: 8px; }
@@ -284,7 +304,7 @@
                      :style="{ '--accent': factionColor(item.faction) }">
                     <div class="head">
                         <div class="avatar">
-                            <img v-if="item.avatar" :src="getImgUrl(item.avatar)" :alt="item.name">
+                            <img v-if="item.avatarFace || item.avatar" :src="getImgUrl(item.avatarFace || item.avatar)" :alt="item.name">
                             <template v-else>{{ avatarChar(item.name) }}</template>
                         </div>
                         <div>
@@ -341,9 +361,14 @@
                 <div class="sect">
                     <div class="sect-title"><i class="fa-solid fa-id-card"></i> 基本信息</div>
                     <div class="avatar-up">
-                        <div class="au-preview">
-                            <img v-if="form.avatar" :src="getImgUrl(form.avatar)" alt="人物立绘">
+                        <div class="au-preview" :class="{ 'is-face': !!form.avatarFace }">
+                            <img v-if="form.avatarFace" :src="getImgUrl(form.avatarFace)" alt="圆头像预览">
+                            <img v-else-if="form.avatar" class="au-orig" :src="getImgUrl(form.avatar)" alt="人物立绘">
                             <i v-else class="fa-solid fa-user"></i>
+                        </div>
+                        <div class="au-thumb" v-if="form.avatar">
+                            <img :src="getImgUrl(form.avatar)" alt="原图缩略">
+                            <span>原图</span>
                         </div>
                         <div class="au-body">
                             <div class="au-title">人物立绘 <i class="tip" data-tip="人物全身/半身立绘，建议竖图。上传后存到图片仓库的 characters/ 目录，前台人物页与分享卡片都会优先使用这张图。">?</i></div>
@@ -377,6 +402,24 @@
                         <div class="form-group"><label>联盟编号 <i class="tip" data-tip="人物在所属联盟的注册编号，随实力晋升而变化；留空则不显示编号">?</i></label><input v-model="form.leagueNo" placeholder="如：007"></div>
                         <div class="form-group"><label>国际编号 <i class="tip" data-tip="跨联盟通用的全球注册编号，选填；卡片编号默认显示联盟编号">?</i></label><input v-model="form.intlNo" placeholder="如：1024"></div>
                         <div class="form-group"><label>存款 <i class="tip" data-tip="联盟币">?</i></label><input type="text" inputmode="numeric" v-model.number="form.money" placeholder="0"></div>
+                        <div class="form-group lh-block">
+                            <label>编号历程 <i class="tip" data-tip="保存时联盟编号有变化会自动记一条（旧号先补录，再记新号）；也可以在这里手动补历史。前台人物详情可查看全部历程。">?</i></label>
+                            <div class="lh-list" v-if="leagueHistoryView.length">
+                                <div class="lh-item" v-for="h in leagueHistoryView" :key="h._i">
+                                    <span class="lh-no font-num">No.{{ h.no }}</span>
+                                    <span class="lh-at font-num">{{ h.at || '—' }}</span>
+                                    <span class="lh-note">{{ h.note || '—' }}</span>
+                                    <button type="button" class="lh-x" title="删除这条记录" @click="removeLeagueHistory(h._i)"><i class="fa-solid fa-xmark"></i></button>
+                                </div>
+                            </div>
+                            <div class="lh-empty" v-else>还没有变更记录；改一次联盟编号会自动记一条。</div>
+                            <div class="lh-add">
+                                <input v-model="lhDraft.no" placeholder="编号，如 007">
+                                <input v-model="lhDraft.at" class="lh-at-input" placeholder="YYYY-MM-DD">
+                                <input v-model="lhDraft.note" placeholder="备注（选填）">
+                                <button type="button" class="btn btn-outline btn-sm" @click="addLeagueHistory"><i class="fa-solid fa-plus"></i> 补一条</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

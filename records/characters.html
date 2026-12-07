@@ -37,6 +37,12 @@
         .cha-card .cc-top { background: linear-gradient(135deg, var(--info-strong) 0%, var(--info) 100%); color: var(--text-inverse); padding: 16px 18px 14px; position: relative; overflow: hidden; }
         .cha-card .cc-top::after { content: ''; position: absolute; right: -36px; top: -40px; width: 110px; height: 110px; border-radius: 50%; background: color-mix(in srgb, var(--on-strong) 12%, transparent); }
         .cha-card .cc-name { font-size: 18px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+        .cha-card .cc-head { display: flex; align-items: center; gap: 12px; padding-right: 66px; }
+        .cha-card .cc-head-txt { min-width: 0; }
+        .cha-card .cc-face { flex: none; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; border: 2px solid color-mix(in srgb, var(--on-strong) 55%, transparent); background: color-mix(in srgb, var(--on-strong) 18%, transparent); display: flex; align-items: center; justify-content: center; }
+        .cha-card .cc-face img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+        .cha-card .cc-face.is-face img { object-position: center; }
+        .cha-card .cc-face-fb { font-size: 18px; font-weight: 900; color: var(--text-inverse); }
         .cha-card .cc-no { position: absolute; right: 14px; top: 14px; z-index: 2; font-size: 11px; font-weight: 900; color: var(--text-inverse); background: color-mix(in srgb, var(--on-strong) 22%, transparent); border: 1px solid color-mix(in srgb, var(--on-strong) 40%, transparent); padding: 3px 10px; border-radius: 999px; }
         .cha-card .cc-title { margin-top: 5px; font-size: 11.5px; font-weight: 800; opacity: .85; }
         .cha-card .cc-body { padding: 13px 16px 15px; }
@@ -58,7 +64,17 @@
 
         .profile-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 22px; overflow: hidden; box-shadow: 0 12px 32px color-mix(in srgb, var(--shadow-color) 12%, transparent); }
         .pf-portrait { background: linear-gradient(180deg, var(--info-weak), var(--info-weak)); border-bottom: 1px solid var(--border-soft); }
-        .pf-portrait img { display: block; width: 100%; max-height: 420px; object-fit: cover; object-position: center top; }
+        /* 有圆头像时直接显示裁好的头；老数据只有整图时按 center 18% 兜底，竖图也能看到脸 */
+        .pf-portrait img { display: block; width: 100%; max-height: 420px; object-fit: cover; object-position: center 18%; }
+        .pf-portrait.is-face img { object-position: center top; }
+        .pf-hist { border-top: 1px solid var(--border-soft); background: var(--bg-hover); padding: 12px 16px 14px; }
+        .pf-hist-head { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 900; color: var(--text-muted); letter-spacing: .04em; margin-bottom: 8px; }
+        .pf-hist-head i { color: var(--info-strong); }
+        .pf-hist-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 12px; border-top: 1px dashed var(--border-soft); }
+        .pf-hist-row:first-of-type { border-top: none; }
+        .pf-hist-no { color: var(--info-strong); font-weight: 900; white-space: nowrap; }
+        .pf-hist-at { color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+        .pf-hist-note { color: var(--text-muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .profile-top { background: linear-gradient(135deg, var(--info-strong) 0%, var(--info) 100%); color: var(--text-inverse); padding: 30px 26px 24px; position: relative; overflow: hidden; }
         .profile-top::after { content: ''; position: absolute; right: -50px; top: -60px; width: 170px; height: 170px; border-radius: 50%; background: color-mix(in srgb, var(--on-strong) 12%, transparent); }
         .profile-top .pf-id { font-size: 11px; font-weight: 800; letter-spacing: .2em; opacity: .75; }
@@ -67,6 +83,9 @@
         /* 联盟 / 国际编号：随联盟配色，白字胶囊；编号反映人物在联盟里的实力晋升 */
         .pf-no { margin-top: 8px; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; color: var(--text-inverse); background: var(--info); border: 1px solid color-mix(in srgb, var(--on-strong) 40%, transparent); padding: 5px 14px; border-radius: 999px; }
         .pf-no b { font-size: 14px; font-weight: 900; letter-spacing: .02em; }
+        .pf-hist-btn { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--on-strong) 38%, transparent); background: color-mix(in srgb, var(--on-strong) 12%, transparent); color: var(--text-inverse); font-size: 11.5px; font-weight: 900; font-family: inherit; cursor: pointer; transition: background .15s, border-color .15s; }
+        .pf-hist-btn:hover { background: color-mix(in srgb, var(--on-strong) 22%, transparent); }
+        .pf-hist-btn b { font-size: 12px; }
         .pf-no small { font-size: 10.5px; font-weight: 800; opacity: .8; }
         .pf-no.gray { background: color-mix(in srgb, var(--on-strong) 14%, transparent); border-style: dashed; }
         .profile-body { padding: 20px 24px 24px; }
@@ -191,8 +210,8 @@
         <div class="detail-wrap">
             <div>
                 <div class="profile-card">
-                    <div class="pf-portrait" v-if="cha.avatar">
-                        <img :src="getImgUrl(cha.avatar)" :alt="cha.name">
+                    <div class="pf-portrait" v-if="photoOf(cha)" :class="{ 'is-face': !!faceOf(cha) }">
+                        <img :src="photoOf(cha)" :alt="cha.name">
                     </div>
                     <div class="profile-top">
                         <div class="pf-id font-num">CHARACTER · {{ cha.id }}</div>
@@ -207,6 +226,9 @@
                             <span class="pf-no gray" v-if="cha.intlNo">
                                 <i class="fa-solid fa-globe"></i> 国际编号 <b class="font-num">No.{{ cha.intlNo }}</b>
                             </span>
+                            <button type="button" class="pf-hist-btn" v-if="leagueHistoryView.length" @click="showLeagueHistory = !showLeagueHistory">
+                                <i class="fa-solid fa-clock-rotate-left"></i> 编号历程 <b class="font-num">{{ leagueHistoryView.length }}</b>
+                            </button>
                         </div>
                     </div>
                     <div class="profile-body">
@@ -226,6 +248,14 @@
                     <i class="fa-solid fa-location-dot"></i> {{ cha.birthplace }}
                     <small>出生地区</small>
                 </div>
+                    </div>
+                    <div class="pf-hist" v-if="showLeagueHistory && leagueHistoryView.length">
+                        <div class="pf-hist-head"><i class="fa-solid fa-clock-rotate-left"></i> 编号历程 <span class="font-num">{{ leagueHistoryView.length }}</span></div>
+                        <div class="pf-hist-row" v-for="h in leagueHistoryView" :key="h._i">
+                            <span class="pf-hist-no font-num">No.{{ h.no }}</span>
+                            <span class="pf-hist-at font-num">{{ h.at || '—' }}</span>
+                            <span class="pf-hist-note">{{ h.note || '' }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -362,8 +392,16 @@
                      @click="gotoCharacter(c)">
                     <div class="cc-top">
                         <span class="cc-no font-num" v-if="c.leagueNo" :style="{ background: leagueColor(c.faction) }" :title="c.faction ? c.faction + ' 联盟编号' : '联盟编号'">No.{{ c.leagueNo }}</span>
-                        <div class="cc-name">{{ c.name }}</div>
-                        <div class="cc-title" v-if="c.title"><i class="fa-solid fa-medal" style="margin-right:4px;"></i>{{ c.title }}</div>
+                        <div class="cc-head">
+                            <div class="cc-face" v-if="photoOf(c)" :class="{ 'is-face': !!faceOf(c) }">
+                                <img :src="photoOf(c)" :alt="c.name">
+                            </div>
+                            <div class="cc-face cc-face-fb" v-else>{{ (c.name || '？').charAt(0) }}</div>
+                            <div class="cc-head-txt">
+                                <div class="cc-name">{{ c.name }}</div>
+                                <div class="cc-title" v-if="c.title"><i class="fa-solid fa-medal" style="margin-right:4px;"></i>{{ c.title }}</div>
+                            </div>
+                        </div>
                     </div>
                     <div class="cc-body">
                         <div class="cc-faction" v-if="c.faction"><i class="fa-solid fa-flag"></i> {{ c.faction }}</div>
@@ -416,7 +454,7 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
             const individuals = ref([]);
             const vows = ref([]);
             VowmonData.onChange('characters', (data) => {
-                characters.value = (data && data.characters) || allCharactersData || [];
+                characters.value = ((data && data.characters) || allCharactersData || []).map(normalize);
             });
 
             const normalize = (c) => {
@@ -440,6 +478,26 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 p.leagueNo = String(p.leagueNo == null ? '' : p.leagueNo).trim();
                 p.intlNo = String(p.intlNo == null ? '' : p.intlNo).trim();
                 ['background', 'personality', 'relations', 'appearance', 'strength', 'avatar'].forEach(k => { p[k] = String(p[k] == null ? '' : p[k]); });
+                /* 圆头像（上传立绘时裁头生成）；老数据没有就留空，回落到整图 + top 18% */
+                p.avatarFace = String(p.avatarFace == null ? '' : p.avatarFace);
+                /* 联盟编号历程：[{ no, at, note }]，数据里旧值在前 */
+                p.leagueNoHistory = Array.isArray(p.leagueNoHistory)
+                    ? p.leagueNoHistory.map(h => ({
+                        no: String((h && h.no) == null ? '' : h.no).trim(),
+                        at: String((h && h.at) == null ? '' : h.at).trim(),
+                        note: String((h && h.note) == null ? '' : h.note).trim()
+                    })).filter(h => h.no)
+                    : [];
+                /* 圆头像（上传立绘时裁头生成）；老数据没有就留空，回落到整图 + top 18% */
+                p.avatarFace = String(p.avatarFace == null ? '' : p.avatarFace);
+                /* 联盟编号历程：[{ no, at, note }]，数据里旧值在前 */
+                p.leagueNoHistory = Array.isArray(p.leagueNoHistory)
+                    ? p.leagueNoHistory.map(h => ({
+                        no: String((h && h.no) == null ? '' : h.no).trim(),
+                        at: String((h && h.at) == null ? '' : h.at).trim(),
+                        note: String((h && h.note) == null ? '' : h.note).trim()
+                    })).filter(h => h.no)
+                    : [];
                 p.milestones = Array.isArray(p.milestones) ? p.milestones : [];
                 return p;
             };
@@ -459,7 +517,6 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 if (/^(https?:)?\/\//i.test(path) || path.startsWith('data:')) return path;
                 return IMG_BASE + String(path).replace(/^\/+/, '') + IMG_VER;
             };
-
             const speciesOf = (p) => vows.value.find(s => String(s.id) === String(p.speciesId)) || null;
             const speciesImageOf = (p) => { const s = speciesOf(p); return s && s.image ? getImgUrl(s.image) : ''; };
             /* 昵称选填：没起昵称就直接叫种族名 */
@@ -469,11 +526,23 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 const s = speciesOf(p);
                 return s ? s.name : '未命名精灵';
             };
-
             const stageName = (p) => StageConfig.stageName(p && p.level);
             const stageColor = (p) => StageConfig.stageColor(stageName(p));
-
-            /* ---------------- 关联 ---------------- */
+            /* 圆头像优先；没有 avatarFace 就回落到整张立绘（CSS 用 center 18% 兜底，竖图也能看到头） */
+            const faceOf = (c) => (c && c.avatarFace ? getImgUrl(c.avatarFace) : '');
+            const photoOf = (c) => faceOf(c) || (c && c.avatar ? getImgUrl(c.avatar) : '');
+            /* 编号历程：数据里旧值在前，展示按日期倒序（同日新加的在前） */
+            const showLeagueHistory = ref(false);
+            const leagueHistoryView = computed(() => {
+                const list = (cha.value && Array.isArray(cha.value.leagueNoHistory)) ? cha.value.leagueNoHistory : [];
+                return list.map((h, i) => ({ no: h.no, at: h.at, note: h.note, _i: i }))
+                    .sort((a, b) => {
+                        const at = String(a.at || '');
+                        const bt = String(b.at || '');
+                        if (at === bt) return b._i - a._i;
+                        return bt.localeCompare(at);
+                    });
+            });
             const indById = computed(() => {
                 const m = new Map();
                 individuals.value.forEach(p => m.set(String(p.id), p));
@@ -644,6 +713,9 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 const c = cha.value;
                 if (!c || !window.VowmonCard) return;
                 const vowNames = chaVows.value.slice(0, 6).map(p => indName(p)).join(' · ');
+                const face = faceOf(c);
+                /* 有圆头像就整张卡用裁好的头；只有整图时按提示卡口径取 top 18% */
+                const avatarUrl = face || (c.avatar ? getImgUrl(c.avatar) : '');
                 const ability = {
                     tag: '身份',
                     name: c.title || c.faction || '御兽训练家',
@@ -656,7 +728,8 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                         c.faction ? { name: c.faction, color: leagueColor(c.faction), icon: 'fa-solid fa-shield-halved' } : null,
                         c.birthplace ? { name: c.birthplace, color: 'var(--info-border)', icon: 'fa-solid fa-location-dot' } : null
                     ].filter(Boolean),
-                    image: (c.avatar ? getImgUrl(c.avatar) : '') || (chaVows.value[0] ? speciesImageOf(chaVows.value[0]) : ''),
+                    image: avatarUrl || (chaVows.value[0] ? speciesImageOf(chaVows.value[0]) : ''),
+                    focusY: avatarUrl ? (face ? 0.5 : 0.18) : undefined,
                     ability: (ability.name || ability.text) ? ability : null,
                     sections: ['ability', 'desc'],
                     secLabels: { ability: '身份条', desc: '人物简介' },
@@ -685,6 +758,7 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 chaVows, inventory, vowsPreview,
                 speciesImageOf, stageName, stageColor, indName,
                 fmtMoney, gotoIndividual, gotoCharacter, getImgUrl,
+                faceOf, photoOf, showLeagueHistory, leagueHistoryView,
                 /* 关系 / 关系谱 */
                 linkRows, avatarColor, gotoCharacterById,
                 leagueColor, groupInfoOf, groupColorOf,

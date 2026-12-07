@@ -953,7 +953,12 @@
                 : Math.max(aw / img.width, ah / img.height);
             const dw = img.width * s;
             const dh = img.height * s;
-            ctx.drawImage(img, ax + (aw - dw) / 2, ay + (ah - dh) / 2, dw, dh);
+            /* focusY：cover 时的竖向裁切重心（0=顶部，1=底部，默认 0.5 居中）；
+               人物立绘没有圆头像时传 0.18，避免竖图把脸裁掉 */
+            const fyRaw = Number(o.focusY);
+            const fy = Number.isFinite(fyRaw) ? Math.max(0, Math.min(1, fyRaw)) : 0.5;
+            const dy = contain ? ay + (ah - dh) / 2 : ay + (ah - dh) * fy;
+            ctx.drawImage(img, ax + (aw - dw) / 2, dy, dw, dh);
         } else if (!o.noPlaceholder) {
             ctx.fillStyle = 'rgba(255,255,255,0.3)';
             ctx.beginPath();
