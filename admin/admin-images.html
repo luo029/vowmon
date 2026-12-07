@@ -103,15 +103,8 @@
                                 <input v-model="repoSearch" placeholder="搜索文件名 / 路径 / 精灵名">
                                 <button class="sf-clear" v-if="repoSearch" @click="repoSearch = ''" title="清空"><i class="fa-solid fa-xmark"></i></button>
                             </div>
-                            <select v-model="repoFilter" class="filter-select">
-                                <option value="all">全部仓库</option>
-                                <option v-for="r in imgRepos" :key="r" :value="r">{{ r }}</option>
-                            </select>
-                            <select v-model="usageFilter" class="filter-select">
-                                <option value="all">全部状态</option>
-                                <option value="used">已被精灵使用</option>
-                                <option value="unused">未被使用</option>
-                            </select>
+                            <vow-select v-model="repoFilter" :options="[{ label: '全部仓库', value: 'all' }].concat(imgRepos.map(r => ({ label: r, value: r })))" placeholder="全部仓库" searchable style="width:150px;flex:0 0 150px;"></vow-select>
+                            <vow-select v-model="usageFilter" :options="[{ label: '全部状态', value: 'all' }, { label: '已被精灵使用', value: 'used' }, { label: '未被使用', value: 'unused' }]" placeholder="全部状态" searchable style="width:150px;flex:0 0 150px;"></vow-select>
                         </div>
                         <div class="toolbar-right">
                             <button class="btn btn-primary" @click="openUpload()"><i class="fa-solid fa-cloud-arrow-up"></i> 上传图片</button>
@@ -174,13 +167,7 @@
                                 <input v-model="vowSearch" placeholder="搜索编号 / 名称">
                                 <button class="sf-clear" v-if="vowSearch" @click="vowSearch = ''" title="清空"><i class="fa-solid fa-xmark"></i></button>
                             </div>
-                            <select v-model="vowStatusFilter" class="filter-select">
-                                <option value="all">全部状态</option>
-                                <option value="ok">图片正常</option>
-                                <option value="missing">图片缺失</option>
-                                <option value="empty">未填写路径</option>
-                                <option value="external">外链图片</option>
-                            </select>
+                            <vow-select v-model="vowStatusFilter" :options="[{ label: '全部状态', value: 'all' }, { label: '图片正常', value: 'ok' }, { label: '图片缺失', value: 'missing' }, { label: '未填写路径', value: 'empty' }, { label: '外链图片', value: 'external' }]" placeholder="全部状态" searchable style="width:160px;flex:0 0 160px;"></vow-select>
                         </div>
                         <div class="toolbar-right">
                             <span class="toolbar-tip"><i class="fa-solid fa-circle-info"></i> 替换后记得回到精灵管理「一键同步数据」</span>
@@ -256,9 +243,7 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label>目标图片仓库</label>
-                        <select v-model="uploadRepo" class="filter-select" style="width:100%;">
-                            <option v-for="r in imgRepos" :key="r" :value="r">{{ r }}</option>
-                        </select>
+                        <vow-select v-model="uploadRepo" :options="imgRepos.map(r => ({ label: r, value: r }))" placeholder="请选择仓库" searchable style="width:100%;"></vow-select>
                     </div>
                     <div class="form-group">
                         <label>仓库内路径（建议 sprites/编号.png）</label>
@@ -340,6 +325,19 @@
 <script src="../js/image-utils.js?v=20261128"></script>
 <script src="../js/common-ui.js?v=20261126s"></script>
 <script src="../js/dialog.js?v=20261126s"></script>
+<script src="../js/vow-select.js?v=20261207a"></script>
+<script>
+/* VOW-076：本页只允许改 HTML，在既有 Vue app 创建时自动挂上 vow-select。 */
+(function () {
+    if (!window.Vue || !window.VowSelect) return;
+    var createApp = Vue.createApp;
+    Vue.createApp = function (options, rootProps) {
+        var app = createApp.call(this, options, rootProps);
+        app.component('vow-select', window.VowSelect);
+        return app;
+    };
+})();
+</script>
 <script src="../js/admin-images.js?v=20261128"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>

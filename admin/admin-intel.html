@@ -97,6 +97,11 @@
         .b-line textarea:focus { border-color: var(--info-border); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 10%, transparent); }
         .b-line .bf { display: flex; gap: 6px; margin-top: 5px; }
         .b-line .bf select { width: 74px; border: 1px solid var(--border); border-radius: 7px; font-size: 11px; color: var(--info-strong); padding: 3px 5px; background: var(--bg-card); outline: none; }
+        .b-line .bf .vsel { width: 74px; flex: 0 0 74px; }
+        .b-line .bf .vsel-trigger { padding: 3px 6px; border-radius: 7px; font-size: 11px; gap: 3px; }
+        .b-line .bf .vsel-label { font-size: 11px; }
+        .b-line .bf .vsel-arrow { font-size: 9px; }
+        .b-line .bf .vsel-menu { min-width: 110px; }
         .b-line .bf input { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 7px; font-size: 11px; color: var(--info-strong); padding: 3px 8px; outline: none; }
 
         /* ---------- 信源 ---------- */
@@ -329,9 +334,7 @@
                             <div class="lt"><span class="tier" :class="t.key">{{ t.name }}</span><span class="muted">{{ t.scope }}</span></div>
                             <textarea rows="2" v-model="cell(b.key, t.key).text" :placeholder="'一句话，' + t.scope"></textarea>
                             <div class="bf">
-                                <select v-model="cell(b.key, t.key).used" title="兑现状态（只在年表台账显示）">
-                                    <option value="open">未用</option><option value="done">已用</option><option value="void">作废</option>
-                                </select>
+                                <vow-select v-model="cell(b.key, t.key).used" :options="[{ label: '未用', value: 'open' }, { label: '已用', value: 'done' }, { label: '作废', value: 'void' }]" title="兑现状态（只在年表台账显示）" style="width:74px;flex:0 0 74px;"></vow-select>
                                 <input type="text" v-model="cell(b.key, t.key).note" placeholder="备注：第 3 天兑现 / 没用上">
                             </div>
                         </div>
@@ -373,9 +376,9 @@
                         </div>
                         <div class="src-fields">
                             <label class="f"><span>名字</span><input type="text" v-model.trim="s.name"></label>
-                            <label class="f"><span>类别</span>
-                                <select v-model="s.kind"><option value="person">人物</option><option value="vow">精灵</option></select>
-                            </label>
+                            <div class="f"><span>类别</span>
+                                <vow-select v-model="s.kind" :options="[{ label: '人物', value: 'person' }, { label: '精灵', value: 'vow' }]" style="width:100%;"></vow-select>
+                            </div>
                             <label class="f wide"><span>头衔 / 身份</span><input type="text" v-model.trim="s.title" placeholder="九牧联盟 · 职业御兽师"></label>
                         </div>
                         <div class="battle-line">
@@ -421,9 +424,9 @@
                 </div>
                 <div class="dm-form">
                     <label class="f"><span>日期</span><input type="text" v-model.trim="dmDate" placeholder="2333-03-04"></label>
-                    <label class="f"><span>时段</span>
-                        <select v-model="dmSlot"><option value="早">早</option><option value="午">午</option><option value="晚">晚</option></select>
-                    </label>
+                    <div class="f"><span>时段</span>
+                        <vow-select v-model="dmSlot" :options="[{ label: '早', value: '早' }, { label: '午', value: '午' }, { label: '晚', value: '晚' }]" style="width:100%;"></vow-select>
+                    </div>
                     <label class="f"><span>心声 / 言语</span><input type="text" v-model.trim="dmText" placeholder="一句话，可以有情绪，但不是写给主角的话" @keyup.enter="addDm"></label>
                     <button class="btn btn-primary" @click="addDm"><i class="fa-solid fa-plus"></i> 添加</button>
                 </div>
@@ -523,6 +526,19 @@
 <script src="../js/common-ui.js?v=20261126s"></script>
 <script src="../js/dialog.js?v=20261126s"></script>
 <script src="../js/diff-modal.js?v=20261128"></script>
+<script src="../js/vow-select.js?v=20261207a"></script>
+<script>
+/* VOW-076：本页只允许改 HTML，在既有 Vue app 创建时自动挂上 vow-select。 */
+(function () {
+    if (!window.Vue || !window.VowSelect) return;
+    var createApp = Vue.createApp;
+    Vue.createApp = function (options, rootProps) {
+        var app = createApp.call(this, options, rootProps);
+        app.component('vow-select', window.VowSelect);
+        return app;
+    };
+})();
+</script>
 <script src="../js/admin-intel.js?v=20261201a"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
