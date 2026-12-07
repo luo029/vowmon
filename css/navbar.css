@@ -70,7 +70,7 @@
     z-index: 1;
 }
 
-.nav-item { position: relative; }
+.nav-item { position: relative; display: flex; align-items: center; }
 
 .nav-links > a,
 .nav-item > a {
@@ -87,6 +87,8 @@
     transition: color 0.18s ease, background 0.18s ease;
 }
 
+.nav-item > a.nav-parent { padding-right: 5px; }
+
 .nav-links > a:hover,
 .nav-item > a:hover,
 .nav-links > a.active,
@@ -95,25 +97,64 @@
     background: var(--accent-weak, var(--bg-soft));
 }
 
-.nav-links .chev {
+.nav-item.has-dropdown:hover > a.nav-parent,
+.nav-item.has-dropdown.open > a.nav-parent {
+    color: var(--accent, var(--danger));
+    background: var(--accent-weak, var(--bg-soft));
+}
+
+.nav-caret {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 34px;
+    margin-left: -2px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-sub, var(--text-muted));
+    font: inherit;
     font-size: 10px;
     line-height: 1;
-    opacity: 0.75;
+    cursor: pointer;
+    transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.nav-caret:hover,
+.nav-caret[aria-expanded="true"] {
+    color: var(--accent, var(--danger));
+    background: var(--accent-weak, var(--bg-soft));
+}
+
+.nav-caret[aria-expanded="true"] { transform: rotate(180deg); }
+
+.nav-caret:focus-visible {
+    outline: 2px solid var(--accent, var(--danger));
+    outline-offset: 1px;
 }
 
 /* 下拉面板 ---------------------------------------------------------------- */
 .dropdown-panel {
     position: absolute;
-    top: calc(100% - 2px);
+    top: 100%;
     left: 50%;
     transform: translateX(-50%);
+    margin-top: 12px;
+    box-sizing: border-box;
+    width: 300px;
+    max-width: calc(100vw - 32px);
+    max-height: 70vh;
+    overflow-x: hidden;
+    overflow-y: auto;
     background: var(--bg-card, var(--bg-page));
     border: 1px solid var(--border-soft, var(--border));
     border-radius: 16px;
-    padding: 22px 25px;
-    min-width: 300px;
+    padding: 14px 16px;
     display: flex;
-    gap: 26px;
+    align-items: flex-start;
+    gap: 12px;
     box-shadow: var(--shadow-md, var(--shadow-sm));
     opacity: 0;
     visibility: hidden;
@@ -122,35 +163,51 @@
     z-index: 100;
 }
 
-.has-dropdown:hover .dropdown-panel,
-.has-dropdown.open .dropdown-panel,
-.has-dropdown:focus-within .dropdown-panel {
+/* 触发器与面板之间 12px 的视觉空隙：用透明桥接区保持 hover 不断链 */
+.has-dropdown::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 12px;
+}
+
+.has-dropdown:hover:not(.suppress-hover) .dropdown-panel,
+.has-dropdown.open .dropdown-panel {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
 }
 
+.dropdown-panel.dropdown-cols-1 { width: 300px; }
+.dropdown-panel.dropdown-cols-2 { width: 560px; }
+.dropdown-panel.dropdown-cols-3 { width: 640px; }
+
 .dropdown-column {
     display: flex;
     flex-direction: column;
-    min-width: 130px;
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 .dropdown-column h4 {
     color: var(--text-muted, var(--text-sub));
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
-    letter-spacing: 1px;
-    margin: 0 0 12px;
+    letter-spacing: 0.06em;
+    line-height: 1.35;
+    margin: 0 0 8px;
     white-space: nowrap;
 }
 
 .dropdown-column a {
     display: block;
-    padding: 7px 0;
+    padding: 5px 0;
     color: var(--text-sub, var(--text-muted));
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
+    line-height: 1.4;
     text-decoration: none;
     border-radius: 0;
     background: none !important;
@@ -170,26 +227,33 @@
 
 .dropdown-column a.soon:hover { color: var(--text-muted, var(--text-sub)); }
 
-/* 单列面板收紧（档案只有 2 列时也用常规宽度，避免大片留白） */
-.dropdown-panel.dropdown-slim { min-width: 250px; padding: 18px 20px; gap: 18px; }
-.dropdown-panel.dropdown-wide { min-width: 520px; }
+/* 单列 / 双列 / 三列面板的紧凑规则 */
+.dropdown-panel.dropdown-slim { padding: 14px 16px; }
+.dropdown-panel.dropdown-wide { gap: 12px; }
 /* 下拉项里的 Font Awesome 图标 */
-.dropdown-column a > i.fa-solid { width: 18px; margin-right: 6px; color: var(--text-muted, var(--text-sub)); font-size: 13px; }
+.dropdown-column a > i.fa-solid { width: 17px; margin-right: 5px; color: var(--text-muted, var(--text-sub)); font-size: 13px; }
 .dropdown-column a:hover > i.fa-solid { color: var(--accent, var(--danger)); }
-/* 两级下拉：主项 + 小字副链接（减少视觉条目，不减功能入口） */
-.dd-group { margin-bottom: 10px; }
-.dd-group > a { padding: 4px 0 !important; }
-.dd-subs { display: flex; flex-wrap: wrap; gap: 2px 10px; padding-left: 1px; }
-.dropdown-column a.dd-sub, .dropdown-column span.dd-sub {
-    display: inline;
+/* 两级下拉：主项 + 小字副链接 */
+.dropdown-panel .dd-group { margin-bottom: 8px; }
+.dropdown-panel .dd-group:last-child { margin-bottom: 0; }
+.dropdown-panel .dd-group > a { padding: 4px 0 !important; }
+.dropdown-panel .dd-subs { display: flex; flex-direction: column; gap: 2px; padding-left: 1px; }
+.dropdown-panel .dd-subs.dd-subs-inline { flex-direction: row; flex-wrap: wrap; gap: 2px 10px; }
+.dropdown-panel a.dd-sub,
+.dropdown-panel span.dd-sub {
+    display: block;
     padding: 1px 0;
-    font-size: 11px;
+    font-size: 12.5px;
+    line-height: 1.4;
     font-weight: 500;
     color: var(--text-muted, var(--text-sub));
-    white-space: nowrap;
+    white-space: normal;
 }
-.dropdown-column a.dd-sub:hover { color: var(--accent, var(--danger)); }
-.dropdown-column span.dd-sub { cursor: not-allowed; color: var(--text-muted, var(--text-sub)); }
+.dropdown-panel .dd-subs.dd-subs-inline > .dd-sub { display: inline; white-space: nowrap; }
+.dropdown-panel a.dd-sub:hover { color: var(--accent, var(--danger)); }
+.dropdown-panel span.dd-sub { cursor: not-allowed; color: var(--text-muted, var(--text-sub)); }
+
+.dd-mobile-home { display: none; }
 
 .dropdown-column a.soon .soon-tag {
     font-size: 10px;
@@ -373,12 +437,33 @@
 
     .nav-links.open { display: flex; }
 
+    /* 移动端每个顶层项独占一行：文字 / caret 一行，面板在下方展开 */
+    .nav-item {
+        display: block;
+        width: 100%;
+        position: relative;
+    }
+
     .nav-links > a,
     .nav-item > a {
-        justify-content: space-between;
-        padding: 12px 10px;
+        width: 100%;
+        flex: 0 0 auto;
+        justify-content: flex-start;
+        padding: 12px 50px 12px 10px;
         font-size: 15px;
     }
+
+    .nav-caret {
+        position: absolute;
+        top: 4px;
+        right: 0;
+        width: 40px;
+        height: 44px;
+        margin-left: 0;
+        font-size: 12px;
+    }
+
+    .has-dropdown::after { display: none; }
 
     .dropdown-panel {
         position: static;
@@ -386,7 +471,9 @@
         display: none;
         flex-direction: column;
         gap: 0;
-        min-width: 0;
+        margin-top: 0;
+        max-height: none;
+        overflow: visible;
         width: 100%;
         padding: 2px 0 10px 12px;
         border: none;
@@ -397,11 +484,33 @@
         pointer-events: auto;
     }
 
+    .dropdown-panel.dropdown-cols-1,
+    .dropdown-panel.dropdown-cols-2,
+    .dropdown-panel.dropdown-cols-3 { width: 100%; }
+
     .has-dropdown.open .dropdown-panel { display: flex; }
 
-    .dropdown-column { min-width: 0; }
+    .dropdown-column {
+        flex: 0 0 auto;
+        width: 100%;
+        min-width: 0;
+    }
 
     .dropdown-column h4 { margin: 8px 0 4px; }
+
+    .dropdown-column a { padding: 7px 0; white-space: normal; }
+    .dropdown-column a.dd-sub { padding: 2px 0; }
+
+    .dd-mobile-home {
+        display: flex;
+        align-items: center;
+        margin: 0 0 4px;
+        padding: 10px 10px 10px 0 !important;
+        color: var(--accent, var(--danger)) !important;
+        font-size: 13.5px !important;
+        font-weight: 800 !important;
+        border-bottom: 1px dashed var(--border-soft, var(--border));
+    }
 
     .nav-search { position: fixed; top: 70px; left: 0; right: 0; z-index: 1001; }
 

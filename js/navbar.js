@@ -107,13 +107,17 @@
             key: 'tools', label: '工具', href: 'reference/calculator.html',
             columns: [
                 {
-                    title: '查询与计算',
+                    title: '计算与对战',
                     links: [
                         { label: '小工具集', href: 'toy/', icon: 'fa-solid fa-toolbox' },
                         { label: '精灵对战', href: 'battle/', icon: 'fa-solid fa-swords' },
                         { label: '属性克制', href: 'reference/calculator.html', icon: 'fa-solid fa-scale-balanced' },
-                        { label: '打击面计算', href: 'reference/coverage.html', icon: 'fa-solid fa-crosshairs' },
-                        { label: '每日精灵灵感', href: 'tools/daily-pokemon.html', icon: 'fa-solid fa-lightbulb' },
+                        { label: '打击面计算', href: 'reference/coverage.html', icon: 'fa-solid fa-crosshairs' }
+                    ]
+                },
+                {
+                    title: '资料库',
+                    links: [
                         { label: '五源技能库', href: 'reference/all-skills.html', icon: 'fa-solid fa-wand-magic-sparkles' },
                         { label: '五源特性库', href: 'reference/all-traits.html', icon: 'fa-solid fa-gem' },
                         { label: '五源精灵库', href: 'reference/all-pals.html', icon: 'fa-solid fa-paw' },
@@ -121,11 +125,12 @@
                     ]
                 },
                 {
-                    title: '检查与管理',
+                    title: '站点维护',
                     links: [
                         { label: '设定检查', href: 'tools/consistency.html', icon: 'fa-solid fa-shield-check' },
                         { label: '数据源诊断', href: 'tools/diagnostics.html', icon: 'fa-solid fa-heart-pulse' },
-                        { label: '管理者后台', href: 'admin/', icon: 'fa-solid fa-screwdriver-wrench' }
+                        { label: '管理者后台', href: 'admin/', icon: 'fa-solid fa-screwdriver-wrench' },
+                        { label: '每日精灵灵感', href: 'tools/daily-pokemon.html', icon: 'fa-solid fa-lightbulb' }
                     ]
                 }
             ]
@@ -320,16 +325,21 @@
                     if (s.soon) return '<span class="dd-sub soon">· ' + esc(s.label) + '</span>';
                     return '<a class="dd-sub" href="' + esc(ROOT + s.href) + '">· ' + esc(s.label) + '</a>';
                 }).join('');
-                return '<div class="dd-group">' + main + '<div class="dd-subs">' + subs + '</div></div>';
+                var inline = l.subs.length <= 2 ? ' dd-subs-inline' : '';
+                return '<div class="dd-group">' + main + '<div class="dd-subs' + inline + '">' + subs + '</div></div>';
             }).join('');
             return '<div class="dropdown-column"><h4>' + esc(col.title) + '</h4>' + links + '</div>';
         }).join('');
 
         var wide = item.columns.length > 1 ? ' dropdown-wide' : ' dropdown-slim';
+        var colCount = ' dropdown-cols-' + item.columns.length;
+        var panelId = 'nav-panel-' + item.key;
+        var mobileHome = '<a class="dd-mobile-home" href="' + esc(ROOT + item.href) + '">进入「' + esc(item.label) + '」首页</a>';
         return '<div class="nav-item has-dropdown">' +
-            '<a href="' + esc(ROOT + item.href) + '"' + (isActive ? ' class="active"' : '') + '>' +
-            esc(item.label) + '<span class="chev">▾</span></a>' +
-            '<div class="dropdown-panel' + wide + '">' + cols + '</div>' +
+            '<a class="nav-parent' + (isActive ? ' active' : '') + '" href="' + esc(ROOT + item.href) + '">' +
+            esc(item.label) + '</a>' +
+            '<button type="button" class="nav-caret" aria-label="展开' + esc(item.label) + '菜单" aria-expanded="false" aria-controls="' + panelId + '">▾</button>' +
+            '<div class="dropdown-panel' + wide + colCount + '" id="' + panelId + '">' + mobileHome + cols + '</div>' +
             '</div>';
     }
 
@@ -362,6 +372,37 @@
 
     function isMobile() {
         return window.matchMedia('(max-width: 900px)').matches;
+    }
+
+    function setCaretAria(item, open) {
+        var caret = item ? item.querySelector('.nav-caret') : null;
+        if (caret) caret.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function setDropdownState(item, open) {
+        if (!item) return;
+        item.classList.toggle('open', open);
+        item.classList.remove('suppress-hover');
+        setCaretAria(item, open);
+    }
+
+    function closeDropdowns(navLinks, except) {
+        if (!navLinks) return;
+        var items = navLinks.querySelectorAll('.has-dropdown');
+        for (var i = 0; i < items.length; i++) {
+            if (items[i] === except) continue;
+            if (items[i].classList.contains('open')) setDropdownState(items[i], false);
+            // 除当前项外都压住 hover，避免鼠标还停在旧触发器上时两个面板同时可见
+            items[i].classList.add('suppress-hover');
+        }
+    }
+
+    function toggleDropdown(item, navLinks) {
+        if (!item) return;
+        var willOpen = !item.classList.contains('open');
+        closeDropdowns(navLinks, item);
+        setDropdownState(item, willOpen);
+        if (!willOpen) item.classList.add('suppress-hover');
     }
 
     // 全局搜索按需注入（CSS/JS 各一次），任何页面都能 Ctrl/⌘+K
@@ -444,32 +485,48 @@
                 e.stopPropagation();
                 var open = navLinks.classList.toggle('open');
                 navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                closeDropdowns(navLinks);
                 if (searchBox) searchBox.classList.remove('open');
             });
         }
 
         if (navLinks) {
             navLinks.addEventListener('click', function (e) {
-                var link = e.target.closest ? e.target.closest('a') : null;
-                if (!link) return;
-                var item = link.parentElement;
-                // 只有「图鉴 / 工具」这一级的父链接负责开合面板，面板里的子链接正常跳转
-                var isParentLink = item && item.classList.contains('has-dropdown') &&
-                    item.firstElementChild === link;
-                if (!isParentLink) return;
+                var caret = e.target.closest ? e.target.closest('.nav-caret') : null;
+                var item = caret ? caret.closest('.has-dropdown') : null;
+                if (caret && item) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleDropdown(item, navLinks);
+                    return;
+                }
 
+                var link = e.target.closest ? e.target.closest('a.nav-parent') : null;
+                if (!link || !isMobile()) return;
+                item = link.closest('.has-dropdown');
+                if (!item) return;
                 e.preventDefault();
-                var willOpen = !item.classList.contains('open');
-                var opened = navLinks.querySelectorAll('.has-dropdown.open');
-                for (var i = 0; i < opened.length; i++) opened[i].classList.remove('open');
-                if (willOpen) item.classList.add('open');
+                toggleDropdown(item, navLinks);
             });
+
+            if (!isMobile()) {
+                var hoverItems = navLinks.querySelectorAll('.has-dropdown');
+                for (var j = 0; j < hoverItems.length; j++) {
+                    hoverItems[j].addEventListener('mouseenter', function () {
+                        this.classList.remove('suppress-hover');
+                        closeDropdowns(navLinks, this);
+                        setCaretAria(this, true);
+                    });
+                    hoverItems[j].addEventListener('mouseleave', function () {
+                        setDropdownState(this, false);
+                    });
+                }
+            }
         }
 
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape' || !navLinks) return;
-            var opened = navLinks.querySelectorAll('.has-dropdown.open');
-            for (var i = 0; i < opened.length; i++) opened[i].classList.remove('open');
+            closeDropdowns(navLinks);
             navLinks.classList.remove('open');
             if (searchBox) searchBox.classList.remove('open');
         });
@@ -478,7 +535,10 @@
             searchBtn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 var open = searchBox.classList.toggle('open');
-                if (navLinks) navLinks.classList.remove('open');
+                if (navLinks) {
+                    navLinks.classList.remove('open');
+                    closeDropdowns(navLinks);
+                }
                 if (open && searchInput) {
                     searchInput.focus();
                     searchInput.select();
@@ -510,8 +570,7 @@
             if (navbar.contains(e.target)) return;
             if (navLinks) {
                 navLinks.classList.remove('open');
-                var opened = navLinks.querySelectorAll('.has-dropdown.open');
-                for (var i = 0; i < opened.length; i++) opened[i].classList.remove('open');
+                closeDropdowns(navLinks);
             }
             if (searchBox) searchBox.classList.remove('open');
         });

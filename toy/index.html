@@ -1488,36 +1488,475 @@ img{display:block}
     .stat-cell{min-width:0}
 }
 /* ==========================================================================
-   VOW-075 · 站点导航接入
-   navbar.css 先于本页样式加载；toy 保持固定浅色，导航独立跟随站点主题。
+   VOW-078 · 站点导航与暖夜色
+   站点导航在 toy 顶部粘住；toy 自己维护一套暖奶油 / 暖夜色变量。
    ========================================================================== */
-#site-navbar{position:sticky;top:0;z-index:1000;--bg-soft:#f7fafc}
+#site-navbar{position:sticky;top:0;z-index:1000}
 #site-navbar .navbar{position:static}
 #siteThemeToggle i{font-style:normal;font-size:16px;line-height:1;font-family:"Segoe UI Symbol","Apple Symbols",sans-serif}
 #siteThemeToggle i::before{content:"◐"}
 #siteThemeToggle[data-theme-mode="light"] i::before{content:"☀"}
 #siteThemeToggle[data-theme-mode="dark"] i::before{content:"☾"}
 .topbar{top:70px}
+
+html[data-theme="dark"]{
+    color-scheme:dark;
+
+    --bg:#1a1714;
+    --bg-soft:#221e19;
+    --card:#231f1a;
+    --card-2:#2a251f;
+    --ink:#efe6d8;
+    --ink-2:#d9cdbb;
+    --sub:#b6a795;
+    --muted:#95887a;
+    --faint:#786d61;
+    --line:#372f27;
+    --line-2:#2f2822;
+    --orange:#e08a5c;
+    --orange-deep:#f0a377;
+    --orange-soft:rgba(224,138,92,.16);
+    --green:#5fbf9a;
+    --green-soft:rgba(95,191,154,.14);
+    --red:#e2796f;
+    --red-soft:rgba(226,121,111,.14);
+    --blue:#7aa8e8;
+    --blue-soft:rgba(122,168,232,.14);
+    --violet:#a596ff;
+    --violet-deep:#b9adff;
+    --violet-soft:rgba(140,120,255,.16);
+    --shadow:0 18px 45px rgba(0,0,0,.45);
+    --shadow-soft:0 8px 22px rgba(0,0,0,.32);
+
+    /* 同步一份站点语义变量：navbar.css 里的 theme/base.css 会用 !important 拉底色 */
+    --bg-page:#1a1714;
+    --bg-card:#231f1a;
+    --bg-hover:#2a251f;
+    --bg-active:rgba(224,138,92,.14);
+    --text-main:#efe6d8;
+    --text-sub:#b6a795;
+    --text-muted:#95887a;
+    --text-faint:#786d61;
+    --border:#372f27;
+    --border-soft:#2f2822;
+    --border-strong:#4a3f34;
+    --accent:#e08a5c;
+    --accent-weak:rgba(224,138,92,.14);
+    --accent-border:rgba(224,138,92,.28);
+    --shadow-md:0 18px 45px rgba(0,0,0,.45);
+    --shadow-sm:0 8px 22px rgba(0,0,0,.32);
+}
+
+/* 导航在 toy 暗色里也走暖色令牌，避免默认冷蓝面板 */
+html[data-theme="dark"] #site-navbar{
+    --bg-page:#1a1714;
+    --bg-card:#231f1a;
+    --bg-soft:#221e19;
+    --bg-hover:#2a251f;
+    --bg-active:rgba(224,138,92,.14);
+    --text-main:#efe6d8;
+    --text-sub:#b6a795;
+    --text-muted:#95887a;
+    --text-faint:#786d61;
+    --border:#372f27;
+    --border-soft:#2f2822;
+    --border-strong:#4a3f34;
+    --accent:#e08a5c;
+    --accent-weak:rgba(224,138,92,.14);
+    --accent-border:rgba(224,138,92,.28);
+    --shadow-md:0 18px 45px rgba(0,0,0,.45);
+    --shadow-sm:0 8px 22px rgba(0,0,0,.32);
+}
+
 html[data-theme="dark"] body{
     background:
-        radial-gradient(900px 520px at 96% -8%, rgba(244,196,158,.55) 0%, rgba(244,196,158,0) 60%),
-        radial-gradient(760px 520px at -8% 14%, rgba(238,220,201,.85) 0%, rgba(238,220,201,0) 58%),
-        linear-gradient(180deg, #fcf8f2 0%, var(--bg) 58%, #f4eadd 100%) !important;
+        radial-gradient(900px 520px at 96% -8%, rgba(224,138,92,.13) 0%, rgba(224,138,92,0) 60%),
+        radial-gradient(760px 520px at -8% 14%, rgba(165,150,255,.09) 0%, rgba(165,150,255,0) 58%),
+        linear-gradient(180deg, #211c18 0%, var(--bg) 58%, #151210 100%);
+    color:var(--ink);
+}
+html[data-theme="dark"] body::before{
+    opacity:.10;
+    background-image:repeating-linear-gradient(115deg, rgba(224,138,92,.05) 0 1px, transparent 1px 6px);
+}
+
+/* 顶栏与页内导航 */
+html[data-theme="dark"] .topbar{
+    background:rgba(30,26,22,.86);
+    border-bottom-color:rgba(224,138,92,.16);
+}
+html[data-theme="dark"] .topnav{
+    background:rgba(255,255,255,.035);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .nav-pill.active{
+    background:rgba(224,138,92,.16);
+    border-color:rgba(224,138,92,.28);
+    color:var(--orange-deep);
+    box-shadow:0 4px 12px rgba(0,0,0,.22);
+}
+html[data-theme="dark"] .nav-pill:hover{color:var(--ink)}
+html[data-theme="dark"] .brand-mark{box-shadow:0 7px 16px rgba(0,0,0,.32)}
+
+/* 基础面 */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .side-card,
+html[data-theme="dark"] .workspace,
+html[data-theme="dark"] .team-editor,
+html[data-theme="dark"] .window-box,
+html[data-theme="dark"] .matrix-wrap{
+    background:var(--card);
+    border-color:var(--line);
+    box-shadow:var(--shadow-soft);
+}
+html[data-theme="dark"] .side-card::before{
+    background:linear-gradient(90deg, var(--orange), #e5a477 52%, transparent);
+}
+html[data-theme="dark"] .side-card[data-side="def"]::before{
+    background:linear-gradient(90deg, #8d9bd2, var(--violet) 56%, transparent);
+}
+html[data-theme="dark"] .hero-stat{
+    background:rgba(255,255,255,.04);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .side-head,
+html[data-theme="dark"] .workspace-head,
+html[data-theme="dark"] .team-editor-foot,
+html[data-theme="dark"] .modal-head{
+    border-color:var(--line);
+}
+
+/* 输入与按钮 */
+html[data-theme="dark"] .input,
+html[data-theme="dark"] .select,
+html[data-theme="dark"] .textarea,
+html[data-theme="dark"] .modal-close{
+    background:#1b1714;
+    border-color:var(--line);
+    color:var(--ink);
+}
+html[data-theme="dark"] .btn{
+    background:var(--card-2);
+    border-color:var(--line);
+    color:var(--ink-2);
+}
+html[data-theme="dark"] .btn:hover{
+    background:#302a23;
+    border-color:#5a4a3b;
+    box-shadow:0 6px 14px rgba(0,0,0,.24);
+}
+html[data-theme="dark"] .btn-ghost{
+    background:transparent;
+    color:var(--muted);
+}
+html[data-theme="dark"] .btn-ghost:hover{
+    background:rgba(255,255,255,.06);
+    color:var(--ink);
+}
+html[data-theme="dark"] .btn-icon:hover{
+    background:rgba(255,255,255,.06);
+    color:var(--ink);
+}
+html[data-theme="dark"] .empty{
+    background:rgba(255,255,255,.035);
+    border-color:var(--line-2);
+}
+html[data-theme="dark"] .empty b{color:var(--ink-2)}
+
+/* 伤害卡与结算 */
+html[data-theme="dark"] .result-card{
+    background:linear-gradient(165deg, #27221c, #221e19);
+    border-color:var(--line);
+    box-shadow:var(--shadow);
+}
+html[data-theme="dark"] .damage-number:not(.zero){
+    background:linear-gradient(168deg, #f0a377 0%, #e08a5c 52%, #c96b43 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 3px 12px rgba(224,138,92,.20));
+}
+html[data-theme="dark"] .archive-result .damage-number{color:var(--muted);background:none;-webkit-background-clip:initial;background-clip:initial;filter:none}
+html[data-theme="dark"] .result-badge{
+    border-color:rgba(224,138,92,.24);
+}
+html[data-theme="dark"] .hp-track{
+    background:rgba(255,255,255,.08);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.25);
+}
+html[data-theme="dark"] .speed-box{
+    background:linear-gradient(135deg, rgba(140,120,255,.14), rgba(224,138,92,.08));
+    border-color:rgba(165,150,255,.22);
+}
+html[data-theme="dark"] .formula-box{
+    background:rgba(255,255,255,.035);
+    border-color:var(--line-2);
+}
+html[data-theme="dark"] .package-note,
+html[data-theme="dark"] .breakdown-row{
+    border-color:var(--line-2);
+}
+html[data-theme="dark"] .adv-check{
+    background:rgba(255,255,255,.035);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .archive-note{
+    background:rgba(165,150,255,.10);
+    border-color:rgba(165,150,255,.24);
+    color:#c8bff5;
+}
+html[data-theme="dark"] .def-note{color:#c8bff5}
+html[data-theme="dark"] .skill-fallback{
+    background:rgba(224,138,92,.10);
+    border-color:rgba(224,138,92,.28);
+    color:#f0b18e;
+}
+html[data-theme="dark"] .archive-skill-card{
+    background:rgba(165,150,255,.08);
+    border-color:rgba(165,150,255,.22);
+}
+
+/* 图鉴卡、类型、标签 */
+html[data-theme="dark"] .mini-tag,
+html[data-theme="dark"] .seed-tag{
+    background:rgba(255,255,255,.06);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .shiny-toggle{
+    background:rgba(255,255,255,.04);
+}
+html[data-theme="dark"] .shiny-toggle:hover{
+    background:rgba(255,255,255,.08);
+}
+html[data-theme="dark"] .archive-tag{
+    color:#d4c8ff;
+    background:rgba(165,150,255,.14);
+    border-color:rgba(165,150,255,.28);
+}
+html[data-theme="dark"] .tag{
+    background:rgba(165,150,255,.14);
+    color:#c8bff5;
+}
+html[data-theme="dark"] .archive-skill-card .tag{
+    background:rgba(165,150,255,.16);
+    color:#c8bff5;
+}
+html[data-theme="dark"] .type-pill{
+    color:#f4eadb;
+}
+html[data-theme="dark"] .stage-chip{
     color:var(--ink) !important;
 }
-html[data-theme="dark"] #app{
-    color-scheme:light;
-    --bg-page:var(--bg);
-    --bg-card:var(--card);
-    --bg-soft:var(--card-2);
-    --text-main:var(--ink);
-    --text-sub:var(--sub);
-    --text-muted:var(--muted);
-    --text-faint:var(--faint);
-    --border:var(--line);
-    --border-soft:var(--line-2);
+html[data-theme="dark"] .control-box,
+html[data-theme="dark"] .iv-grid,
+html[data-theme="dark"] .radar-wrap,
+html[data-theme="dark"] .stat-cell,
+html[data-theme="dark"] .ability-box,
+html[data-theme="dark"] .skill-card{
+    background:rgba(255,255,255,.035);
+    border-color:var(--line);
 }
-html[data-theme="dark"] #site-navbar{--bg-soft:#1e2631}
+html[data-theme="dark"] .sprite-fallback{
+    color:var(--faint);
+    background:rgba(255,255,255,.04);
+}
+html[data-theme="dark"] .type-pill .type-glyph{opacity:.9}
+
+/* 仓库 / 阵容 / 对阵 */
+html[data-theme="dark"] .wb-tab{
+    background:rgba(255,255,255,.035);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .wb-tab.active{
+    background:linear-gradient(135deg, rgba(224,138,92,.16), rgba(255,255,255,.04));
+    border-color:rgba(224,138,92,.40);
+    box-shadow:0 9px 22px rgba(0,0,0,.22);
+}
+html[data-theme="dark"] .config-card{
+    background:linear-gradient(145deg, #27221c, #211d18);
+    border-color:var(--line);
+    box-shadow:0 6px 18px rgba(0,0,0,.22);
+}
+html[data-theme="dark"] .config-card:hover{
+    border-color:#5a4a3b;
+    box-shadow:0 12px 26px rgba(0,0,0,.32);
+}
+html[data-theme="dark"] .config-art{
+    background:radial-gradient(circle at 50% 35%, rgba(224,138,92,.20), rgba(255,255,255,.035) 58%, rgba(255,255,255,.02));
+    border-right-color:var(--line);
+}
+html[data-theme="dark"] .config-level{
+    background:rgba(27,23,20,.88);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .config-skill{
+    background:rgba(255,255,255,.035);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .config-skill.empty{
+    background:rgba(255,255,255,.02);
+}
+html[data-theme="dark"] .team-card{
+    background:rgba(255,255,255,.035);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .team-card:hover{
+    border-color:#5a4a3b;
+}
+html[data-theme="dark"] .team-card.active{
+    background:linear-gradient(145deg, rgba(224,138,92,.16), rgba(255,255,255,.04));
+    border-color:rgba(224,138,92,.42);
+    box-shadow:0 7px 16px rgba(0,0,0,.22);
+}
+html[data-theme="dark"] .team-del{
+    background:rgba(255,255,255,.06);
+}
+html[data-theme="dark"] .team-avatar{
+    background:linear-gradient(145deg, #2d2720, #211d18);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .team-avatar.empty{
+    background:rgba(255,255,255,.025);
+}
+html[data-theme="dark"] .team-slot,
+html[data-theme="dark"] .pool-card{
+    background:rgba(255,255,255,.025);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .team-slot.filled{
+    background:linear-gradient(145deg, #2b251f, #221e19);
+}
+html[data-theme="dark"] .pool-card:hover{border-color:#5a4a3b}
+html[data-theme="dark"] .matrix thead th{
+    background:#2a241e;
+    color:var(--muted);
+}
+html[data-theme="dark"] .matrix tbody th{
+    background:#241f1a;
+}
+html[data-theme="dark"] .matrix th,
+html[data-theme="dark"] .matrix td{
+    border-color:var(--line-2);
+}
+html[data-theme="dark"] .matrix tbody tr:nth-child(even) td{
+    background:rgba(255,255,255,.025);
+}
+html[data-theme="dark"] .window-list li{
+    border-color:var(--line-2);
+}
+html[data-theme="dark"] .match-cell.m4 .mc-mult{color:#ff9b93}
+html[data-theme="dark"] .match-cell.m025 .mc-mult{color:#9dbbdd}
+html[data-theme="dark"] .match-cell.m2 .mc-mult{color:var(--orange-deep)}
+
+/* 弹层、选择器、自绘下拉 */
+html[data-theme="dark"] .modal-backdrop{
+    background:rgba(8,7,6,.64);
+}
+html[data-theme="dark"] .modal{
+    background:var(--card);
+    border-color:var(--line);
+    box-shadow:0 30px 80px rgba(0,0,0,.55);
+}
+html[data-theme="dark"] .source-switch{
+    background:rgba(255,255,255,.035);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .source-tab.active{
+    background:#2a251f;
+    color:var(--ink);
+    box-shadow:0 1px 4px rgba(0,0,0,.28);
+}
+html[data-theme="dark"] .picker-card{
+    background:linear-gradient(145deg, #2b251f, #211d18);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .picker-card:hover{
+    border-color:#5a4a3b;
+    box-shadow:0 8px 17px rgba(0,0,0,.24);
+}
+html[data-theme="dark"] .picker-card .picker-art,
+html[data-theme="dark"] .cfg-preview-art{
+    background:rgba(255,255,255,.035);
+}
+html[data-theme="dark"] .cfg-preview{
+    background:linear-gradient(160deg, #2b251f, #211d18);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .cfg-iv{
+    background:rgba(255,255,255,.035);
+    border-color:var(--line);
+}
+html[data-theme="dark"] .dd-btn{
+    background:linear-gradient(180deg, #2b251f 0%, #211d18 100%);
+    border-color:var(--line-2);
+    color:var(--ink-2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 1px 2px rgba(0,0,0,.20);
+}
+html[data-theme="dark"] .dd-btn:hover{
+    background:linear-gradient(180deg, #312a23 0%, #26211b 100%);
+    border-color:#5a4a3b;
+}
+html[data-theme="dark"] .dd.open .dd-btn{
+    border-color:var(--violet);
+    box-shadow:0 0 0 3px rgba(165,150,255,.16);
+}
+html[data-theme="dark"] .dd-pop{
+    background:#211d18;
+    border-color:var(--line-2);
+    box-shadow:0 24px 52px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.22);
+}
+html[data-theme="dark"] .dd-group:not(:first-child){
+    border-top-color:var(--line-2);
+}
+html[data-theme="dark"] .dd-pop::-webkit-scrollbar-thumb{
+    background:#4a3f34;
+}
+html[data-theme="dark"] .toast{
+    box-shadow:0 12px 30px rgba(0,0,0,.34);
+}
+
+/* 雷达图在暖夜里保持可读 */
+html[data-theme="dark"] .radar-wrap svg text{fill:var(--muted)}
+html[data-theme="dark"] .radar-wrap svg polygon{stroke:rgba(217,205,187,.18)}
+html[data-theme="dark"] .radar-wrap svg line{stroke:rgba(217,205,187,.18)}
+html[data-theme="dark"] .radar-wrap svg circle{stroke:var(--card)}
+
+/* 滚动条 */
+html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#4a3f34}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover{background:#5d5041}
+
+/* theme/base.css 会用 !important 拉平内联底；这里用同一优先级把 toy 的暖色渐变保回来 */
+html[data-theme="dark"] body{
+    background:
+        radial-gradient(900px 520px at 96% -8%, rgba(224,138,92,.13) 0%, rgba(224,138,92,0) 60%),
+        radial-gradient(760px 520px at -8% 14%, rgba(165,150,255,.09) 0%, rgba(165,150,255,0) 58%),
+        linear-gradient(180deg, #211c18 0%, var(--bg) 58%, #151210 100%) !important;
+    color:var(--ink) !important;
+}
+html[data-theme="dark"] .result-card{
+    background:linear-gradient(165deg, #27221c, #221e19) !important;
+    border-color:var(--line) !important;
+}
+html[data-theme="dark"] .config-card{
+    background:linear-gradient(145deg, #27221c, #211d18) !important;
+    border-color:var(--line) !important;
+}
+html[data-theme="dark"] .picker-card{
+    background:linear-gradient(145deg, #2b251f, #211d18) !important;
+    border-color:var(--line) !important;
+}
+html[data-theme="dark"] .cfg-preview{
+    background:linear-gradient(160deg, #2b251f, #211d18) !important;
+    border-color:var(--line) !important;
+}
+html[data-theme="dark"] .input,
+html[data-theme="dark"] .select,
+html[data-theme="dark"] .textarea{
+    background:#1b1714 !important;
+    color:var(--ink) !important;
+    border-color:var(--line) !important;
+}
+
 </style>
 </head>
 <body>
