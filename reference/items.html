@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202d">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
@@ -45,7 +46,8 @@
         .result-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
         .result-text { font-size: 13px; font-weight: 800; color: var(--info-border); }
         .result-text b { color: var(--rank-orange-deep); }
-        .sort-select { padding: 8px 12px; border: 1px solid var(--info-weak); border-radius: 10px; background: var(--bg-card); color: var(--text-sub); font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; outline: none; }
+        .result-row .vsel-trigger { padding: 8px 12px; border: 1px solid var(--info-weak); border-radius: 10px; background: var(--bg-card); color: var(--text-sub); font-size: 13px; font-weight: 700; min-height: 44px; }
+        .result-row .vsel-label { color: var(--text-sub); font-size: 13px; font-weight: 700; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
 
         .item-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
         .item-card { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; background: var(--bg-card); border: 1px solid var(--info-weak); border-radius: 14px; transition: transform .16s, box-shadow .16s, border-color .16s; }
@@ -174,11 +176,7 @@
 
             <div class="result-row">
                 <div class="result-text"><b class="font-num">{{ filteredItems.length }}</b> 项结果</div>
-                <select class="sort-select" v-model="sortMode">
-                    <option value="default">默认排序</option>
-                    <option value="name">按名称</option>
-                    <option value="group">按分组</option>
-                </select>
+                <vow-select v-model="sortMode" :options="sortOptions" placeholder="默认排序" style="width:114px;flex:none;"></vow-select>
             </div>
 
             <div class="item-grid" v-if="filteredItems.length">
@@ -258,12 +256,13 @@
 <script src="../js/data-loader.js?v=20261202d"></script>
 <script src="../js/item-config.js?v=20261202d"></script>
 <script src="../js/card-export.js?v=20261202d"></script>
+<script src="../js/vow-select.js?v=20261207a"></script>
 <script>
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed, onMounted } = Vue;
 VowmonData.ready(['items']).then(function () {
 
-    createApp({
+    const app = createApp({
         setup() {
             /* ---------------------------------------------------- 图片基础路径 */
             // 物品图标在数据里存相对路径（items/i001.png），前台需要拼图片仓库的公开前缀。
@@ -342,6 +341,11 @@ VowmonData.ready(['items']).then(function () {
             const keyword = ref('');
             const currentGroup = ref('');
             const sortMode = ref('default');
+            const sortOptions = [
+                { label: '默认排序', value: 'default' },
+                { label: '按名称', value: 'name' },
+                { label: '按分组', value: 'group' }
+            ];
 
             // 有数据的大类才出现在 Tab 上；只有一个大类时整条 Tab 栏隐藏
             const kindTabs = computed(() => itemKinds.filter(k => items.value.some(it => it.kind === k)));
@@ -444,10 +448,13 @@ VowmonData.ready(['items']).then(function () {
                 openItem, backToList,
                 keyword, currentGroup, currentKind, kindTabs, kindItems, usedGroups, selectKind,
                 filteredItems, getGroupCount, toggleGroup, sortMode, resetFilters,
+                sortOptions,
                 exportCard
             };
         }
-    }).mount('#app');
+    });
+    app.component('vow-select', window.VowSelect);
+    app.mount('#app');
 });
 </script>
 </body>

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202d">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
@@ -25,8 +26,10 @@
         .filter-bar .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-faint); font-size: 14px; }
         .filter-bar .search-box input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid var(--border); border-radius: 12px; outline: none; font-size: 14px; background: var(--bg-card); font-family: inherit; transition: border-color .2s; }
         .filter-bar .search-box input:focus { border-color: var(--accent); }
-        .filter-select { padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); font-size: 13.5px; font-weight: 700; color: var(--info-strong); outline: none; cursor: pointer; font-family: inherit; }
-        .filter-select:focus { border-color: var(--accent); }
+        .filter-bar .vow-filter .vsel-trigger { padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--info-strong); min-height: 44px; }
+        .filter-bar .vow-filter .vsel-label { color: var(--info-strong); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
+        .filter-bar .vow-filter .vsel-menu { min-width: 150px; }
+        .filter-bar .vow-stage .vsel-menu { min-width: 200px; }
 
         /* 卡片墙 */
         .ind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 15px; }
@@ -345,18 +348,9 @@
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input type="text" v-model="searchName" placeholder="搜索昵称、种族、经历关键词...">
                 </div>
-                <select class="filter-select" v-model="filterOwner">
-                    <option value="">全部主人</option>
-                    <option v-for="c in characters" :key="c.id" :value="c.id">{{ c.name }}</option>
-                </select>
-                <select class="filter-select" v-model="filterStage">
-                    <option value="">全部阶段</option>
-                    <option v-for="b in RANK_BANDS" :key="b.name" :value="b.name">{{ b.name }}（{{ b.min }}-{{ b.max == null ? '' : b.max }}）</option>
-                </select>
-                <select class="filter-select" v-model="filterBlood">
-                    <option value="">全部血脉</option>
-                    <option>异变</option><option>黑暗</option><option>光明</option><option>属性</option><option>无</option>
-                </select>
+                <vow-select v-model="filterOwner" :options="ownerOptions" placeholder="全部主人" class="vow-filter" style="width:114px;flex:none;"></vow-select>
+                <vow-select v-model="filterStage" :options="stageOptions" placeholder="全部阶段" class="vow-filter vow-stage" style="width:164px;flex:none;"></vow-select>
+                <vow-select v-model="filterBlood" :options="bloodOptions" placeholder="全部血脉" class="vow-filter" style="width:114px;flex:none;"></vow-select>
             </div>
 
             <div class="ind-grid" v-if="filteredIndividuals.length">
@@ -401,6 +395,7 @@
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/card-export.js?v=20261126s"></script>
+<script src="../js/vow-select.js?v=20261207a"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
 VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).then(function () {
@@ -408,7 +403,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
     /* 阶段境界统一走 js/stage-config.js（后台「阶段境界管理」可自定义） */
     const RANK_BANDS = StageConfig.bands();
 
-    createApp({
+    const app = createApp({
         setup() {
             const params = new URLSearchParams(window.location.search);
             const urlId = (params.get('id') || '').trim();
@@ -565,6 +560,19 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
             const filterOwner = ref('');
             const filterStage = ref('');
             const filterBlood = ref('');
+            const ownerOptions = computed(() => [{ label: '全部主人', value: '' }].concat(characters.value.map(c => ({ label: c.name, value: c.id }))));
+            const stageOptions = computed(() => [{ label: '全部阶段', value: '' }].concat(RANK_BANDS.map(b => ({
+                label: b.name + '（' + b.min + '-' + (b.max == null ? '' : b.max) + '）',
+                value: b.name
+            }))));
+            const bloodOptions = [
+                { label: '全部血脉', value: '' },
+                { label: '异变', value: '异变' },
+                { label: '黑暗', value: '黑暗' },
+                { label: '光明', value: '光明' },
+                { label: '属性', value: '属性' },
+                { label: '无', value: '无' }
+            ];
             const filteredIndividuals = computed(() => {
                 const kw = searchName.value.trim().toLowerCase();
                 return individuals.value.filter(p => {
@@ -649,6 +657,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 ind, notFound, loaded, isAnimOn, RANK_BANDS,
                 individuals, characters, filteredIndividuals,
                 searchName, filterOwner, filterStage, filterBlood,
+                ownerOptions, stageOptions, bloodOptions,
                 getTypeColor, getTypeIcon,
                 species, speciesTypes, speciesName, speciesImage,
                 speciesImageOf, speciesNameOf,
@@ -659,7 +668,9 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 RANK_SCOPE, flagOn, scopeText, exportCard
             };
         }
-    }).mount('#app');
+    });
+    app.component('vow-select', window.VowSelect);
+    app.mount('#app');
 });
 </script>
 </body>

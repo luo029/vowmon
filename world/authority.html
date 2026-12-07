@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/style.css?v=20261202d">
     <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202d">
     <script src="../js/navbar.js?v=20261206a" defer></script>
     <style>
         :root{--accent:var(--rank-orange-deep);--accent-soft:var(--warning-weak);--accent-deep:var(--danger);--ink:var(--text-main);--ink-2:var(--text-sub);--ink-3:var(--text-muted);--line:var(--border)}
@@ -37,8 +38,12 @@
         .sim{display:grid;grid-template-columns:300px 1fr;gap:24px}
         .ctl{display:flex;flex-direction:column;gap:16px}
         .field label{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px}
-        .field select,.field input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--ink);background:var(--bg-card);outline:none}
-        .field select:focus,.field input:focus{border-color:var(--accent)}
+        .field input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--ink);background:var(--bg-card);outline:none}
+        .field input[type=number]:focus{border-color:var(--accent)}
+        .field input[type=number]:focus{border-color:var(--accent)}
+        .field .vsel-trigger{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--ink);background:var(--bg-card);min-height:41px}
+        .field .vsel.open .vsel-trigger{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
+        .field .vsel-label{color:var(--ink);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
         input[type=range]{width:100%;accent-color:var(--accent)}
         .switch{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);cursor:pointer;user-select:none}
         .switch{padding:8px 0;min-height:34px}
@@ -109,17 +114,14 @@
             <div class="ctl">
                 <div class="field">
                     <label>选择御兽精灵（书内个体）</label>
-                    <select v-model="selectedId">
-                        <option value="">— 请选择 —</option>
-                        <option v-for="i in individuals" :key="i.id" :value="i.id">{{ indName(i) }} · LV{{ i.level || 1 }}{{ i.ownerId ? ' · ' + ownerName(i.ownerId) : '' }}</option>
-                    </select>
+                    <vow-select v-model="selectedId" :options="individualOptions" placeholder="— 请选择 —" style="width:100%;"></vow-select>
                 </div>
                 <div class="field">
                     <label>等级：{{ level }} <small style="font-weight:400;color:var(--text-muted)">（{{ levelStage }}）</small></label>
                     <input type="range" min="1" max="100" v-model.number="level">
                 </div>
                 <label class="switch"><input type="checkbox" v-model="hasAuthority"> 当前正在掌权</label>
-                <div class="tip" v-if="authorityFromHistory && !hasAuthority" style="font-size:11px;color:var(--accent);line-height:1.6">
+                <div class="auth-note" v-if="authorityFromHistory && !hasAuthority" style="font-size:11px;color:var(--accent);line-height:1.6">
                     <i class="fa-solid fa-circle-info"></i> 档案里程碑显示这只精灵曾夺权且未放权；勾选上方开关可查看掌权状态下的权限。
                 </div>
                 <div v-if="selectedInd" style="border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--bg-card)">
@@ -211,11 +213,12 @@
 <script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/stage-config.js?v=20261127"></script>
 <script src="../js/authority-config.js?v=20261128"></script>
+<script src="../js/vow-select.js?v=20261207a"></script>
 <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 <script>
 const { createApp, ref, computed, watch } = Vue;
 VowmonData.ready(['vows','individuals','characters','stages']).then(function () {
-    createApp({
+    const app = createApp({
         setup() {
             const laws = AuthorityConfig.LAWS;
             const cycle = AuthorityConfig.CYCLE;
@@ -232,6 +235,10 @@ VowmonData.ready(['vows','individuals','characters','stages']).then(function () 
             // 昵称选填，未填回退种族名（与全站约定一致）
             const indName = ind => !ind ? '' : (ind.nickname || speciesOf(ind).name || ind.speciesId || ind.id);
             const ownerName = id => (characters.value.find(c => c.id === id) || {}).name || '未记录';
+            const individualOptions = computed(() => [{ label: '— 请选择 —', value: '' }].concat(individuals.value.map(i => ({
+                label: indName(i) + ' · LV' + (i.level || 1) + (i.ownerId ? ' · ' + ownerName(i.ownerId) : ''),
+                value: i.id
+            }))));
             // 权柄状态：从个体里程碑推导；手动开关可覆盖做推演
             const authorityFromHistory = computed(() => {
                 const ms = (selectedInd.value && selectedInd.value.milestones) || [];
@@ -276,9 +283,11 @@ VowmonData.ready(['vows','individuals','characters','stages']).then(function () 
             };
             return { laws, cycle, mechanisms, vows, individuals, selectedId, selectedInd, level, hasAuthority,
                 levelStage, rank, stageOf, events, indName, speciesOf, ownerName, authorityFromHistory,
-                StageConfig, imgUrl: getImgUrl };
+                individualOptions, StageConfig, imgUrl: getImgUrl };
         }
-    }).mount('#app');
+    });
+    app.component('vow-select', window.VowSelect);
+    app.mount('#app');
 });
 </script>
 </body>

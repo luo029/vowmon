@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202d">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
@@ -25,7 +26,9 @@
         .filter-bar .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-faint); font-size: 14px; }
         .filter-bar .search-box input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid var(--border); border-radius: 12px; outline: none; font-size: 14px; background: var(--bg-card); font-family: inherit; transition: border-color .2s; }
         .filter-bar .search-box input:focus { border-color: var(--info-strong); }
-        .filter-select { padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); font-size: 13.5px; font-weight: 700; color: var(--info-strong); outline: none; cursor: pointer; font-family: inherit; }
+        .filter-bar .vow-faction .vsel-trigger { padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--info-strong); min-height: 44px; }
+        .filter-bar .vow-faction .vsel-label { color: var(--info-strong); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
+        .filter-bar .vow-faction .vsel-menu { min-width: 150px; }
 
         /* 人物卡墙 */
         .cha-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
@@ -120,7 +123,9 @@
         /* 关系谱 */
         .graph-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--warning-weak); border: 1px solid var(--warning-weak); border-radius: 16px; padding: 12px 16px; margin-bottom: 16px; }
         .graph-bar .gb-lbl { font-size: 12px; font-weight: 900; color: var(--rank-yellow-deep); letter-spacing: .04em; }
-        .graph-bar select { padding: 9px 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); font-family: inherit; font-size: 13.5px; font-weight: 800; color: var(--text-main); outline: none; cursor: pointer; }
+        .graph-bar .vsel-trigger { padding: 9px 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); font-family: inherit; font-size: 13.5px; font-weight: 800; color: var(--text-main); min-height: 42px; }
+        .graph-bar .vsel-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
+        .graph-bar .vsel-menu { min-width: 150px; }
         .graph-bar .gb-hint { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--text-faint); }
         .graph-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 8px 10px 4px; box-shadow: 0 10px 26px color-mix(in srgb, var(--shadow-color) 7%, transparent); }
         .graph-svg { width: 100%; height: auto; display: block; }
@@ -311,15 +316,10 @@
                 </div>
                 <div class="graph-bar" style="flex: 1; margin: 0; padding: 0; border: 0; background: transparent;" v-else>
                     <span class="gb-lbl">关系谱中心</span>
-                    <select v-model="graphCenterId">
-                        <option v-for="c in characters" :key="c.id" :value="c.id">{{ c.name }}</option>
-                    </select>
+                    <vow-select v-model="graphCenterId" :options="graphCenterOptions" placeholder="选择中心人物" style="width:112px;flex:none;"></vow-select>
                     <span class="gb-hint">点图上的节点可切换中心</span>
                 </div>
-                <select class="filter-select" v-if="viewMode === 'list'" v-model="filterFaction">
-                    <option value="">全部势力</option>
-                    <option v-for="f in factions" :key="f" :value="f">{{ f }}</option>
-                </select>
+                <vow-select v-if="viewMode === 'list'" v-model="filterFaction" :options="factionOptions" placeholder="全部势力" class="vow-faction" style="width:114px;flex:none;"></vow-select>
                 <div class="view-switch">
                     <button :class="{ on: viewMode === 'list' }" @click="viewMode = 'list'"><i class="fa-solid fa-id-card"></i> 人物档案</button>
                     <button :class="{ on: viewMode === 'graph' }" @click="viewMode = 'graph'"><i class="fa-solid fa-diagram-project"></i> 关系谱</button>
@@ -397,6 +397,7 @@
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/card-export.js?v=20261126s"></script>
+<script src="../js/vow-select.js?v=20261207a"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
 VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function () {
@@ -404,7 +405,7 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
     /* 阶段境界统一走 js/stage-config.js（后台「阶段境界管理」可自定义） */
     const RANK_BANDS = StageConfig.bands();
 
-    createApp({
+    const app = createApp({
         setup() {
             const params = new URLSearchParams(window.location.search);
             const urlId = (params.get('id') || '').trim();
@@ -626,6 +627,8 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 characters.value.forEach(c => { if (c.faction) set.add(c.faction); });
                 return Array.from(set);
             });
+            const graphCenterOptions = computed(() => characters.value.map(c => ({ label: c.name, value: c.id })));
+            const factionOptions = computed(() => [{ label: '全部势力', value: '' }].concat(factions.value.map(f => ({ label: f, value: f }))));
             const filteredCharacters = computed(() => {
                 const kw = searchName.value.trim().toLowerCase();
                 return characters.value.filter(c => {
@@ -678,7 +681,7 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
             return {
                 cha, notFound, loaded,
                 characters, filteredCharacters, factions,
-                searchName, filterFaction,
+                searchName, filterFaction, graphCenterOptions, factionOptions,
                 chaVows, inventory, vowsPreview,
                 speciesImageOf, stageName, stageColor, indName,
                 fmtMoney, gotoIndividual, gotoCharacter, getImgUrl,
@@ -689,7 +692,9 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 exportCard
             };
         }
-    }).mount('#app');
+    });
+    app.component('vow-select', window.VowSelect);
+    app.mount('#app');
 });
 </script>
 </body>
