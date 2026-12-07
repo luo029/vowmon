@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Vowmon 小工具集 · 伤害计算器 / 对战助手</title>
+<link rel="stylesheet" href="../css/navbar.css?v=20261207a">
+<script src="../js/navbar.js?v=20261207a" defer></script>
 <style>
 /* ==========================================================================
    VOW-065 · 单文件 H5
@@ -1485,9 +1487,41 @@ img{display:block}
     .stat-grid{grid-template-columns:repeat(3, minmax(0, 1fr));gap:5px 7px}
     .stat-cell{min-width:0}
 }
+/* ==========================================================================
+   VOW-075 · 站点导航接入
+   navbar.css 先于本页样式加载；toy 保持固定浅色，导航独立跟随站点主题。
+   ========================================================================== */
+#site-navbar{position:sticky;top:0;z-index:1000;--bg-soft:#f7fafc}
+#site-navbar .navbar{position:static}
+#siteThemeToggle i{font-style:normal;font-size:16px;line-height:1;font-family:"Segoe UI Symbol","Apple Symbols",sans-serif}
+#siteThemeToggle i::before{content:"◐"}
+#siteThemeToggle[data-theme-mode="light"] i::before{content:"☀"}
+#siteThemeToggle[data-theme-mode="dark"] i::before{content:"☾"}
+.topbar{top:70px}
+html[data-theme="dark"] body{
+    background:
+        radial-gradient(900px 520px at 96% -8%, rgba(244,196,158,.55) 0%, rgba(244,196,158,0) 60%),
+        radial-gradient(760px 520px at -8% 14%, rgba(238,220,201,.85) 0%, rgba(238,220,201,0) 58%),
+        linear-gradient(180deg, #fcf8f2 0%, var(--bg) 58%, #f4eadd 100%) !important;
+    color:var(--ink) !important;
+}
+html[data-theme="dark"] #app{
+    color-scheme:light;
+    --bg-page:var(--bg);
+    --bg-card:var(--card);
+    --bg-soft:var(--card-2);
+    --text-main:var(--ink);
+    --text-sub:var(--sub);
+    --text-muted:var(--muted);
+    --text-faint:var(--faint);
+    --border:var(--line);
+    --border-soft:var(--line-2);
+}
+html[data-theme="dark"] #site-navbar{--bg-soft:#1e2631}
 </style>
 </head>
 <body>
+<div id="site-navbar"></div>
 <div id="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <noscript><div style="padding:30px;text-align:center">本工具需要 JavaScript；请允许脚本后刷新。</div></noscript>

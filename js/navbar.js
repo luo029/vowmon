@@ -34,7 +34,7 @@
     var themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
     // 站点根前缀：页面在 admin/ 或 dex/reference/world/records 子目录里时，链接从站点根出发需加 ../。
-    var ROOT = /\/(admin|dex|reference|world|records|battle|tools)\//.test(window.location.pathname) ? '../' : '';
+    var ROOT = /\/(admin|dex|reference|world|records|battle|tools|toy)\//.test(window.location.pathname) ? '../' : '';
     var HOME = ROOT + 'index.html';
 
     // 导航结构：改这里就能改全站（href 均为「站点根目录下的真实路径」，渲染时统一加 ROOT 前缀）
