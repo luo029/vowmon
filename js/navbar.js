@@ -110,7 +110,7 @@
                     title: '计算与对战',
                     links: [
                         { label: '小工具集', href: 'toy/', icon: 'fa-solid fa-toolbox' },
-                        { label: '精灵对战', href: 'battle/', icon: 'fa-solid fa-swords' },
+                        { label: '精灵对战', href: 'battle/', icon: 'fa-solid fa-khanda' },
                         { label: '属性克制', href: 'reference/calculator.html', icon: 'fa-solid fa-scale-balanced' },
                         { label: '打击面计算', href: 'reference/coverage.html', icon: 'fa-solid fa-crosshairs' }
                     ]
@@ -127,7 +127,7 @@
                 {
                     title: '站点维护',
                     links: [
-                        { label: '设定检查', href: 'tools/consistency.html', icon: 'fa-solid fa-shield-check' },
+                        { label: '设定检查', href: 'tools/consistency.html', icon: 'fa-solid fa-clipboard-check' },
                         { label: '数据源诊断', href: 'tools/diagnostics.html', icon: 'fa-solid fa-heart-pulse' },
                         { label: '管理者后台', href: 'admin/', icon: 'fa-solid fa-screwdriver-wrench' },
                         { label: '每日精灵灵感', href: 'tools/daily-pokemon.html', icon: 'fa-solid fa-lightbulb' }

@@ -27,8 +27,8 @@ const BUILTIN_TAG_DATA = [
     { name: '应对', icon: 'fa-solid fa-shield-halved', color: '#718096' },
     { name: '离场', icon: 'fa-solid fa-door-open', color: '#a0aec0' },
     { name: '打断', icon: 'fa-solid fa-hand', color: '#ed8936' },
-    { name: '奉献', icon: 'fa-solid fa-hands-holding-heart', color: '#d53f8c' },
-    { name: '进攻', icon: 'fa-solid fa-swords', color: '#e53e3e' },
+    { name: '奉献', icon: 'fa-solid fa-hand-holding-heart', color: '#d53f8c' },
+    { name: '进攻', icon: 'fa-solid fa-khanda', color: '#e53e3e' },
     { name: '防护', icon: 'fa-solid fa-shield', color: '#4299e1' },
     { name: '暴击', icon: 'fa-solid fa-star', color: '#d69e2e' },
     { name: '中毒', icon: 'fa-solid fa-skull-crossbones', color: '#805ad5' },
@@ -44,7 +44,7 @@ const TAG_STORAGE_KEY = 'vowmon_tags_library';
 // 自定义标签自动分配的图标池与配色池
 const AUTO_TAG_ICONS = [
     'fa-solid fa-tag', 'fa-solid fa-star', 'fa-solid fa-fire', 'fa-solid fa-bolt',
-    'fa-solid fa-heart', 'fa-solid fa-shield', 'fa-solid fa-sword', 'fa-solid fa-award',
+    'fa-solid fa-heart', 'fa-solid fa-shield', 'fa-solid fa-khanda', 'fa-solid fa-award',
     'fa-solid fa-magic', 'fa-solid fa-gem', 'fa-solid fa-wind', 'fa-solid fa-seedling'
 ];
 const AUTO_TAG_COLORS = [
