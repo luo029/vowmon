@@ -165,7 +165,7 @@
             <div class="info-card">
                 <div class="sec-label">威力 / 耗能</div>
                 <div class="stat-row">
-                    <div class="stat-box"><div class="num font-num">{{ skill.power || '—' }}</div><div class="lbl">威力</div></div>
+                    <div class="stat-box"><div class="num font-num">{{ formatPower(skill.power) }}</div><div class="lbl">威力</div></div>
                     <div class="stat-box"><div class="num font-num">{{ skill.cost }}</div><div class="lbl">耗能</div></div>
                 </div>
             </div>
@@ -264,6 +264,7 @@
 <script src="../js/category-config.js?v=20261202d"></script>
 <script src="../js/site-config.js?v=20261202d"></script>
 <script src="../js/status-config.js?v=20261204a"></script>
+<script src="../js/power-format.js?v=20261212a"></script>
 <script src="../js/data-loader.js?v=20261202d"></script>
 <script src="../js/learner-resolver.js?v=20261203a"></script>
 <script>
@@ -464,6 +465,7 @@ VowmonData.ready(['skills', 'vows']).then(function () {
 
             return {
                 skill, notFound, renderEffect,
+                formatPower: VowPower.formatPower,
                 selfIds, stoneIds,
                 selfEntries, stoneEntries, allEntries,
                 modeFilter, searchName, page, setMode,

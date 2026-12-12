@@ -369,7 +369,7 @@
                         <div class="ex-attrs">
                             <span v-if="skill.type">属性 · {{ skill.type }}</span>
                             <span v-if="skill.cat">分类 · {{ skill.cat }}</span>
-                            <span v-if="skill.power">威力 · {{ skill.power }}</span>
+                            <span>威力 · {{ formatPower(skill.power) }}</span>
                             <span v-if="skill.acc">命中 · {{ skill.acc }}</span>
                             <span v-if="skill.pp">PP · {{ skill.pp }}</span>
                         </div>
@@ -471,6 +471,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script src="../js/site-config.js?v=20261127a"></script>
+<script src="../js/power-format.js?v=20261212a"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
 <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 <script>
@@ -1010,7 +1011,8 @@ createApp({
             ability, skill, isDailyAbility, isDailySkill, abCount, skCount,
             typeColor, artFallback, statColor, loadData, randomOne, backToToday, reshuffleTips, toggleSrc,
             jumpEvo, randomAbility, randomSkill, backTodayAbility, backTodaySkill, jumpLearner,
-            refPairs, showRefModal, selRef, refImgUrl, openRefModal, openRefCompare, backRefList
+            refPairs, showRefModal, selRef, refImgUrl, openRefModal, openRefCompare, backRefList,
+            formatPower: VowPower.formatPower
         };
     }
 }).mount('#app');

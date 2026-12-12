@@ -538,6 +538,7 @@ createApp({
 
         return {
             typeData: typeDataList,
+            formatPower: window.VowPower.formatPower,
             skillCategories: SKILL_CATEGORIES,
             tagLibrary, tagQuery, showTagDropdown, filteredTagOptions, canCreateTag,
             createTag, deleteTag, toggleTag,

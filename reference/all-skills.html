@@ -356,7 +356,7 @@
                                 <span v-else class="type-empty">—</span>
                             </td>
                             <td><span class="cat-text">{{ s.cat }}</span></td>
-                            <td><span class="power-text" :class="{none: !s.power}">{{ s.power || '—' }}</span></td>
+                            <td><span class="power-text" :class="{none: isPowerEmpty(s.power)}">{{ formatPower(s.power) }}</span></td>
                             <td>
                                 <div class="learners-cell">
                                     <button v-if="s.learners.length" class="learners-count" @click="openDetail(s)">{{ fmt(s.learners.length) }} 只</button>
@@ -385,7 +385,7 @@
                             </span>
                         </span>
                         <span class="m-tag">{{ s.cat }}</span>
-                        <span v-if="s.power" class="m-tag">威力 {{ s.power }}</span>
+                        <span class="m-tag">威力 {{ formatPower(s.power) }}</span>
                     </div>
                     <p class="m-effect" :class="{empty: !s.desc}">{{ s.desc ? short(s.desc, 120) : '源站暂无效果描述' }}</p>
                     <div class="m-foot">
@@ -426,7 +426,7 @@
             </header>
             <div class="modal-body">
                 <div class="modal-info">
-                    <div class="info-box"><div class="k">威力</div><div class="v">{{ detail.power || '—' }}</div></div>
+                    <div class="info-box"><div class="k">威力</div><div class="v">{{ formatPower(detail.power) }}</div></div>
                     <div class="info-box"><div class="k">命中</div><div class="v">{{ detail.acc || '—' }}</div></div>
                     <div class="info-box"><div class="k">PP / 能耗</div><div class="v">{{ detail.pp !== '' && detail.pp != null ? detail.pp : '—' }}</div></div>
                     <div class="info-box"><div class="k">数据源</div><div class="v">{{ detail.srcLabel }}</div></div>
@@ -454,6 +454,7 @@
 
 <script src="../js/type-config.js?v=20261126s"></script>
 <script src="../js/four-source-meta.js?v=20261206a"></script>
+<script src="../js/power-format.js?v=20261212a"></script>
 <script src="../js/site-config.js?v=20261130d"></script>
 <script src="../js/navbar.js?v=20261212d" defer></script>
 <script>
@@ -490,7 +491,8 @@
         const learners = (Array.isArray(s.learners) ? s.learners : [])
             .map(l => ({ name: String((l && l.name) || (l && l.id) || '').trim(), lv: l && l.lv != null ? l.lv : null }))
             .filter(l => l.name);
-        const powerNum = Number(s.power);
+        const rawPower = VowPower.isPowerEmpty(s.power) ? '' : s.power;
+        const powerNum = Number(rawPower);
         const desc = String(s.desc || '').trim();
         const preview = learners.slice(0, 2).map(l => l.name).join('、');
         return {
@@ -502,7 +504,7 @@
             attrs,
             attrText: attrs.map(a => a.text).join(' · '),
             cat: normalizeCat(s),
-            power: Number.isFinite(powerNum) && powerNum > 0 ? powerNum : '',
+            power: rawPower === '' ? '' : (Number.isFinite(powerNum) ? powerNum : rawPower),
             desc,
             learners,
             learnerPreview: learners.length > 2 ? preview + ' 等 ' + learners.length + ' 只' : preview,
@@ -641,7 +643,8 @@
                 PAGE_SIZE, MOBILE_SORTS, state, errorMsg, skills, updated, searchText, sourceFilter, catFilter,
                 sortKey, sortOrder, page, detail, fmt, short, sourceOptions, activeSourceCount, learnerTotal,
                 categoryOptions, hasFilter, filtered, pageSkills, pageCount, sortMark, sortBy, goPage,
-                clearFilters, openDetail, closeDetail, searchLearner, loadSkills
+                clearFilters, openDetail, closeDetail, searchLearner, loadSkills,
+                formatPower: VowPower.formatPower, isPowerEmpty: VowPower.isPowerEmpty
             };
         }
     }).mount('#app');

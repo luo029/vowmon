@@ -236,7 +236,7 @@
                             </span>
                         </td>
                         <td class="font-num">{{ skill.cost }}</td>
-                        <td class="font-num">{{ skill.power || '-' }}</td>
+                        <td class="font-num">{{ formatPower(skill.power, '-') }}</td>
                         <td style="color: var(--text-muted);">{{ listDesc(skill) }}</td>
                     </tr>
                 </tbody>
@@ -249,6 +249,7 @@
 <script src="../js/type-config.js?v=20261202d"></script>
 <script src="../js/category-config.js?v=20261202d"></script>
 <script src="../js/tag-config.js?v=20261202d"></script>
+<script src="../js/power-format.js?v=20261212a"></script>
     <script src="../js/site-config.js"></script>
 <script src="../js/data-loader.js?v=20261202d"></script>
 <script>
@@ -461,6 +462,7 @@ VowmonData.ready(['skills']).then(function () {
                 searchName, categories, usedTagNames, selectedCategories, selectedCosts, selectedTags, selectedTypes, selectedAcquire,
                 skills, acquireOptions, typeOpen, typeQuery, filteredTypeOptions,
                 costOptions, typeOptions, filteredSkills, sortedSkills, sortKey, sortOrder, sortBy, sortArrow, listDesc, racialLabel,
+                formatPower: VowPower.formatPower,
                 toggleCategory, toggleCost, toggleTag, toggleType, toggleAcquire, clearFilters,
                 getCategoryCount, getCostCount, getTagCount, getTypeCount,
                 getTypeColor, getTypeIcon, getCategoryIcon, getCategoryColor, getTagIcon, getTagColor

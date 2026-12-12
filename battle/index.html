@@ -15,6 +15,7 @@
     <script src="../js/type-config.js?v=20261202d"></script>
     <script src="../js/type-chart.js?v=20261202d"></script>
     <script src="../js/learner-resolver.js?v=20261203a"></script>
+    <script src="../js/power-format.js?v=20261212a"></script>
     <script src="../js/site-config.js?v=20261202d"></script>
     <script src="../js/data-loader.js?v=20261202d"></script>
     <script src="../js/battle-engine.js?v=20261202d"></script>
@@ -344,7 +345,7 @@
                                 @click="chosen.a = s">
                             <span class="move-cat" :style="{background: typeColor(s.type)}">{{ s.category === '变化' ? '变' : s.category === '物理' ? '物' : '特' }}</span>
                             {{ s.name }}
-                            <span class="move-power" v-if="s.power">{{ s.type }} · 威力 {{ s.power }}</span>
+                            <span class="move-power" v-if="hasPower(s.power)">{{ s.type }} · 威力 {{ s.power }}</span>
                         </button>
                     </div>
                 </div>
@@ -356,7 +357,7 @@
                                 @click="chosen.b = s">
                             <span class="move-cat" :style="{background: typeColor(s.type)}">{{ s.category === '变化' ? '变' : s.category === '物理' ? '物' : '特' }}</span>
                             {{ s.name }}
-                            <span class="move-power" v-if="s.power">{{ s.type }} · 威力 {{ s.power }}</span>
+                            <span class="move-power" v-if="hasPower(s.power)">{{ s.type }} · 威力 {{ s.power }}</span>
                         </button>
                     </div>
                     <label class="ai-row"><input type="checkbox" v-model="aiB"> 蓝方随机出招（AI 代打）</label>
@@ -757,7 +758,8 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                 setWeather, setTerrain,
                 dispHp, hpPct, hpColor, typeColor, startBattle, resetAll, clearStates, executeTurn, canExecute,
                 hitFlash, float, anim,
-                statusMeta, confusionMeta, stageChips
+                statusMeta, confusionMeta, stageChips,
+                hasPower: VowPower.hasPower
             };
         }
     }).mount('#app');

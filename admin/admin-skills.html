@@ -87,7 +87,7 @@
                                 </span>
                             </td>
                             <td v-if="visibleCols.includes('cost')">{{ skill.cost }}</td>
-                            <td v-if="visibleCols.includes('power')">{{ skill.power || '-' }}</td>
+                            <td v-if="visibleCols.includes('power')">{{ formatPower(skill.power, '-') }}</td>
                             <td v-if="visibleCols.includes('tags')">
                                 <div class="tag-pill-cell">
                                     <span v-for="tag in (skill.tags || [])" :key="tag" class="tag-pill" :style="{ backgroundColor: getTagColor(tag) }"><i :class="getTagIcon(tag)"></i> {{ tag }}</span>
@@ -256,6 +256,7 @@
 <script src="../js/type-config.js?v=20261126s"></script>
 <script src="../js/category-config.js?v=20261126s"></script>
 <script src="../js/tag-config.js?v=20261130d"></script>
+<script src="../js/power-format.js?v=20261212a"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/learner-resolver.js?v=20261203a"></script>
 <script src="../js/audit-log.js?v=20261128"></script>
