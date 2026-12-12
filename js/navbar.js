@@ -90,6 +90,7 @@
                             { label: '阶元路径', href: 'world/ranks-path.html' },
                             { label: '权柄看板', href: 'world/authority.html' }
                         ] },
+                        { label: '认证换算', href: 'world/certification.html', icon: 'fa-solid fa-id-card' },
                         { label: '血脉图鉴', href: 'reference/bloodlines.html', subs: [
                             { label: '血脉共鸣', href: 'reference/bloodline-sim.html' }
                         ] },
@@ -157,6 +158,7 @@
         'natures.html': 'dex',
         'lore.html': 'dex',
         'ranks.html': 'dex',
+        'certification.html': 'dex',
         'bloodlines.html': 'dex',
         'trainers.html': 'dex',
         'factions.html': 'dex',
