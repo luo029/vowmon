@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>Vowmon Wiki - 种族招式管理</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <script src="../js/theme-init.js?v=20261202d"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202d">
+    <link rel="stylesheet" href="../css/admin.css?v=20261202d">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261202d">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202d">
+    <link rel="stylesheet" href="../css/diff-modal.css?v=20261202d">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
+    <style>
+        .rs-tip { margin: 0 auto 14px; max-width: 1180px; padding: 12px 16px; border: 1px solid var(--info-border); background: var(--info-weak); color: var(--info-strong); border-radius: 12px; font-size: 14px; font-weight: 700; line-height: 1.8; }
+        .rs-tabs { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1180px; margin: 0 auto 14px; }
+        .rs-tab { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); color: var(--text-sub); font-family: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer; transition: all .14s; }
+        .rs-tab:hover { border-color: var(--info-border); color: var(--info-strong); background: var(--info-weak); }
+        .rs-tab.on { border-color: var(--info); background: var(--info); color: var(--on-strong); box-shadow: 0 4px 12px color-mix(in srgb, var(--info) 28%, transparent); }
+        .rs-tab small { font-size: 10.5px; font-weight: 900; opacity: .75; }
+        .rs-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 1180px; margin: 0 auto 12px; }
+        .rs-search { position: relative; flex: 1; min-width: 200px; max-width: 360px; }
+        .rs-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; }
+        .rs-search input { width: 100%; height: 38px; padding: 0 12px 0 34px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 13.5px; outline: none; }
+        .rs-search input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        .rs-status { font-size: 12.5px; font-weight: 800; color: var(--text-muted); }
+        .rs-status b { color: var(--info-strong); }
+        .rs-panel { max-width: 1180px; margin: 0 auto; background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 14px; padding: 10px 12px 12px; box-shadow: 0 2px 10px color-mix(in srgb, var(--shadow-color) 4%, transparent); }
+        .rs-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .rs-table th { padding: 8px 6px; text-align: left; font-size: 11px; font-weight: 900; letter-spacing: .04em; color: var(--text-muted); border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
+        .rs-table td { padding: 7px 5px; border-bottom: 1px dashed var(--border-soft); vertical-align: top; }
+        .rs-table tr:last-child td { border-bottom: 0; }
+        .rs-table tr:hover td { background: color-mix(in srgb, var(--info-weak) 45%, transparent); }
+        .rs-node { display: flex; flex-direction: column; gap: 3px; padding-top: 5px; }
+        .rs-node b { font-size: 13.5px; font-weight: 900; color: var(--text-main); word-break: break-all; }
+        .rs-node small { font-size: 10.5px; font-weight: 800; color: var(--text-faint); }
+        .rs-pending { display: inline-flex; align-items: center; height: 34px; padding: 0 10px; border: 1px dashed var(--warning-border); border-radius: 9px; background: var(--warning-weak); color: var(--warning-strong); font-size: 12.5px; font-weight: 900; }
+        .rs-in { width: 100%; height: 34px; padding: 0 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-hover); color: var(--text-main); font-family: inherit; font-size: 12.5px; outline: none; }
+        .rs-in:focus { border-color: var(--info); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 10%, transparent); }
+        .rs-in.num { text-align: center; padding: 0 4px; }
+        .rs-table .vsel-trigger { height: 34px; min-height: 34px; padding: 0 8px; border-radius: 9px; font-size: 12px; background: var(--bg-hover); }
+        .rs-table .vsel-hint { display: none; }
+        .rs-empty { padding: 40px 20px; text-align: center; color: var(--text-muted); font-weight: 700; }
+        .rs-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--text-faint); font-weight: 700; }
+        .rs-legend .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning-border); }
+        .rs-legend .dot.ok { background: var(--success); }
+        @media (max-width: 980px) {
+            .rs-table thead { display: none; }
+            .rs-table, .rs-table tbody, .rs-table tr, .rs-table td { display: block; width: 100%; }
+            .rs-table tr { border: 1px solid var(--border-soft); border-radius: 13px; padding: 10px 12px; margin-bottom: 10px; background: var(--bg-card); }
+            .rs-table td { border: 0; padding: 5px 0; display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 8px; }
+            .rs-table td::before { content: attr(data-label); font-size: 11px; font-weight: 900; color: var(--text-muted); }
+            .rs-table td.rs-node-cell { display: block; padding-bottom: 8px; }
+            .rs-table td.rs-node-cell::before { display: none; }
+            .rs-table td.rs-wide { grid-template-columns: 1fr; }
+            .rs-table td.rs-wide::before { margin-bottom: 3px; }
+        }
+    </style>
+</head>
+<body>
+<div id="app" v-cloak>
+    <header class="topbar">
+        <h1><i class="fa-solid fa-sitemap"></i> 种族招式管理</h1>
+        <div class="topbar-actions">
+            <button class="btn btn-outline" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> 返回精灵后台</button>
+            <button class="btn btn-outline" @click="reloadFromCdn" :disabled="isSyncing"><i class="fa-solid fa-rotate"></i> 重新读取</button>
+            <button class="btn btn-outline" @click="pullFromRepo" :disabled="isSyncing"><i class="fa-solid fa-cloud-arrow-down"></i> 从仓库拉取</button>
+            <button class="btn btn-success" @click="syncToGitHub" :disabled="isSyncing"><i class="fa-brands fa-github"></i> {{ isSyncing ? '正在同步...' : '一键同步种族招式' }}</button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="side-nav"></div>
+        </aside>
+
+        <main class="main-content">
+            <div class="rs-tip">
+                <i class="fa-solid fa-circle-info"></i>
+                八层阶元各管一段：界 / 门 / 纲 / 目 / 科 / 属 / 种 按图鉴 taxonomy 自动列出节点；<b>域·元</b> 暂留「待定」，等同志拍板。
+                每节点一条种族招式 + 基础等级，未定稿就保持「待定」，不拿别的招凑数。改完先存本机草稿，再走差异预览同步。
+            </div>
+
+            <div class="rs-tabs">
+                <button type="button" class="rs-tab" v-for="r in rankTabs" :key="r.key"
+                        :class="{ on: activeRank === r.key }" @click="activeRank = r.key">
+                    {{ r.label }} <small class="font-num">{{ r.filled }}/{{ r.total }}</small>
+                </button>
+            </div>
+
+            <div class="rs-toolbar">
+                <div class="rs-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input v-model="search" placeholder="搜索节点或招式名…">
+                </div>
+                <span class="rs-status">本机草稿：<b>{{ draftLabel }}</b> · 当前页 <b class="font-num">{{ visibleRows.length }}</b> 条</span>
+                <button class="btn btn-primary btn-sm" style="margin-left:auto;" @click="saveDraft(true)"><i class="fa-solid fa-floppy-disk"></i> 保存草稿</button>
+            </div>
+
+            <div class="rs-panel">
+                <table class="rs-table">
+                    <thead>
+                        <tr>
+                            <th style="width:92px;">节点</th>
+                            <th style="width:132px;">招式名</th>
+                            <th style="width:92px;">属性</th>
+                            <th style="width:78px;">分类</th>
+                            <th style="width:58px;">威力</th>
+                            <th style="width:54px;">能耗</th>
+                            <th style="width:68px;">基础等级</th>
+                            <th style="width:160px;">说明</th>
+                            <th style="width:190px;">效果</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="row in visibleRows" :key="row.key">
+                            <td class="rs-node-cell" data-label="节点">
+                                <div class="rs-node">
+                                    <b>{{ row.name }}</b>
+                                    <small>{{ row.rankLabel }} · {{ row.key }}</small>
+                                </div>
+                            </td>
+                            <td data-label="招式名">
+                                <input class="rs-in" v-model="row.node.move.name" :placeholder="row.key === 'domain:元' ? '待定' : '未定稿'">
+                                <div class="rs-pending" v-if="!String(row.node.move.name || '').trim()" style="margin-top:5px;">待定</div>
+                            </td>
+                            <td data-label="属性">
+                                <vow-select v-model="row.node.move.type" :options="typeOptions" placeholder="属性"></vow-select>
+                            </td>
+                            <td data-label="分类">
+                                <vow-select v-model="row.node.move.category" :options="categoryOptions" placeholder="分类"></vow-select>
+                            </td>
+                            <td data-label="威力"><input class="rs-in num" type="number" min="0" v-model="row.node.move.power" placeholder="—"></td>
+                            <td data-label="能耗"><input class="rs-in num" type="number" min="0" v-model="row.node.move.cost" placeholder="—"></td>
+                            <td data-label="基础等级"><input class="rs-in num" type="number" min="1" max="100" v-model="row.node.level" placeholder="—"></td>
+                            <td class="rs-wide" data-label="说明"><input class="rs-in" v-model="row.node.move.desc" placeholder="一句话描述"></td>
+                            <td class="rs-wide" data-label="效果"><input class="rs-in" v-model="row.node.move.effect" placeholder="机制 / 数值"></td>
+                        </tr>
+                        <tr v-if="!visibleRows.length"><td colspan="9" class="rs-empty">这个页签下没有节点。</td></tr>
+                    </tbody>
+                </table>
+                <div class="rs-legend">
+                    <span class="dot ok"></span> 已填写招式名 = 定稿；<span class="dot"></span> 空 = 待定（同步时写 move:null）。
+                    <span style="margin-left:auto;">数据源：{{ dataSourceLabel }}</span>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="../js/site-config.js?v=20261127a"></script>
+<script src="../js/type-config.js?v=20261126s"></script>
+<script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/audit-log.js?v=20261128"></script>
+<script src="../js/github-api.js?v=20261127b"></script>
+<script src="../js/common-ui.js?v=20261126s"></script>
+<script src="../js/vow-tip.js?v=20261126s"></script>
+<script src="../js/dialog.js?v=20261126s"></script>
+<script src="../js/diff-modal.js?v=20261128"></script>
+<script src="../js/vow-select.js?v=20261127a"></script>
+<script src="../js/racial-skills.js?v=20261212a"></script>
+<script src="../js/admin-racial-skills.js?v=20261212a"></script>
+<script src="sidebar.js?v=20261212a"></script>
+</body>
+</html>

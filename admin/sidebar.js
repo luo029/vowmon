@@ -16,6 +16,7 @@
         { href: 'admin-skills.html', icon: 'fa-solid fa-fire', label: '招式管理' },
         { href: 'admin-traits.html', icon: 'fa-solid fa-leaf', label: '天禀管理' },
         { href: 'admin-bloodline-skills.html', icon: 'fa-solid fa-dna', label: '血脉招式' },
+        { href: 'admin-racial-skills.html', icon: 'fa-solid fa-sitemap', label: '种族招式' },
         { href: 'admin-items.html', icon: 'fa-solid fa-box-open', label: '物品管理' },
         { group: '书内档案' },
         { href: 'admin-individuals.html', icon: 'fa-solid fa-paw', label: '御兽精灵' },

@@ -164,6 +164,48 @@
         .skill-row .row-x:hover { background: var(--danger-weak); }
         .skill-row .skill-ok { background: var(--success); color: var(--on-strong); }
         .skill-row .skill-ok:hover { background: var(--success); }
+        /* ---- 核心标记（四组招式共用） ---- */
+        .skill-core { flex: none; height: 38px; min-width: 46px; padding: 0 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); color: var(--text-muted); font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: all .13s; }
+        .skill-core:hover { border-color: var(--warning-border); color: var(--warning-strong); background: var(--warning-weak); }
+        .skill-core.on { border-color: var(--warning-border); background: var(--warning-weak); color: var(--warning-strong); }
+        .core-count { margin-left: auto; font-size: 11px; font-weight: 900; color: var(--text-muted); background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 999px; padding: 3px 9px; }
+        .core-count.over { color: var(--warning-strong); border-color: var(--warning-border); background: var(--warning-weak); }
+        .core-warn { margin-top: 8px; padding: 7px 10px; border: 1px dashed var(--warning-border); border-radius: 9px; background: var(--warning-weak); color: var(--warning-strong); font-size: 11.5px; font-weight: 800; line-height: 1.6; }
+        /* ---- 种族招式：界门纲目科属种逐条 ---- */
+        .racial-block { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-soft); }
+        .racial-head { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 900; color: var(--info-strong); margin-bottom: 8px; }
+        .racial-head .rh-sub { font-size: 10.5px; font-weight: 700; color: var(--text-faint); }
+        .racial-row { display: grid; grid-template-columns: 32px minmax(58px, .8fr) minmax(96px, 1.2fr) 76px 96px 66px 66px; gap: 6px; align-items: center; padding: 6px 7px; border-bottom: 1px dashed var(--border-soft); }
+        .racial-row:last-child { border-bottom: 0; }
+        .rr-rank { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--info-weak); color: var(--info-strong); font-size: 12px; font-weight: 900; }
+        .rr-node { font-size: 11px; font-weight: 700; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rr-move { font-size: 12.5px; font-weight: 800; color: var(--text-main); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rr-move small { font-size: 10px; font-weight: 700; color: var(--text-faint); margin-left: 4px; }
+        .rr-pending { color: var(--warning-strong); font-size: 11.5px; font-weight: 900; }
+        .rr-base { font-size: 10.5px; font-weight: 800; color: var(--text-muted); text-align: center; white-space: nowrap; }
+        .rr-unlock { display: flex; align-items: center; gap: 3px; }
+        .rr-unlock input { width: 100%; min-width: 0; height: 32px; padding: 0 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 12px; font-weight: 800; text-align: center; outline: none; }
+        .rr-unlock input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 10%, transparent); }
+        .rr-unlock span { font-size: 9px; font-weight: 800; color: var(--text-faint); white-space: nowrap; }
+        .rr-toggle { height: 32px; padding: 0 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-muted); font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+        .rr-toggle.on { border-color: var(--info-border); background: var(--info-weak); color: var(--info-strong); }
+        .rr-toggle.core.on { border-color: var(--warning-border); background: var(--warning-weak); color: var(--warning-strong); }
+        .racial-empty { padding: 10px 4px; font-size: 12px; font-weight: 700; color: var(--text-faint); }
+        /* ---- 遗传招式 ---- */
+        .inherit-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--border-soft); }
+        .inherit-row:last-child { border-bottom: 0; }
+        .inherit-row .in-name { flex: 1; min-width: 90px; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 12.5px; outline: none; }
+        .inherit-row .in-name:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 10%, transparent); }
+        .inherit-row .vsel { width: 84px; flex: none; }
+        .inherit-row .vsel-trigger { height: 34px; min-height: 34px; padding: 0 7px; border-radius: 9px; font-size: 11.5px; background: var(--bg-card); }
+        .inherit-row .row-x { flex: none; width: 34px; height: 34px; border: none; border-radius: 9px; background: var(--danger-weak); color: var(--danger); cursor: pointer; }
+        @media (max-width: 720px) {
+            .racial-row { grid-template-columns: 28px 1fr 1fr; gap: 5px 7px; }
+            .rr-node, .rr-move, .rr-base, .rr-unlock { grid-column: span 3; }
+            .rr-unlock { max-width: 140px; }
+            .inherit-row { flex-wrap: wrap; }
+            .inherit-row .in-name { flex: 1 1 120px; }
+        }
         .nature-hint { font-size: 11.5px; color: var(--info-strong); font-weight: 700; margin-top: 6px; }
 
         /* ============ 三律标记：权 · 位 · 力 ============ */
@@ -444,7 +486,9 @@
 
                 <!-- 招式与熟练度 -->
                 <div class="sect">
-                    <div class="sect-title"><i class="fa-solid fa-bolt"></i> 招式与熟练度 <i class="tip" data-tip="点击招式胶囊可修改熟练度；新增时输入关键词搜索招式表。熟练度：入门(80%威力)→熟练(满威力)→专精(不失败，可开皆传)→完美(0.1s，可组合技)。皆传的迅疾/刚猛在出手时再选。">?</i></div>
+                    <div class="sect-title"><i class="fa-solid fa-bolt"></i> 招式与熟练度 <i class="tip" data-tip="点击招式胶囊可修改熟练度；新增时输入关键词搜索招式表。熟练度：入门(80%威力)→熟练(满威力)→专精(不失败，可开皆传)→完美(0.1s，可组合技)。皆传的迅疾/刚猛在出手时再选。核心不设上限，超过 4 个只提示、不拦保存。">?</i>
+                        <span class="core-count" :class="{ over: coreOver }">核心 {{ coreCount }}（常规 4）</span>
+                    </div>
                     <div class="skill-chips">
                         <template v-for="(s, i) in form.skills" :key="i">
                             <button v-if="editingSkillIndex !== i && s.name" type="button" class="skill-chip"
@@ -485,6 +529,7 @@
                                                 :class="{ on: s.level === lv }" :style="{ '--lv-c': lvColorOf(lv) }"
                                                 @click="s.level = lv">{{ lv }}</button>
                                     </div>
+                                    <button type="button" class="skill-core" :class="{ on: s.core }" @click="s.core = !s.core" :title="s.core ? '取消核心' : '设为核心招式'"><i class="fa-solid fa-circle-check"></i>核</button>
                                     <button type="button" class="skill-ok" @click="finishSkill(i)" title="完成"><i class="fa-solid fa-check"></i></button>
                                     <button type="button" class="row-x" @click="removeSkill(i)" title="删除该招式"><i class="fa-solid fa-xmark"></i></button>
                                 </div>
@@ -492,6 +537,52 @@
                         </template>
                     </div>
                     <button type="button" class="btn btn-outline btn-sm" @click="newSkill"><i class="fa-solid fa-plus"></i> 添加招式</button>
+
+                    <!-- 种族招式：按 taxonomy 自动带出七条 -->
+                    <div class="racial-block">
+                        <div class="racial-head"><i class="fa-solid fa-sitemap"></i> 种族招式
+                            <span class="rh-sub">按界 / 门 / 纲 / 目 / 科 / 属 / 种自动带出；域不自动带</span>
+                        </div>
+                        <div class="racial-row" v-for="row in racialRows" :key="row.rank">
+                            <span class="rr-rank">{{ row.rankLabel }}</span>
+                            <span class="rr-node" :title="row.nodeName">{{ row.nodeName }}</span>
+                            <span class="rr-move" v-if="row.move">{{ row.move.name }}<small>{{ row.move.type }}</small></span>
+                            <span class="rr-move" v-else><span class="rr-pending">待定</span></span>
+                            <span class="rr-base" v-if="row.move">基础 Lv.{{ row.baseLevel == null ? '—' : row.baseLevel }}</span>
+                            <span class="rr-base" v-else>等数据落库</span>
+                            <span class="rr-unlock" v-if="row.entry">
+                                <input type="number" v-model.number="row.entry.unlockLevel" @change="clampUnlock(row)"
+                                       :min="row.baseLevel != null ? row.baseLevel - 10 : null"
+                                       :max="row.baseLevel != null ? row.baseLevel + 10 : null">
+                                <span>±10</span>
+                            </span>
+                            <span v-else></span>
+                            <button type="button" class="rr-toggle" v-if="row.entry" :class="{ on: row.entry.learned }" @click="toggleRacialLearned(row)">{{ row.entry.learned ? '已领悟' : '未领悟' }}</button>
+                            <span v-else></span>
+                            <button type="button" class="rr-toggle core" v-if="row.entry" :class="{ on: row.entry.core }" @click="toggleRacialCore(row)">核心</button>
+                            <span v-else></span>
+                        </div>
+                        <div class="racial-empty" v-if="!racialRows.length">先选种族；等种族招式数据落库后，这里会按七层阶元自动列出。</div>
+                    </div>
+
+                    <!-- 遗传招式：手动补 -->
+                    <div class="racial-block">
+                        <div class="racial-head"><i class="fa-solid fa-seedling"></i> 遗传招式
+                            <span class="rh-sub">手动补；可加皆传模式与核心标记</span>
+                        </div>
+                        <div class="inherit-row" v-for="(s, i) in form.inheritedSkills" :key="i">
+                            <input class="in-name" v-model="s.name" placeholder="遗传招式名">
+                            <vow-select v-model="s.level" :options="SKILL_LEVELS" placeholder="熟练度"></vow-select>
+                            <vow-select v-model="s.mode" :options="MODE_OPTIONS" placeholder="皆传"></vow-select>
+                            <button type="button" class="skill-core" :class="{ on: s.core }" @click="s.core = !s.core" title="设为核心招式"><i class="fa-solid fa-circle-check"></i>核</button>
+                            <button type="button" class="row-x" @click="removeInheritedSkill(i)" title="删除该遗传招式"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" @click="addInheritedSkill"><i class="fa-solid fa-plus"></i> 添加遗传招式</button>
+                    </div>
+
+                    <div class="core-warn" v-if="coreOver">
+                        <i class="fa-solid fa-triangle-exclamation"></i> 核心已 <b class="font-num">{{ coreCount }}</b> 个，超过常规 4 个。维护费会线性上涨，保存不拦，建议再确认一下。
+                    </div>
                 </div>
 
                 <!-- 血脉 -->
@@ -621,7 +712,8 @@
 <script src="../js/diff-modal.js?v=20261128"></script>
 <script src="../js/vow-select.js?v=20261127a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
-<script src="../js/admin-individuals.js?v=20261201a"></script>
+<script src="../js/racial-skills.js?v=20261212a"></script>
+<script src="../js/admin-individuals.js?v=20261212b"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

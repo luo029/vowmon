@@ -133,6 +133,36 @@
         .mode-chip.heavy { background: var(--danger-weak); color: var(--danger); border: 1px solid var(--accent-border); }
         .skill-row .sk-desc { font-size: 11.5px; color: var(--text-faint); font-weight: 700; margin-left: auto; }
         .skill-foot { margin-top: 10px; font-size: 11.5px; color: var(--text-faint); line-height: 1.9; }
+        /* 招式四组：普通 / 种族 / 遗传 / 血脉 */
+        .core-total { margin-left: auto; font-size: 10.5px; font-weight: 900; color: var(--warning-strong); background: var(--warning-weak); border: 1px solid var(--warning-border); border-radius: 999px; padding: 3px 9px; }
+        .skill-group { margin-top: 12px; }
+        .skill-group:first-of-type { margin-top: 0; }
+        .sg-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-size: 11.5px; font-weight: 900; color: var(--text-muted); letter-spacing: .03em; }
+        .sg-head i { font-size: 10px; color: var(--info); }
+        .sg-count { font-size: 9.5px; font-weight: 900; color: var(--info-strong); background: var(--info-weak); border-radius: 999px; padding: 1px 7px; }
+        .core-mark { font-size: 10px; font-weight: 900; color: var(--warning-strong); background: var(--warning-weak); border: 1px solid var(--warning-border); border-radius: 999px; padding: 3px 9px; }
+        .unlock-chip { font-size: 10.5px; font-weight: 900; color: var(--rank-purple); background: var(--purple-weak); border: 1px solid var(--purple-border); border-radius: 999px; padding: 3px 9px; }
+        .unlock-chip.muted { color: var(--text-faint); background: var(--bg-soft); border-color: var(--border-soft); }
+        .blood-mark { font-size: 10px; font-weight: 900; color: var(--success); background: var(--success-weak); border: 1px solid var(--success-border); border-radius: 999px; padding: 3px 9px; }
+        @media (max-width: 560px) {
+            .core-total { margin-left: 0; }
+            .skill-row .sk-desc { margin-left: 0; width: 100%; }
+        }
+        /* 招式四组：普通 / 种族 / 遗传 / 血脉 */
+        .core-total { margin-left: auto; font-size: 10.5px; font-weight: 900; color: var(--warning-strong); background: var(--warning-weak); border: 1px solid var(--warning-border); border-radius: 999px; padding: 3px 9px; }
+        .skill-group { margin-top: 12px; }
+        .skill-group:first-of-type { margin-top: 0; }
+        .sg-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-size: 11.5px; font-weight: 900; color: var(--text-muted); letter-spacing: .03em; }
+        .sg-head i { font-size: 10px; color: var(--info); }
+        .sg-count { font-size: 9.5px; font-weight: 900; color: var(--info-strong); background: var(--info-weak); border-radius: 999px; padding: 1px 7px; }
+        .core-mark { font-size: 10px; font-weight: 900; color: var(--warning-strong); background: var(--warning-weak); border: 1px solid var(--warning-border); border-radius: 999px; padding: 3px 9px; }
+        .unlock-chip { font-size: 10.5px; font-weight: 900; color: var(--rank-purple); background: var(--purple-weak); border: 1px solid var(--purple-border); border-radius: 999px; padding: 3px 9px; }
+        .unlock-chip.muted { color: var(--text-faint); background: var(--bg-soft); border-color: var(--border-soft); }
+        .blood-mark { font-size: 10px; font-weight: 900; color: var(--success); background: var(--success-weak); border: 1px solid var(--success-border); border-radius: 999px; padding: 3px 9px; }
+        @media (max-width: 560px) {
+            .core-total { margin-left: 0; }
+            .skill-row .sk-desc { margin-left: 0; width: 100%; }
+        }
 
         .trait-row { display: flex; flex-wrap: wrap; gap: 8px; }
         .trait-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; color: var(--info-strong); background: var(--info-weak); border: 1px solid var(--info-border); padding: 7px 16px; border-radius: 999px; }
@@ -281,13 +311,51 @@
                     </div>
                 </div>
 
-                <div class="info-card" v-if="ind.skills && ind.skills.length">
-                    <h2><i class="fa-solid fa-bolt"></i> 招式与熟练度</h2>
-                    <div class="skill-row" v-for="(s, i) in ind.skills" :key="i">
-                        <span class="sk-name">{{ s.name }}</span>
-                        <span class="lv-chip" :style="{ background: lvColor(s.level) }">{{ s.level }}</span>
-                        <span class="sk-desc">{{ lvDesc(s.level) }}</span>
+                <div class="info-card" v-if="hasAnySkill">
+                    <h2><i class="fa-solid fa-bolt"></i> 招式与熟练度 <span class="core-total" v-if="coreTotal">核心 {{ coreTotal }}</span></h2>
+
+                    <div class="skill-group" v-if="normalSkills.length">
+                        <div class="sg-head"><i class="fa-solid fa-bolt"></i> 普通 <span class="sg-count font-num">{{ normalSkills.length }}</span></div>
+                        <div class="skill-row" v-for="(s, i) in normalSkills" :key="'n' + i">
+                            <span class="sk-name">{{ s.name }}</span>
+                            <span class="lv-chip" :style="{ background: lvColor(s.level) }">{{ s.level }}</span>
+                            <span class="core-mark" v-if="s.core"><i class="fa-solid fa-circle-check"></i> 核心</span>
+                            <span class="sk-desc">{{ lvDesc(s.level) }}</span>
+                        </div>
                     </div>
+
+                    <div class="skill-group" v-if="racialSkills.length">
+                        <div class="sg-head"><i class="fa-solid fa-sitemap"></i> 种族 <span class="sg-count font-num">{{ racialSkills.length }}</span></div>
+                        <div class="skill-row" v-for="(s, i) in racialSkills" :key="'r' + i">
+                            <span class="sk-name">{{ s.name }}</span>
+                            <span class="lv-chip" :style="{ background: lvColor(s.level) }">{{ s.level }}</span>
+                            <span class="unlock-chip" v-if="s.unlockLevel != null">Lv.{{ s.unlockLevel }} 领悟</span>
+                            <span class="unlock-chip muted" v-if="s.learned === false">未领悟</span>
+                            <span class="core-mark" v-if="s.core && s.learned !== false"><i class="fa-solid fa-circle-check"></i> 核心</span>
+                            <span class="sk-desc">种族招式</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-group" v-if="inheritedSkills.length">
+                        <div class="sg-head"><i class="fa-solid fa-seedling"></i> 遗传 <span class="sg-count font-num">{{ inheritedSkills.length }}</span></div>
+                        <div class="skill-row" v-for="(s, i) in inheritedSkills" :key="'i' + i">
+                            <span class="sk-name">{{ s.name }}</span>
+                            <span class="lv-chip" :style="{ background: lvColor(s.level) }">{{ s.level }}</span>
+                            <span class="mode-chip" :class="s.mode === '迅疾' ? 'fast' : 'heavy'" v-if="s.mode">{{ s.mode }}</span>
+                            <span class="core-mark" v-if="s.core"><i class="fa-solid fa-circle-check"></i> 核心</span>
+                            <span class="sk-desc">遗传招式</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-group" v-if="bloodlineSkillRow.length">
+                        <div class="sg-head"><i class="fa-solid fa-dna"></i> 血脉 <span class="sg-count font-num">{{ bloodlineSkillRow.length }}</span></div>
+                        <div class="skill-row" v-for="(s, i) in bloodlineSkillRow" :key="'b' + i">
+                            <span class="sk-name">{{ s.name }}</span>
+                            <span class="blood-mark"><i class="fa-solid fa-dna"></i> 血脉</span>
+                            <span class="sk-desc">{{ s.attr ? s.attr + '系' : '血脉招式' }}</span>
+                        </div>
+                    </div>
+
                     <div class="skill-foot">熟练度档位：入门（80% 威力 · 10s）→ 熟练（满威力 · 3s）→ 专精（不失败 · 1s，可开皆传）→ 完美（0.1s，可组合技）。皆传的两种模式（迅疾 / 刚猛）在出手时选择。</div>
                 </div>
 
@@ -395,6 +463,7 @@
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/card-export.js?v=20261126s"></script>
+<script src="../js/racial-skills.js?v=20261212a"></script>
 <script src="../js/vow-select.js?v=20261207a"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
@@ -434,7 +503,30 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 p.level = Number(p.level) || 0;
                 p.shiny = !!p.shiny;
                 p.traits = Array.isArray(p.traits) ? p.traits : [];
-                p.skills = Array.isArray(p.skills) ? p.skills : [];
+                p.skills = Array.isArray(p.skills)
+                    ? p.skills.map(s => ({
+                        name: String((s && s.name) || '').trim(),
+                        level: String((s && s.level) || '入门'),
+                        core: !!(s && s.core)
+                    })).filter(s => s.name)
+                    : [];
+                p.racialSkills = Array.isArray(p.racialSkills)
+                    ? p.racialSkills.map(s => ({
+                        name: String((s && s.name) || '').trim(),
+                        level: String((s && s.level) || '入门'),
+                        unlockLevel: (s && s.unlockLevel != null && isFinite(Number(s.unlockLevel))) ? Number(s.unlockLevel) : null,
+                        learned: !(s && s.learned === false),
+                        core: !!(s && s.core)
+                    })).filter(s => s.name)
+                    : [];
+                p.inheritedSkills = Array.isArray(p.inheritedSkills)
+                    ? p.inheritedSkills.map(s => ({
+                        name: String((s && s.name) || '').trim(),
+                        level: String((s && s.level) || '入门'),
+                        mode: String((s && s.mode) || ''),
+                        core: !!(s && s.core)
+                    })).filter(s => s.name)
+                    : [];
                 p.items = Array.isArray(p.items) ? p.items : [];
                 p.bloodline = p.bloodline || '无';
                 const rf = (p.rankFlags && typeof p.rankFlags === 'object') ? p.rankFlags : {};
@@ -498,6 +590,48 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
             const speciesTypes = computed(() => (species.value && species.value.types) || []);
             const speciesName = computed(() => species.value ? species.value.name : '');
             const speciesImage = computed(() => (ind.value ? speciesImageOf(ind.value) : ''));
+
+            /* ---------------- 招式四组（普通 / 种族 / 遗传 / 血脉） ---------------- */
+            const racialVersion = ref(0);
+            const normalSkills = computed(() => (ind.value && ind.value.skills) ? ind.value.skills : []);
+            const racialSkills = computed(() => {
+                void racialVersion.value;
+                const own = (ind.value && ind.value.racialSkills) ? ind.value.racialSkills : [];
+                const rows = (window.RacialSkills && species.value && species.value.taxonomy)
+                    ? RacialSkills.listForTaxonomy(species.value.taxonomy) : [];
+                const levelOf = (name) => {
+                    const hit = rows.find(r => r.move && r.move.name === name);
+                    return hit && hit.baseLevel != null ? hit.baseLevel : null;
+                };
+                if (own.length) {
+                    return own.map(s => Object.assign({}, s, {
+                        unlockLevel: s.unlockLevel != null ? s.unlockLevel : levelOf(s.name)
+                    }));
+                }
+                /* 老档案没存 racialSkills：能读到种族招式表就按 taxonomy 补显示，读不到就空着 */
+                return rows.filter(r => r.move).map(r => ({
+                    name: r.move.name, level: '入门', unlockLevel: r.baseLevel,
+                    learned: false, core: false
+                }));
+            });
+            const inheritedSkills = computed(() => (ind.value && ind.value.inheritedSkills) ? ind.value.inheritedSkills : []);
+            const bloodlineSkillRow = computed(() => {
+                if (!ind.value || !ind.value.bloodlineSkill || ind.value.bloodline === '无') return [];
+                return [{
+                    name: ind.value.bloodlineSkill,
+                    level: '',
+                    core: false,
+                    attr: ind.value.bloodlineAttr || ''
+                }];
+            });
+            const coreTotal = computed(() => {
+                let n = 0;
+                normalSkills.value.forEach(s => { if (s.core) n++; });
+                racialSkills.value.forEach(s => { if (s.core && s.learned !== false) n++; });
+                inheritedSkills.value.forEach(s => { if (s.core) n++; });
+                return n;
+            });
+            const hasAnySkill = computed(() => !!(normalSkills.value.length || racialSkills.value.length || inheritedSkills.value.length || bloodlineSkillRow.value.length));
 
             /* ---------------- 阶段推导（StageConfig 统一来源） ---------------- */
             const stageName = (p) => StageConfig.stageName(p && p.level);
@@ -651,6 +785,9 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                     document.body.classList.toggle('no-anim', !isAnimOn.value);
                 });
                 setTimeout(() => { if (urlId && !ind.value) notFound.value = true; }, 0);
+                if (window.RacialSkills) {
+                    RacialSkills.load().then(() => { racialVersion.value++; }).catch(() => { /* 读不到就空着 */ });
+                }
             });
 
             return {
@@ -660,6 +797,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 ownerOptions, stageOptions, bloodOptions,
                 getTypeColor, getTypeIcon,
                 species, speciesTypes, speciesName, speciesImage,
+                normalSkills, racialSkills, inheritedSkills, bloodlineSkillRow, coreTotal, hasAnySkill,
                 speciesImageOf, speciesNameOf,
                 stageName, stageColor, cardColor, showcaseStyle,
                 levelPercent, segWidth, segStart,

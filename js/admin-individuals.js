@@ -13,7 +13,10 @@
      nature    性格（图鉴性格，影响种族值成长倾向，数据来自 game/natures-data.json）
      personality 习性（自由描述这只精灵的脾气，与「性格」是两回事）
      traits    天禀（可从图鉴天禀搜索选择，也可自由输入）
-     skills    招式 + 熟练度（皆传模式迅疾/刚猛是出手时选的，档案里不存）
+     skills    普通招式 + 熟练度（皆传模式迅疾/刚猛是出手时选的，档案里不存）
+     racialSkills   种族招式（按界/门/纲/目/科/属/种自动带出，含领悟等级与核心标记）
+     inheritedSkills 遗传招式（手动补，含熟练度 / 皆传模式 / 核心标记）
+     core      每招的核心标记；核心不设上限，超过 4 个只做软提示
    注意：模板里用到的每个方法/状态都必须在 setup 的 return 里
          （undefined 引用会让生产版渲染静默失效，表现为弹窗打不开/白屏）。
    ========================================================================== */
@@ -73,7 +76,27 @@ function normalizeIndividual(v) {
     p.skills = Array.isArray(p.skills)
         ? p.skills.map(s => ({
             name: String((s && s.name) || '').trim(),
-            level: SKILL_LEVELS.includes(s && s.level) ? s.level : '入门'
+            level: SKILL_LEVELS.includes(s && s.level) ? s.level : '入门',
+            core: !!(s && s.core)
+        })).filter(s => s.name)
+        : [];
+    const normRacial = (s) => {
+        const unlock = Number(s && s.unlockLevel);
+        return {
+            name: String((s && s.name) || '').trim(),
+            level: SKILL_LEVELS.includes(s && s.level) ? s.level : '入门',
+            unlockLevel: (s && s.unlockLevel !== null && s.unlockLevel !== '' && isFinite(unlock)) ? unlock : null,
+            learned: !(s && s.learned === false),
+            core: !!(s && s.core)
+        };
+    };
+    p.racialSkills = Array.isArray(p.racialSkills) ? p.racialSkills.map(normRacial).filter(s => s.name) : [];
+    p.inheritedSkills = Array.isArray(p.inheritedSkills)
+        ? p.inheritedSkills.map(s => ({
+            name: String((s && s.name) || '').trim(),
+            level: SKILL_LEVELS.includes(s && s.level) ? s.level : '入门',
+            mode: ['迅疾', '刚猛'].includes(s && s.mode) ? s.mode : '',
+            core: !!(s && s.core)
         })).filter(s => s.name)
         : [];
     p.bloodline = BLOODLINES.includes(p.bloodline) ? p.bloodline : '无';
@@ -143,6 +166,7 @@ const app = createApp({
         const defaultForm = () => ({
             id: '', nickname: '', speciesId: '', gender: '',
             nature: '', personality: '', traits: [], skills: [],
+            racialSkills: [], inheritedSkills: [],
             bloodline: '无', bloodlineSkill: '', bloodlineAttr: '',
             level: 1, ownerId: '', items: [], shiny: false,
             rankFlags: { quan: false, wei: true, li: true },
@@ -233,6 +257,13 @@ const app = createApp({
                 if (!hit) return;
                 targets.forEach(k => { if (!String(t[k] || '').trim() && hit.taxonomy[k]) t[k] = hit.taxonomy[k]; });
             });
+        });
+
+        /* 换种族 / 改分类学后，种族招式七条跟着换（保留已填的领悟等级与核心） */
+        watch(() => [form.value.speciesId, form.value.taxonomy.kingdom, form.value.taxonomy.phylum,
+            form.value.taxonomy.class, form.value.taxonomy.order, form.value.taxonomy.family,
+            form.value.taxonomy.genus, form.value.taxonomy.species], () => {
+            nextTick(syncRacialSkills);
         });
 
         /* ------------------------------------------------------------- 工具 */
@@ -346,6 +377,7 @@ const app = createApp({
             activeSkillIndex.value = -1;
             editingSkillIndex.value = -1;
             showModal.value = true;
+            nextTick(syncRacialSkills);
         };
         /* 模板里的「选择种族」按钮（必须是已定义的方法，见文件头注释） */
         const openSpeciesModal = () => {
@@ -428,6 +460,88 @@ const app = createApp({
             const mine = new Set(speciesSkillList.value.map(s => s.id));
             return allSkillsData.filter(s => !mine.has(s.id) && String(s.name || '').toLowerCase().includes(kw)).slice(0, 12);
         });
+
+        /* ------------------------------------ 招式四组之种族 / 遗传（VOW-096） */
+        const racialVersion = ref(0);
+        /* 当前物种的界/门/纲/目/科/属/种 → 对应节点的种族招式 */
+        const racialRows = computed(() => {
+            void racialVersion.value;
+            if (!window.RacialSkills || !form.value.speciesId) return [];
+            const sp = speciesOf(form.value.speciesId);
+            const pick = (key) => String(
+                (form.value.taxonomy && form.value.taxonomy[key]) ||
+                (sp && sp.taxonomy && sp.taxonomy[key]) || ''
+            ).trim();
+            const out = [];
+            RacialSkills.RANK_META.forEach(r => {
+                if (r.key === 'domain') return;   // 域不自动带
+                const nodeName = pick(r.key);
+                if (!nodeName) return;
+                const node = RacialSkills.getNode(r.key, nodeName);
+                const move = node && node.move ? node.move : null;
+                const entry = move ? form.value.racialSkills.find(x => x.name === move.name) : null;
+                out.push({
+                    rank: r.key, rankLabel: r.label, nodeName: nodeName,
+                    move: move, baseLevel: node && node.level != null ? Number(node.level) : null,
+                    entry: entry || null
+                });
+            });
+            return out;
+        });
+        /* 数据落库 / 换种族后对齐：保留已填的领悟等级与核心标记，补新节点，删旧节点 */
+        const syncRacialSkills = () => {
+            const rows = racialRows.value.filter(r => r.move && r.move.name);
+            if (!rows.length) return;   // 数据还没落库：保留档案里已有的种族招式，别清空
+            const names = rows.map(r => r.move.name);
+            form.value.racialSkills = form.value.racialSkills.filter(e => names.includes(e.name));
+            rows.forEach(r => {
+                let e = form.value.racialSkills.find(x => x.name === r.move.name);
+                if (!e) {
+                    e = { name: r.move.name, level: '入门', unlockLevel: r.baseLevel, learned: false, core: false };
+                    form.value.racialSkills.push(e);
+                }
+                if (e.unlockLevel == null) e.unlockLevel = r.baseLevel;
+            });
+        };
+        const clampUnlock = (row) => {
+            if (!row || !row.entry || row.baseLevel == null) return;
+            const base = Number(row.baseLevel);
+            const v = Number(row.entry.unlockLevel);
+            if (!isFinite(v)) { row.entry.unlockLevel = base; return; }
+            row.entry.unlockLevel = Math.min(base + 10, Math.max(base - 10, Math.round(v)));
+        };
+        const toggleRacialLearned = (row) => {
+            if (!row || !row.entry) return;
+            row.entry.learned = !row.entry.learned;
+            if (!row.entry.learned) row.entry.core = false;
+        };
+        const toggleRacialCore = (row) => {
+            if (!row || !row.entry) return;
+            row.entry.core = !row.entry.core;
+            if (row.entry.core) row.entry.learned = true;
+        };
+
+        const MODE_OPTIONS = [
+            { value: '', label: '无' },
+            { value: '迅疾', label: '迅疾', hint: '先手' },
+            { value: '刚猛', label: '刚猛', hint: '高威力' }
+        ];
+        const addInheritedSkill = () => {
+            form.value.inheritedSkills.push({ name: '', level: '入门', mode: '', core: false });
+        };
+        const removeInheritedSkill = (i) => { form.value.inheritedSkills.splice(i, 1); };
+
+        /* 核心不设上限：超过 4 个只提示，不拦保存 */
+        const coreCount = computed(() => {
+            let n = 0;
+            form.value.skills.forEach(s => { if (s.core && String(s.name || '').trim()) n++; });
+            form.value.racialSkills.forEach(s => { if (s.core && s.learned && String(s.name || '').trim()) n++; });
+            form.value.inheritedSkills.forEach(s => { if (s.core && String(s.name || '').trim()) n++; });
+            return n;
+        });
+        const coreOver = computed(() => coreCount.value > 4);
+
+
         const toggleSpeciesPicker = (i) => {
             speciesPickerKw.value = '';
             speciesPickerIndex.value = speciesPickerIndex.value === i ? -1 : i;
@@ -608,6 +722,7 @@ const app = createApp({
                 VowmonDialog.toast('已自动填入该种族的天禀：' + auto[0], 'success', { duration: 2200 });
             }
             showSpeciesModal.value = false;
+            nextTick(syncRacialSkills);
         };
         const formSpeciesLabel = computed(() => {
             const s = speciesOf(form.value.speciesId);
@@ -765,6 +880,14 @@ const app = createApp({
             } catch (err) {
                 console.error('御兽精灵档案初始化失败', err);
             }
+
+            /* 种族招式数据：VOW-095 落库前读不到就保持「待定」，不拦表单 */
+            if (window.RacialSkills) {
+                RacialSkills.load().then(() => {
+                    racialVersion.value++;
+                    syncRacialSkills();
+                }).catch(() => { /* 读取失败不拦页面 */ });
+            }
         });
 
         return {
@@ -785,6 +908,8 @@ const app = createApp({
             editingSkillIndex, skillTypeIcon, newSkill, editSkill, finishSkill, removeSkill,
             speciesPickerIndex, speciesPickerKw, speciesSkillList, speciesSkillHits,
             toggleSpeciesPicker, onSkillFocus, pickSpeciesSkill, manualSkill,
+            racialRows, racialVersion, clampUnlock, toggleRacialLearned, toggleRacialCore, syncRacialSkills,
+            MODE_OPTIONS, addInheritedSkill, removeInheritedSkill, coreCount, coreOver,
             addMilestone,
             fieldTemplates, addCustomField, removeCustomField,
             knownFieldLabels, isTemplateField, toggleTemplateField, applyFieldToAll,
