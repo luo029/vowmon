@@ -184,7 +184,6 @@
 .dropdown-panel.dropdown-cols-2 { width: 560px; }
 .dropdown-panel.dropdown-cols-3 { width: 640px; }
 .dropdown-panel.dropdown-cols-4 { width: 840px; }
-.dropdown-panel.dropdown-cols-4 { width: 840px; }
 
 .dropdown-column {
     display: flex;

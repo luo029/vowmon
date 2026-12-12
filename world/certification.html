@@ -16,15 +16,21 @@
             --cert-accent: #2563eb;
             --cert-accent-soft: #eff6ff;
             --cert-accent-line: #bfdbfe;
+            --cert-teal: #0f766e;
+            --cert-teal-soft: #ecfdf5;
+            --cert-teal-line: #99f6e4;
             --cert-ok: #15803d;
             --cert-ok-soft: #f0fdf4;
-            --cert-warn: #c2410c;
-            --cert-warn-soft: #fff7ed;
+            --cert-warn: #b45309;
+            --cert-warn-soft: #fffbeb;
         }
         html[data-theme="dark"] {
             --cert-accent: #7db4ff;
             --cert-accent-soft: rgba(125, 180, 255, .12);
             --cert-accent-line: rgba(125, 180, 255, .35);
+            --cert-teal: #5eead4;
+            --cert-teal-soft: rgba(45, 212, 191, .12);
+            --cert-teal-line: rgba(94, 234, 212, .32);
             --cert-ok: #86efac;
             --cert-ok-soft: rgba(34, 197, 94, .12);
             --cert-warn: #fdba74;
@@ -47,7 +53,7 @@
         }
         .page-eyebrow { color: var(--cert-accent); font-size: 12px; font-weight: 900; letter-spacing: .12em; }
         .page-head h1 { margin-top: 7px; font-size: 30px; line-height: 1.25; font-weight: 900; color: var(--text-main); letter-spacing: .02em; }
-        .page-head p { margin-top: 9px; max-width: 620px; color: var(--text-sub); font-size: 13.5px; line-height: 1.85; }
+        .page-head p { margin-top: 9px; max-width: 650px; color: var(--text-sub); font-size: 13.5px; line-height: 1.85; }
         .head-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 18px; }
         .head-pills span {
             display: inline-flex; align-items: center; min-height: 30px; padding: 5px 11px;
@@ -56,104 +62,269 @@
             font-size: 11.5px; font-weight: 800; white-space: nowrap;
         }
 
-        /* ---------- 通用卡片 ---------- */
+        /* ---------- 通用卡片与主栈 ---------- */
+        .main-stack { display: flex; flex-direction: column; gap: 24px; }
         .card {
-            background: var(--bg-card);
+            min-width: 0; background: var(--bg-card);
             border: 1px solid var(--border-soft);
             border-radius: 16px;
             box-shadow: 0 4px 18px color-mix(in srgb, var(--shadow-color) 5%, transparent);
-            padding: 24px;
+            padding: 22px;
         }
-        .section-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-        .section-head h2 { font-size: 19px; line-height: 1.3; font-weight: 900; color: var(--text-main); }
+        .card-head { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 16px; }
+        .card-icon {
+            flex: none; display: inline-flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px; border-radius: 11px; font-size: 15px;
+        }
+        .card-icon.blue { color: var(--cert-accent); background: var(--cert-accent-soft); }
+        .card-icon.teal { color: var(--cert-teal); background: var(--cert-teal-soft); }
+        .card-head-text { min-width: 0; }
+        .card-head h2 { color: var(--text-main); font-size: 19px; line-height: 1.3; font-weight: 900; }
+        .card-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .card-sub { margin-top: 5px; color: var(--text-muted); font-size: 12.5px; line-height: 1.7; }
+        .section-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .section-head h2 { color: var(--text-main); font-size: 19px; line-height: 1.3; font-weight: 900; }
         .section-head p { color: var(--text-muted); font-size: 12.5px; line-height: 1.7; }
-        .calc-card { margin-bottom: 20px; }
-        .card-gap { margin-top: 18px; }
 
-        /* ---------- 首屏换算 ---------- */
-        .calc-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 22px; align-items: start; }
-        .input-panel { min-width: 0; padding-right: 2px; }
-        .calc-card { padding: 20px; }
-        .input-title { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
-        .input-title i { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: var(--cert-accent-soft); color: var(--cert-accent); font-size: 13px; }
-        .input-title h2 { font-size: 18px; font-weight: 900; }
-        .stat-line { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 10px; margin-bottom: 8px; }
-        .stat-line label { display: block; margin-bottom: 0; font-size: 12.5px; font-weight: 800; color: var(--text-sub); }
-        .stepper { display: flex; align-items: center; gap: 7px; }
+        /* ---------- 认证区：左主右副 ---------- */
+        .top-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+        .cert-card { border-top: 3px solid var(--cert-accent); }
+        .spirit-card { border-top: 3px solid var(--cert-teal); }
+        .cert-body { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 18px; align-items: stretch; }
+        .input-panel { min-width: 0; }
+        .stat-line { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 9px; margin-bottom: 9px; }
+        .stat-line label { color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
+        .stepper { display: flex; align-items: center; gap: 6px; min-width: 0; }
         .step-btn {
-            width: 42px; height: 42px; flex: none; border: 1px solid var(--border); border-radius: 10px;
-            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 20px; line-height: 1;
+            width: 40px; height: 40px; flex: none; border: 1px solid var(--border); border-radius: 10px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 19px; line-height: 1;
             cursor: pointer; transition: border-color .15s, background .15s, color .15s;
         }
         .step-btn:hover { border-color: var(--cert-accent); background: var(--cert-accent-soft); color: var(--cert-accent); }
         .step-btn:active { transform: translateY(1px); }
         .stat-input {
-            width: 100%; min-width: 0; height: 42px; padding: 0 11px;
+            width: 100%; min-width: 0; height: 40px; padding: 0 10px;
             border: 1px solid var(--border); border-radius: 10px;
             background: var(--bg-soft); color: var(--text-main);
-            font-family: inherit; font-size: 17px; font-weight: 800; text-align: center; outline: none;
+            font-family: inherit; font-size: 16px; font-weight: 800; text-align: center; outline: none;
         }
-        .stat-input::placeholder { color: var(--text-faint); font-size: 12px; font-weight: 600; }
+        .stat-input::placeholder { color: var(--text-faint); font-size: 11.5px; font-weight: 600; }
         .stat-input:focus { border-color: var(--cert-accent); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cert-accent) 12%, transparent); }
-        .stat-example { display: block; margin-top: 4px; padding-left: 50px; color: var(--text-faint); font-size: 11.5px; }
-
-        .import-line { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border-soft); }
-        .import-line label { display: block; margin-bottom: 5px; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
-        .import-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .import-line { margin-top: 13px; padding-top: 11px; border-top: 1px dashed var(--border-soft); }
+        .import-line label { display: block; margin-bottom: 5px; color: var(--text-sub); font-size: 12px; font-weight: 800; }
+        .import-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
         .import-select { flex: 1; min-width: 0; }
         .text-btn {
-            flex: none; min-height: 40px; padding: 0 11px; border: 0; border-radius: 9px;
-            background: transparent; color: var(--text-muted); font-family: inherit; font-size: 12.5px; font-weight: 800;
+            flex: none; min-height: 36px; padding: 0 9px; border: 0; border-radius: 8px;
+            background: transparent; color: var(--text-muted); font-family: inherit; font-size: 12px; font-weight: 800;
             cursor: pointer;
         }
         .text-btn:hover { background: var(--bg-hover); color: var(--text-main); }
-        .imported-note { margin-top: 8px; color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+        .imported-note { margin-top: 7px; color: var(--text-muted); font-size: 11.5px; line-height: 1.6; }
         .imported-note b { color: var(--text-sub); }
 
-        /* ---------- 结果 ---------- */
+        /* ---------- 认证结果 ---------- */
         .result-card {
-            min-height: 100%; padding: 20px;
-            border: 1px solid var(--cert-accent-line); border-radius: 14px;
-            background: linear-gradient(160deg, var(--cert-accent-soft), var(--bg-card) 58%);
+            min-width: 0; height: 100%; padding: 16px;
+            display: flex; flex-direction: column;
+            border: 1px solid var(--cert-accent-line); border-radius: 13px;
+            background: linear-gradient(160deg, var(--cert-accent-soft), var(--bg-card) 66%);
         }
-        .result-card.is-empty { min-height: 0; align-self: start; }
-        .result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-        .result-kicker { color: var(--cert-accent); font-size: 12px; font-weight: 900; letter-spacing: .08em; }
-        .result-title { margin-top: 5px; color: var(--text-main); font-size: 36px; line-height: 1.2; font-weight: 900; letter-spacing: .01em; }
-        .result-sub { margin-top: 5px; color: var(--text-muted); font-size: 12px; }
+        .result-head { min-width: 0; }
+        .result-kicker { color: var(--cert-accent); font-size: 11.5px; font-weight: 900; letter-spacing: .06em; }
+        .result-title { margin-top: 4px; color: var(--text-main); font-size: 30px; line-height: 1.22; font-weight: 900; letter-spacing: .01em; overflow-wrap: anywhere; }
+        .result-card.is-empty .result-title { font-size: 25px; }
         .short-pill {
-            flex: none; display: inline-flex; align-items: center; min-height: 29px; padding: 4px 10px;
-            border: 1px solid color-mix(in srgb, var(--cert-warn) 30%, transparent); border-radius: 999px;
-            background: var(--cert-warn-soft); color: var(--cert-warn); font-size: 12px; font-weight: 900;
+            align-self: flex-start; display: inline-flex; align-items: center; min-height: 26px; margin-top: 8px; padding: 3px 9px;
+            border: 1px solid color-mix(in srgb, var(--cert-warn) 28%, transparent); border-radius: 999px;
+            background: var(--cert-warn-soft); color: var(--cert-warn); font-size: 11.5px; font-weight: 900;
         }
         .result-empty {
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; min-height: 130px;
-            color: var(--text-muted); font-size: 13px; font-weight: 700; line-height: 1.7; text-align: center;
+            display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+            min-height: 120px; padding: 12px 4px; color: var(--text-muted); font-size: 12.5px; font-weight: 700;
+            line-height: 1.7; text-align: center;
         }
-        .result-empty i { color: var(--cert-accent-line); font-size: 22px; }
-        .compare-list { display: grid; gap: 12px; margin-top: 20px; }
-        .cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-        .cmp-name { color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
-        .cmp-num { color: var(--text-main); font-size: 12.5px; font-weight: 900; }
+        .result-empty i { color: var(--cert-accent-line); font-size: 21px; }
+        .compare-list { display: grid; gap: 10px; margin-top: 16px; }
+        .cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+        .cmp-name { color: var(--text-sub); font-size: 12px; font-weight: 800; }
+        .cmp-num { color: var(--text-main); font-size: 12px; font-weight: 900; }
         .cmp-num small { color: var(--text-muted); font-weight: 700; }
-        .bar { height: 8px; overflow: hidden; border-radius: 999px; background: var(--bg-active); }
+        .bar { height: 7px; overflow: hidden; border-radius: 999px; background: var(--bg-active); }
         .bar i { display: block; height: 100%; min-width: 0; border-radius: inherit; transition: width .22s ease; }
         .bar.ok i { background: var(--cert-ok); }
         .bar.short i { background: var(--cert-warn); }
-        .cmp-foot { display: flex; align-items: center; justify-content: space-between; min-height: 16px; margin-top: 4px; }
-        .cmp-gap { color: var(--cert-warn); font-size: 11.5px; font-weight: 800; }
-        .cmp-ok { color: var(--cert-ok); font-size: 11.5px; font-weight: 800; }
-        .result-next { margin-top: 18px; padding-top: 13px; border-top: 1px dashed var(--border-soft); color: var(--text-sub); font-size: 12.5px; line-height: 1.75; }
+        .cmp-foot { display: flex; min-height: 15px; margin-top: 3px; }
+        .cmp-gap { color: var(--cert-warn); font-size: 11px; font-weight: 800; }
+        .result-next { margin-top: 14px; padding-top: 11px; border-top: 1px dashed var(--border-soft); color: var(--text-sub); font-size: 12px; line-height: 1.75; }
         .result-next b { color: var(--text-main); }
-        .result-gap { margin-top: 3px; color: var(--text-muted); font-size: 12px; line-height: 1.7; }
+        .result-gap { margin-top: 3px; color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
         .result-gap b { color: var(--cert-warn); }
 
-        /* ---------- 各阶门槛 ---------- */
-        .rank-section { margin-top: 18px; }
-        .rank-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+        /* ---------- 精灵档案 ---------- */
+        .optional-badge {
+            display: inline-flex; align-items: center; min-height: 23px; padding: 2px 8px;
+            border: 1px solid var(--cert-teal-line); border-radius: 999px;
+            background: var(--cert-teal-soft); color: var(--cert-teal); font-size: 11px; font-weight: 900;
+        }
+        .spirit-picker { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .spirit-picker > label { flex: none; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
+        .spirit-select { flex: 1; min-width: 0; }
+        .spirit-empty { padding: 5px 0 2px; color: var(--text-muted); font-size: 12.5px; line-height: 1.75; }
+        .empty-lead { color: var(--text-sub); font-weight: 800; margin-bottom: 9px; }
+        .empty-list { display: grid; gap: 7px; list-style: none; }
+        .empty-list li { position: relative; padding-left: 16px; }
+        .empty-list li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--cert-teal-line); }
+        .spirit-detail { margin-top: 13px; }
+        .spirit-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .spirit-stat { min-width: 0; padding: 9px 10px; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--bg-soft); }
+        .spirit-stat span { display: block; color: var(--text-muted); font-size: 11px; font-weight: 800; }
+        .spirit-stat b { display: block; margin-top: 3px; color: var(--text-main); font-size: 18px; font-weight: 900; }
+        .spirit-stat b.is-empty { color: var(--cert-warn); font-size: 13px; }
+        .spirit-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .spirit-chip {
+            display: inline-flex; align-items: center; min-height: 26px; padding: 3px 8px;
+            border: 1px solid var(--border-soft); border-radius: 7px; background: var(--bg-soft);
+            color: var(--text-sub); font-size: 11px; font-weight: 800;
+        }
+        .spirit-import {
+            margin-left: auto; min-height: 36px; padding: 0 12px; border: 1px solid var(--cert-teal-line);
+            border-radius: 9px; background: var(--cert-teal-soft); color: var(--cert-teal);
+            font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+        }
+        .spirit-import:hover { border-color: var(--cert-teal); }
+        .spirit-warn { margin-top: 8px; color: var(--cert-warn); font-size: 11.5px; line-height: 1.7; }
+        .spirit-warn a { color: var(--cert-accent); font-weight: 900; }
+        .import-note { margin-top: 7px; color: var(--text-muted); font-size: 11.5px; line-height: 1.6; }
+
+        /* ---------- 招式：参数条 ---------- */
+        .move-toolbar { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+        .move-params { flex: 1 1 560px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .move-field { min-width: 0; }
+        .move-field label { display: block; margin-bottom: 6px; color: var(--text-sub); font-size: 12px; font-weight: 800; }
+        .move-input, .move-readonly {
+            width: 100%; height: 42px; padding: 0 11px; border: 1px solid var(--border); border-radius: 10px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 14px; font-weight: 800; outline: none;
+        }
+        .move-input:focus { border-color: var(--cert-accent); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cert-accent) 12%, transparent); }
+        .move-readonly {
+            display: flex; align-items: center; border: 0; border-radius: 10px;
+            background: var(--bg-active); color: var(--text-muted); font-size: 13px; cursor: default;
+        }
+        .mastery-actions { display: flex; flex: none; gap: 6px; padding-bottom: 1px; }
+        .mini-btn {
+            min-height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 9px;
+            background: var(--bg-card); color: var(--text-sub); font-family: inherit; font-size: 12px; font-weight: 800;
+            cursor: pointer; white-space: nowrap;
+        }
+        .mini-btn:hover { border-color: var(--cert-accent); background: var(--cert-accent-soft); color: var(--cert-accent); }
+
+        /* ---------- 招式：行式列表 ---------- */
+        .move-table { margin-top: 16px; }
+        .move-table-head {
+            display: grid; grid-template-columns: 24px minmax(130px, 1.35fr) 108px minmax(92px, .85fr) 70px 66px 40px;
+            gap: 10px; align-items: center; padding: 7px 8px;
+            color: var(--text-muted); font-size: 11px; font-weight: 900;
+        }
+        .move-row {
+            display: grid; grid-template-columns: 24px minmax(130px, 1.35fr) 108px minmax(92px, .85fr) 70px 66px 40px;
+            gap: 10px; align-items: center; min-height: 48px; padding: 5px 8px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+        .move-name-cell, .move-mastery { min-width: 0; }
+        .move-name-cell .vsel, .move-mastery .vsel { width: 100%; }
+        .move-name-cell .vsel-trigger, .move-mastery .vsel-trigger { height: 34px; }
+        .move-name-cell .vsel-label, .move-mastery .vsel-label { white-space: nowrap; }
+        .move-mastery .vsel-trigger { padding: 0 7px; }
+        .move-mastery .vsel-arrow { margin-left: 4px; }
+        .move-share { display: flex; align-items: center; gap: 7px; min-width: 0; }
+        .share-bar {
+            position: relative; flex: 1 1 auto; min-width: 36px; height: 6px; border-radius: 99px;
+            background: color-mix(in srgb, var(--text-muted) 20%, transparent); border: 1px solid var(--border-soft); overflow: hidden;
+        }
+        .share-bar i {
+            display: block; height: 100%; border-radius: 99px;
+            background: linear-gradient(90deg, var(--cert-accent), color-mix(in srgb, var(--cert-accent) 45%, #67c8b8));
+        }
+        .move-share b { flex: 0 0 auto; min-width: 42px; text-align: right; color: var(--text-muted); font-size: 11px; font-weight: 800; }
+        .move-row:last-child { border-bottom: 0; }
+        .move-index { color: var(--text-faint); font-size: 12px; font-weight: 900; text-align: center; }
+        .move-main { display: contents; }
+        .move-name {
+            width: 100%; min-width: 0; height: 34px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 13px; font-weight: 700; outline: none;
+        }
+        .move-name:focus { border-color: var(--cert-accent); background: var(--bg-card); }
+        .move-mastery {
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
+            height: 34px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft);
+        }
+        .move-seg {
+            min-width: 0; min-height: 28px; padding: 0 2px; border: 0; border-radius: 6px; background: transparent;
+            color: var(--text-muted); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+            white-space: nowrap;
+        }
+        .move-seg.on { background: var(--bg-card); color: var(--cert-accent); box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 10%, transparent); }
+        .move-stats { display: contents; }
+        .move-stat { display: flex; align-items: baseline; gap: 2px; color: var(--text-muted); font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .move-stat b { color: var(--text-main); font-size: 12px; font-weight: 900; }
+        .move-stat small { color: var(--text-muted); font-size: 10px; font-weight: 700; }
+        .cell-label { display: none; }
+        .move-del {
+            min-height: 28px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent;
+            color: var(--text-muted); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+        }
+        .move-del:hover:not(:disabled) { background: var(--cert-warn-soft); color: var(--cert-warn); }
+        .move-del:disabled { opacity: .35; cursor: not-allowed; }
+        .move-add-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .move-add {
+            min-height: 38px; padding: 0 13px; border: 1px dashed var(--cert-accent-line); border-radius: 9px;
+            background: var(--cert-accent-soft); color: var(--cert-accent); font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+        }
+        .move-add:hover:not(:disabled) { border-style: solid; }
+        .move-add:disabled { opacity: .45; cursor: not-allowed; }
+        .move-hint { color: var(--text-muted); font-size: 11.5px; line-height: 1.6; }
+
+        /* ---------- 招式：结果 ---------- */
+        .move-results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+        .move-metric { min-width: 0; padding: 12px 10px 10px; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--bg-soft); }
+        .move-metric span { display: block; color: var(--text-muted); font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .move-metric b { display: inline-block; margin-top: 5px; color: var(--text-main); font-size: 24px; line-height: 1.1; font-weight: 900; }
+        .move-metric small { margin-left: 3px; color: var(--text-muted); font-size: 10.5px; font-weight: 700; }
+        .move-formula { margin-top: 11px; padding: 9px 11px; border-radius: 8px; background: var(--bg-soft); color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
+        .move-battle-note { margin-top: 8px; color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
+        .reverse-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; color: var(--text-sub); font-size: 12px; font-weight: 800; }
+        .reverse-input {
+            width: 74px; height: 34px; padding: 0 7px; border: 1px solid var(--border); border-radius: 8px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 12.5px; font-weight: 800; text-align: center; outline: none;
+        }
+        .reverse-input:focus { border-color: var(--cert-accent); background: var(--bg-card); }
+        .reverse-line b { color: var(--cert-accent); }
+        .fill-energy {
+            min-height: 32px; padding: 0 10px; border: 1px solid var(--cert-accent-line); border-radius: 8px;
+            background: var(--cert-accent-soft); color: var(--cert-accent); font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer;
+        }
+        .fill-energy:hover:not(:disabled) { border-color: var(--cert-accent); }
+        .fill-energy:disabled { opacity: .45; cursor: not-allowed; }
+
+        /* ---------- 门槛折叠条 ---------- */
+        .rank-section { min-width: 0; }
+        .rank-toggle {
+            width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 15px 18px; border: 1px solid var(--border-soft); border-radius: 14px;
+            background: var(--bg-card); color: var(--text-main); font-family: inherit; text-align: left; cursor: pointer;
+            box-shadow: 0 4px 18px color-mix(in srgb, var(--shadow-color) 4%, transparent);
+        }
+        .rank-toggle:hover { border-color: var(--cert-accent-line); }
+        .rank-toggle-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; min-width: 0; }
+        .rank-title { font-size: 18px; font-weight: 900; }
+        .rank-sub { color: var(--text-muted); font-size: 12.5px; font-weight: 700; }
+        .rank-caret { flex: none; color: var(--text-muted); font-size: 13px; transition: transform .18s ease; }
+        .rank-caret.open { transform: rotate(180deg); }
+        .rank-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
         .rank-card {
             min-width: 0; padding: 14px 13px 13px; border: 1px solid var(--border-soft); border-radius: 13px;
-            background: var(--bg-card); transition: border-color .15s, box-shadow .15s, transform .15s;
+            background: var(--bg-card); transition: border-color .15s, box-shadow .15s;
         }
         .rank-card.is-current { border-color: var(--cert-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cert-accent) 13%, transparent); }
         .rank-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -162,219 +333,18 @@
         .rank-tier { margin-top: 5px; color: var(--text-muted); font-size: 11.5px; font-weight: 800; }
         .rank-req { margin-top: 9px; color: var(--text-sub); font-size: 12.5px; font-weight: 900; white-space: nowrap; }
 
-        /* ---------- 御兽精灵 ---------- */
-        .spirit-card { margin-top: 18px; }
-        .optional-badge {
-            display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px;
-            border: 1px solid var(--cert-accent-line); border-radius: 999px;
-            background: var(--cert-accent-soft); color: var(--cert-accent); font-size: 11px; font-weight: 900;
-        }
-        .spirit-picker { display: flex; align-items: center; gap: 9px; min-width: 0; }
-        .spirit-picker > label { flex: none; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
-        .spirit-select { flex: 1; min-width: 0; }
-        .spirit-empty { padding: 14px 0 2px; color: var(--text-muted); font-size: 12.5px; line-height: 1.8; }
-        .spirit-detail { margin-top: 13px; }
-        .spirit-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-        .spirit-stat { min-width: 0; padding: 10px 11px; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--bg-soft); }
-        .spirit-stat span { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 800; }
-        .spirit-stat b { display: block; margin-top: 4px; color: var(--text-main); font-size: 19px; font-weight: 900; }
-        .spirit-stat b.is-empty { color: var(--cert-warn); font-size: 14px; }
-        .spirit-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
-        .spirit-chip {
-            display: inline-flex; align-items: center; min-height: 27px; padding: 3px 9px;
-            border: 1px solid var(--border-soft); border-radius: 7px; background: var(--bg-soft);
-            color: var(--text-sub); font-size: 11.5px; font-weight: 800;
-        }
-        .spirit-import {
-            margin-left: auto; min-height: 38px; padding: 0 13px; border: 1px solid var(--cert-accent-line);
-            border-radius: 9px; background: var(--cert-accent-soft); color: var(--cert-accent);
-            font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
-        }
-        .spirit-import:hover { border-color: var(--cert-accent); }
-        .spirit-warn { margin-top: 9px; color: var(--cert-warn); font-size: 12px; line-height: 1.7; }
-        .spirit-warn a { color: var(--cert-accent); font-weight: 900; }
-        .import-note { margin-top: 7px; color: var(--text-muted); font-size: 11.5px; line-height: 1.6; }
-
-        /* ---------- 招式 ---------- */
-        .move-card { margin-top: 18px; }
-        .move-params { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-        .move-field { min-width: 0; }
-        .move-field label { display: block; margin-bottom: 6px; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
-        .move-input, .move-readonly {
-            width: 100%; height: 42px; padding: 0 11px; border: 1px solid var(--border); border-radius: 10px;
-            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 14px; font-weight: 800; outline: none;
-        }
-        .move-input:focus { border-color: var(--cert-accent); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cert-accent) 12%, transparent); }
-        .move-readonly {
-            display: flex; align-items: center; height: 42px; padding: 0 11px;
-            border: 0; border-radius: 10px; background: var(--bg-active);
-            color: var(--text-muted); font-size: 13.5px; font-weight: 800; cursor: default;
-        }
-        .cores-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
-        .core-card {
-            min-width: 0; padding: 13px; border: 1px solid var(--border-soft); border-radius: 12px;
-            background: var(--bg-card); display: flex; flex-direction: column; gap: 9px;
-        }
-        .core-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .core-head b { color: var(--text-main); font-size: 13px; font-weight: 900; }
-        .core-del {
-            min-height: 28px; padding: 0 7px; border: 0; border-radius: 7px; background: transparent;
-            color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
-        }
-        .core-del:hover:not(:disabled) { background: var(--cert-warn-soft); color: var(--cert-warn); }
-        .core-del:disabled { opacity: .35; cursor: not-allowed; }
-        .core-name {
-            width: 100%; height: 38px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px;
-            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 13px; font-weight: 700; outline: none;
-        }
-        .core-name:focus { border-color: var(--cert-accent); background: var(--bg-card); }
-        .core-mastery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-soft); }
-        .core-seg {
-            min-height: 30px; padding: 0 2px; border: 0; border-radius: 6px; background: transparent;
-            color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
-        }
-        .core-seg.on { background: var(--bg-card); color: var(--cert-accent); box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 10%, transparent); }
-        .core-metric { display: flex; justify-content: space-between; gap: 7px; padding-top: 8px; border-top: 1px dashed var(--border-soft); color: var(--text-muted); font-size: 11.5px; font-weight: 800; }
-        .core-metric b { color: var(--text-main); font-size: 12px; }
-        .cores-add-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-        .cores-add {
-            flex: 1; min-height: 40px; padding: 0 13px; border: 1px dashed var(--cert-accent-line); border-radius: 10px;
-            background: var(--cert-accent-soft); color: var(--cert-accent); font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
-        }
-        .cores-add:hover:not(:disabled) { border-style: solid; }
-        .cores-add:disabled { opacity: .45; cursor: not-allowed; }
-        .core-warning { flex: none; color: var(--cert-warn); font-size: 11.5px; font-weight: 800; }
-        .move-results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-        .move-metric { min-width: 0; padding: 12px 10px 10px; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--bg-soft); }
-        .move-metric span { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .move-metric b { display: inline-block; margin-top: 5px; color: var(--text-main); font-size: 25px; line-height: 1.1; font-weight: 900; }
-        .move-metric small { margin-left: 3px; color: var(--text-muted); font-size: 11px; font-weight: 700; }
-        .move-formula { margin-top: 11px; padding: 9px 11px; border-radius: 8px; background: var(--bg-soft); color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
-        .move-battle-note { margin-top: 8px; color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
-        .reverse-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; color: var(--text-sub); font-size: 12px; font-weight: 800; }
-        .reverse-line input {
-            width: 76px; height: 34px; padding: 0 7px; border: 1px solid var(--border); border-radius: 8px;
-            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 12.5px; font-weight: 800; text-align: center; outline: none;
-        }
-        .reverse-line input:focus { border-color: var(--cert-accent); background: var(--bg-card); }
-        .reverse-line b { color: var(--cert-accent); }
-
-        /* ---------- 御兽精灵 ---------- */
-        .spirit-card { margin-top: 18px; }
-        .optional-badge {
-            display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px;
-            border: 1px solid var(--cert-accent-line); border-radius: 999px;
-            background: var(--cert-accent-soft); color: var(--cert-accent); font-size: 11px; font-weight: 900;
-        }
-        .spirit-picker { display: flex; align-items: center; gap: 9px; min-width: 0; }
-        .spirit-picker > label { flex: none; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
-        .spirit-select { flex: 1; min-width: 0; }
-        .spirit-empty { padding: 14px 0 2px; color: var(--text-muted); font-size: 12.5px; line-height: 1.8; }
-        .spirit-detail { margin-top: 13px; }
-        .spirit-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-        .spirit-stat { min-width: 0; padding: 10px 11px; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--bg-soft); }
-        .spirit-stat span { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 800; }
-        .spirit-stat b { display: block; margin-top: 4px; color: var(--text-main); font-size: 19px; font-weight: 900; }
-        .spirit-stat b.is-empty { color: var(--cert-warn); font-size: 14px; }
-        .spirit-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
-        .spirit-chip {
-            display: inline-flex; align-items: center; min-height: 27px; padding: 3px 9px;
-            border: 1px solid var(--border-soft); border-radius: 7px; background: var(--bg-soft);
-            color: var(--text-sub); font-size: 11.5px; font-weight: 800;
-        }
-        .spirit-import {
-            margin-left: auto; min-height: 38px; padding: 0 13px; border: 1px solid var(--cert-accent-line);
-            border-radius: 9px; background: var(--cert-accent-soft); color: var(--cert-accent);
-            font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
-        }
-        .spirit-import:hover { border-color: var(--cert-accent); }
-        .spirit-warn { margin-top: 9px; color: var(--cert-warn); font-size: 12px; line-height: 1.7; }
-        .spirit-warn a { color: var(--cert-accent); font-weight: 900; }
-        .import-note { margin-top: 7px; color: var(--text-muted); font-size: 11.5px; line-height: 1.6; }
-
-        /* ---------- 招式 ---------- */
-        .move-card { margin-top: 18px; }
-        .move-params { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-        .move-field { min-width: 0; }
-        .move-field label { display: block; margin-bottom: 6px; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
-        .move-input, .move-readonly {
-            width: 100%; height: 42px; padding: 0 11px; border: 1px solid var(--border); border-radius: 10px;
-            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 14px; font-weight: 800; outline: none;
-        }
-        .move-input:focus { border-color: var(--cert-accent); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cert-accent) 12%, transparent); }
-        .move-readonly {
-            display: flex; align-items: center; height: 42px; padding: 0 11px;
-            border: 0; border-radius: 10px; background: var(--bg-active);
-            color: var(--text-muted); font-size: 13.5px; font-weight: 800; cursor: default;
-        }
-        .cores-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
-        .core-card {
-            min-width: 0; padding: 13px; border: 1px solid var(--border-soft); border-radius: 12px;
-            background: var(--bg-card); display: flex; flex-direction: column; gap: 9px;
-        }
-        .core-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .core-head b { color: var(--text-main); font-size: 13px; font-weight: 900; }
-        .core-del {
-            min-height: 28px; padding: 0 7px; border: 0; border-radius: 7px; background: transparent;
-            color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
-        }
-        .core-del:hover:not(:disabled) { background: var(--cert-warn-soft); color: var(--cert-warn); }
-        .core-del:disabled { opacity: .35; cursor: not-allowed; }
-        .core-name {
-            width: 100%; height: 38px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px;
-            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 13px; font-weight: 700; outline: none;
-        }
-        .core-name:focus { border-color: var(--cert-accent); background: var(--bg-card); }
-        .core-mastery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-soft); }
-        .core-seg {
-            min-height: 30px; padding: 0 2px; border: 0; border-radius: 6px; background: transparent;
-            color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
-        }
-        .core-seg.on { background: var(--bg-card); color: var(--cert-accent); box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 10%, transparent); }
-        .core-metric { display: flex; justify-content: space-between; gap: 7px; padding-top: 8px; border-top: 1px dashed var(--border-soft); color: var(--text-muted); font-size: 11.5px; font-weight: 800; }
-        .core-metric b { color: var(--text-main); font-size: 12px; }
-        .cores-add-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-        .cores-add {
-            flex: 1; min-height: 40px; padding: 0 13px; border: 1px dashed var(--cert-accent-line); border-radius: 10px;
-            background: var(--cert-accent-soft); color: var(--cert-accent); font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
-        }
-        .cores-add:hover:not(:disabled) { border-style: solid; }
-        .cores-add:disabled { opacity: .45; cursor: not-allowed; }
-        .core-warning { flex: none; color: var(--cert-warn); font-size: 11.5px; font-weight: 800; }
-        .move-results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-        .move-metric { min-width: 0; padding: 12px 10px 10px; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--bg-soft); }
-        .move-metric span { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .move-metric b { display: inline-block; margin-top: 5px; color: var(--text-main); font-size: 25px; line-height: 1.1; font-weight: 900; }
-        .move-metric small { margin-left: 3px; color: var(--text-muted); font-size: 11px; font-weight: 700; }
-        .move-formula { margin-top: 11px; padding: 9px 11px; border-radius: 8px; background: var(--bg-soft); color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
-        .move-battle-note { margin-top: 8px; color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
-        .reverse-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; color: var(--text-sub); font-size: 12px; font-weight: 800; }
-        .reverse-line input {
-            width: 76px; height: 34px; padding: 0 7px; border: 1px solid var(--border); border-radius: 8px;
-            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 12.5px; font-weight: 800; text-align: center; outline: none;
-        }
-        .reverse-line input:focus { border-color: var(--cert-accent); background: var(--bg-card); }
-        .reverse-line b { color: var(--cert-accent); }
-
-        .data-note { margin: 18px 2px 0; color: var(--text-faint); font-size: 11.5px; line-height: 1.8; }
+        .data-note { margin: 0 2px; color: var(--text-faint); font-size: 11.5px; line-height: 1.8; }
         .data-note b { color: var(--text-muted); }
 
         /* ---------- 响应式 ---------- */
-        @media (max-width: 1100px) {
-            .calc-grid, .endurance-grid { grid-template-columns: 1fr; gap: 16px; }
-            .input-panel { padding-right: 0; }
-            .result-card { min-height: 0; }
+        @media (max-width: 1024px) {
+            .top-grid { grid-template-columns: 1fr; gap: 20px; }
             .rank-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         @media (max-width: 900px) {
-            .team-head { display: none; }
-            .team-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 11px 0; }
-            .team-cell { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 6px; }
-            .team-cell::before { content: attr(data-label); color: var(--text-muted); font-size: 11px; font-weight: 800; }
-            .team-cell.team-delete-cell { display: block; grid-column: 1 / -1; }
-            .team-delete-cell::before { display: none; }
-            .team-delete { width: 100%; border: 1px solid var(--border-soft); }
-            .team-result { display: none; }
+            .move-params { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .move-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .move-table-head, .move-row { grid-template-columns: 22px minmax(110px, 1.3fr) 100px minmax(80px, .8fr) 62px 58px 38px; gap: 8px; }
         }
         @media (max-width: 640px) {
             .page { padding: 18px 14px 48px; }
@@ -383,89 +353,62 @@
             .page-head p { font-size: 12.5px; }
             .head-pills { justify-content: flex-start; padding-top: 13px; }
             .card { padding: 17px; border-radius: 14px; }
-            .stat-line { display: block; margin-bottom: 10px; }
-            .stat-line label { display: block; margin-bottom: 6px; }
-            .result-head { display: block; }
-            .short-pill { margin-top: 8px; }
-            .result-title { font-size: 31px; }
+            .card-head { gap: 9px; }
+            .card-icon { width: 32px; height: 32px; border-radius: 9px; font-size: 13px; }
+            .card-head h2 { font-size: 18px; }
+            .cert-body { grid-template-columns: 1fr; gap: 16px; }
+            .stat-line { grid-template-columns: 40px minmax(0, 1fr); }
+            .spirit-picker { flex-wrap: wrap; }
+            .spirit-picker > label { width: 100%; }
+            .spirit-select { flex: 1 1 180px; }
+            .spirit-import { margin-left: 0; width: 100%; }
+            .move-toolbar { align-items: stretch; }
+            .move-params { flex-basis: 100%; }
+            .mastery-actions { width: 100%; }
+            .mini-btn { flex: 1; }
+            .move-table-head { display: none; }
+            .move-row {
+                grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr) auto;
+                grid-template-areas:
+                    "idx name name del"
+                    "idx mastery share share"
+                    "stats stats stats stats";
+                gap: 6px 8px; min-height: 0; padding: 8px; align-items: center;
+            }
+            .move-index { grid-area: idx; align-self: start; padding-top: 9px; }
+            .move-name-cell { grid-area: name; }
+            .move-mastery { grid-area: mastery; height: auto; }
+            .move-share { grid-area: share; }
+            .move-name-cell .vsel-trigger, .move-mastery .vsel-trigger { height: 32px; font-size: 12px; }
+            .share-bar { min-width: 28px; }
+            .move-share b { min-width: 38px; font-size: 10.5px; }
+            .move-stats {
+                grid-area: stats; display: flex;
+                align-items: center; flex-wrap: wrap; gap: 9px; padding-top: 2px;
+            }
+            .cell-label { display: inline; color: var(--text-muted); font-size: 10.5px; font-weight: 700; }
+            .move-stat { font-size: 10.5px; }
+            .move-stat b { font-size: 11.5px; }
+            .move-del { grid-area: del; margin-left: 0; min-height: 25px; }
+            .move-results { gap: 8px; }
+            .move-metric { padding: 10px 8px 9px; }
+            .move-metric b { font-size: 21px; }
             .rank-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-            .metric { padding: 10px 7px 9px; }
-            .metric b { font-size: 23px; }
-            .metric span { font-size: 10.5px; }
-            .battle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .end-mastery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .stat-example { padding-left: 49px; }
-        }
-        @media (max-width: 480px) {
-            .rank-grid { grid-template-columns: 1fr; }
+            .rank-toggle { padding: 13px 14px; }
+            .rank-title { font-size: 17px; }
         }
         @media (max-width: 380px) {
             .page { padding-left: 10px; padding-right: 10px; }
             .card { padding: 14px; }
-            .step-btn { width: 38px; height: 40px; }
-            .stat-input { height: 40px; }
-            .result-title { font-size: 28px; }
-            .rank-card { padding: 12px 10px; }
-        }
-        @media (max-width: 900px) {
-            .move-params, .move-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .cores-grid { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 640px) {
-            .spirit-picker { flex-wrap: wrap; }
-            .spirit-picker > label { width: 100%; }
-            .spirit-select { flex: 1 1 180px; }
-            .spirit-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-            .spirit-stat { padding: 9px 8px; }
-            .spirit-stat b { font-size: 17px; }
-            .spirit-import { margin-left: 0; width: 100%; }
-            .move-input, .move-readonly { height: 40px; }
-            .cores-add-row { align-items: stretch; flex-direction: column; gap: 7px; }
-            .core-warning { padding-left: 2px; }
-            .move-metric { padding: 10px 8px 9px; }
-            .move-metric b { font-size: 22px; }
-        }
-        @media (max-width: 480px) {
-            .spirit-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-            .spirit-stat span { font-size: 10.5px; }
-            .spirit-stat b { font-size: 15px; }
-            .core-mastery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-            .core-seg { font-size: 10.5px; }
-            .core-metric { font-size: 10.5px; }
+            .step-btn { width: 36px; height: 38px; }
+            .stat-input { height: 38px; }
+            .result-title { font-size: 27px; }
+            .move-main { grid-template-columns: minmax(64px, 1fr) minmax(0, 1.55fr); gap: 5px; }
+            .move-seg { font-size: 10px; }
             .move-metric b { font-size: 19px; }
-            .move-metric span { font-size: 10.5px; }
-            .move-metric small { font-size: 10px; }
+            .rank-grid { grid-template-columns: 1fr; }
         }
-        @media (max-width: 900px) {
-            .move-params, .move-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .cores-grid { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 640px) {
-            .spirit-picker { flex-wrap: wrap; }
-            .spirit-picker > label { width: 100%; }
-            .spirit-select { flex: 1 1 180px; }
-            .spirit-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-            .spirit-stat { padding: 9px 8px; }
-            .spirit-stat b { font-size: 17px; }
-            .spirit-import { margin-left: 0; width: 100%; }
-            .move-input, .move-readonly { height: 40px; }
-            .cores-add-row { align-items: stretch; flex-direction: column; gap: 7px; }
-            .core-warning { padding-left: 2px; }
-            .move-metric { padding: 10px 8px 9px; }
-            .move-metric b { font-size: 22px; }
-        }
-        @media (max-width: 480px) {
-            .spirit-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-            .spirit-stat span { font-size: 10.5px; }
-            .spirit-stat b { font-size: 15px; }
-            .core-mastery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-            .core-seg { font-size: 10.5px; }
-            .core-metric { font-size: 10.5px; }
-            .move-metric b { font-size: 19px; }
-            .move-metric span { font-size: 10.5px; }
-            .move-metric small { font-size: 10px; }
-        }
+
     </style>
 </head>
 <body>
@@ -484,165 +427,177 @@
         </div>
     </header>
 
-    <main>
-        <section class="card calc-card">
-            <div class="calc-grid">
-                <div class="input-panel">
-                    <div class="input-title">
-                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                        <h2>御兽师三维</h2>
-                    </div>
-                    <div class="stat-line" v-for="field in statFields" :key="field.key">
-                        <label :for="'judge-' + field.key">{{ field.label }}</label>
-                        <div class="stepper">
-                            <button type="button" class="step-btn" :aria-label="'减少' + field.label" @click="bump(field.key, -field.step)">−</button>
-                            <input :id="'judge-' + field.key" class="stat-input" type="text" inputmode="numeric" v-model="judge[field.key]" :placeholder="field.example" autocomplete="off">
-                            <button type="button" class="step-btn" :aria-label="'增加' + field.label" @click="bump(field.key, field.step)">+</button>
-                        </div>
-                    </div>
-
-                    <div class="import-line">
-                        <label>从人物档案带入</label>
-                        <div class="import-row">
-                            <div class="import-select">
-                                <vow-select v-model="selectedCharacterId" :options="characterOptions" searchable placeholder="可选，不选也能算"></vow-select>
-                            </div>
-                            <button type="button" class="text-btn" @click="clearCharacter">清空</button>
-                        </div>
-                        <div class="imported-note" v-if="selectedCharacter">已带入：<b>{{ selectedCharacter.name }} · {{ characterCertText }}</b></div>
+    <main class="main-stack">
+        <div class="top-grid">
+            <section class="card cert-card">
+                <div class="card-head">
+                    <span class="card-icon blue"><i class="fa-solid fa-id-card" aria-hidden="true"></i></span>
+                    <div class="card-head-text">
+                        <h2>境界认证</h2>
+                        <p class="card-sub">填入任意三维即可换算，不必是已登记的御兽师</p>
                     </div>
                 </div>
+                <div class="cert-body">
+                    <div class="input-panel">
+                        <div class="stat-line" v-for="field in statFields" :key="field.key">
+                            <label :for="'judge-' + field.key">{{ field.label }}</label>
+                            <div class="stepper">
+                                <button type="button" class="step-btn" :aria-label="'减少' + field.label" @click="bump(field.key, -field.step)">−</button>
+                                <input :id="'judge-' + field.key" class="stat-input" type="text" inputmode="numeric" v-model="judge[field.key]" :placeholder="field.example" autocomplete="off">
+                                <button type="button" class="step-btn" :aria-label="'增加' + field.label" @click="bump(field.key, field.step)">+</button>
+                            </div>
+                        </div>
 
-                <div class="result-card" :class="{ 'is-empty': !judgeResult.ready }">
-                    <div class="result-head">
-                        <div>
+                        <div class="import-line">
+                            <label>从人物档案带入</label>
+                            <div class="import-row">
+                                <div class="import-select">
+                                    <vow-select v-model="selectedCharacterId" :options="characterOptions" searchable placeholder="可选，不选也能算"></vow-select>
+                                </div>
+                                <button type="button" class="text-btn" @click="clearCharacter">清空</button>
+                            </div>
+                            <div class="imported-note" v-if="selectedCharacter">已带入：<b>{{ selectedCharacter.name }} · {{ characterCertText }}</b></div>
+                        </div>
+                    </div>
+
+                    <div class="result-card" :class="{ 'is-empty': !judgeResult.ready }">
+                        <div class="result-head">
                             <div class="result-kicker">{{ judgeResult.ready ? '当前可认证' : '认证结果' }}</div>
                             <div class="result-title">{{ judgeResult.ready ? judgeResult.title : '填齐三项，立刻出结果' }}</div>
+                            <div class="short-pill" v-if="judgeResult.ready && judgeResult.short">短板：{{ judgeResult.short }}</div>
                         </div>
-                        <div class="short-pill" v-if="judgeResult.ready && judgeResult.short">短板：{{ judgeResult.short }}</div>
-                    </div>
 
-                    <div class="result-empty" v-if="!judgeResult.ready">
-                        <i class="fa-regular fa-compass" aria-hidden="true"></i>
-                        <span>填齐三项后，这里会显示阶位、短板和下一档。</span>
-                    </div>
-                    <template v-if="judgeResult.ready">
-                        <div class="compare-list">
-                            <div class="compare-row" v-for="row in judgeResult.compare" :key="row.key">
-                                <div class="cmp-head">
-                                    <span class="cmp-name">{{ row.label }}</span>
-                                    <span class="cmp-num">{{ row.current }} <small>/ 需 {{ row.req }}</small></span>
-                                </div>
-                                <div class="bar" :class="row.ok ? 'ok' : 'short'"><i :style="{ width: row.pct + '%' }"></i></div>
-                                <div class="cmp-foot" v-if="!row.ok">
-                                    <span class="cmp-gap">差 {{ row.gap }}</span>
+                        <div class="result-empty" v-if="!judgeResult.ready">
+                            <i class="fa-regular fa-compass" aria-hidden="true"></i>
+                            <span>填齐三项后，这里会显示阶位、短板和下一档。</span>
+                        </div>
+                        <template v-if="judgeResult.ready">
+                            <div class="compare-list">
+                                <div class="compare-row" v-for="row in judgeResult.compare" :key="row.key">
+                                    <div class="cmp-head">
+                                        <span class="cmp-name">{{ row.label }}</span>
+                                        <span class="cmp-num">{{ row.current }} <small>/ 需 {{ row.req }}</small></span>
+                                    </div>
+                                    <div class="bar" :class="row.ok ? 'ok' : 'short'"><i :style="{ width: row.pct + '%' }"></i></div>
+                                    <div class="cmp-foot" v-if="!row.ok">
+                                        <span class="cmp-gap">差 {{ row.gap }}</span>
+                                    </div>
                                 </div>
                             </div>
+                            <div class="result-next">{{ judgeResult.nextText }}</div>
+                            <div class="result-gap" v-if="judgeResult.gapText">{{ judgeResult.gapText }}</div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card spirit-card">
+                <div class="card-head">
+                    <span class="card-icon teal"><i class="fa-solid fa-paw" aria-hidden="true"></i></span>
+                    <div class="card-head-text">
+                        <div class="card-title-line">
+                            <h2>精灵档案</h2>
+                            <span class="optional-badge">可选</span>
                         </div>
-                        <div class="result-next">{{ judgeResult.nextText }}</div>
-                        <div class="result-gap" v-if="judgeResult.gapText">{{ judgeResult.gapText }}</div>
-                    </template>
-                </div>
-            </div>
-        </section>
-
-        <section class="rank-section">
-            <div class="section-head">
-                <h2>各阶门槛</h2>
-                <p>每一阶的起点，当前所在阶会标出来。</p>
-            </div>
-            <div class="rank-grid">
-                <article class="rank-card" :class="{ 'is-current': item.current }" v-for="item in rankCards" :key="item.name">
-                    <div class="rank-top">
-                        <span class="rank-name">{{ item.name }}</span>
-                        <span class="rank-now" v-if="item.current">当前</span>
-                    </div>
-                    <div class="rank-tier">{{ item.tierText }}</div>
-                    <div class="rank-req">{{ item.req }}</div>
-                </article>
-            </div>
-        </section>
-
-        <section class="card spirit-card">
-            <div class="section-head">
-                <h2>御兽精灵</h2>
-                <span class="optional-badge">可选</span>
-                <p>不选也能继续用下面的招式试算。</p>
-            </div>
-            <div class="spirit-picker">
-                <label>精灵</label>
-                <div class="spirit-select">
-                    <vow-select v-model="selectedIndividualId" :options="individualOptions" searchable placeholder="选一只精灵"></vow-select>
-                </div>
-                <button type="button" class="text-btn" @click="clearIndividual">清空</button>
-            </div>
-
-            <div class="spirit-empty" v-if="!individuals.length">暂无精灵数据</div>
-            <div class="spirit-empty" v-else-if="!selectedIndividual">选一只精灵看三维和核心招式；不选也能用下面的招式试算。</div>
-            <div class="spirit-detail" v-else>
-                <div class="spirit-stats">
-                    <div class="spirit-stat" v-for="cell in individualStatCells" :key="cell.label">
-                        <span>{{ cell.label }}</span>
-                        <b :class="{ 'is-empty': cell.empty }">{{ cell.text }}</b>
+                        <p class="card-sub">不选也不影响左边的换算。</p>
                     </div>
                 </div>
-                <div class="spirit-meta">
-                    <span class="spirit-chip">属性 {{ individualAttrText(selectedIndividual) }}</span>
-                    <span class="spirit-chip">阶位 {{ individualStageText(selectedIndividual) }}</span>
-                    <span class="spirit-chip">契约招式 {{ individualSkillCount(selectedIndividual) }}</span>
-                    <span class="spirit-chip">标核心 {{ individualCoreCount(selectedIndividual) }}</span>
-                    <button type="button" class="spirit-import" @click="importIndividualSkills">带入招式</button>
+
+                <div class="spirit-picker">
+                    <label>精灵</label>
+                    <div class="spirit-select">
+                        <vow-select v-model="selectedIndividualId" :options="individualOptions" searchable placeholder="选一只精灵"></vow-select>
+                    </div>
+                    <button type="button" class="text-btn" @click="clearIndividual">清空</button>
                 </div>
-                <p class="spirit-warn" v-if="selectedIndividualMissing">三维未填，<a href="../admin/admin-individuals.html">去后台补</a></p>
-                <p class="import-note" v-if="importNotice">{{ importNotice }}</p>
-            </div>
-        </section>
+
+                <div class="spirit-empty" v-if="!individuals.length">暂无精灵数据</div>
+                <div class="spirit-empty" v-else-if="!selectedIndividual">
+                    <p class="empty-lead">选一只精灵，看看它的档案。</p>
+                    <ul class="empty-list">
+                        <li>不选也能换算，这里只是只读参考。</li>
+                        <li>选中后显示三维、属性、阶位与契约招式数。</li>
+                        <li>三维缺失可去后台补，招式可从招式图鉴查。</li>
+                    </ul>
+                </div>
+                <div class="spirit-detail" v-else>
+                    <div class="spirit-stats">
+                        <div class="spirit-stat" v-for="cell in individualStatCells" :key="cell.label">
+                            <span>{{ cell.label }}</span>
+                            <b :class="{ 'is-empty': cell.empty }">{{ cell.text }}</b>
+                        </div>
+                    </div>
+                    <div class="spirit-meta">
+                        <span class="spirit-chip">属性 {{ individualAttrText(selectedIndividual) }}</span>
+                        <span class="spirit-chip">阶位 {{ individualStageText(selectedIndividual) }}</span>
+                        <span class="spirit-chip">契约招式 {{ individualSkillCount(selectedIndividual) }}</span>
+                        <span class="spirit-chip">标核心 {{ individualCoreCount(selectedIndividual) }}</span>
+                        <button type="button" class="spirit-import" @click="importIndividualSkills">带入招式</button>
+                    </div>
+                    <p class="spirit-warn" v-if="selectedIndividualMissing">三维未填，<a href="../admin/admin-individuals.html">去后台补</a></p>
+                    <p class="import-note" v-if="importNotice">{{ importNotice }}</p>
+                </div>
+            </section>
+        </div>
 
         <section class="card move-card">
             <div class="section-head">
                 <h2>招式</h2>
-                <p>一招一核；每招熟练度各算各的，核心维持和战斗耗能都在这。</p>
+                <p>一招一核；每招熟练度各算各的，维持和战斗耗能都按行独立。</p>
             </div>
 
-            <div class="move-params">
-                <div class="move-field">
-                    <label for="move-energy">能量</label>
-                    <input id="move-energy" class="move-input" type="text" inputmode="numeric" v-model="moveEnergy" placeholder="例：300" autocomplete="off">
+            <div class="move-toolbar">
+                <div class="move-params">
+                    <div class="move-field">
+                        <label for="move-energy">能量</label>
+                        <input id="move-energy" class="move-input" type="text" inputmode="numeric" v-model="moveEnergy" placeholder="例：300" autocomplete="off">
+                    </div>
+                    <div class="move-field">
+                        <label>阶位</label>
+                        <vow-select v-model="moveStage" :options="stageOptions" placeholder="选阶位"></vow-select>
+                    </div>
+                    <div class="move-field">
+                        <label for="move-count">只数</label>
+                        <input id="move-count" class="move-input" type="text" inputmode="numeric" v-model="moveCount" placeholder="例：1" autocomplete="off">
+                    </div>
+                    <div class="move-field">
+                        <label>招式数</label>
+                        <div class="move-readonly">{{ coreCards.length }} 招</div>
+                    </div>
                 </div>
-                <div class="move-field">
-                    <label>阶位</label>
-                    <vow-select v-model="moveStage" :options="stageOptions" placeholder="选阶位"></vow-select>
-                </div>
-                <div class="move-field">
-                    <label for="move-count">只数</label>
-                    <input id="move-count" class="move-input" type="text" inputmode="numeric" v-model="moveCount" placeholder="例：1" autocomplete="off">
-                </div>
-                <div class="move-field">
-                    <label>核心数</label>
-                    <div class="move-readonly">{{ coreCards.length }} 个</div>
+                <div class="mastery-actions">
+                    <button type="button" class="mini-btn" @click="setAllMastery('入门')">全入门</button>
+                    <button type="button" class="mini-btn" @click="setAllMastery('完美')">全完美</button>
                 </div>
             </div>
 
-            <div class="cores-grid">
-                <article class="core-card" v-for="(core, index) in coreCards" :key="core.uid">
-                    <div class="core-head">
-                        <b>核心 {{ index + 1 }}</b>
-                        <button type="button" class="core-del" :disabled="coreCards.length <= 1" @click="removeCore(index)">删除</button>
+            <div class="move-table">
+                <div class="move-table-head" aria-hidden="true">
+                    <span></span><span>招式</span><span>熟练度</span><span>占招比</span><span>维持</span><span>战斗</span><span>操作</span>
+                </div>
+                <div class="move-row" v-for="(core, index) in coreCards" :key="core.uid">
+                    <span class="move-index">{{ index + 1 }}</span>
+                    <div class="move-name-cell">
+                        <vow-select v-model="core.name" :options="skillOptions" creatable searchable placeholder="招式名，可留空"></vow-select>
                     </div>
-                    <input class="core-name" type="text" v-model="core.name" placeholder="招式名，可留空" :aria-label="'核心 ' + (index + 1) + ' 招式名'" autocomplete="off">
-                    <div class="core-mastery" role="group" :aria-label="'核心 ' + (index + 1) + ' 熟练度'">
-                        <button type="button" class="core-seg" :class="{ on: core.mastery === m }" v-for="m in masteryOptions" :key="m" @click="core.mastery = m">{{ m }}</button>
+                    <div class="move-mastery">
+                        <vow-select v-model="core.mastery" :options="masteryOptions" placeholder="熟练度" :aria-label="'第 ' + (index + 1) + ' 招熟练度'"></vow-select>
                     </div>
-                    <div class="core-metric">
-                        <span>维持 <b>{{ coreMaintainText(core) }} /时</b></span>
-                        <span>战斗 <b>{{ coreBattleText(core) }} /次</b></span>
+                    <div class="move-share" :title="'各招之间：' + coreShare(core).text">
+                        <span class="share-bar"><i :style="{ width: coreShare(core).pct + '%' }"></i></span>
+                        <b>{{ coreShare(core).text }}</b>
                     </div>
-                </article>
+                    <div class="move-stats">
+                        <span class="move-stat"><span class="cell-label">维持</span><b>{{ coreMaintainText(core) }}</b><small>/时</small></span>
+                        <span class="move-stat"><span class="cell-label">战斗</span><b>{{ coreBattleText(core) }}</b><small>/次</small></span>
+                    </div>
+                    <button type="button" class="move-del" :disabled="coreCards.length <= 1" @click="removeCore(index)">删除</button>
+                </div>
             </div>
 
-            <div class="cores-add-row">
-                <button type="button" class="cores-add" :disabled="coreCards.length >= 8" @click="addCore">＋ 添加核心</button>
-                <span class="core-warning" v-if="coreCards.length > 4">常规 4 个，超过会明显吃能量</span>
+            <div class="move-add-row">
+                <button type="button" class="move-add" :disabled="coreCards.length >= 8" @click="addCore">＋ 添加一招（{{ coreCards.length }} / 8）</button>
+                <span class="move-hint">常规配 4 招，多配也行</span>
             </div>
 
             <div class="move-results">
@@ -667,15 +622,36 @@
             <p class="move-battle-note">战斗时每招按阶位基 × 熟练度倍率扣能：入门 2×、熟练 1.5×、专精 1×、完美 0.5×。</p>
             <div class="reverse-line">
                 <span>想撑</span>
-                <input type="text" inputmode="decimal" v-model="reverseHours" aria-label="目标小时" autocomplete="off">
+                <input class="reverse-input" type="text" inputmode="decimal" v-model="reverseHours" aria-label="目标小时" autocomplete="off">
                 <span>小时 → 需要</span>
                 <b>{{ reverseNeedText }}</b>
                 <span>能量</span>
+                <button type="button" class="fill-energy" :disabled="reverseNeedValue === null" @click="fillReverseEnergy">填入能量</button>
+            </div>
+        </section>
+
+        <section class="rank-section">
+            <button type="button" class="rank-toggle" :aria-expanded="ranksOpen ? 'true' : 'false'" @click="ranksOpen = !ranksOpen">
+                <span class="rank-toggle-main">
+                    <span class="rank-title">各阶门槛</span>
+                    <span class="rank-sub">· 六个大境界的段位要求</span>
+                </span>
+                <i class="fa-solid fa-chevron-down rank-caret" :class="{ open: ranksOpen }" aria-hidden="true"></i>
+            </button>
+            <div class="rank-grid" v-if="ranksOpen">
+                <article class="rank-card" :class="{ 'is-current': item.current }" v-for="item in rankCards" :key="item.name">
+                    <div class="rank-top">
+                        <span class="rank-name">{{ item.name }}</span>
+                        <span class="rank-now" v-if="item.current">当前</span>
+                    </div>
+                    <div class="rank-tier">{{ item.tierText }}</div>
+                    <div class="rank-req">{{ item.req }}</div>
+                </article>
             </div>
         </section>
 
         <p class="data-note">数据来源：<b>{{ dataSource }}</b>。门槛、阶位基与招式系数来自证书数据；人物、精灵档案只用于可选带入。</p>
-    </main>
+</main>
 </div>
 
 <script src="../js/site-config.js?v=20261202d"></script>
@@ -804,12 +780,13 @@
             var moveStage = Vue.ref('初灵');
             var moveCount = Vue.ref('1');
             var reverseHours = Vue.ref('24');
+            var ranksOpen = Vue.ref(false);
             var coreSeq = 0;
             function makeCore(name, mastery) {
                 coreSeq += 1;
                 return { uid: 'c' + coreSeq, name: name || '', mastery: mastery || '入门' };
             }
-            var coreCards = Vue.ref([makeCore(), makeCore(), makeCore(), makeCore()]);
+            var coreCards = Vue.ref([makeCore()]);
 
             var statFields = [
                 { key: 'body', label: '肉身', step: 1, example: '例：10' },
@@ -933,12 +910,12 @@
                     importNotice.value = '该精灵暂无契约招式。';
                     return;
                 }
-                var cut = list.slice(0, 6);
+                var cut = list.slice(0, 8);
                 coreCards.value = cut.map(function (s) {
                     var mastery = masteryOptions.value.indexOf(s.level) >= 0 ? s.level : '入门';
                     return makeCore(s.name || '', mastery);
                 });
-                importNotice.value = list.length > 6 ? '已带入前 6 条，超过 6 条的部分未带入。' : '';
+                importNotice.value = list.length > 8 ? '已带入前 8 条，超过 8 条的部分未带入。' : '';
             }
             Vue.watch(selectedCharacterId, function (id) {
                 var c = characters.value.find(function (x) { return String(x.id) === String(id); });
@@ -1056,10 +1033,31 @@
             function coreBattle(core) { return stageBase(moveStage.value) * battleMult(core.mastery); }
             function coreMaintainText(core) { return fmt4(coreMaintain(core)); }
             function coreBattleText(core) { return fmt(coreBattle(core)); }
+            function coreShare(core) {
+                var total = coreCards.value.reduce(function (sum, c) { return sum + coreRate(c.mastery); }, 0);
+                var rate = coreRate(core.mastery);
+                var pct = total > 0 ? (rate / total) * 100 : 0;
+                pct = Math.max(0, Math.min(100, pct));
+                return { pct: pct, text: (Math.round(pct * 100) / 100).toFixed(2) + '%' };
+            }
 
             function stageOptionsComputed() { return cert.value.stageBases.map(function (s) { return s.name; }); }
             var stageOptions = Vue.computed(stageOptionsComputed);
             var masteryOptions = Vue.computed(function () { return cert.value.coreRates.map(function (s) { return s.name; }); });
+
+            var skills = Vue.ref([]);
+            var skillOptions = Vue.computed(function () {
+                var seen = {};
+                var out = [];
+                skills.value.forEach(function (s) {
+                    var name = String((s && s.name) || '').trim();
+                    if (!name || seen[name]) return;
+                    seen[name] = true;
+                    var tag = [s.type, s.category].filter(Boolean).join('/');
+                    out.push({ value: name, label: name, hint: tag });
+                });
+                return out;
+            });
 
             var moveSummary = Vue.computed(function () {
                 var base = stageBase(moveStage.value);
@@ -1080,11 +1078,22 @@
                         ' = ' + fmt4(perVow) + ' /时；全队 ×' + fmt(count) + ' 只。'
                 };
             });
-            var reverseNeedText = Vue.computed(function () {
+            var reverseNeedValue = Vue.computed(function () {
                 var hours = Number(reverseHours.value);
-                if (!isFinite(hours) || hours < 0 || !moveSummary.value.team) return '—';
-                return fmt(moveSummary.value.team * hours);
+                if (!isFinite(hours) || hours <= 0 || !moveSummary.value.team) return null;
+                return moveSummary.value.team * hours;
             });
+            var reverseNeedText = Vue.computed(function () {
+                return reverseNeedValue.value === null ? '—' : fmt4(reverseNeedValue.value);
+            });
+
+            function fillReverseEnergy() {
+                if (reverseNeedValue.value === null) return;
+                moveEnergy.value = fmt4(reverseNeedValue.value);
+            }
+            function setAllMastery(mastery) {
+                coreCards.value.forEach(function (core) { core.mastery = mastery; });
+            }
 
             function addCore() {
                 if (coreCards.value.length >= 8) return;
@@ -1110,9 +1119,10 @@
                     characters.value = Array.isArray(window.allCharactersData) ? window.allCharactersData : [];
                     vows.value = Array.isArray(window.allVowsData) ? window.allVowsData : [];
                     individuals.value = Array.isArray(window.allIndividualsData) ? window.allIndividualsData : [];
+                    skills.value = Array.isArray(window.allSkillsData) ? window.allSkillsData : [];
                 }
                 if (!window.VowmonData || !VowmonData.softReady) { setData(); return; }
-                VowmonData.softReady(['characters', 'vows', 'individuals']).then(setData).catch(setData);
+                VowmonData.softReady(['characters', 'vows', 'individuals', 'skills']).then(setData).catch(setData);
             });
 
             return {
@@ -1122,6 +1132,7 @@
                 characterOptions: characterOptions, characterCertText: characterCertText,
                 clearCharacter: clearCharacter, bump: bump, fmt: fmt,
                 rankCards: rankCards,
+                ranksOpen: ranksOpen,
                 stageOptions: stageOptions, masteryOptions: masteryOptions,
                 individuals: individuals,
                 selectedIndividualId: selectedIndividualId, selectedIndividual: selectedIndividual,
@@ -1133,7 +1144,10 @@
                 moveEnergy: moveEnergy, moveStage: moveStage, moveCount: moveCount,
                 coreCards: coreCards, addCore: addCore, removeCore: removeCore,
                 coreMaintainText: coreMaintainText, coreBattleText: coreBattleText,
-                moveSummary: moveSummary, reverseHours: reverseHours, reverseNeedText: reverseNeedText
+                coreShare: coreShare, skillOptions: skillOptions,
+                moveSummary: moveSummary, reverseHours: reverseHours, reverseNeedText: reverseNeedText,
+                reverseNeedValue: reverseNeedValue, fillReverseEnergy: fillReverseEnergy,
+                setAllMastery: setAllMastery
             };
         }
     });
