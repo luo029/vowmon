@@ -67,6 +67,8 @@
             file: 'game/bloodline-skills-data.json', label: '血脉招式',
             keys: { skills: 'allBloodlineSkillsData', families: 'allBloodlineFamiliesData' }
         },
+        // VOW-102：racial-skills-data.json 已废除。种族归属随 skills-data.json 的
+        // skills[].racial 读取，这里不再注册独立的 racialSkills 数据键，也不做旧表缓存。
         // 书内档案：御兽精灵（书中个体，与图鉴的「种族」分开存）
         individuals: {
             file: 'book/individuals-data.json', label: '御兽精灵',

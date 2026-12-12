@@ -463,7 +463,7 @@
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/card-export.js?v=20261126s"></script>
-<script src="../js/racial-skills.js?v=20261212a"></script>
+<script src="../js/racial-skills.js?v=20261212b"></script>
 <script src="../js/vow-select.js?v=20261207a"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
@@ -599,20 +599,22 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 const own = (ind.value && ind.value.racialSkills) ? ind.value.racialSkills : [];
                 const rows = (window.RacialSkills && species.value && species.value.taxonomy)
                     ? RacialSkills.listForTaxonomy(species.value.taxonomy) : [];
-                const levelOf = (name) => {
-                    const hit = rows.find(r => r.move && r.move.name === name);
-                    return hit && hit.baseLevel != null ? hit.baseLevel : null;
-                };
-                if (own.length) {
-                    return own.map(s => Object.assign({}, s, {
-                        unlockLevel: s.unlockLevel != null ? s.unlockLevel : levelOf(s.name)
-                    }));
-                }
-                /* 老档案没存 racialSkills：能读到种族招式表就按 taxonomy 补显示，读不到就空着 */
-                return rows.filter(r => r.move).map(r => ({
-                    name: r.move.name, level: '入门', unlockLevel: r.baseLevel,
-                    learned: false, core: false
-                }));
+                /* VOW-102：种族组以 skills[].racial 的 taxonomy 反查为准；
+                   个体自己的 racialSkills 只提供熟练度 / 领悟 / 核心状态，不再反向决定显示哪些招。 */
+                const seen = Object.create(null);
+                return rows.filter(r => r.move && r.move.name).map(r => {
+                    const moveKey = String(r.move.id != null ? r.move.id : r.move.name);
+                    if (seen[moveKey]) return null;
+                    seen[moveKey] = true;
+                    const hit = own.find(s => s.name === r.move.name);
+                    return {
+                        name: r.move.name,
+                        level: hit && hit.level ? hit.level : '入门',
+                        unlockLevel: hit && hit.unlockLevel != null ? hit.unlockLevel : r.baseLevel,
+                        learned: hit ? hit.learned !== false : false,
+                        core: hit ? !!hit.core : false
+                    };
+                }).filter(Boolean);
             });
             const inheritedSkills = computed(() => (ind.value && ind.value.inheritedSkills) ? ind.value.inheritedSkills : []);
             const bloodlineSkillRow = computed(() => {

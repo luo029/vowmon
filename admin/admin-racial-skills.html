@@ -38,12 +38,19 @@
         .rs-node { display: flex; flex-direction: column; gap: 3px; padding-top: 5px; }
         .rs-node b { font-size: 13.5px; font-weight: 900; color: var(--text-main); word-break: break-all; }
         .rs-node small { font-size: 10.5px; font-weight: 800; color: var(--text-faint); }
+        .rs-rank { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; background: var(--bg-hover); color: var(--text-sub); font-size: 11px; font-weight: 900; white-space: nowrap; }
+        .rs-kingdom { padding-top: 7px; font-size: 12.5px; font-weight: 900; color: var(--text-main); white-space: nowrap; }
         .rs-pending { display: inline-flex; align-items: center; height: 34px; padding: 0 10px; border: 1px dashed var(--warning-border); border-radius: 9px; background: var(--warning-weak); color: var(--warning-strong); font-size: 12.5px; font-weight: 900; }
         .rs-in { width: 100%; height: 34px; padding: 0 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-hover); color: var(--text-main); font-family: inherit; font-size: 12.5px; outline: none; }
         .rs-in:focus { border-color: var(--info); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 10%, transparent); }
         .rs-in.num { text-align: center; padding: 0 4px; }
+        .rs-in:disabled { opacity: .45; cursor: not-allowed; }
         .rs-table .vsel-trigger { height: 34px; min-height: 34px; padding: 0 8px; border-radius: 9px; font-size: 12px; background: var(--bg-hover); }
         .rs-table .vsel-hint { display: none; }
+        .rs-type { display: inline-flex; align-items: center; height: 22px; margin-top: 6px; padding: 0 7px; border-radius: 6px; background: var(--info-weak); color: var(--info-strong); font-size: 10.5px; font-weight: 900; white-space: nowrap; }
+        .rs-badge { display: inline-flex; align-items: center; height: 24px; margin-top: 5px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap; }
+        .rs-badge.ok { background: var(--success-weak); color: var(--success-strong); }
+        .rs-badge.wait { background: var(--warning-weak); color: var(--warning-strong); }
         .rs-empty { padding: 40px 20px; text-align: center; color: var(--text-muted); font-weight: 700; }
         .rs-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--text-faint); font-weight: 700; }
         .rs-legend .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning-border); }
@@ -69,7 +76,7 @@
             <button class="btn btn-outline" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> 返回精灵后台</button>
             <button class="btn btn-outline" @click="reloadFromCdn" :disabled="isSyncing"><i class="fa-solid fa-rotate"></i> 重新读取</button>
             <button class="btn btn-outline" @click="pullFromRepo" :disabled="isSyncing"><i class="fa-solid fa-cloud-arrow-down"></i> 从仓库拉取</button>
-            <button class="btn btn-success" @click="syncToGitHub" :disabled="isSyncing"><i class="fa-brands fa-github"></i> {{ isSyncing ? '正在同步...' : '一键同步种族招式' }}</button>
+            <button class="btn btn-success" @click="previewSync" :disabled="isSyncing"><i class="fa-brands fa-github"></i> {{ isSyncing ? '正在读取...' : '同步预览' }}</button>
         </div>
     </header>
 
@@ -81,8 +88,9 @@
         <main class="main-content">
             <div class="rs-tip">
                 <i class="fa-solid fa-circle-info"></i>
-                八层阶元各管一段：界 / 门 / 纲 / 目 / 科 / 属 / 种 按图鉴 taxonomy 自动列出节点；<b>域·元</b> 暂留「待定」，等同志拍板。
-                每节点一条种族招式 + 基础等级，未定稿就保持「待定」，不拿别的招凑数。改完先存本机草稿，再走差异预览同步。
+                种族招式就是招式自己的归属：<b>skills[].racial</b>。每行按 taxonomy 节点分配一条已有招式 + 基础等级；
+                一个节点只挂一条招式，一条招式可挂多个节点。改挂时旧招式的同节点绑定会自动清掉。域·元 为占位节点，可保持待定。
+                改完先存本机草稿，再走差异预览；本单只出预览，不写 GitHub。
             </div>
 
             <div class="rs-tabs">
@@ -95,56 +103,55 @@
             <div class="rs-toolbar">
                 <div class="rs-search">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input v-model="search" placeholder="搜索节点或招式名…">
+                    <input v-model="search" placeholder="搜索阶、界、节点或招式名…">
                 </div>
                 <span class="rs-status">本机草稿：<b>{{ draftLabel }}</b> · 当前页 <b class="font-num">{{ visibleRows.length }}</b> 条</span>
-                <button class="btn btn-primary btn-sm" style="margin-left:auto;" @click="saveDraft(true)"><i class="fa-solid fa-floppy-disk"></i> 保存草稿</button>
+                <button class="btn btn-outline btn-sm" @click="exportJson"><i class="fa-solid fa-file-arrow-down"></i> 导出 skills-data</button>
+                <button class="btn btn-primary btn-sm" @click="saveDraft(true)"><i class="fa-solid fa-floppy-disk"></i> 保存草稿</button>
             </div>
 
             <div class="rs-panel">
                 <table class="rs-table">
                     <thead>
                         <tr>
-                            <th style="width:92px;">节点</th>
-                            <th style="width:132px;">招式名</th>
-                            <th style="width:92px;">属性</th>
-                            <th style="width:78px;">分类</th>
-                            <th style="width:58px;">威力</th>
-                            <th style="width:54px;">能耗</th>
-                            <th style="width:68px;">基础等级</th>
-                            <th style="width:160px;">说明</th>
-                            <th style="width:190px;">效果</th>
+                            <th style="width:56px;">阶</th>
+                            <th style="width:58px;">界</th>
+                            <th style="width:170px;">节点</th>
+                            <th style="width:74px;">属性</th>
+                            <th style="width:250px;">当前招式</th>
+                            <th style="width:72px;">等级</th>
+                            <th style="width:62px;">状态</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr v-for="row in visibleRows" :key="row.key">
+                            <td data-label="阶"><span class="rs-rank">{{ row.rankLabel }}</span></td>
+                            <td data-label="界"><div class="rs-kingdom">{{ row.kingdom || '—' }}</div></td>
                             <td class="rs-node-cell" data-label="节点">
                                 <div class="rs-node">
                                     <b>{{ row.name }}</b>
-                                    <small>{{ row.rankLabel }} · {{ row.key }}</small>
+                                    <small>{{ row.key }}</small>
                                 </div>
                             </td>
-                            <td data-label="招式名">
-                                <input class="rs-in" v-model="row.node.move.name" :placeholder="row.key === 'domain:元' ? '待定' : '未定稿'">
-                                <div class="rs-pending" v-if="!String(row.node.move.name || '').trim()" style="margin-top:5px;">待定</div>
+                            <td data-label="属性"><span class="rs-type" v-if="row.attr">{{ row.attr }}</span><span v-else class="rs-type" style="background:var(--bg-hover);color:var(--text-faint);">—</span></td>
+                            <td class="rs-wide" data-label="当前招式">
+                                <vow-select :model-value="row.skillId" :options="skillOptions" placeholder="选择已有招式（待定）"
+                                            searchable @update:model-value="onSkillPick(row, $event)"></vow-select>
                             </td>
-                            <td data-label="属性">
-                                <vow-select v-model="row.node.move.type" :options="typeOptions" placeholder="属性"></vow-select>
+                            <td data-label="等级">
+                                <input class="rs-in num" type="number" min="1" max="100" :value="row.level"
+                                       :disabled="!row.skillId" placeholder="—" @input="onLevelInput(row, $event)">
                             </td>
-                            <td data-label="分类">
-                                <vow-select v-model="row.node.move.category" :options="categoryOptions" placeholder="分类"></vow-select>
+                            <td data-label="状态">
+                                <span class="rs-badge ok" v-if="row.skillId">已配</span>
+                                <span class="rs-badge wait" v-else>待定</span>
                             </td>
-                            <td data-label="威力"><input class="rs-in num" type="number" min="0" v-model="row.node.move.power" placeholder="—"></td>
-                            <td data-label="能耗"><input class="rs-in num" type="number" min="0" v-model="row.node.move.cost" placeholder="—"></td>
-                            <td data-label="基础等级"><input class="rs-in num" type="number" min="1" max="100" v-model="row.node.level" placeholder="—"></td>
-                            <td class="rs-wide" data-label="说明"><input class="rs-in" v-model="row.node.move.desc" placeholder="一句话描述"></td>
-                            <td class="rs-wide" data-label="效果"><input class="rs-in" v-model="row.node.move.effect" placeholder="机制 / 数值"></td>
                         </tr>
-                        <tr v-if="!visibleRows.length"><td colspan="9" class="rs-empty">这个页签下没有节点。</td></tr>
+                        <tr v-if="!visibleRows.length"><td colspan="7" class="rs-empty">这个页签下没有节点。</td></tr>
                     </tbody>
                 </table>
                 <div class="rs-legend">
-                    <span class="dot ok"></span> 已填写招式名 = 定稿；<span class="dot"></span> 空 = 待定（同步时写 move:null）。
+                    <span class="dot ok"></span> 已选招式 = 已配；<span class="dot"></span> 未选 = 待定（不写入 racial）。
                     <span style="margin-left:auto;">数据源：{{ dataSourceLabel }}</span>
                 </div>
             </div>
@@ -160,10 +167,10 @@
 <script src="../js/common-ui.js?v=20261126s"></script>
 <script src="../js/vow-tip.js?v=20261126s"></script>
 <script src="../js/dialog.js?v=20261126s"></script>
-<script src="../js/diff-modal.js?v=20261128"></script>
+<script src="../js/diff-modal.js?v=20261212b"></script>
 <script src="../js/vow-select.js?v=20261127a"></script>
-<script src="../js/racial-skills.js?v=20261212a"></script>
-<script src="../js/admin-racial-skills.js?v=20261212a"></script>
+<script src="../js/racial-skills.js?v=20261212b"></script>
+<script src="../js/admin-racial-skills.js?v=20261212b"></script>
 <script src="sidebar.js?v=20261212a"></script>
 </body>
 </html>

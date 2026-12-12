@@ -473,11 +473,12 @@ const app = createApp({
                 (sp && sp.taxonomy && sp.taxonomy[key]) || ''
             ).trim();
             const out = [];
+            const kingdom = pick('kingdom');
             RacialSkills.RANK_META.forEach(r => {
                 if (r.key === 'domain') return;   // 域不自动带
                 const nodeName = pick(r.key);
                 if (!nodeName) return;
-                const node = RacialSkills.getNode(r.key, nodeName);
+                const node = RacialSkills.getNode(r.key, kingdom, nodeName);
                 const move = node && node.move ? node.move : null;
                 const entry = move ? form.value.racialSkills.find(x => x.name === move.name) : null;
                 out.push({

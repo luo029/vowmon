@@ -80,6 +80,8 @@
         note: '说明', effect: '效果', category: '类别', power: '威力',
         speciesId: '种族', ownerId: '持有者', vowIds: '持有精灵',
         personality: '习性', nature: '性格', skills: '招式', traits: '天禀',
+        racial: '种族归属', bloodline: '血脉',
+        racial: '种族归属', bloodline: '血脉',
         min: '最低等级', max: '最高等级', color: '颜色', icon: '图标',
         pokemons: '拥有精灵', hiddenPokemons: '隐藏精灵', description: '描述',
         text: '文本', html: '内容', title: '标题', label: '标签'
