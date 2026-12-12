@@ -8,7 +8,7 @@
     <title>认证换算 - Vowmon Wiki</title>
     <script src="../js/theme-init.js?v=20261202d"></script>
     <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="../css/navbar.css?v=20261202d">
+    <link rel="stylesheet" href="../css/navbar.css?v=20261212a">
     <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
     <style>
@@ -162,69 +162,199 @@
         .rank-tier { margin-top: 5px; color: var(--text-muted); font-size: 11.5px; font-weight: 800; }
         .rank-req { margin-top: 9px; color: var(--text-sub); font-size: 12.5px; font-weight: 900; white-space: nowrap; }
 
-        /* ---------- 续航 ---------- */
-        .endurance-card { margin-top: 18px; }
-        .endurance-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 22px; }
-        .end-fields { display: grid; gap: 12px; }
-        .end-field label { display: block; margin-bottom: 6px; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
-        .end-input, .team-input {
+        /* ---------- 御兽精灵 ---------- */
+        .spirit-card { margin-top: 18px; }
+        .optional-badge {
+            display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px;
+            border: 1px solid var(--cert-accent-line); border-radius: 999px;
+            background: var(--cert-accent-soft); color: var(--cert-accent); font-size: 11px; font-weight: 900;
+        }
+        .spirit-picker { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .spirit-picker > label { flex: none; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
+        .spirit-select { flex: 1; min-width: 0; }
+        .spirit-empty { padding: 14px 0 2px; color: var(--text-muted); font-size: 12.5px; line-height: 1.8; }
+        .spirit-detail { margin-top: 13px; }
+        .spirit-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+        .spirit-stat { min-width: 0; padding: 10px 11px; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--bg-soft); }
+        .spirit-stat span { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 800; }
+        .spirit-stat b { display: block; margin-top: 4px; color: var(--text-main); font-size: 19px; font-weight: 900; }
+        .spirit-stat b.is-empty { color: var(--cert-warn); font-size: 14px; }
+        .spirit-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+        .spirit-chip {
+            display: inline-flex; align-items: center; min-height: 27px; padding: 3px 9px;
+            border: 1px solid var(--border-soft); border-radius: 7px; background: var(--bg-soft);
+            color: var(--text-sub); font-size: 11.5px; font-weight: 800;
+        }
+        .spirit-import {
+            margin-left: auto; min-height: 38px; padding: 0 13px; border: 1px solid var(--cert-accent-line);
+            border-radius: 9px; background: var(--cert-accent-soft); color: var(--cert-accent);
+            font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
+        }
+        .spirit-import:hover { border-color: var(--cert-accent); }
+        .spirit-warn { margin-top: 9px; color: var(--cert-warn); font-size: 12px; line-height: 1.7; }
+        .spirit-warn a { color: var(--cert-accent); font-weight: 900; }
+        .import-note { margin-top: 7px; color: var(--text-muted); font-size: 11.5px; line-height: 1.6; }
+
+        /* ---------- 招式 ---------- */
+        .move-card { margin-top: 18px; }
+        .move-params { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .move-field { min-width: 0; }
+        .move-field label { display: block; margin-bottom: 6px; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
+        .move-input, .move-readonly {
             width: 100%; height: 42px; padding: 0 11px; border: 1px solid var(--border); border-radius: 10px;
-            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 14px; font-weight: 700; outline: none;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 14px; font-weight: 800; outline: none;
         }
-        .end-input:focus, .team-input:focus { border-color: var(--cert-accent); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cert-accent) 12%, transparent); }
-        .end-mastery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 4px; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-soft); }
-        .seg-btn { min-height: 34px; padding: 0 5px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-        .seg-btn:hover { color: var(--text-main); }
-        .seg-btn.on { background: var(--bg-card); color: var(--cert-accent); box-shadow: 0 1px 4px color-mix(in srgb, var(--shadow-color) 9%, transparent); }
-        .end-result { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-        .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-        .metric { min-width: 0; padding: 12px 10px 10px; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--bg-soft); }
-        .metric span { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .metric b { display: inline-block; margin-top: 6px; color: var(--text-main); font-size: 27px; line-height: 1.1; font-weight: 900; }
-        .metric small { margin-left: 3px; color: var(--text-muted); font-size: 11px; font-weight: 700; }
-        .formula { padding: 10px 12px; border-radius: 9px; background: var(--bg-soft); color: var(--text-muted); font-size: 12px; line-height: 1.7; }
-        .formula b { color: var(--text-sub); }
-        .end-note { color: var(--text-muted); font-size: 12px; line-height: 1.7; }
-        .team-toggle-row { display: flex; justify-content: flex-start; margin-top: 14px; }
-        .team-toggle-row { display: flex; justify-content: flex-start; margin-top: 14px; }
-        .team-toggle {
-            align-self: flex-start; min-height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px;
-            background: var(--bg-card); color: var(--text-sub); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+        .move-input:focus { border-color: var(--cert-accent); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cert-accent) 12%, transparent); }
+        .move-readonly {
+            display: flex; align-items: center; height: 42px; padding: 0 11px;
+            border: 0; border-radius: 10px; background: var(--bg-active);
+            color: var(--text-muted); font-size: 13.5px; font-weight: 800; cursor: default;
         }
-        .team-toggle:hover { border-color: var(--cert-accent-line); color: var(--cert-accent); background: var(--cert-accent-soft); }
-        .team-toggle i { margin-right: 5px; transition: transform .16s; }
-        .team-toggle.on i { transform: rotate(180deg); }
-        .team-panel { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border-soft); }
-        .team-empty { padding: 17px 0 8px; color: var(--text-muted); font-size: 12.5px; line-height: 1.8; }
-        .team-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
-        .team-add {
-            min-height: 40px; padding: 0 13px; border: 1px solid var(--cert-accent-line); border-radius: 10px;
+        .cores-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+        .core-card {
+            min-width: 0; padding: 13px; border: 1px solid var(--border-soft); border-radius: 12px;
+            background: var(--bg-card); display: flex; flex-direction: column; gap: 9px;
+        }
+        .core-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .core-head b { color: var(--text-main); font-size: 13px; font-weight: 900; }
+        .core-del {
+            min-height: 28px; padding: 0 7px; border: 0; border-radius: 7px; background: transparent;
+            color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+        }
+        .core-del:hover:not(:disabled) { background: var(--cert-warn-soft); color: var(--cert-warn); }
+        .core-del:disabled { opacity: .35; cursor: not-allowed; }
+        .core-name {
+            width: 100%; height: 38px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 13px; font-weight: 700; outline: none;
+        }
+        .core-name:focus { border-color: var(--cert-accent); background: var(--bg-card); }
+        .core-mastery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-soft); }
+        .core-seg {
+            min-height: 30px; padding: 0 2px; border: 0; border-radius: 6px; background: transparent;
+            color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+        }
+        .core-seg.on { background: var(--bg-card); color: var(--cert-accent); box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 10%, transparent); }
+        .core-metric { display: flex; justify-content: space-between; gap: 7px; padding-top: 8px; border-top: 1px dashed var(--border-soft); color: var(--text-muted); font-size: 11.5px; font-weight: 800; }
+        .core-metric b { color: var(--text-main); font-size: 12px; }
+        .cores-add-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+        .cores-add {
+            flex: 1; min-height: 40px; padding: 0 13px; border: 1px dashed var(--cert-accent-line); border-radius: 10px;
             background: var(--cert-accent-soft); color: var(--cert-accent); font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
         }
-        .team-table { margin-top: 13px; }
-        .team-head, .team-row { display: grid; grid-template-columns: minmax(100px, 1.45fr) minmax(92px, 1fr) minmax(62px, .65fr) minmax(72px, .8fr) minmax(94px, 1fr) minmax(74px, .8fr) minmax(84px, .9fr) minmax(84px, .9fr) 40px; gap: 7px; align-items: center; }
-        .team-head { padding: 0 7px 7px; color: var(--text-muted); font-size: 11px; font-weight: 800; white-space: nowrap; }
-        .team-row { padding: 8px 7px; border-top: 1px solid var(--border-soft); }
-        .team-row:first-of-type { border-top: 0; }
-        .team-row .vsel-trigger { height: 38px; min-height: 38px; font-size: 12px; }
-        .team-cell { min-width: 0; }
-        .team-cell .team-input { height: 38px; font-size: 12.5px; }
-        .team-cell .stepper { gap: 4px; }
-        .team-cell .step-btn { width: 36px; height: 38px; font-size: 17px; }
-        .team-cell .stat-input { height: 38px; font-size: 13px; }
-        .team-result { color: var(--text-sub); font-size: 12px; font-weight: 800; white-space: nowrap; }
-        .team-delete { width: 36px; height: 38px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
-        .team-delete:hover { background: var(--cert-warn-soft); color: var(--cert-warn); }
-        .team-total { margin-top: 12px; padding: 11px 12px; border-radius: 9px; background: var(--cert-accent-soft); color: var(--text-sub); font-size: 12.5px; font-weight: 800; line-height: 1.7; }
-        .team-total b { color: var(--cert-accent); }
+        .cores-add:hover:not(:disabled) { border-style: solid; }
+        .cores-add:disabled { opacity: .45; cursor: not-allowed; }
+        .core-warning { flex: none; color: var(--cert-warn); font-size: 11.5px; font-weight: 800; }
+        .move-results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+        .move-metric { min-width: 0; padding: 12px 10px 10px; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--bg-soft); }
+        .move-metric span { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .move-metric b { display: inline-block; margin-top: 5px; color: var(--text-main); font-size: 25px; line-height: 1.1; font-weight: 900; }
+        .move-metric small { margin-left: 3px; color: var(--text-muted); font-size: 11px; font-weight: 700; }
+        .move-formula { margin-top: 11px; padding: 9px 11px; border-radius: 8px; background: var(--bg-soft); color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
+        .move-battle-note { margin-top: 8px; color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
+        .reverse-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; color: var(--text-sub); font-size: 12px; font-weight: 800; }
+        .reverse-line input {
+            width: 76px; height: 34px; padding: 0 7px; border: 1px solid var(--border); border-radius: 8px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 12.5px; font-weight: 800; text-align: center; outline: none;
+        }
+        .reverse-line input:focus { border-color: var(--cert-accent); background: var(--bg-card); }
+        .reverse-line b { color: var(--cert-accent); }
 
-        /* ---------- 战斗预算 ---------- */
-        .battle-card { margin-top: 18px; }
-        .battle-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-        .battle-cell { padding: 13px 12px; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--bg-soft); }
-        .battle-cell span { color: var(--text-muted); font-size: 12px; font-weight: 800; }
-        .battle-cell b { display: block; margin-top: 4px; color: var(--text-main); font-size: 20px; font-weight: 900; }
-        .battle-note { margin-top: 11px; color: var(--text-muted); font-size: 12px; line-height: 1.7; }
+        /* ---------- 御兽精灵 ---------- */
+        .spirit-card { margin-top: 18px; }
+        .optional-badge {
+            display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px;
+            border: 1px solid var(--cert-accent-line); border-radius: 999px;
+            background: var(--cert-accent-soft); color: var(--cert-accent); font-size: 11px; font-weight: 900;
+        }
+        .spirit-picker { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .spirit-picker > label { flex: none; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
+        .spirit-select { flex: 1; min-width: 0; }
+        .spirit-empty { padding: 14px 0 2px; color: var(--text-muted); font-size: 12.5px; line-height: 1.8; }
+        .spirit-detail { margin-top: 13px; }
+        .spirit-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+        .spirit-stat { min-width: 0; padding: 10px 11px; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--bg-soft); }
+        .spirit-stat span { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 800; }
+        .spirit-stat b { display: block; margin-top: 4px; color: var(--text-main); font-size: 19px; font-weight: 900; }
+        .spirit-stat b.is-empty { color: var(--cert-warn); font-size: 14px; }
+        .spirit-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+        .spirit-chip {
+            display: inline-flex; align-items: center; min-height: 27px; padding: 3px 9px;
+            border: 1px solid var(--border-soft); border-radius: 7px; background: var(--bg-soft);
+            color: var(--text-sub); font-size: 11.5px; font-weight: 800;
+        }
+        .spirit-import {
+            margin-left: auto; min-height: 38px; padding: 0 13px; border: 1px solid var(--cert-accent-line);
+            border-radius: 9px; background: var(--cert-accent-soft); color: var(--cert-accent);
+            font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
+        }
+        .spirit-import:hover { border-color: var(--cert-accent); }
+        .spirit-warn { margin-top: 9px; color: var(--cert-warn); font-size: 12px; line-height: 1.7; }
+        .spirit-warn a { color: var(--cert-accent); font-weight: 900; }
+        .import-note { margin-top: 7px; color: var(--text-muted); font-size: 11.5px; line-height: 1.6; }
+
+        /* ---------- 招式 ---------- */
+        .move-card { margin-top: 18px; }
+        .move-params { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .move-field { min-width: 0; }
+        .move-field label { display: block; margin-bottom: 6px; color: var(--text-sub); font-size: 12.5px; font-weight: 800; }
+        .move-input, .move-readonly {
+            width: 100%; height: 42px; padding: 0 11px; border: 1px solid var(--border); border-radius: 10px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 14px; font-weight: 800; outline: none;
+        }
+        .move-input:focus { border-color: var(--cert-accent); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cert-accent) 12%, transparent); }
+        .move-readonly {
+            display: flex; align-items: center; height: 42px; padding: 0 11px;
+            border: 0; border-radius: 10px; background: var(--bg-active);
+            color: var(--text-muted); font-size: 13.5px; font-weight: 800; cursor: default;
+        }
+        .cores-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+        .core-card {
+            min-width: 0; padding: 13px; border: 1px solid var(--border-soft); border-radius: 12px;
+            background: var(--bg-card); display: flex; flex-direction: column; gap: 9px;
+        }
+        .core-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .core-head b { color: var(--text-main); font-size: 13px; font-weight: 900; }
+        .core-del {
+            min-height: 28px; padding: 0 7px; border: 0; border-radius: 7px; background: transparent;
+            color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+        }
+        .core-del:hover:not(:disabled) { background: var(--cert-warn-soft); color: var(--cert-warn); }
+        .core-del:disabled { opacity: .35; cursor: not-allowed; }
+        .core-name {
+            width: 100%; height: 38px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 13px; font-weight: 700; outline: none;
+        }
+        .core-name:focus { border-color: var(--cert-accent); background: var(--bg-card); }
+        .core-mastery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-soft); }
+        .core-seg {
+            min-height: 30px; padding: 0 2px; border: 0; border-radius: 6px; background: transparent;
+            color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+        }
+        .core-seg.on { background: var(--bg-card); color: var(--cert-accent); box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 10%, transparent); }
+        .core-metric { display: flex; justify-content: space-between; gap: 7px; padding-top: 8px; border-top: 1px dashed var(--border-soft); color: var(--text-muted); font-size: 11.5px; font-weight: 800; }
+        .core-metric b { color: var(--text-main); font-size: 12px; }
+        .cores-add-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+        .cores-add {
+            flex: 1; min-height: 40px; padding: 0 13px; border: 1px dashed var(--cert-accent-line); border-radius: 10px;
+            background: var(--cert-accent-soft); color: var(--cert-accent); font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer;
+        }
+        .cores-add:hover:not(:disabled) { border-style: solid; }
+        .cores-add:disabled { opacity: .45; cursor: not-allowed; }
+        .core-warning { flex: none; color: var(--cert-warn); font-size: 11.5px; font-weight: 800; }
+        .move-results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+        .move-metric { min-width: 0; padding: 12px 10px 10px; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--bg-soft); }
+        .move-metric span { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .move-metric b { display: inline-block; margin-top: 5px; color: var(--text-main); font-size: 25px; line-height: 1.1; font-weight: 900; }
+        .move-metric small { margin-left: 3px; color: var(--text-muted); font-size: 11px; font-weight: 700; }
+        .move-formula { margin-top: 11px; padding: 9px 11px; border-radius: 8px; background: var(--bg-soft); color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
+        .move-battle-note { margin-top: 8px; color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
+        .reverse-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; color: var(--text-sub); font-size: 12px; font-weight: 800; }
+        .reverse-line input {
+            width: 76px; height: 34px; padding: 0 7px; border: 1px solid var(--border); border-radius: 8px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 12.5px; font-weight: 800; text-align: center; outline: none;
+        }
+        .reverse-line input:focus { border-color: var(--cert-accent); background: var(--bg-card); }
+        .reverse-line b { color: var(--cert-accent); }
 
         .data-note { margin: 18px 2px 0; color: var(--text-faint); font-size: 11.5px; line-height: 1.8; }
         .data-note b { color: var(--text-muted); }
@@ -278,6 +408,64 @@
             .result-title { font-size: 28px; }
             .rank-card { padding: 12px 10px; }
         }
+        @media (max-width: 900px) {
+            .move-params, .move-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cores-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .spirit-picker { flex-wrap: wrap; }
+            .spirit-picker > label { width: 100%; }
+            .spirit-select { flex: 1 1 180px; }
+            .spirit-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .spirit-stat { padding: 9px 8px; }
+            .spirit-stat b { font-size: 17px; }
+            .spirit-import { margin-left: 0; width: 100%; }
+            .move-input, .move-readonly { height: 40px; }
+            .cores-add-row { align-items: stretch; flex-direction: column; gap: 7px; }
+            .core-warning { padding-left: 2px; }
+            .move-metric { padding: 10px 8px 9px; }
+            .move-metric b { font-size: 22px; }
+        }
+        @media (max-width: 480px) {
+            .spirit-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+            .spirit-stat span { font-size: 10.5px; }
+            .spirit-stat b { font-size: 15px; }
+            .core-mastery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .core-seg { font-size: 10.5px; }
+            .core-metric { font-size: 10.5px; }
+            .move-metric b { font-size: 19px; }
+            .move-metric span { font-size: 10.5px; }
+            .move-metric small { font-size: 10px; }
+        }
+        @media (max-width: 900px) {
+            .move-params, .move-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cores-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .spirit-picker { flex-wrap: wrap; }
+            .spirit-picker > label { width: 100%; }
+            .spirit-select { flex: 1 1 180px; }
+            .spirit-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .spirit-stat { padding: 9px 8px; }
+            .spirit-stat b { font-size: 17px; }
+            .spirit-import { margin-left: 0; width: 100%; }
+            .move-input, .move-readonly { height: 40px; }
+            .cores-add-row { align-items: stretch; flex-direction: column; gap: 7px; }
+            .core-warning { padding-left: 2px; }
+            .move-metric { padding: 10px 8px 9px; }
+            .move-metric b { font-size: 22px; }
+        }
+        @media (max-width: 480px) {
+            .spirit-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+            .spirit-stat span { font-size: 10.5px; }
+            .spirit-stat b { font-size: 15px; }
+            .core-mastery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .core-seg { font-size: 10.5px; }
+            .core-metric { font-size: 10.5px; }
+            .move-metric b { font-size: 19px; }
+            .move-metric span { font-size: 10.5px; }
+            .move-metric small { font-size: 10px; }
+        }
     </style>
 </head>
 <body>
@@ -288,7 +476,7 @@
         <div>
             <div class="page-eyebrow">世界观 · 认证</div>
             <h1>认证换算</h1>
-            <p>填肉身、精神、能量，直接看能认证到哪一阶哪一段；不选人物、不加精灵也能算。</p>
+            <p>填肉身、精神、能量，直接看能认证到哪一阶哪一段；不选人物也能算。</p>
         </div>
         <div class="head-pills">
             <span>枢座以上无段</span>
@@ -302,7 +490,7 @@
                 <div class="input-panel">
                     <div class="input-title">
                         <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                        <h2>填三维</h2>
+                        <h2>御兽师三维</h2>
                     </div>
                     <div class="stat-line" v-for="field in statFields" :key="field.key">
                         <label :for="'judge-' + field.key">{{ field.label }}</label>
@@ -375,117 +563,125 @@
             </div>
         </section>
 
-        <section class="card endurance-card">
+        <section class="card spirit-card">
             <div class="section-head">
-                <h2>续航试算</h2>
-                <p>按一只精灵试算，不依赖人物或队伍；要算整队再展开。</p>
+                <h2>御兽精灵</h2>
+                <span class="optional-badge">可选</span>
+                <p>不选也能继续用下面的招式试算。</p>
             </div>
-            <div class="endurance-grid">
-                <div class="end-fields">
-                    <div class="end-field">
-                        <label for="endurance-energy">能量</label>
-                        <input id="endurance-energy" class="end-input" type="text" inputmode="numeric" v-model="enduranceEnergy" placeholder="例：300" autocomplete="off">
-                    </div>
-                    <div class="end-field">
-                        <label>阶位</label>
-                        <vow-select v-model="enduranceStage" :options="stageOptions" placeholder="选阶位"></vow-select>
-                    </div>
-                    <div class="end-field">
-                        <label>每只核心</label>
-                        <div class="stepper">
-                            <button type="button" class="step-btn" aria-label="减少核心" @click="bumpCores(-1)">−</button>
-                            <input class="stat-input" type="text" inputmode="numeric" v-model="coresPerVow" aria-label="每只核心数" autocomplete="off">
-                            <button type="button" class="step-btn" aria-label="增加核心" @click="bumpCores(1)">+</button>
-                        </div>
-                    </div>
-                    <div class="end-field">
-                        <label>熟练度</label>
-                        <div class="end-mastery" role="group" aria-label="熟练度">
-                            <button type="button" class="seg-btn" :class="{ on: mastery === m }" v-for="m in masteryOptions" :key="m" @click="mastery = m">{{ m }}</button>
-                        </div>
-                    </div>
-                    <div class="end-field">
-                        <label>只数</label>
-                        <div class="stepper">
-                            <button type="button" class="step-btn" aria-label="减少只数" @click="bumpVowCount(-1)">−</button>
-                            <input class="stat-input" type="text" inputmode="numeric" v-model="vowCount" aria-label="只数" autocomplete="off">
-                            <button type="button" class="step-btn" aria-label="增加只数" @click="bumpVowCount(1)">+</button>
-                        </div>
-                    </div>
+            <div class="spirit-picker">
+                <label>精灵</label>
+                <div class="spirit-select">
+                    <vow-select v-model="selectedIndividualId" :options="individualOptions" searchable placeholder="选一只精灵"></vow-select>
                 </div>
-
-                <div class="end-result">
-                    <div class="metric-grid">
-                        <div class="metric">
-                            <span>每小时耗能</span>
-                            <b>{{ endurance.perHourText }}</b><small>/时</small>
-                        </div>
-                        <div class="metric">
-                            <span>空间可待</span>
-                            <b>{{ endurance.hoursText }}</b><small>小时</small>
-                        </div>
-                        <div class="metric">
-                            <span>外面可待</span>
-                            <b>{{ endurance.daysText }}</b><small>天</small>
-                        </div>
-                    </div>
-                    <div class="formula">{{ endurance.formula }}</div>
-                    <div class="end-note">空间 1 小时，外面过 24 小时。</div>
-                </div>
+                <button type="button" class="text-btn" @click="clearIndividual">清空</button>
             </div>
 
-            <div class="team-toggle-row">
-                <button type="button" class="team-toggle" :class="{ on: teamOpen }" @click="teamOpen = !teamOpen">
-                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>{{ teamOpen ? '收起队伍细算' : '按队伍细算' }}
-                </button>
-            </div>
-
-            <div class="team-panel" v-if="teamOpen">
-                <div class="team-empty" v-if="!teamRows.length">不加精灵也能用上面的单只试算；要算整队再展开。</div>
-                <div class="team-actions">
-                    <button type="button" class="team-add" @click="addTeamRow">添加一行</button>
-                </div>
-                <div class="team-table" v-if="teamRows.length">
-                    <div class="team-head">
-                        <span>名称</span><span>阶位</span><span>只数</span><span>每只核心</span><span>熟练度</span><span>维持</span><span>空间可待</span><span>外面可待</span><span></span>
+            <div class="spirit-empty" v-if="!individuals.length">暂无精灵数据</div>
+            <div class="spirit-empty" v-else-if="!selectedIndividual">选一只精灵看三维和核心招式；不选也能用下面的招式试算。</div>
+            <div class="spirit-detail" v-else>
+                <div class="spirit-stats">
+                    <div class="spirit-stat" v-for="cell in individualStatCells" :key="cell.label">
+                        <span>{{ cell.label }}</span>
+                        <b :class="{ 'is-empty': cell.empty }">{{ cell.text }}</b>
                     </div>
-                    <div class="team-row" v-for="(row, index) in teamRows" :key="row.uid">
-                        <div class="team-cell" data-label="名称"><input class="team-input" type="text" v-model="row.name" aria-label="名称"></div>
-                        <div class="team-cell" data-label="阶位"><vow-select v-model="row.stage" :options="stageOptions" placeholder="阶位"></vow-select></div>
-                        <div class="team-cell" data-label="只数"><input class="team-input" type="text" inputmode="numeric" v-model="row.count" aria-label="只数"></div>
-                        <div class="team-cell" data-label="每只核心"><input class="team-input" type="text" inputmode="numeric" v-model="row.cores" aria-label="每只核心"></div>
-                        <div class="team-cell" data-label="熟练度"><vow-select v-model="row.mastery" :options="masteryOptions" placeholder="熟练度"></vow-select></div>
-                        <div class="team-result team-cell" data-label="维持">{{ teamRow(row).perHourText }} /时</div>
-                        <div class="team-result team-cell" data-label="空间可待">{{ teamRow(row).hoursText }} 小时</div>
-                        <div class="team-result team-cell" data-label="外面可待">{{ teamRow(row).daysText }} 天</div>
-                        <div class="team-cell team-delete-cell"><button type="button" class="team-delete" @click="removeTeamRow(index)">删除</button></div>
-                    </div>
-                    <div class="team-total">全队维持 <b>{{ teamTotals.perHourText }}</b> /时 · 空间 <b>{{ teamTotals.hoursText }}</b> 小时 · 外面 <b>{{ teamTotals.daysText }}</b> 天</div>
                 </div>
+                <div class="spirit-meta">
+                    <span class="spirit-chip">属性 {{ individualAttrText(selectedIndividual) }}</span>
+                    <span class="spirit-chip">阶位 {{ individualStageText(selectedIndividual) }}</span>
+                    <span class="spirit-chip">契约招式 {{ individualSkillCount(selectedIndividual) }}</span>
+                    <span class="spirit-chip">标核心 {{ individualCoreCount(selectedIndividual) }}</span>
+                    <button type="button" class="spirit-import" @click="importIndividualSkills">带入招式</button>
+                </div>
+                <p class="spirit-warn" v-if="selectedIndividualMissing">三维未填，<a href="../admin/admin-individuals.html">去后台补</a></p>
+                <p class="import-note" v-if="importNotice">{{ importNotice }}</p>
             </div>
         </section>
 
-        <section class="card battle-card">
+        <section class="card move-card">
             <div class="section-head">
-                <h2>战斗预算</h2>
+                <h2>招式</h2>
+                <p>一招一核；每招熟练度各算各的，核心维持和战斗耗能都在这。</p>
             </div>
-            <div class="battle-grid">
-                <div class="battle-cell" v-for="item in battleRows" :key="item.name">
-                    <span>{{ item.name }}</span>
-                    <b>{{ item.label }}</b>
+
+            <div class="move-params">
+                <div class="move-field">
+                    <label for="move-energy">能量</label>
+                    <input id="move-energy" class="move-input" type="text" inputmode="numeric" v-model="moveEnergy" placeholder="例：300" autocomplete="off">
+                </div>
+                <div class="move-field">
+                    <label>阶位</label>
+                    <vow-select v-model="moveStage" :options="stageOptions" placeholder="选阶位"></vow-select>
+                </div>
+                <div class="move-field">
+                    <label for="move-count">只数</label>
+                    <input id="move-count" class="move-input" type="text" inputmode="numeric" v-model="moveCount" placeholder="例：1" autocomplete="off">
+                </div>
+                <div class="move-field">
+                    <label>核心数</label>
+                    <div class="move-readonly">{{ coreCards.length }} 个</div>
                 </div>
             </div>
-            <p class="battle-note">战斗中动用招式核心，按对应倍率消耗能量。</p>
+
+            <div class="cores-grid">
+                <article class="core-card" v-for="(core, index) in coreCards" :key="core.uid">
+                    <div class="core-head">
+                        <b>核心 {{ index + 1 }}</b>
+                        <button type="button" class="core-del" :disabled="coreCards.length <= 1" @click="removeCore(index)">删除</button>
+                    </div>
+                    <input class="core-name" type="text" v-model="core.name" placeholder="招式名，可留空" :aria-label="'核心 ' + (index + 1) + ' 招式名'" autocomplete="off">
+                    <div class="core-mastery" role="group" :aria-label="'核心 ' + (index + 1) + ' 熟练度'">
+                        <button type="button" class="core-seg" :class="{ on: core.mastery === m }" v-for="m in masteryOptions" :key="m" @click="core.mastery = m">{{ m }}</button>
+                    </div>
+                    <div class="core-metric">
+                        <span>维持 <b>{{ coreMaintainText(core) }} /时</b></span>
+                        <span>战斗 <b>{{ coreBattleText(core) }} /次</b></span>
+                    </div>
+                </article>
+            </div>
+
+            <div class="cores-add-row">
+                <button type="button" class="cores-add" :disabled="coreCards.length >= 8" @click="addCore">＋ 添加核心</button>
+                <span class="core-warning" v-if="coreCards.length > 4">常规 4 个，超过会明显吃能量</span>
+            </div>
+
+            <div class="move-results">
+                <div class="move-metric">
+                    <span>每只耗能</span>
+                    <b>{{ moveSummary.perVowText }}</b><small>/时</small>
+                </div>
+                <div class="move-metric">
+                    <span>全队耗能</span>
+                    <b>{{ moveSummary.teamText }}</b><small>/时</small>
+                </div>
+                <div class="move-metric">
+                    <span>空间可待</span>
+                    <b>{{ moveSummary.hoursText }}</b><small>小时</small>
+                </div>
+                <div class="move-metric">
+                    <span>外面可待</span>
+                    <b>{{ moveSummary.daysText }}</b><small>天</small>
+                </div>
+            </div>
+            <div class="move-formula">{{ moveSummary.formula }}</div>
+            <p class="move-battle-note">战斗时每招按阶位基 × 熟练度倍率扣能：入门 2×、熟练 1.5×、专精 1×、完美 0.5×。</p>
+            <div class="reverse-line">
+                <span>想撑</span>
+                <input type="text" inputmode="decimal" v-model="reverseHours" aria-label="目标小时" autocomplete="off">
+                <span>小时 → 需要</span>
+                <b>{{ reverseNeedText }}</b>
+                <span>能量</span>
+            </div>
         </section>
 
-        <p class="data-note">数据来源：<b>{{ dataSource }}</b>。门槛、阶位基与续航系数来自证书数据；人物档案只用于可选带入。</p>
+        <p class="data-note">数据来源：<b>{{ dataSource }}</b>。门槛、阶位基与招式系数来自证书数据；人物、精灵档案只用于可选带入。</p>
     </main>
 </div>
 
 <script src="../js/site-config.js?v=20261202d"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/vow-select.js?v=20261212a"></script>
-<script src="../js/navbar.js?v=20261212c" defer></script>
+<script src="../js/navbar.js?v=20261212d" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script>
 (function () {
@@ -598,16 +794,22 @@
             var cert = Vue.ref(clone(FALLBACK));
             var dataSource = Vue.ref('读取中…');
             var characters = Vue.ref([]);
+            var vows = Vue.ref([]);
+            var individuals = Vue.ref([]);
             var selectedCharacterId = Vue.ref('');
+            var selectedIndividualId = Vue.ref('');
+            var importNotice = Vue.ref('');
             var judge = Vue.reactive({ body: '', spirit: '', energy: '' });
-            var enduranceEnergy = Vue.ref('300');
-            var enduranceStage = Vue.ref('初灵');
-            var coresPerVow = Vue.ref('4');
-            var mastery = Vue.ref('入门');
-            var vowCount = Vue.ref('1');
-            var teamOpen = Vue.ref(false);
-            var teamRows = Vue.ref([]);
-            var uid = 0;
+            var moveEnergy = Vue.ref('300');
+            var moveStage = Vue.ref('初灵');
+            var moveCount = Vue.ref('1');
+            var reverseHours = Vue.ref('24');
+            var coreSeq = 0;
+            function makeCore(name, mastery) {
+                coreSeq += 1;
+                return { uid: 'c' + coreSeq, name: name || '', mastery: mastery || '入门' };
+            }
+            var coreCards = Vue.ref([makeCore(), makeCore(), makeCore(), makeCore()]);
 
             var statFields = [
                 { key: 'body', label: '肉身', step: 1, example: '例：10' },
@@ -653,31 +855,94 @@
                 return characterCertTextOf(selectedCharacter.value);
             });
 
+            function findVow(ind) {
+                if (!ind) return null;
+                return vows.value.find(function (v) { return String(v.id) === String(ind.speciesId); }) || null;
+            }
+            function stageNameOfLevel(value) {
+                var level = (value && typeof value === 'object') ? value.level : value;
+                var n = num(level);
+                if (n === null) return '未填';
+                var hit = cert.value.stageBases.find(function (s) { return n >= Number(s.min) && n <= Number(s.max); });
+                return hit ? hit.name : '未定';
+            }
+            function attrTextOf(ind) {
+                var v = findVow(ind);
+                if (!v) return '—';
+                if (Array.isArray(v.types) && v.types.length) return v.types.join(' / ');
+                return v.attr || '—';
+            }
+            function dimensionText(v) {
+                return (v === null || v === undefined || String(v).trim() === '') ? '未填' : fmt(v);
+            }
+            function hasEmptyDimension(ind) {
+                return !ind || [ind.body, ind.spirit, ind.energy].some(function (v) {
+                    return v === null || v === undefined || String(v).trim() === '';
+                });
+            }
+            function individualSkillCount(ind) { return ind && Array.isArray(ind.skills) ? ind.skills.length : 0; }
+            function individualCoreCount(ind) {
+                return ind && Array.isArray(ind.skills) ? ind.skills.filter(function (s) { return s && s.core === true; }).length : 0;
+            }
+
+            var individualOptions = Vue.computed(function () {
+                return individuals.value.map(function (ind) {
+                    return {
+                        value: String(ind.id),
+                        label: (ind.nickname || ind.id) + ' · ' + attrTextOf(ind) + ' · ' + stageNameOfLevel(ind.level)
+                    };
+                });
+            });
+            var selectedIndividual = Vue.computed(function () {
+                return individuals.value.find(function (ind) { return String(ind.id) === String(selectedIndividualId.value); }) || null;
+            });
+            var selectedIndividualMissing = Vue.computed(function () {
+                return !!selectedIndividual.value && hasEmptyDimension(selectedIndividual.value);
+            });
+            var individualStatCells = Vue.computed(function () {
+                var ind = selectedIndividual.value;
+                if (!ind) return [];
+                return [
+                    { label: '肉身', text: dimensionText(ind.body), empty: dimensionText(ind.body) === '未填' },
+                    { label: '精神', text: dimensionText(ind.spirit), empty: dimensionText(ind.spirit) === '未填' },
+                    { label: '能量', text: dimensionText(ind.energy), empty: dimensionText(ind.energy) === '未填' }
+                ];
+            });
+
             function fillFromCharacter(c) {
                 if (!c) return;
                 judge.body = c.body != null ? String(c.body) : '';
                 judge.spirit = c.spirit != null ? String(c.spirit) : '';
                 judge.energy = c.energy != null ? String(c.energy) : '';
-                if (c.energy != null) enduranceEnergy.value = String(c.energy);
             }
             function clearCharacter() {
                 selectedCharacterId.value = '';
                 judge.body = '';
                 judge.spirit = '';
                 judge.energy = '';
-                enduranceEnergy.value = '300';
+            }
+            function clearIndividual() {
+                selectedIndividualId.value = '';
+                importNotice.value = '';
+            }
+            function importIndividualSkills() {
+                var ind = selectedIndividual.value;
+                if (!ind) return;
+                var list = Array.isArray(ind.skills) ? ind.skills : [];
+                if (!list.length) {
+                    importNotice.value = '该精灵暂无契约招式。';
+                    return;
+                }
+                var cut = list.slice(0, 6);
+                coreCards.value = cut.map(function (s) {
+                    var mastery = masteryOptions.value.indexOf(s.level) >= 0 ? s.level : '入门';
+                    return makeCore(s.name || '', mastery);
+                });
+                importNotice.value = list.length > 6 ? '已带入前 6 条，超过 6 条的部分未带入。' : '';
             }
             Vue.watch(selectedCharacterId, function (id) {
                 var c = characters.value.find(function (x) { return String(x.id) === String(id); });
                 if (c) fillFromCharacter(c);
-            });
-            Vue.watch(function () { return judge.energy; }, function (v) {
-                var n = num(v);
-                if (v === '' || n === null) {
-                    if (!selectedCharacterId.value) enduranceEnergy.value = '300';
-                    return;
-                }
-                enduranceEnergy.value = String(n);
             });
 
             var judgeResult = Vue.computed(function () {
@@ -778,81 +1043,63 @@
                 // coreRates 本身就是单核率：入门 1.25%，4 核合计 5%。
                 return hit ? (Number(hit.rate) || 0) : 0;
             }
-            function coreRateText(name) {
-                return fmt(coreRate(name) * 100) + '%';
+            function battleMult(name) {
+                var hit = cert.value.battleMultipliers.find(function (s) { return s.name === name; });
+                return hit ? (Number(hit.mult) || 0) : 0;
             }
+            function fmt4(n) {
+                var v = Number(n) || 0;
+                if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+                return String(Number(v.toFixed(4)));
+            }
+            function coreMaintain(core) { return stageBase(moveStage.value) * coreRate(core.mastery); }
+            function coreBattle(core) { return stageBase(moveStage.value) * battleMult(core.mastery); }
+            function coreMaintainText(core) { return fmt4(coreMaintain(core)); }
+            function coreBattleText(core) { return fmt(coreBattle(core)); }
+
             function stageOptionsComputed() { return cert.value.stageBases.map(function (s) { return s.name; }); }
             var stageOptions = Vue.computed(stageOptionsComputed);
             var masteryOptions = Vue.computed(function () { return cert.value.coreRates.map(function (s) { return s.name; }); });
 
-            function enduranceCalc(energyValue, stageName, coresValue, masteryName, countValue) {
-                var base = stageBase(stageName);
-                var count = Math.max(0, Number(countValue) || 0);
-                var cores = Math.max(0, Number(coresValue) || 0);
-                var rate = coreRate(masteryName);
-                var perHour = base * count + count * cores * base * rate;
-                var energyNum = Number(energyValue);
-                var hours = (energyNum > 0 && perHour > 0) ? energyNum / perHour : null;
+            var moveSummary = Vue.computed(function () {
+                var base = stageBase(moveStage.value);
+                var sumRate = coreCards.value.reduce(function (sum, core) { return sum + coreRate(core.mastery); }, 0);
+                var perVow = base + base * sumRate;
+                var count = Math.max(0, Number(moveCount.value) || 0);
+                var team = perVow * count;
+                var energyNum = Number(moveEnergy.value);
+                var hours = (energyNum > 0 && team > 0) ? energyNum / team : null;
                 return {
-                    base: base, count: count, cores: cores, rate: rate, perHour: perHour,
-                    hours: hours, days: hours,
-                    perHourText: perHour > 0 ? fmt(perHour) : '—',
+                    perVow: perVow,
+                    team: team,
+                    perVowText: perVow > 0 ? fmt4(perVow) : '—',
+                    teamText: team > 0 ? fmt4(team) : '—',
                     hoursText: hours == null ? '—' : fmt(hours),
-                    daysText: hours == null ? '—' : fmt(hours)
-                };
-            }
-
-            var endurance = Vue.computed(function () {
-                var result = enduranceCalc(enduranceEnergy.value, enduranceStage.value, coresPerVow.value, mastery.value, vowCount.value);
-                var coreUnit = coreRateText(mastery.value);
-                return {
-                    perHourText: result.perHourText,
-                    hoursText: result.hoursText,
-                    daysText: result.daysText,
-                    formula: '阶位基准 ' + fmt(result.base) + ' + ' + fmt(result.cores) + ' 核 × ' + coreUnit + ' = ' + result.perHourText + ' /时'
+                    daysText: hours == null ? '—' : fmt(hours),
+                    formula: '阶位基 ' + fmt(base) + ' + ' + coreCards.value.length + ' 招维持 ' + fmt4(sumRate * base) +
+                        ' = ' + fmt4(perVow) + ' /时；全队 ×' + fmt(count) + ' 只。'
                 };
             });
-
-            function newTeamRow() {
-                uid += 1;
-                return { uid: 't' + uid, name: '新精灵', stage: enduranceStage.value, count: '1', cores: '4', mastery: mastery.value };
-            }
-            function addTeamRow() { teamRows.value.push(newTeamRow()); }
-            function removeTeamRow(i) { teamRows.value.splice(i, 1); }
-            function teamRow(row) {
-                return enduranceCalc(enduranceEnergy.value, row.stage, row.cores, row.mastery, row.count);
-            }
-            var teamTotals = Vue.computed(function () {
-                var total = 0;
-                teamRows.value.forEach(function (row) { total += teamRow(row).perHour; });
-                var e = Number(enduranceEnergy.value);
-                var hours = (e > 0 && total > 0) ? e / total : null;
-                return {
-                    perHour: total,
-                    perHourText: total > 0 ? fmt(total) : '—',
-                    hoursText: hours == null ? '—' : fmt(hours),
-                    daysText: hours == null ? '—' : fmt(hours)
-                };
+            var reverseNeedText = Vue.computed(function () {
+                var hours = Number(reverseHours.value);
+                if (!isFinite(hours) || hours < 0 || !moveSummary.value.team) return '—';
+                return fmt(moveSummary.value.team * hours);
             });
 
-            var battleRows = Vue.computed(function () {
-                return cert.value.battleMultipliers.map(function (b) {
-                    return { name: b.name, label: b.label };
-                });
-            });
+            function addCore() {
+                if (coreCards.value.length >= 8) return;
+                coreCards.value.push(makeCore());
+            }
+            function removeCore(index) {
+                if (coreCards.value.length <= 1) return;
+                coreCards.value.splice(index, 1);
+            }
+            Vue.watch(selectedIndividualId, function () { importNotice.value = ''; });
 
             function bump(key, delta) {
                 var current = num(judge[key]);
                 var next = (current === null ? 0 : current) + delta;
                 judge[key] = String(Math.max(0, Math.round(next)));
-            }
-            function bumpCores(delta) {
-                coresPerVow.value = String(clampInt(coresPerVow.value, 0, 99, 4) + delta);
-                coresPerVow.value = String(clampInt(coresPerVow.value, 0, 99, 0));
-            }
-            function bumpVowCount(delta) {
-                vowCount.value = String(clampInt(vowCount.value, 1, 99, 1) + delta);
-                vowCount.value = String(clampInt(vowCount.value, 1, 99, 1));
             }
 
             Vue.onMounted(function () {
@@ -861,9 +1108,11 @@
                 });
                 function setData() {
                     characters.value = Array.isArray(window.allCharactersData) ? window.allCharactersData : [];
+                    vows.value = Array.isArray(window.allVowsData) ? window.allVowsData : [];
+                    individuals.value = Array.isArray(window.allIndividualsData) ? window.allIndividualsData : [];
                 }
-                if (!window.VowmonData || !VowmonData.reload) { setData(); return; }
-                VowmonData.reload(['characters']).then(setData).catch(setData);
+                if (!window.VowmonData || !VowmonData.softReady) { setData(); return; }
+                VowmonData.softReady(['characters', 'vows', 'individuals']).then(setData).catch(setData);
             });
 
             return {
@@ -873,13 +1122,18 @@
                 characterOptions: characterOptions, characterCertText: characterCertText,
                 clearCharacter: clearCharacter, bump: bump, fmt: fmt,
                 rankCards: rankCards,
-                enduranceEnergy: enduranceEnergy, enduranceStage: enduranceStage,
                 stageOptions: stageOptions, masteryOptions: masteryOptions,
-                coresPerVow: coresPerVow, mastery: mastery, vowCount: vowCount,
-                endurance: endurance, teamOpen: teamOpen, teamRows: teamRows,
-                addTeamRow: addTeamRow, removeTeamRow: removeTeamRow, teamRow: teamRow, teamTotals: teamTotals,
-                bumpCores: bumpCores, bumpVowCount: bumpVowCount,
-                battleRows: battleRows
+                individuals: individuals,
+                selectedIndividualId: selectedIndividualId, selectedIndividual: selectedIndividual,
+                individualOptions: individualOptions, individualStatCells: individualStatCells,
+                selectedIndividualMissing: selectedIndividualMissing, importNotice: importNotice,
+                individualAttrText: attrTextOf, individualStageText: stageNameOfLevel,
+                individualSkillCount: individualSkillCount, individualCoreCount: individualCoreCount,
+                clearIndividual: clearIndividual, importIndividualSkills: importIndividualSkills,
+                moveEnergy: moveEnergy, moveStage: moveStage, moveCount: moveCount,
+                coreCards: coreCards, addCore: addCore, removeCore: removeCore,
+                coreMaintainText: coreMaintainText, coreBattleText: coreBattleText,
+                moveSummary: moveSummary, reverseHours: reverseHours, reverseNeedText: reverseNeedText
             };
         }
     });

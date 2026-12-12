@@ -183,6 +183,8 @@
 .dropdown-panel.dropdown-cols-1 { width: 300px; }
 .dropdown-panel.dropdown-cols-2 { width: 560px; }
 .dropdown-panel.dropdown-cols-3 { width: 640px; }
+.dropdown-panel.dropdown-cols-4 { width: 840px; }
+.dropdown-panel.dropdown-cols-4 { width: 840px; }
 
 .dropdown-column {
     display: flex;
@@ -486,7 +488,8 @@
 
     .dropdown-panel.dropdown-cols-1,
     .dropdown-panel.dropdown-cols-2,
-    .dropdown-panel.dropdown-cols-3 { width: 100%; }
+    .dropdown-panel.dropdown-cols-3,
+    .dropdown-panel.dropdown-cols-4 { width: 100%; }
 
     .has-dropdown.open .dropdown-panel { display: flex; }
 

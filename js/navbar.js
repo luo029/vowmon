@@ -104,22 +104,17 @@
             ]
         },
         {
-            key: 'cert', label: '认证', href: 'world/certification.html',
+            key: 'tools', label: '工具', href: 'reference/calculator.html',
             columns: [
                 {
-                    title: '认证与续航',
+                    title: '认证与境界',
                     links: [
                         { label: '认证换算', href: 'world/certification.html', icon: 'fa-solid fa-id-card' },
                         { label: '等级体系', href: 'world/ranks.html' },
                         { label: '阶元路径', href: 'world/ranks-path.html' },
                         { label: '权柄看板', href: 'world/authority.html' }
                     ]
-                }
-            ]
-        },
-        {
-            key: 'tools', label: '工具', href: 'reference/calculator.html',
-            columns: [
+                },
                 {
                     title: '计算与对战',
                     links: [
@@ -171,7 +166,7 @@
         'natures.html': 'dex',
         'lore.html': 'dex',
         'ranks.html': 'dex',
-        'certification.html': 'cert',
+        'certification.html': 'tools',
         'bloodlines.html': 'dex',
         'trainers.html': 'dex',
         'factions.html': 'dex',
