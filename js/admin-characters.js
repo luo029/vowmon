@@ -102,6 +102,15 @@ function normalizeCharacter(c) {
     p.faction = String(p.faction == null ? '' : p.faction);
     p.birthplace = String(p.birthplace == null ? '' : p.birthplace);
     p.position = String(p.position == null ? '' : p.position);
+    /* 认证三维：空值统一存 null，避免把「未填」落成 0 */
+    const numOrNull = (v) => {
+        if (v === null || v === undefined || String(v).trim() === '') return null;
+        const n = Number(v);
+        return isFinite(n) ? n : null;
+    };
+    p.body = numOrNull(p.body);
+    p.spirit = numOrNull(p.spirit);
+    p.energy = numOrNull(p.energy);
     /* 联盟编号（默认展示，随联盟实力晋升变化）与国际编号（跨联盟通用，选填） */
     p.leagueNo = String(p.leagueNo == null ? '' : p.leagueNo).trim();
     p.intlNo = String(p.intlNo == null ? '' : p.intlNo).trim();
@@ -174,6 +183,7 @@ const app = createApp({
 
         const defaultForm = () => ({
             id: '', name: '', title: '', faction: '', birthplace: '', position: '', leagueNo: '', intlNo: '', money: 0,
+            body: null, spirit: null, energy: null,
             inventory: [], vowIds: [], links: [],
             bio: '', background: '', personality: '', relations: '', appearance: '', strength: '',
             avatar: '', avatarFace: '', leagueNoHistory: [], milestones: [], groupId: '', customFields: []

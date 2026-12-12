@@ -75,6 +75,13 @@
                 this.$emit('update:modelValue', e.target.value);
                 this.open = true;
             },
+            clearSearch: function () {
+                this.keyword = '';
+                var self = this;
+                this.$nextTick(function () {
+                    if (self.$refs.searchInput) self.$refs.searchInput.focus();
+                });
+            },
             onDoc: function (e) {
                 if (this.open && this.$el && !this.$el.contains(e.target)) { this.open = false; this.keyword = ''; }
             },
@@ -103,7 +110,11 @@
             '  </button>' +
             '  <transition name="vsel">' +
             '    <div class="vsel-menu" v-if="open">' +
-            '      <input v-if="searchable" class="vsel-search" v-model="keyword" type="search" placeholder="搜索选项…" @click.stop>' +
+            '      <div class="vsel-searchwrap" v-if="searchable" @click.stop>' +
+            '        <i class="fa-solid fa-magnifying-glass vsel-searchicon" aria-hidden="true"></i>' +
+            '        <input ref="searchInput" class="vsel-search" v-model="keyword" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="搜索选项…">' +
+            '        <button type="button" class="vsel-searchclear" v-if="keyword" @click.stop="clearSearch" aria-label="清空搜索" title="清空搜索"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>' +
+            '      </div>' +
             '      <div class="vsel-opt" v-for="o in menuList" :key="o.value"' +
             '           :class="{ on: o.value === modelValue }" @click.stop="pick(o)">' +
             '        <span class="vsel-opt-label">{{ o.label }}<small class="vsel-hint" v-if="o.hint">{{ o.hint }}</small></span>' +

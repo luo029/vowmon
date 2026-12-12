@@ -95,6 +95,7 @@ node _tools/test-diff-modal.mjs        差异弹窗 E2E
 5. **属性统一**：本家 Vowmon 属性（十八系、血脉等）的图标和颜色只在 `js/type-config.js` 维护，全局引用。**四源技能库 / 特性库是例外**：外来游戏的属性走 `js/four-source-meta.js`，按各自原生命名、配色和官方图标显示，不能强套十八系。
 6. **禁止系统弹窗**：任何 `alert()` / `confirm()` / `prompt()` 都不允许出现，统一换成自定义弹窗 `VowmonDialog`（`js/dialog.js` + `css/dialog.css`，用法见 1.2）。
 7. **性能红线**：所有页面都是 **Vue CDN 全量包 + HTML 内联模板（运行时编译）**，因此 **禁止使用 `v-memo`**（会在首次渲染直接抛 `Cannot read properties of undefined (reading 'memo')` 把页面炸成白屏）；要隔离重渲染就抽子组件（模板字符串写在 JS 里 + `app.component` 注册），表格类子组件直接输出完整 `<table>`，别用 `is="vue:xxx"` 塞进 `<table>`（HTML 解析会把节点提升出去）。**禁止在全屏遮罩上用 `backdrop-filter`**（列表滚动每帧重算整屏模糊，必掉帧）。详见 §3.7。
+8. **表单控件**：一律自绘，禁原生 `select` / `search` / `checkbox` / `radio` / `date` / `number` 默认外观；搜索框统一圆角 + 图标 + 聚焦光圈 + 清空按钮，要求好看且流畅。
 
 ---
 

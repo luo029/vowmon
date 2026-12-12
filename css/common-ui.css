@@ -71,6 +71,21 @@ body:not(.no-anim) .delete-modal { animation: vmodal-rise .18s cubic-bezier(.16,
 .vsel-arrow { font-size: 11px; color: var(--text-muted); transition: transform .18s; flex-shrink: 0; }
 .vsel.open .vsel-arrow { transform: rotate(180deg); }
 .vsel-menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 1300; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 34px color-mix(in srgb, var(--shadow-color) 18%, transparent); padding: 6px; max-height: 300px; overflow-y: auto; }
+/* 下拉搜索：统一自绘，禁止使用 type=search 的原生方框 / 放大镜 / 清除叉 */
+.vsel-searchwrap { position: relative; display: flex; align-items: center; margin: 3px 3px 7px; }
+.vsel-search { width: 100%; min-width: 0; padding: 9px 36px 9px 34px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-hover); color: var(--text-main); font-family: inherit; font-size: 13.5px; line-height: 1.3; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+.vsel-search::placeholder { color: var(--text-faint); font-weight: 600; }
+.vsel-search:focus { border-color: var(--info); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+/* responsive.css 会清掉文本输入的原生圆角，这里给自绘搜索框提权 */
+.vsel .vsel-search { -webkit-border-radius: 10px !important; border-radius: 10px !important; -webkit-appearance: none; appearance: none; }
+.vsel-searchicon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted); pointer-events: none; }
+.vsel-searchclear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.vsel-searchclear:hover { background: var(--danger-weak); color: var(--danger); }
+/* 全局清掉 WebKit 原生搜索装饰 */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration { -webkit-appearance: none; appearance: none; }
 .vsel-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 9px; cursor: pointer; font-size: 13.5px; transition: background .12s; }
 .vsel-opt:hover { background: var(--info-weak); }
 .vsel-opt.on { background: var(--info-weak); color: var(--info-strong); }

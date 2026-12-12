@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/common-ui.css?v=20261202d">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
@@ -256,6 +256,9 @@
                             <template v-else>{{ ind.speciesId }}（图鉴未收录）</template>
                         </div></div>
                         <div class="info-box"><div class="lbl">等级</div><div class="val font-num">Lv.{{ ind.level }} <small>· {{ stageName(ind) }}</small></div></div>
+                        <div class="info-box"><div class="lbl">肉身</div><div class="val font-num">{{ ind.body == null ? '未填' : ind.body }}</div></div>
+                        <div class="info-box"><div class="lbl">精神</div><div class="val font-num">{{ ind.spirit == null ? '未填' : ind.spirit }}</div></div>
+                        <div class="info-box"><div class="lbl">能量</div><div class="val font-num">{{ ind.energy == null ? '未填' : ind.energy }}</div></div>
                         <div class="info-box" v-if="ind.gender"><div class="lbl">性别</div><div class="val">{{ ind.gender }}</div></div>
                         <div class="info-box" v-if="owner"><div class="lbl">主人</div><div class="val">
                             <a :href="'characters.html?id=' + encodeURIComponent(owner.id)" style="color:var(--info-strong); text-decoration:none;">{{ owner.name }}</a>
@@ -464,7 +467,7 @@
 <script src="../js/data-loader.js?v=20261201a"></script>
 <script src="../js/card-export.js?v=20261126s"></script>
 <script src="../js/racial-skills.js?v=20261212b"></script>
-<script src="../js/vow-select.js?v=20261207a"></script>
+<script src="../js/vow-select.js?v=20261212a"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
 VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).then(function () {
@@ -494,6 +497,14 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
 
             const normalize = (v) => {
                 const p = Object.assign({}, v || {});
+                const numOrNull = (x) => {
+                    if (x === null || x === undefined || String(x).trim() === '') return null;
+                    const n = Number(x);
+                    return isFinite(n) ? n : null;
+                };
+                p.body = numOrNull(p.body);
+                p.spirit = numOrNull(p.spirit);
+                p.energy = numOrNull(p.energy);
                 p.nickname = String(p.nickname == null ? '' : p.nickname);
                 p.nature = String(p.nature == null ? '' : p.nature);
                 p.contractDate = String(p.contractDate == null ? '' : p.contractDate);

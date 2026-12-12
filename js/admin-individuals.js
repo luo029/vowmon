@@ -63,6 +63,11 @@ const RANK_FLAGS = [
 const DEFAULT_FLAGS = { quan: false, wei: true, li: true };
 
 const stageNameOf = (level) => StageConfig.stageName(level);
+const numOrNull = (v) => {
+    if (v === null || v === undefined || String(v).trim() === '') return null;
+    const n = Number(v);
+    return isFinite(n) ? n : null;
+};
 
 function normalizeIndividual(v) {
     const p = Object.assign({}, v || {});
@@ -72,6 +77,9 @@ function normalizeIndividual(v) {
     p.gender = GENDERS.includes(p.gender) ? p.gender : '';
     p.nature = String(p.nature == null ? '' : p.nature);
     p.personality = String(p.personality == null ? '' : p.personality);
+    p.body = numOrNull(p.body);
+    p.spirit = numOrNull(p.spirit);
+    p.energy = numOrNull(p.energy);
     p.traits = Array.isArray(p.traits) ? p.traits.map(t => String(t)).filter(t => t && t.trim()).slice(0, 1) : [];
     p.skills = Array.isArray(p.skills)
         ? p.skills.map(s => ({
@@ -169,6 +177,8 @@ const app = createApp({
             racialSkills: [], inheritedSkills: [],
             bloodline: '无', bloodlineSkill: '', bloodlineAttr: '',
             level: 1, ownerId: '', items: [], shiny: false,
+            body: null, spirit: null, energy: null,
+            body: null, spirit: null, energy: null,
             rankFlags: { quan: false, wei: true, li: true },
             scopeNote: '',
             taxonomy: { domain: '', kingdom: '', phylum: '', class: '', order: '', family: '', genus: '', species: '' },
