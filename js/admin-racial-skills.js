@@ -7,6 +7,9 @@
    本页按 vow-data 的 taxonomy 生成八层节点全集（当前 55 条），每行从已有
    招式里选一条并填基础等级；改挂时自动清掉旧招式的同节点绑定。
 
+   VOW-107：两栏排版；左「阶」导航，右节点分配卡；页面内不渲染
+   rank / kingdom / node 的英文键名。
+
    本机草稿：localStorage vowmon:racial-skills:draft:v2 = { ts, skills }
    同步：只做差异预览 / 拉取预览，不调用 GitHub 写入。
    ========================================================================== */
@@ -36,7 +39,7 @@ createApp({
         const skills = ref([]);
         const vows = ref([]);
         const nodes = ref({});
-        const activeRank = ref('domain');
+        const activeRank = ref('all');
         const search = ref('');
         const isSyncing = ref(false);
         const draftTs = ref(0);
@@ -45,12 +48,14 @@ createApp({
         let saveTimer = null;
 
         const skillOptions = computed(() => {
-            const out = [{ value: '', label: '（未分配 / 待定）' }];
+            const out = [{ value: '', label: '选择已有招式（待定）' }];
             (skills.value || []).forEach(s => {
                 if (!s || s.id === undefined || s.id === null) return;
+                const name = String(s.name || '未命名');
+                const type = String(s.type || '');
                 out.push({
                     value: String(s.id),
-                    label: String(s.id) + ' · ' + String(s.name || '未命名') + ' · ' + String(s.type || '—')
+                    label: type ? name + ' · ' + type : name
                 });
             });
             return out;
@@ -61,41 +66,102 @@ createApp({
             nodes.value = built.nodes;
         };
 
-        const rowsOf = (rank) => {
-            return RacialSkills.listNodes(nodes.value)
-                .filter(n => n.rank === rank)
-                .map(n => {
-                    const move = n.move || null;
-                    return {
-                        key: n.key,
-                        rank: n.rank,
-                        rankLabel: n.rankLabel || rank,
-                        kingdom: n.kingdom || '',
-                        name: n.node,
-                        skillId: move && move.id !== undefined && move.id !== null ? String(move.id) : '',
-                        skillName: move ? String(move.name || '') : '',
-                        attr: move ? String(move.type || '') : '',
-                        level: n.level == null ? '' : n.level
-                    };
+        const allRows = computed(() => {
+            const relatedNames = {};
+            (vows.value || []).forEach(v => {
+                const t = (v && v.taxonomy) || {};
+                let kingdom = String(t.kingdom == null ? '' : t.kingdom).trim();
+                RACIAL_RANKS.forEach(r => {
+                    if (r.key === 'domain') return;
+                    const node = String(t[r.key] == null ? '' : t[r.key]).trim();
+                    if (!node) return;
+                    if (r.key === 'kingdom') kingdom = node;
+                    const key = RacialSkills.nodeKey(r.key, kingdom, node);
+                    if (!relatedNames[key]) relatedNames[key] = [];
+                    relatedNames[key].push(String(v.name || ''));
                 });
+            });
+            return RacialSkills.listNodes(nodes.value).map(n => {
+                const move = n.move || null;
+                return {
+                    key: n.key,
+                    rank: n.rank,
+                    rankLabel: n.rankLabel || n.rank,
+                    kingdom: n.kingdom || '',
+                    name: n.node,
+                    skillId: move && move.id !== undefined && move.id !== null ? String(move.id) : '',
+                    skillName: move ? String(move.name || '') : '',
+                    attr: n.rank === 'domain' ? '' : String(n.kingdom || ''),
+                    level: n.level == null ? '' : n.level,
+                    searchText: [
+                        n.rank, n.rankLabel, n.kingdom, n.node,
+                        move ? move.name : '', move ? move.type : '',
+                        (relatedNames[n.key] || []).join(' ')
+                    ].join(' ')
+                };
+            });
+        });
+
+        const rowsOf = (rank) => {
+            return allRows.value.filter(n => n.rank === rank);
         };
 
         const rankTabs = computed(() => RACIAL_RANKS.map(r => {
             const rows = rowsOf(r.key);
-            const filled = rows.filter(x => x.skillId).length;
-            return { key: r.key, label: r.label, total: rows.length, filled: filled };
+            return { key: r.key, label: r.label, total: rows.length, filled: rows.filter(x => x.skillId).length };
+        }));
+
+        const allStats = computed(() => ({
+            total: allRows.value.length,
+            filled: allRows.value.filter(x => x.skillId).length
         }));
 
         const visibleRows = computed(() => {
-            const rows = rowsOf(activeRank.value);
+            const rows = activeRank.value === 'all' ? allRows.value : rowsOf(activeRank.value);
             const kw = search.value.trim().toLowerCase();
             if (!kw) return rows;
             return rows.filter(x => {
-                return (x.key + ' ' + x.rankLabel + ' ' + x.kingdom + ' ' + x.name + ' ' + x.skillName + ' ' + x.attr)
-                    .toLowerCase().indexOf(kw) >= 0;
+                return String(x.searchText || '').toLowerCase().indexOf(kw) >= 0;
             });
         });
 
+        const activeLabel = computed(() => {
+            if (activeRank.value === 'all') return '全部节点';
+            const hit = RACIAL_RANKS.find(r => r.key === activeRank.value);
+            return hit ? hit.label : '';
+        });
+
+        const groups = computed(() => {
+            const rows = visibleRows.value;
+            if (!rows.length) return [];
+            if (activeRank.value === 'domain') return [{ key: 'domain', title: '', rows }];
+
+            const byParentDomain = activeRank.value === 'kingdom';
+            const map = new Map();
+            rows.forEach(row => {
+                let key, title;
+                if (row.rank === 'domain') {
+                    key = 'domain';
+                    title = '元域';
+                } else if (row.rank === 'kingdom') {
+                    if (byParentDomain) {
+                        key = 'parent-domain';
+                        title = '元域';
+                    } else {
+                        key = 'kingdom:' + (row.name || '未分');
+                        title = (row.name || '未分') + '界';
+                    }
+                } else {
+                    key = 'kingdom:' + (row.kingdom || '未分');
+                    title = (row.kingdom || '未分') + '界';
+                }
+                if (!map.has(key)) map.set(key, { key, title, rows: [] });
+                map.get(key).rows.push(row);
+            });
+            return Array.from(map.values());
+        });
+
+        const draftExists = computed(() => !!draftTs.value);
         const draftLabel = computed(() => {
             if (!draftTs.value) return '未保存';
             const d = new Date(draftTs.value);
@@ -105,9 +171,20 @@ createApp({
 
         const dataSourceLabel = computed(() => {
             if (!dataSource.value) return '读取中…';
-            if (dataSource.value === 'empty') return '空骨架（等数据落库）';
+            if (dataSource.value === 'empty') return '空骨架';
+            if (dataSource.value.indexOf('skills-data.json') >= 0) return '招式数据 + 精灵分类数据';
             return dataSource.value;
         });
+
+        const typeChipStyle = (name) => {
+            const list = (typeof typeData !== 'undefined' && Array.isArray(typeData)) ? typeData : [];
+            const hit = list.find(t => t.name === name);
+            const color = hit ? hit.color : '#64748b';
+            return {
+                background: 'color-mix(in srgb, ' + color + ' 16%, transparent)',
+                color: color
+            };
+        };
 
         const hydrate = (nextSkills, nextVows, ts) => {
             hydrating = true;
@@ -174,22 +251,29 @@ createApp({
             if (node) node.level = level;
         };
 
+        const toast = (message, type) => {
+            if (window.VowmonDialog && VowmonDialog.toast) VowmonDialog.toast(message, type || 'success');
+        };
+        const alertDialog = (message, options) => {
+            if (window.VowmonDialog && VowmonDialog.alert) VowmonDialog.alert(message, options || { type: 'danger' });
+        };
+
         const saveDraft = (showToast) => {
             try {
                 const payload = { ts: Date.now(), skills: clone(skills.value) };
                 localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
                 draftTs.value = payload.ts;
-                if (showToast) VowmonDialog.toast('已保存到本机草稿；本单只写文件，不提交、不推送', 'success');
+                if (showToast) toast('已保存到本机草稿；本单只写文件，不提交、不推送', 'success');
             } catch (e) {
-                if (showToast) VowmonDialog.alert('保存草稿失败：' + (e && e.message ? e.message : e), { type: 'danger' });
+                if (showToast) alertDialog('保存草稿失败：' + (e && e.message ? e.message : e));
             }
         };
 
         const reloadFromCdn = async () => {
             if (draftTs.value && !isSyncing.value) {
-                const ok = await VowmonDialog.confirm('重新读取会用 skills-data.json 覆盖当前本机草稿，确定继续吗？', {
-                    type: 'warning', title: '覆盖本机草稿', okText: '继续读取'
-                });
+                const ok = window.VowmonDialog && VowmonDialog.confirm
+                    ? await VowmonDialog.confirm('重新读取会用 skills-data.json 覆盖当前本机草稿，确定继续吗？', { type: 'warning', title: '覆盖本机草稿', okText: '继续读取' })
+                    : true;
                 if (!ok) return;
             }
             isSyncing.value = true;
@@ -198,9 +282,9 @@ createApp({
                 dataSource.value = RacialSkills.state.source;
                 hydrate(bag.skills, bag.vows, 0);
                 saveDraft(false);
-                VowmonDialog.toast('已重新读取：' + dataSourceLabel.value, 'success');
+                toast('已重新读取：' + dataSourceLabel.value, 'success');
             } catch (e) {
-                VowmonDialog.alert('重新读取失败', { type: 'danger', detail: e && e.message ? e.message : String(e) });
+                alertDialog('重新读取失败', { type: 'danger', detail: e && e.message ? e.message : String(e) });
             } finally { isSyncing.value = false; }
         };
 
@@ -209,7 +293,7 @@ createApp({
 
         const ensureSyncConfig = () => {
             if (!config.value.token || !config.value.owner || !targetRepos().length) {
-                VowmonDialog.alert('请先在「精灵管理 → 同步配置」里填写 Token、用户名和数据仓库名', { type: 'warning', title: '还没配置好' });
+                alertDialog('请先在「精灵管理 → 同步配置」里填写 Token、用户名和数据仓库名', { type: 'warning' });
                 return false;
             }
             return true;
@@ -242,13 +326,13 @@ createApp({
                     }]
                 });
                 if (!res.ok) {
-                    if (res.empty) VowmonDialog.toast('本机与云端内容一致，无需同步', 'info', { duration: 2600 });
+                    if (res.empty) toast('本机与云端内容一致，无需同步', 'info');
                     return;
                 }
                 saveDraft(false);
-                VowmonDialog.toast('差异预览完成：' + res.count + ' 处；本单不写 GitHub，未上传', 'info', { duration: 4200 });
+                toast('差异预览完成：' + res.count + ' 处；本单不写 GitHub，未上传', 'info');
             } catch (err) {
-                VowmonDialog.alert('读取仓库失败，请检查 Token 权限和仓库名。', { type: 'danger', title: '同步预览失败', detail: err && err.message ? err.message : String(err) });
+                alertDialog('读取仓库失败，请检查 Token 权限和仓库名。', { type: 'danger', title: '同步预览失败', detail: err && err.message ? err.message : String(err) });
             } finally { isSyncing.value = false; }
         };
 
@@ -270,14 +354,14 @@ createApp({
                     }]
                 });
                 if (!res.ok) {
-                    if (res.empty) VowmonDialog.toast('云端与本机内容一致，无需拉取', 'info', { duration: 2600 });
+                    if (res.empty) toast('云端与本机内容一致，无需拉取', 'info');
                     return;
                 }
                 hydrate(res.sections[0].merged, vows.value, 0);
                 saveDraft(false);
-                VowmonDialog.toast('已拉取 ' + res.count + ' 处修改到本机草稿；未写仓库', 'success');
+                toast('已拉取 ' + res.count + ' 处修改到本机草稿；未写仓库', 'success');
             } catch (err) {
-                VowmonDialog.alert('拉取失败，请检查 Token 权限和仓库名。', { type: 'danger', title: '拉取失败', detail: err && err.message ? err.message : String(err) });
+                alertDialog('拉取失败，请检查 Token 权限和仓库名。', { type: 'danger', title: '拉取失败', detail: err && err.message ? err.message : String(err) });
             } finally { isSyncing.value = false; }
         };
 
@@ -294,7 +378,7 @@ createApp({
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1200);
-            VowmonDialog.toast('已导出当前草稿 skills-data.json', 'success');
+            toast('已导出当前草稿 skills-data.json', 'success');
         };
 
         watch(skills, () => {
@@ -321,19 +405,20 @@ createApp({
                     hydrate(draft.skills, bag.vows, draft.ts || 0);
                 } else {
                     hydrate(bag.skills, bag.vows, 0);
-                    saveDraft(false);
                 }
             } catch (e) {
                 dataSource.value = 'empty';
                 hydrate([], [], 0);
-                VowmonDialog.alert('读取招式数据失败，当前为空骨架。', { type: 'danger', detail: e && e.message ? e.message : String(e) });
+                alertDialog('读取招式数据失败，当前为空骨架。', { type: 'danger', detail: e && e.message ? e.message : String(e) });
             }
         });
 
         return {
             config, skills, vows, nodes, activeRank, search, isSyncing, draftTs,
-            skillOptions, rankTabs, visibleRows, draftLabel, dataSourceLabel,
-            saveDraft, reloadFromCdn, previewSync, pullFromRepo, exportJson, buildPayload, onSkillPick, onLevelInput
+            skillOptions, rankTabs, allStats, allRows, visibleRows, groups, activeLabel,
+            draftExists, draftLabel, dataSourceLabel, typeChipStyle,
+            saveDraft, reloadFromCdn, previewSync, pullFromRepo, exportJson, buildPayload,
+            onSkillPick, onLevelInput
         };
     }
 }).component('vow-select', window.VowSelect).mount('#app');

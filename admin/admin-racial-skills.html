@@ -4,159 +4,244 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
-    <title>Vowmon Wiki - 种族招式管理</title>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <title>种族招式 - Vowmon Wiki 后台</title>
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <script src="../js/theme-init.js?v=20261202d"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202d">
     <link rel="stylesheet" href="../css/admin.css?v=20261202d">
     <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
     <link rel="stylesheet" href="../css/dialog.css?v=20261202d">
-    <link rel="stylesheet" href="../css/diff-modal.css?v=20261202d">
+    <link rel="stylesheet" href="../css/diff-modal.css?v=20261212b">
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
     <style>
-        .rs-tip { margin: 0 auto 14px; max-width: 1180px; padding: 12px 16px; border: 1px solid var(--info-border); background: var(--info-weak); color: var(--info-strong); border-radius: 12px; font-size: 14px; font-weight: 700; line-height: 1.8; }
-        .rs-tabs { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1180px; margin: 0 auto 14px; }
-        .rs-tab { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); color: var(--text-sub); font-family: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer; transition: all .14s; }
-        .rs-tab:hover { border-color: var(--info-border); color: var(--info-strong); background: var(--info-weak); }
-        .rs-tab.on { border-color: var(--info); background: var(--info); color: var(--on-strong); box-shadow: 0 4px 12px color-mix(in srgb, var(--info) 28%, transparent); }
-        .rs-tab small { font-size: 10.5px; font-weight: 900; opacity: .75; }
-        .rs-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 1180px; margin: 0 auto 12px; }
-        .rs-search { position: relative; flex: 1; min-width: 200px; max-width: 360px; }
-        .rs-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; }
-        .rs-search input { width: 100%; height: 38px; padding: 0 12px 0 34px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 13.5px; outline: none; }
-        .rs-search input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
-        .rs-status { font-size: 12.5px; font-weight: 800; color: var(--text-muted); }
-        .rs-status b { color: var(--info-strong); }
-        .rs-panel { max-width: 1180px; margin: 0 auto; background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 14px; padding: 10px 12px 12px; box-shadow: 0 2px 10px color-mix(in srgb, var(--shadow-color) 4%, transparent); }
-        .rs-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        .rs-table th { padding: 8px 6px; text-align: left; font-size: 11px; font-weight: 900; letter-spacing: .04em; color: var(--text-muted); border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
-        .rs-table td { padding: 7px 5px; border-bottom: 1px dashed var(--border-soft); vertical-align: top; }
-        .rs-table tr:last-child td { border-bottom: 0; }
-        .rs-table tr:hover td { background: color-mix(in srgb, var(--info-weak) 45%, transparent); }
-        .rs-node { display: flex; flex-direction: column; gap: 3px; padding-top: 5px; }
-        .rs-node b { font-size: 13.5px; font-weight: 900; color: var(--text-main); word-break: break-all; }
-        .rs-node small { font-size: 10.5px; font-weight: 800; color: var(--text-faint); }
-        .rs-rank { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; background: var(--bg-hover); color: var(--text-sub); font-size: 11px; font-weight: 900; white-space: nowrap; }
-        .rs-kingdom { padding-top: 7px; font-size: 12.5px; font-weight: 900; color: var(--text-main); white-space: nowrap; }
-        .rs-pending { display: inline-flex; align-items: center; height: 34px; padding: 0 10px; border: 1px dashed var(--warning-border); border-radius: 9px; background: var(--warning-weak); color: var(--warning-strong); font-size: 12.5px; font-weight: 900; }
-        .rs-in { width: 100%; height: 34px; padding: 0 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-hover); color: var(--text-main); font-family: inherit; font-size: 12.5px; outline: none; }
-        .rs-in:focus { border-color: var(--info); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 10%, transparent); }
-        .rs-in.num { text-align: center; padding: 0 4px; }
-        .rs-in:disabled { opacity: .45; cursor: not-allowed; }
-        .rs-table .vsel-trigger { height: 34px; min-height: 34px; padding: 0 8px; border-radius: 9px; font-size: 12px; background: var(--bg-hover); }
-        .rs-table .vsel-hint { display: none; }
-        .rs-type { display: inline-flex; align-items: center; height: 22px; margin-top: 6px; padding: 0 7px; border-radius: 6px; background: var(--info-weak); color: var(--info-strong); font-size: 10.5px; font-weight: 900; white-space: nowrap; }
-        .rs-badge { display: inline-flex; align-items: center; height: 24px; margin-top: 5px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap; }
-        .rs-badge.ok { background: var(--success-weak); color: var(--success-strong); }
-        .rs-badge.wait { background: var(--warning-weak); color: var(--warning-strong); }
-        .rs-empty { padding: 40px 20px; text-align: center; color: var(--text-muted); font-weight: 700; }
-        .rs-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--text-faint); font-weight: 700; }
-        .rs-legend .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning-border); }
-        .rs-legend .dot.ok { background: var(--success); }
-        @media (max-width: 980px) {
-            .rs-table thead { display: none; }
-            .rs-table, .rs-table tbody, .rs-table tr, .rs-table td { display: block; width: 100%; }
-            .rs-table tr { border: 1px solid var(--border-soft); border-radius: 13px; padding: 10px 12px; margin-bottom: 10px; background: var(--bg-card); }
-            .rs-table td { border: 0; padding: 5px 0; display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 8px; }
-            .rs-table td::before { content: attr(data-label); font-size: 11px; font-weight: 900; color: var(--text-muted); }
-            .rs-table td.rs-node-cell { display: block; padding-bottom: 8px; }
-            .rs-table td.rs-node-cell::before { display: none; }
-            .rs-table td.rs-wide { grid-template-columns: 1fr; }
-            .rs-table td.rs-wide::before { margin-bottom: 3px; }
+        :root {
+            --rs-accent: #2563eb;
+            --rs-accent-soft: #eff6ff;
+            --rs-accent-line: #bfdbfe;
+            --rs-green: #15803d;
+            --rs-green-soft: #f0fdf4;
+        }
+        html[data-theme="dark"] {
+            --rs-accent: #7db4ff;
+            --rs-accent-soft: rgba(125, 180, 255, .12);
+            --rs-accent-line: rgba(125, 180, 255, .34);
+            --rs-green: #86efac;
+            --rs-green-soft: rgba(34, 197, 94, .12);
+        }
+        body { background: var(--bg-page); }
+        .rs-page { width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 24px 60px; }
+        .topbar { height: auto; min-height: 64px; flex-wrap: wrap; gap: 8px 14px; padding: 10px 24px; }
+        .topbar-actions { flex-wrap: wrap; }
+        .rs-topline { margin-bottom: 14px; }
+        .rs-heading p { color: var(--text-muted); font-size: 13px; line-height: 1.75; }
+        .rs-top-actions { display: none; }
+        .rs-draft { display: inline-flex; align-items: center; gap: 4px; margin-right: 2px; color: var(--text-muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
+        .rs-draft b { color: var(--text-sub); }
+        .rs-draft b.has { color: var(--rs-green); }
+        .rs-top-actions .btn { min-height: 38px; padding: 0 12px; font-size: 12.5px; }
+        .rs-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: start; gap: 16px; }
+        .rs-card { min-width: 0; max-width: 100%; background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 16px; box-shadow: 0 3px 14px color-mix(in srgb, var(--shadow-color) 4%, transparent); }
+        .rs-side { padding: 17px 12px; }
+        .rs-side-title { padding: 0 8px 10px; color: var(--text-muted); font-size: 12px; font-weight: 900; letter-spacing: .06em; }
+        .rs-side-list { display: grid; gap: 4px; }
+        .rs-nav-item {
+            position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            width: 100%; min-height: 42px; padding: 0 11px 0 13px; border: 0; border-radius: 9px;
+            background: transparent; color: var(--text-sub); font-family: inherit; font-size: 13.5px; font-weight: 800;
+            text-align: left; cursor: pointer; transition: background .14s, color .14s;
+        }
+        .rs-nav-item:hover { background: var(--bg-soft); color: var(--text-main); }
+        .rs-nav-item.on { background: var(--rs-accent-soft); color: var(--rs-accent); }
+        .rs-nav-item.on::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--rs-accent); }
+        .rs-nav-item small { color: var(--text-faint); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .rs-nav-item.on small { color: var(--rs-accent); }
+        .rs-nav-all { margin-bottom: 7px; }
+        .rs-nav-all.on { background: var(--rs-accent); color: #fff; }
+        .rs-nav-all.on small { color: rgba(255,255,255,.78); }
+        .rs-nav-all.on::before { display: none; }
+        .rs-main { padding: 17px 18px 20px; }
+        .rs-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 13px; }
+        .rs-search { position: relative; flex: 1; min-width: 220px; max-width: 380px; }
+        .rs-search > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; pointer-events: none; }
+        .rs-search input {
+            width: 100%; height: 40px; padding: 0 38px 0 34px; border: 1px solid var(--border); border-radius: 10px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 13px; outline: none;
+            transition: border-color .15s, box-shadow .15s, background .15s;
+        }
+        .rs-search input::placeholder { color: var(--text-faint); }
+        .rs-search input:focus { border-color: var(--rs-accent); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rs-accent) 13%, transparent); }
+        .rs-search-clear {
+            position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+            width: 27px; height: 27px; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted);
+            font-family: inherit; font-size: 16px; line-height: 1; cursor: pointer;
+        }
+        .rs-search-clear:hover { background: var(--bg-hover); color: var(--text-main); }
+        .rs-filter { color: var(--text-muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
+        .rs-filter b { color: var(--text-sub); }
+        .rs-groups { display: grid; gap: 3px; }
+        .rs-group { min-width: 0; }
+        .rs-group-head {
+            position: sticky; top: 64px; z-index: 2;
+            padding: 9px 9px 7px; margin-top: 4px;
+            background: color-mix(in srgb, var(--bg-soft) 94%, var(--bg-card));
+            border-bottom: 1px solid var(--border-soft);
+            color: var(--text-muted); font-size: 12px; font-weight: 900;
+        }
+        .rs-group:first-child .rs-group-head { margin-top: 0; }
+        .rs-node-row {
+            display: grid; grid-template-columns: minmax(140px, 1.25fr) minmax(190px, 2fr) 76px 12px;
+            align-items: center; gap: 12px; min-height: 64px; padding: 8px 9px;
+            border-bottom: 1px solid var(--border-soft); border-radius: 9px;
+            transition: background .14s, box-shadow .14s;
+        }
+        .rs-node-row:hover { background: color-mix(in srgb, var(--rs-accent-soft) 42%, transparent); }
+        .rs-node-row:focus-within { box-shadow: inset 0 0 0 1px var(--rs-accent-line); }
+        .rs-node-main { min-width: 0; }
+        .rs-node-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .rs-node-title b { overflow: hidden; color: var(--text-main); font-size: 16px; font-weight: 900; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+        .rs-type-chip { display: inline-flex; align-items: center; flex: none; height: 22px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 900; white-space: nowrap; }
+        .rs-node-sub { margin-top: 3px; color: var(--text-faint); font-size: 11.5px; font-weight: 700; line-height: 1.4; }
+        .rs-node-skill { min-width: 0; }
+        .rs-node-skill .vsel-trigger { min-height: 38px; height: 38px; padding: 0 9px; border-radius: 9px; font-size: 12.5px; background: var(--bg-soft); }
+        .rs-node-skill .vsel-hint { display: none; }
+        .rs-node-level { min-width: 0; }
+        .rs-level-input {
+            width: 72px; height: 38px; padding: 0 6px; border: 1px solid var(--border); border-radius: 9px;
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 13px; font-weight: 800;
+            text-align: center; outline: none;
+        }
+        .rs-level-input::placeholder { color: var(--text-faint); }
+        .rs-level-input:focus { border-color: var(--rs-accent); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rs-accent) 12%, transparent); }
+        .rs-level-input:disabled { opacity: .42; cursor: not-allowed; }
+        .rs-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+        .rs-dot.ok { background: var(--rs-green); box-shadow: 0 0 0 3px var(--rs-green-soft); }
+        .rs-empty { padding: 46px 20px; color: var(--text-muted); font-size: 13px; font-weight: 700; text-align: center; }
+        .rs-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 13px; padding-top: 11px; border-top: 1px dashed var(--border-soft); color: var(--text-faint); font-size: 11.5px; line-height: 1.6; }
+        .rs-foot b { color: var(--text-muted); }
+        @media (max-width: 820px) {
+            .rs-page { padding: 16px 14px 44px; }
+            .rs-topline { display: block; }
+            .rs-heading h1 { font-size: 23px; }
+            .rs-top-actions { justify-content: flex-start; margin-top: 13px; }
+            .rs-layout { grid-template-columns: 1fr; gap: 12px; }
+            .rs-side { padding: 12px; }
+            .rs-side-title { padding-bottom: 7px; }
+            .rs-nav-all { width: auto; display: inline-flex; margin: 0 0 8px; }
+            .rs-side-list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin; }
+            .rs-nav-item { flex: none; width: auto; min-height: 38px; padding: 0 10px; border: 1px solid var(--border-soft); }
+            .rs-nav-item.on::before { display: none; }
+            .rs-node-row { grid-template-columns: minmax(100px, 1fr) minmax(150px, 1.6fr) 70px 10px; gap: 8px; }
+        }
+        @media (max-width: 560px) {
+            .topbar { align-items: flex-start; padding: 10px 14px; }
+            .topbar h1 { flex: 1 1 100%; }
+            .topbar-actions { width: 100%; min-width: 0; justify-content: flex-start; gap: 8px; }
+            .topbar-actions .btn { flex: 0 1 auto; min-height: 38px; padding: 0 12px; font-size: 12.5px; }
+            .rs-draft { width: 100%; }
+            .rs-main { width: 100%; padding: 13px 12px 16px; }
+            .rs-toolbar { gap: 8px; }
+            .rs-search { min-width: 0; width: 100%; max-width: none; }
+            .rs-filter { width: 100%; }
+            .rs-group-head { top: 0; }
+            .rs-node-row { grid-template-columns: minmax(0, 1fr) 66px 10px; gap: 7px; padding: 9px 5px; }
+            .rs-node-main { grid-column: 1 / 3; }
+            .rs-node-title b { font-size: 15px; }
+            .rs-node-skill { grid-column: 1 / 2; }
+            .rs-node-level { grid-column: 2 / 3; }
+            .rs-level-input { width: 62px; }
+            .rs-dot { grid-column: 3 / 4; grid-row: 1; align-self: center; justify-self: end; }
+            .rs-node-row { min-height: 74px; }
+        }
+        @media (max-width: 480px) {
+            .rs-node-row { grid-template-columns: minmax(0, 1fr) 10px; grid-template-rows: auto 38px 38px; row-gap: 8px; padding: 10px 7px; min-height: 0; }
+            .rs-node-main { grid-column: 1 / -1; grid-row: 1; }
+            .rs-node-title b { font-size: 16px; overflow: visible; white-space: normal; }
+            .rs-node-skill { grid-column: 1 / -1; grid-row: 2; }
+            .rs-node-level { grid-column: 1 / 2; grid-row: 3; }
+            .rs-level-input { width: 72px; }
+            .rs-dot { grid-column: 2 / 3; grid-row: 3; align-self: center; justify-self: end; }
+        }
+        @media (max-width: 380px) {
+            .rs-page { padding-left: 10px; padding-right: 10px; }
+            .rs-level-input { width: 58px; }
         }
     </style>
 </head>
 <body>
 <div id="app" v-cloak>
     <header class="topbar">
-        <h1><i class="fa-solid fa-sitemap"></i> 种族招式管理</h1>
+        <h1><i class="fa-solid fa-sitemap"></i> 种族招式</h1>
         <div class="topbar-actions">
-            <button class="btn btn-outline" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> 返回精灵后台</button>
-            <button class="btn btn-outline" @click="reloadFromCdn" :disabled="isSyncing"><i class="fa-solid fa-rotate"></i> 重新读取</button>
-            <button class="btn btn-outline" @click="pullFromRepo" :disabled="isSyncing"><i class="fa-solid fa-cloud-arrow-down"></i> 从仓库拉取</button>
-            <button class="btn btn-success" @click="previewSync" :disabled="isSyncing"><i class="fa-brands fa-github"></i> {{ isSyncing ? '正在读取...' : '同步预览' }}</button>
+            <span class="rs-draft">本机草稿：<b :class="{ has: draftExists }">{{ draftExists ? '有' : '无' }}</b></span>
+            <button type="button" class="btn btn-outline" @click="exportJson"><i class="fa-solid fa-file-arrow-down"></i> 导出 skills-data</button>
+            <button type="button" class="btn btn-primary" @click="saveDraft(true)"><i class="fa-solid fa-floppy-disk"></i> 保存草稿</button>
         </div>
     </header>
 
-    <div class="layout">
-        <aside class="sidebar">
-            <div class="side-nav"></div>
-        </aside>
-
-        <main class="main-content">
-            <div class="rs-tip">
-                <i class="fa-solid fa-circle-info"></i>
-                种族招式就是招式自己的归属：<b>skills[].racial</b>。每行按 taxonomy 节点分配一条已有招式 + 基础等级；
-                一个节点只挂一条招式，一条招式可挂多个节点。改挂时旧招式的同节点绑定会自动清掉。域·元 为占位节点，可保持待定。
-                改完先存本机草稿，再走差异预览；本单只出预览，不写 GitHub。
+    <main class="rs-page">
+        <div class="rs-topline">
+            <div class="rs-heading">
+                <p>按阶选择节点，给节点挂一条已有招式与基础等级；一个节点只挂一条。</p>
             </div>
+        </div>
 
-            <div class="rs-tabs">
-                <button type="button" class="rs-tab" v-for="r in rankTabs" :key="r.key"
-                        :class="{ on: activeRank === r.key }" @click="activeRank = r.key">
-                    {{ r.label }} <small class="font-num">{{ r.filled }}/{{ r.total }}</small>
+        <div class="rs-layout">
+            <aside class="rs-card rs-side">
+                <div class="rs-side-title">阶</div>
+                <button type="button" class="rs-nav-item rs-nav-all" :class="{ on: activeRank === 'all' }" @click="activeRank = 'all'">
+                    <span>全部节点</span><small>{{ allStats.filled }}/{{ allStats.total }}</small>
                 </button>
-            </div>
-
-            <div class="rs-toolbar">
-                <div class="rs-search">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input v-model="search" placeholder="搜索阶、界、节点或招式名…">
+                <div class="rs-side-list">
+                    <button type="button" class="rs-nav-item" v-for="r in rankTabs" :key="r.key"
+                            :class="{ on: activeRank === r.key }" @click="activeRank = r.key">
+                        <span>{{ r.label }}</span><small>{{ r.filled }}/{{ r.total }}</small>
+                    </button>
                 </div>
-                <span class="rs-status">本机草稿：<b>{{ draftLabel }}</b> · 当前页 <b class="font-num">{{ visibleRows.length }}</b> 条</span>
-                <button class="btn btn-outline btn-sm" @click="exportJson"><i class="fa-solid fa-file-arrow-down"></i> 导出 skills-data</button>
-                <button class="btn btn-primary btn-sm" @click="saveDraft(true)"><i class="fa-solid fa-floppy-disk"></i> 保存草稿</button>
-            </div>
+            </aside>
 
-            <div class="rs-panel">
-                <table class="rs-table">
-                    <thead>
-                        <tr>
-                            <th style="width:56px;">阶</th>
-                            <th style="width:58px;">界</th>
-                            <th style="width:170px;">节点</th>
-                            <th style="width:74px;">属性</th>
-                            <th style="width:250px;">当前招式</th>
-                            <th style="width:72px;">等级</th>
-                            <th style="width:62px;">状态</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="row in visibleRows" :key="row.key">
-                            <td data-label="阶"><span class="rs-rank">{{ row.rankLabel }}</span></td>
-                            <td data-label="界"><div class="rs-kingdom">{{ row.kingdom || '—' }}</div></td>
-                            <td class="rs-node-cell" data-label="节点">
-                                <div class="rs-node">
+            <section class="rs-card rs-main">
+                <div class="rs-toolbar">
+                    <div class="rs-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input v-model="search" type="text" placeholder="搜索节点或招式…" autocomplete="off" aria-label="搜索节点或招式">
+                        <button type="button" class="rs-search-clear" v-if="search" @click="search = ''" aria-label="清空搜索">×</button>
+                    </div>
+                    <span class="rs-filter">当前：<b>{{ activeLabel }}</b> · <b>{{ visibleRows.length }}</b> 个节点</span>
+                </div>
+
+                <div class="rs-groups" v-if="groups.length">
+                    <section class="rs-group" v-for="group in groups" :key="group.key">
+                        <div class="rs-group-head" v-if="group.title">{{ group.title }} · {{ group.rows.length }} 个节点</div>
+                        <div class="rs-node-row" v-for="row in group.rows" :key="row.key">
+                            <div class="rs-node-main">
+                                <div class="rs-node-title">
                                     <b>{{ row.name }}</b>
-                                    <small>{{ row.key }}</small>
+                                    <span class="rs-type-chip" v-if="row.rank !== 'domain' && row.attr" :style="typeChipStyle(row.attr)">{{ row.attr }}</span>
                                 </div>
-                            </td>
-                            <td data-label="属性"><span class="rs-type" v-if="row.attr">{{ row.attr }}</span><span v-else class="rs-type" style="background:var(--bg-hover);color:var(--text-faint);">—</span></td>
-                            <td class="rs-wide" data-label="当前招式">
+                                <div class="rs-node-sub" v-if="row.rank === 'domain'">占位，可待定</div>
+                            </div>
+                            <div class="rs-node-skill">
                                 <vow-select :model-value="row.skillId" :options="skillOptions" placeholder="选择已有招式（待定）"
                                             searchable @update:model-value="onSkillPick(row, $event)"></vow-select>
-                            </td>
-                            <td data-label="等级">
-                                <input class="rs-in num" type="number" min="1" max="100" :value="row.level"
-                                       :disabled="!row.skillId" placeholder="—" @input="onLevelInput(row, $event)">
-                            </td>
-                            <td data-label="状态">
-                                <span class="rs-badge ok" v-if="row.skillId">已配</span>
-                                <span class="rs-badge wait" v-else>待定</span>
-                            </td>
-                        </tr>
-                        <tr v-if="!visibleRows.length"><td colspan="7" class="rs-empty">这个页签下没有节点。</td></tr>
-                    </tbody>
-                </table>
-                <div class="rs-legend">
-                    <span class="dot ok"></span> 已选招式 = 已配；<span class="dot"></span> 未选 = 待定（不写入 racial）。
-                    <span style="margin-left:auto;">数据源：{{ dataSourceLabel }}</span>
+                            </div>
+                            <div class="rs-node-level">
+                                <input class="rs-level-input" type="text" inputmode="numeric" :value="row.level"
+                                       :disabled="!row.skillId" placeholder="—" aria-label="基础等级" @input="onLevelInput(row, $event)">
+                            </div>
+                            <span class="rs-dot" :class="{ ok: row.skillId }" :title="row.skillId ? '已配' : '待定'" :aria-label="row.skillId ? '已配' : '待定'"></span>
+                        </div>
+                    </section>
                 </div>
-            </div>
-        </main>
-    </div>
+                <div class="rs-empty" v-else>没有匹配的节点，换个关键词。</div>
+
+                <div class="rs-foot">
+                    <span>绿色点为已配；灰色点为待定，不写入归属。</span>
+                    <span>共 <b>{{ allStats.total }}</b> 个节点，已配 <b>{{ allStats.filled }}</b> 个 · 数据源：<b>{{ dataSourceLabel }}</b></span>
+                </div>
+            </section>
+        </div>
+    </main>
 </div>
 
 <script src="../js/site-config.js?v=20261127a"></script>
@@ -170,7 +255,7 @@
 <script src="../js/diff-modal.js?v=20261212b"></script>
 <script src="../js/vow-select.js?v=20261212a"></script>
 <script src="../js/racial-skills.js?v=20261212b"></script>
-<script src="../js/admin-racial-skills.js?v=20261212b"></script>
+<script src="../js/admin-racial-skills.js?v=20261212c"></script>
 <script src="sidebar.js?v=20261212a"></script>
 </body>
 </html>
