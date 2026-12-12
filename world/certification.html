@@ -208,8 +208,8 @@
         }
         .move-input:focus { border-color: var(--cert-accent); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cert-accent) 12%, transparent); }
         .move-readonly {
-            display: flex; align-items: center; border: 0; border-radius: 10px;
-            background: var(--bg-active); color: var(--text-muted); font-size: 13px; cursor: default;
+            display: flex; align-items: center; justify-content: center; border: 1px solid var(--cert-accent-line); border-radius: 10px;
+            background: var(--cert-accent-soft); color: var(--cert-accent); font-size: 13px; font-weight: 900; cursor: default;
         }
         .mastery-actions { display: flex; flex: none; gap: 6px; padding-bottom: 1px; }
         .mini-btn {
@@ -222,13 +222,14 @@
         /* ---------- 招式：行式列表 ---------- */
         .move-table { margin-top: 16px; }
         .move-table-head {
-            display: grid; grid-template-columns: 24px minmax(130px, 1.35fr) 108px minmax(92px, .85fr) 70px 66px 40px;
-            gap: 10px; align-items: center; padding: 7px 8px;
+            display: grid; grid-template-columns: 24px minmax(150px, 1.6fr) 108px minmax(140px, 180px) 70px 66px 40px;
+            gap: 10px; align-items: center; padding: 8px;
             color: var(--text-muted); font-size: 11px; font-weight: 900;
+            border-bottom: 1px solid var(--border-soft);
         }
         .move-row {
-            display: grid; grid-template-columns: 24px minmax(130px, 1.35fr) 108px minmax(92px, .85fr) 70px 66px 40px;
-            gap: 10px; align-items: center; min-height: 48px; padding: 5px 8px;
+            display: grid; grid-template-columns: 24px minmax(150px, 1.6fr) 108px minmax(140px, 180px) 70px 66px 40px;
+            gap: 10px; align-items: center; min-height: 50px; padding: 6px 8px;
             border-bottom: 1px solid var(--border-soft);
         }
         .move-name-cell, .move-mastery { min-width: 0; }
@@ -237,28 +238,32 @@
         .move-name-cell .vsel-label, .move-mastery .vsel-label { white-space: nowrap; }
         .move-mastery .vsel-trigger { padding: 0 7px; }
         .move-mastery .vsel-arrow { margin-left: 4px; }
+        .move-name-cell .vsel-menu { right: auto; width: 100%; max-width: 380px; }
+        .move-name-cell .vsel-menu { right: auto; width: 100%; max-width: 380px; }
         .move-share { display: flex; align-items: center; gap: 7px; min-width: 0; }
         .share-bar {
-            position: relative; flex: 1 1 auto; min-width: 36px; height: 6px; border-radius: 99px;
+            position: relative; flex: 1 1 auto; min-width: 36px; max-width: 122px; height: 7px; border-radius: 99px;
             background: color-mix(in srgb, var(--text-muted) 20%, transparent); border: 1px solid var(--border-soft); overflow: hidden;
         }
         .share-bar i {
             display: block; height: 100%; border-radius: 99px;
             background: linear-gradient(90deg, var(--cert-accent), color-mix(in srgb, var(--cert-accent) 45%, #67c8b8));
         }
-        .move-share b { flex: 0 0 auto; min-width: 42px; text-align: right; color: var(--text-muted); font-size: 11px; font-weight: 800; }
+        .move-share b { flex: 0 0 auto; min-width: 44px; text-align: right; color: var(--text-sub); font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums; }
+        .move-row:hover { background: color-mix(in srgb, var(--cert-accent) 4%, transparent); border-radius: 9px; }
         .move-row:last-child { border-bottom: 0; }
-        .move-index { color: var(--text-faint); font-size: 12px; font-weight: 900; text-align: center; }
+        .move-index {
+            width: 22px; height: 22px; margin: 0 auto; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; background: var(--bg-soft); color: var(--text-muted); font-size: 11px; font-weight: 900;
+        }
         .move-main { display: contents; }
         .move-name {
             width: 100%; min-width: 0; height: 34px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px;
             background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 13px; font-weight: 700; outline: none;
         }
         .move-name:focus { border-color: var(--cert-accent); background: var(--bg-card); }
-        .move-mastery {
-            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
-            height: 34px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft);
-        }
+        /* 熟练度位只放自绘下拉：这里是普通块，不能再留四段按钮的网格 */
+        .move-mastery { min-width: 0; }
         .move-seg {
             min-width: 0; min-height: 28px; padding: 0 2px; border: 0; border-radius: 6px; background: transparent;
             color: var(--text-muted); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -289,7 +294,7 @@
         .move-results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
         .move-metric { min-width: 0; padding: 12px 10px 10px; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--bg-soft); }
         .move-metric span { display: block; color: var(--text-muted); font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .move-metric b { display: inline-block; margin-top: 5px; color: var(--text-main); font-size: 24px; line-height: 1.1; font-weight: 900; }
+        .move-metric b { display: inline-block; margin-top: 5px; color: var(--text-main); font-size: 24px; line-height: 1.1; font-weight: 900; font-variant-numeric: tabular-nums; }
         .move-metric small { margin-left: 3px; color: var(--text-muted); font-size: 10.5px; font-weight: 700; }
         .move-formula { margin-top: 11px; padding: 9px 11px; border-radius: 8px; background: var(--bg-soft); color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
         .move-battle-note { margin-top: 8px; color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
@@ -344,7 +349,7 @@
         @media (max-width: 900px) {
             .move-params { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .move-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .move-table-head, .move-row { grid-template-columns: 22px minmax(110px, 1.3fr) 100px minmax(80px, .8fr) 62px 58px 38px; gap: 8px; }
+            .move-table-head, .move-row { grid-template-columns: 22px minmax(120px, 1.5fr) 100px minmax(120px, 160px) 62px 58px 38px; gap: 8px; }
         }
         @media (max-width: 640px) {
             .page { padding: 18px 14px 48px; }
