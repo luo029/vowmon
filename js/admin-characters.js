@@ -18,6 +18,20 @@ const FACTION_COLORS = {
 };
 const AVATAR_COLORS = ['#d69e2e', '#2b6cb0', '#38a169', '#7F77DD', '#d4537e', '#0F6E56', '#e24b4a', '#5c6bc0'];
 
+/* 联盟编号历程的阶与段：初生/精英/职业有 1–9 段，枢座及以上无段 */
+const LEAGUE_RANKS = ['初生', '精英', '职业', '枢座', '承相', '司律'];
+const LEAGUE_TIERED_RANKS = ['初生', '精英', '职业'];
+const LEAGUE_RANK_OPTIONS = LEAGUE_RANKS.map(r => ({ value: r, label: r }));
+const LEAGUE_SEGMENT_OPTIONS = Array.from({ length: 9 }, (_, i) => ({ value: String(i + 1), label: (i + 1) + ' 段' }));
+const leagueRankHasSegment = (rank) => LEAGUE_TIERED_RANKS.indexOf(String(rank == null ? '' : rank).trim()) >= 0;
+const leagueSegmentValue = (rank, raw) => {
+    if (!leagueRankHasSegment(rank)) return null;
+    const s = String(raw == null ? '' : raw).trim();
+    if (!s) return null;
+    const n = Number(s);
+    return Number.isInteger(n) && n >= 1 && n <= 9 ? n : null;
+};
+
 /* 势力/分组默认值：人物数据里没存时使用（存进 book/characters-data.json 后以数据为准） */
 const DEFT_FACTIONS = [
     { name: '九牧联盟', color: '#2b6cb0' },
@@ -63,6 +77,23 @@ const REL_PRESETS = [
     { name: '契约搭档', rev: '契约搭档' }
 ];
 
+/* 联盟编号历程统一口径：{date, rank, segment, no, reason}。
+   旧数据 {no, at, note} 一次性映射：date=at、reason=note、rank=""、segment=null。
+   保存只写新字段，不再写 at / note；枢座及以上 segment 强制 null。 */
+function normalizeLeagueNoHistory(list) {
+    return (Array.isArray(list) ? list : []).map(h => {
+        if (!h) return null;
+        const rank = String(h.rank == null ? '' : h.rank).trim();
+        return {
+            date: String(h.date != null ? h.date : (h.at != null ? h.at : '')).trim(),
+            rank: rank,
+            segment: leagueSegmentValue(rank, h.segment),
+            no: String(h.no == null ? '' : h.no).trim(),
+            reason: String(h.reason != null ? h.reason : (h.note != null ? h.note : '')).trim()
+        };
+    }).filter(h => h && h.no);
+}
+
 function normalizeCharacter(c) {
     const p = Object.assign({}, c || {});
     p.id = String(p.id == null ? '' : p.id);
@@ -95,14 +126,8 @@ function normalizeCharacter(c) {
     p.avatar = String(p.avatar == null ? '' : p.avatar);
     /* 圆头像：上传立绘时由前端裁头生成，384×384 透明 PNG；老数据没有就留空，前台回落到整图 */
     p.avatarFace = String(p.avatarFace == null ? '' : p.avatarFace);
-    /* 联盟编号变更记录：[{ no, at, note }]，at 为 YYYY-MM-DD，旧值在前（新值 push 到末尾） */
-    p.leagueNoHistory = Array.isArray(p.leagueNoHistory)
-        ? p.leagueNoHistory.map(h => ({
-            no: String((h && h.no) == null ? '' : h.no).trim(),
-            at: String((h && h.at) == null ? '' : h.at).trim(),
-            note: String((h && h.note) == null ? '' : h.note).trim()
-        })).filter(h => h.no)
-        : [];
+    /* 联盟编号变更记录：[{ date, rank, segment, no, reason }]，旧值在前（新值 push 到末尾） */
+    p.leagueNoHistory = normalizeLeagueNoHistory(p.leagueNoHistory);
     p.strength = String(p.strength == null ? '' : p.strength);
     p.notes = String(p.notes == null ? '' : p.notes);
     /* 自定义分组（groupId 对应分组列表里的 name）与自定义属性（[{label, value}]，作家助手式自由字段） */
@@ -527,28 +552,42 @@ const app = createApp({
             const p = (n) => String(n).padStart(2, '0');
             return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
         };
-        const lhDraft = ref({ no: '', at: todayStr(), note: '' });
-        /* 展示用：按日期倒序（同一天新加的排前面），_i 指回原始数组下标，删除时不会错位 */
+        const blankLeagueDraft = () => ({ date: '', rank: '', segment: '', no: '', reason: '' });
+        const lhDraft = ref(blankLeagueDraft());
+        /* 历史行直接编辑原对象：_i 指回 form.leagueNoHistory 下标，删除时不会错位 */
         const leagueHistoryView = computed(() => {
             const list = Array.isArray(form.value.leagueNoHistory) ? form.value.leagueNoHistory : [];
-            return list.map((h, i) => ({ no: h.no, at: h.at, note: h.note, _i: i }))
-                .sort((a, b) => {
-                    const at = String(a.at || '');
-                    const bt = String(b.at || '');
-                    if (at === bt) return b._i - a._i;
-                    return bt.localeCompare(at);
-                });
+            return list.map((h, i) => ({ row: h, _i: i }));
         });
+        const setLeagueRank = (row, rank) => {
+            if (!row) return;
+            row.rank = String(rank == null ? '' : rank).trim();
+            /* 枢座及以上没有段：切过去立即清空，保存时写 null */
+            if (!leagueRankHasSegment(row.rank)) row.segment = null;
+        };
+        const setLeagueSegment = (row, value) => {
+            if (!row) return;
+            row.segment = leagueSegmentValue(row.rank, value);
+        };
+        const setDraftLeagueRank = (rank) => {
+            lhDraft.value.rank = String(rank == null ? '' : rank).trim();
+            if (!leagueRankHasSegment(lhDraft.value.rank)) lhDraft.value.segment = '';
+        };
+        const setDraftLeagueSegment = (value) => {
+            lhDraft.value.segment = leagueRankHasSegment(lhDraft.value.rank) ? String(value == null ? '' : value) : '';
+        };
         const addLeagueHistory = () => {
             const no = String(lhDraft.value.no || '').trim();
             if (!no) { VowmonDialog.toast('请填写编号', 'warning'); return; }
-            const at = String(lhDraft.value.at || '').trim() || todayStr();
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(at)) { VowmonDialog.toast('日期格式要 YYYY-MM-DD', 'warning'); return; }
             if (!Array.isArray(form.value.leagueNoHistory)) form.value.leagueNoHistory = [];
-            form.value.leagueNoHistory.push({ no: no, at: at, note: String(lhDraft.value.note || '').trim() });
-            /* 数据按时间升序存（旧值在前），展示层再倒序 */
-            form.value.leagueNoHistory.sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
-            lhDraft.value = { no: '', at: todayStr(), note: '' };
+            form.value.leagueNoHistory.push({
+                date: String(lhDraft.value.date || '').trim(),
+                rank: String(lhDraft.value.rank || '').trim(),
+                segment: leagueSegmentValue(lhDraft.value.rank, lhDraft.value.segment),
+                no: no,
+                reason: String(lhDraft.value.reason || '').trim()
+            });
+            lhDraft.value = blankLeagueDraft();
         };
         const removeLeagueHistory = (i) => {
             if (Array.isArray(form.value.leagueNoHistory)) form.value.leagueNoHistory.splice(i, 1);
@@ -570,10 +609,18 @@ const app = createApp({
                 const today = todayStr();
                 const list = item.leagueNoHistory;
                 if (prevNo && !list.some(h => String(h.no) === prevNo)) {
-                    list.unshift({ no: prevNo, at: today, note: '旧编号（自动补录）' });
+                    list.unshift({ date: today, rank: '', segment: null, no: prevNo, reason: '旧编号（自动补录）' });
                 }
                 const last = list[list.length - 1];
-                if (!last || String(last.no) !== item.leagueNo) list.push({ no: item.leagueNo, at: today, note: '' });
+                if (!last || String(last.no) !== item.leagueNo) {
+                    list.push({
+                        date: today,
+                        rank: String(item.certRank || '').trim(),
+                        segment: leagueSegmentValue(item.certRank, item.certSegment),
+                        no: item.leagueNo,
+                        reason: ''
+                    });
+                }
             }
             if (isEdit.value && editIndex.value > -1) {
                 characters.value.splice(editIndex.value, 1, item);
@@ -856,6 +903,9 @@ const app = createApp({
             avatarUploading, avatarInput, triggerAvatarUpload, handleAvatarUpload, clearAvatar, getImgUrl,
             /* 联盟编号历程 */
             leagueHistoryView, lhDraft, addLeagueHistory, removeLeagueHistory, todayStr,
+            LEAGUE_RANKS, LEAGUE_TIERED_RANKS, LEAGUE_RANK_OPTIONS, LEAGUE_SEGMENT_OPTIONS,
+            leagueRankHasSegment, setLeagueRank, setLeagueSegment,
+            setDraftLeagueRank, setDraftLeagueSegment,
             showVowModal, vowSearchInput, filteredVows, toggleVow, removeVow, openVowModal,
             /* 人物关系 */
             showLinkModal, linkSearch, linkCandidates, linkChar, linkName, linkTitle,

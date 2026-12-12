@@ -134,6 +134,11 @@
         .energy-row { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: end; }
         .deploy-tip { font-size: 12px; line-height: 1.8; color: var(--ink-3); }
         .deploy-tip b { color: var(--ink); }
+        .cores-hint {
+            display: flex; align-items: flex-start; gap: 7px; margin-top: 7px;
+            font-size: 12px; line-height: 1.8; font-weight: 700; color: var(--warning-strong);
+        }
+        .cores-hint i { margin-top: 3px; color: var(--rank-orange); }
 
         .roster { margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
         .roster-head, .roster-row {
@@ -385,7 +390,7 @@
                     <div class="field" data-label="阶">
                         <vow-select v-model="r.stage" :options="stageOptions" placeholder="阶"></vow-select>
                     </div>
-                    <div class="field" data-label="核心招数"><input class="r-cores" type="number" min="0" max="4" step="1" v-model.number="r.cores"></div>
+                    <div class="field" data-label="核心招数"><input class="r-cores" type="number" min="0" max="99" step="1" v-model.number="r.cores"></div>
                     <div class="field" data-label="核心熟练度">
                         <vow-select v-model="r.mastery" :options="masteryOptions" placeholder="熟练度"></vow-select>
                     </div>
@@ -399,6 +404,7 @@
                 <button type="button" class="btn-line" @click="addRow"><i class="fa-solid fa-plus"></i> 添加精灵 / 队伍</button>
                 <span class="deploy-tip" style="margin-left:10px;">在空间 {{ spaceCount }} 只 · 在外面 {{ outsideCount }} 只</span>
             </div>
+            <p class="cores-hint" v-if="hasOverCores"><i class="fa-solid fa-circle-info"></i> 4 个是常规配置，不是上限；维护费按数量线性上涨。</p>
 
             <div class="stat-grid">
                 <div class="stat-box space">
@@ -415,7 +421,7 @@
             <div class="breakdown">
                 空间维持 <b>{{ fmt(endurance.base) }}</b> + 核心维持 <b>{{ fmt(endurance.core) }}</b>
                 = <b>{{ fmt(endurance.total) }}</b> / 时（外面同数 / 天）
-                <span class="formula">｜ 核心只算「核心 = true」的招；系数：入门 1.25% · 熟练 2.5% · 专精 3.75% · 完美 5%</span>
+                <span class="formula">｜ 核心只算普通 / 种族 / 遗传三组里「核心 = true」的招；系数：入门 1.25% · 熟练 2.5% · 专精 3.75% · 完美 5%</span>
             </div>
         </div>
 
@@ -682,7 +688,12 @@
                     var ind = individuals.value.find(function (x) { return String(x.id) === String(id); });
                     if (!ind) return;
                     var skills = Array.isArray(ind.skills) ? ind.skills : [];
-                    var coreSkills = skills.filter(function (s) { return s && s.core; });
+                    var racialSkills = Array.isArray(ind.racialSkills) ? ind.racialSkills : [];
+                    var inheritedSkills = Array.isArray(ind.inheritedSkills) ? ind.inheritedSkills : [];
+                    /* 普通 / 种族 / 遗传三组都算核心；缺失组按空数组处理 */
+                    var coreSkills = skills.concat(racialSkills, inheritedSkills).filter(function (s) {
+                        return s && s.core === true;
+                    });
                     rows.push(row(
                         ind.nickname || ('#' + ind.id),
                         1,
@@ -798,13 +809,16 @@
                 roster.value.forEach(function (r) {
                     var n = Number(r.count) || 0;
                     var b = stageBase(r.stage);
-                    var c = Math.max(0, Math.min(4, Number(r.cores) || 0));
+                    var c = Math.max(0, Number(r.cores) || 0);
                     var m = masteryOverride || r.mastery;
                     base += n * b;
                     core += n * c * b * coreRate(m);
                 });
                 return { base: base, core: core, total: base + core };
             }
+            var hasOverCores = Vue.computed(function () {
+                return roster.value.some(function (r) { return (Number(r.cores) || 0) > 4; });
+            });
             function fmt(n) {
                 var v = Number(n) || 0;
                 if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
@@ -880,6 +894,7 @@
                 energy: energy, roster: roster, addRow: addRow, removeRow: removeRow,
                 stageOptions: stageOptions, masteryOptions: masteryOptions, whereOptions: whereOptions,
                 endurance: endurance, compareRows: compareRows, fmt: fmt,
+                hasOverCores: hasOverCores,
                 spaceCount: spaceCount, outsideCount: outsideCount,
                 battleStage: battleStage, battleRows: battleRows
             };

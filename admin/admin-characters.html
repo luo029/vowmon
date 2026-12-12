@@ -49,20 +49,20 @@
         .au-thumb { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
         .au-thumb img { width: 46px; height: 62px; object-fit: cover; object-position: center top; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); }
         .au-thumb span { font-size: 10px; font-weight: 800; color: var(--text-faint); }
-        /* 编号历程：联盟编号下方整行块 */
+        /* 编号历程：联盟编号下方整行块（日期 / 阶 / 段 / 编号 / 原因） */
         .lh-block { grid-column: 1 / -1; }
         .lh-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-        .lh-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); font-size: 12.5px; }
-        .lh-no { color: var(--info-strong); font-weight: 900; white-space: nowrap; }
-        .lh-at { color: var(--text-muted); font-weight: 700; white-space: nowrap; }
-        .lh-note { flex: 1; min-width: 0; color: var(--text-muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lh-item, .lh-add { display: grid; grid-template-columns: 1.15fr .8fr .62fr .9fr 1.25fr auto; gap: 7px; align-items: center; }
+        .lh-item { padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); }
+        .lh-item input, .lh-add input { width: 100%; min-width: 0; height: 34px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-main); font-size: 12.5px; font-family: inherit; outline: none; }
+        .lh-item .vsel, .lh-add .vsel { min-width: 0; }
+        .lh-item .vsel-trigger, .lh-add .vsel-trigger { height: 34px; padding: 0 9px; font-size: 12.5px; border-radius: 8px; }
+        .lh-item input:focus, .lh-add input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        .lh-item input::placeholder, .lh-add input::placeholder { color: var(--text-faint); font-weight: 600; }
         .lh-x { flex: none; width: 26px; height: 26px; border: none; border-radius: 7px; background: var(--danger-weak); color: var(--danger); cursor: pointer; font-size: 11px; }
         .lh-empty { font-size: 12px; font-weight: 700; color: var(--text-faint); padding: 2px 0 8px; }
-        .lh-add { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .lh-add input { flex: 1; min-width: 120px; height: 36px; padding: 0 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); color: var(--text-main); font-size: 13px; font-family: inherit; outline: none; }
-        .lh-add input.lh-at-input { max-width: 130px; }
-        .lh-add input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
-        .lh-add input::placeholder { color: var(--text-faint); font-weight: 600; }
+        .lh-add { padding-top: 2px; }
+        .lh-add .btn { height: 34px; white-space: nowrap; }
         .au-body { flex: 1; min-width: 0; }
         .au-title { font-size: 13px; font-weight: 900; color: var(--text-main); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
         .au-desc { font-size: 11.5px; color: var(--text-muted); font-weight: 700; line-height: 1.6; margin-bottom: 8px; }
@@ -236,6 +236,9 @@
             .ms-head-row input { flex: 1 1 40%; }
             .ms-head-row input.ms-date { flex: 1 1 30%; }
             .ms-head-row .ms-del { margin-left: auto; }
+            .lh-item, .lh-add { grid-template-columns: 1fr 1fr; }
+            .lh-item .lh-reason, .lh-add .lh-reason { grid-column: 1 / -1; }
+            .lh-item .lh-x { justify-self: end; }
         }
     </style>
 </head>
@@ -403,20 +406,24 @@
                         <div class="form-group"><label>国际编号 <i class="tip" data-tip="跨联盟通用的全球注册编号，选填；卡片编号默认显示联盟编号">?</i></label><input v-model="form.intlNo" placeholder="如：1024"></div>
                         <div class="form-group"><label>存款 <i class="tip" data-tip="联盟币">?</i></label><input type="text" inputmode="numeric" v-model.number="form.money" placeholder="0"></div>
                         <div class="form-group lh-block">
-                            <label>编号历程 <i class="tip" data-tip="保存时联盟编号有变化会自动记一条（旧号先补录，再记新号）；也可以在这里手动补历史。前台人物详情可查看全部历程。">?</i></label>
+                            <label>编号历程 <i class="tip" data-tip="每行依次为：日期、阶、段、编号、原因。初生 / 精英 / 职业可填 1–9 段；枢座及以上无段，段会自动清空。保存时联盟编号有变化也会自动补一条。">?</i></label>
                             <div class="lh-list" v-if="leagueHistoryView.length">
                                 <div class="lh-item" v-for="h in leagueHistoryView" :key="h._i">
-                                    <span class="lh-no font-num">No.{{ h.no }}</span>
-                                    <span class="lh-at font-num">{{ h.at || '—' }}</span>
-                                    <span class="lh-note">{{ h.note || '—' }}</span>
+                                    <input v-model="h.row.date" aria-label="日期" placeholder="日期">
+                                    <vow-select :model-value="h.row.rank" :options="LEAGUE_RANK_OPTIONS" placeholder="阶" @update:model-value="setLeagueRank(h.row, $event)"></vow-select>
+                                    <vow-select :model-value="h.row.segment == null ? '' : String(h.row.segment)" :options="LEAGUE_SEGMENT_OPTIONS" placeholder="段" :disabled="!leagueRankHasSegment(h.row.rank)" @update:model-value="setLeagueSegment(h.row, $event)"></vow-select>
+                                    <input v-model="h.row.no" class="font-num" aria-label="编号" placeholder="编号">
+                                    <input v-model="h.row.reason" class="lh-reason" aria-label="原因" placeholder="原因">
                                     <button type="button" class="lh-x" title="删除这条记录" @click="removeLeagueHistory(h._i)"><i class="fa-solid fa-xmark"></i></button>
                                 </div>
                             </div>
                             <div class="lh-empty" v-else>还没有变更记录；改一次联盟编号会自动记一条。</div>
                             <div class="lh-add">
-                                <input v-model="lhDraft.no" placeholder="编号，如 007">
-                                <input v-model="lhDraft.at" class="lh-at-input" placeholder="YYYY-MM-DD">
-                                <input v-model="lhDraft.note" placeholder="备注（选填）">
+                                <input v-model="lhDraft.date" aria-label="新记录日期" placeholder="日期">
+                                <vow-select :model-value="lhDraft.rank" :options="LEAGUE_RANK_OPTIONS" placeholder="阶" @update:model-value="setDraftLeagueRank"></vow-select>
+                                <vow-select :model-value="lhDraft.segment" :options="LEAGUE_SEGMENT_OPTIONS" placeholder="段" :disabled="!leagueRankHasSegment(lhDraft.rank)" @update:model-value="setDraftLeagueSegment"></vow-select>
+                                <input v-model="lhDraft.no" class="font-num" aria-label="新记录编号" placeholder="编号">
+                                <input v-model="lhDraft.reason" class="lh-reason" aria-label="新记录原因" placeholder="原因">
                                 <button type="button" class="btn btn-outline btn-sm" @click="addLeagueHistory"><i class="fa-solid fa-plus"></i> 补一条</button>
                             </div>
                         </div>
@@ -652,7 +659,7 @@
 <script src="../js/diff-modal.js?v=20261128"></script>
 <script src="../js/image-utils.js?v=20261128"></script>
 <script src="../js/vow-select.js?v=20261127a"></script>
-<script src="../js/admin-characters.js?v=20261201a"></script>
+<script src="../js/admin-characters.js?v=20261212a"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>
