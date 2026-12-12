@@ -90,7 +90,6 @@
                             { label: '阶元路径', href: 'world/ranks-path.html' },
                             { label: '权柄看板', href: 'world/authority.html' }
                         ] },
-                        { label: '认证换算', href: 'world/certification.html', icon: 'fa-solid fa-id-card' },
                         { label: '血脉图鉴', href: 'reference/bloodlines.html', subs: [
                             { label: '血脉共鸣', href: 'reference/bloodline-sim.html' }
                         ] },
@@ -100,6 +99,20 @@
                         { label: '元域演化史', href: 'world/lore.html', subs: [
                             { label: '十八生态界', soon: true }
                         ] }
+                    ]
+                }
+            ]
+        },
+        {
+            key: 'cert', label: '认证', href: 'world/certification.html',
+            columns: [
+                {
+                    title: '认证与续航',
+                    links: [
+                        { label: '认证换算', href: 'world/certification.html', icon: 'fa-solid fa-id-card' },
+                        { label: '等级体系', href: 'world/ranks.html' },
+                        { label: '阶元路径', href: 'world/ranks-path.html' },
+                        { label: '权柄看板', href: 'world/authority.html' }
                     ]
                 }
             ]
@@ -158,7 +171,7 @@
         'natures.html': 'dex',
         'lore.html': 'dex',
         'ranks.html': 'dex',
-        'certification.html': 'dex',
+        'certification.html': 'cert',
         'bloodlines.html': 'dex',
         'trainers.html': 'dex',
         'factions.html': 'dex',
