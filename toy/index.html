@@ -67,7 +67,7 @@ body::before{
     background-image:repeating-linear-gradient(115deg, rgba(120,83,53,.04) 0 1px, transparent 1px 6px);
     z-index:-1;
 }
-button, input, select{font:inherit}
+button, input{font:inherit}
 button{color:inherit}
 a{color:inherit}
 img{display:block}
@@ -354,17 +354,9 @@ img{display:block}
     font-size:13px;
     transition:border-color .15s, box-shadow .15s;
 }
-.input:focus, .select:focus, .textarea:focus{
+.input:focus, .textarea:focus{
     border-color:rgba(201,104,62,.65);
     box-shadow:0 0 0 3px rgba(201,104,62,.10);
-}
-.select{
-    appearance:none;
-    background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-    background-position:calc(100% - 15px) 50%, calc(100% - 10px) 50%;
-    background-size:5px 5px, 5px 5px;
-    background-repeat:no-repeat;
-    padding-right:28px;
 }
 .label{
     display:block;
@@ -879,7 +871,7 @@ img{display:block}
 }
 .adv-grid .full{grid-column:1/-1}
 .adv-grid .label{font-size:10px;margin-bottom:4px}
-.adv-grid .select{padding:7px 9px;font-size:11px}
+.adv-grid .dd-btn{padding:7px 9px;font-size:11px}
 .adv-check{
     display:flex;align-items:center;gap:7px;
     min-height:30px;padding:6px 8px;
@@ -1354,7 +1346,7 @@ img{display:block}
 .cfg-iv b{text-align:right;font-family:var(--mono);font-size:9px}
 .cfg-skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .cfg-skill-select label{display:block;margin-bottom:3px;font-size:9px;color:var(--muted);font-weight:800}
-.cfg-skill-select .select{font-size:11px;padding:7px 9px}
+.cfg-skill-select .dd-btn{font-size:11px;padding:7px 9px}
 .cfg-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
 .cfg-footer .hint{margin-left:auto}
 @media (max-width:760px){
@@ -1386,12 +1378,10 @@ img{display:block}
 .toast.warn{background:rgba(132,80,34,.94)}
 
 /* ==========================================================================
-   VOW-066 · 视觉精修
-   1. 自定义下拉（渐进增强，原生 select 仍是唯一数据源）
-   2. 细节打磨：焦点环 / 滚动条 / 卡片层次
+   VOW-117 · 自绘下拉
+   DOM 里不再有原生 select；值由 .dd-value 隐藏字段承载
    ========================================================================== */
 .dd{position:relative;width:100%}
-.dd > select.select{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;clip-path:inset(50%)}
 .dd-btn{
     display:flex;align-items:center;gap:8px;width:100%;
     padding:9px 12px;
@@ -2320,6 +2310,8 @@ function bootApp() {
         { key: 'ball', name: '变球 · 防御 +1 / 特防 +1' },
         { key: 'kiln', name: '闷窑 · 防御 +1 / 特防 +1 / 速度 -2' }
     ];
+    const STAGE_OPTIONS = Array.from({ length: 13 }, (_, i) => i - 6)
+        .map(n => ({ value: n, label: n > 0 ? '+' + n : String(n) }));
     const CONFIG_KEY = 'vowmon.toy.configs.v1';
     const TEAM_KEY = 'vowmon.toy.teams.v1';
     const PAGE_SIZE = 60;
@@ -2340,6 +2332,46 @@ function bootApp() {
     const findNature = (name) => NATURES.find(n => n.name === name) || NATURES.find(n => n.name === '勤奋') || NATURES[0];
     const byName = new Map(VOWS.map(v => [v.name, v]));
     const byId = new Map(VOWS.map(v => [v.id, v]));
+
+    /* VOW-117 · 页面内自绘下拉：隐藏 input 承载值，data-field / data-skill-slot / id 都挂在 input 上 */
+    function ddHTML({ field, value, options, aria, attrs, className }) {
+        const opts = (options || []).map(o => ({
+            value: o && o.value != null ? String(o.value) : '',
+            label: o && o.label != null ? String(o.label) : (o && o.value != null ? String(o.value) : ''),
+            disabled: !!(o && o.disabled),
+            group: o && o.group ? String(o.group) : ''
+        }));
+        let selected = opts.find(o => o.value === String(value == null ? '' : value));
+        if (!selected) {
+            if (String(value == null ? '' : value) === '') {
+                selected = { value: '', label: '— 未选 —', disabled: false, group: '' };
+                opts.unshift(selected);
+            } else {
+                selected = opts[0] || { value: '', label: '— 未选 —', disabled: false, group: '' };
+                if (!opts.length) opts.push(selected);
+            }
+        }
+        const inputAttrs = [
+            'type="hidden"',
+            'class="dd-value"',
+            `value="${esc(selected.value)}"`,
+            field ? `data-field="${esc(field)}"` : '',
+            attrs || ''
+        ].filter(Boolean).join(' ');
+        let lastGroup = '';
+        const items = opts.map(o => {
+            const group = o.group && o.group !== lastGroup ? `<div class="dd-group">${esc(o.group)}</div>` : '';
+            if (o.group) lastGroup = o.group;
+            const on = o === selected;
+            return `${group}<button type="button" class="dd-item${on ? ' on' : ''}" data-dd-value="${esc(o.value)}" role="option" aria-selected="${on ? 'true' : 'false'}"${o.disabled ? ' disabled' : ''}>${esc(o.label)}</button>`;
+        }).join('');
+        return `<div class="dd${className ? ' ' + esc(className) : ''}">
+            <input ${inputAttrs}>
+            <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(aria || '')}"><span class="dd-label">${esc(selected.label)}</span><i class="dd-caret" aria-hidden="true"></i></button>
+            <div class="dd-pop" role="listbox" aria-label="${esc(aria || '')}">${items}</div>
+        </div>`;
+    }
+
 
     /* ------------------------------ VOW-068 · 书中个体 ------------------------------ */
     const archiveSkillIndex = (id) => {
@@ -2928,11 +2960,21 @@ function bootApp() {
         const selectedDex = selectedArchive ? null : (info.pool.find(skill => skill.id === side.skillId) || info.pool[0] || null);
         if (selectedArchive) side.skillId = `archive:${selectedArchive.index}`;
         else if (selectedDex) side.skillId = selectedDex.id;
-        const archiveOptions = info.archive.map((skill, i) => `<option value="archive:${i}" ${selectedArchive && selectedArchive.index === i ? 'selected' : ''}>${esc(skill.name)}（暂无战斗数据） · ${esc(skill.level || '未标级')}</option>`).join('');
-        const dexOptions = info.pool.map(skill => `<option value="${esc(skill.id)}" ${selectedDex && skill.id === selectedDex.id ? 'selected' : ''}>${esc(skill.type)} · ${esc(skill.name)} · ${esc(skill.category)} · 威力 ${VowPower.formatPower(skill.power)}</option>`).join('');
-        const options = isIndividual
-            ? `<optgroup label="档案招式">${archiveOptions || '<option disabled>该个体暂无档案招式</option>'}</optgroup><optgroup label="图鉴招式">${dexOptions}</optgroup>`
-            : dexOptions;
+        const archiveOptions = info.archive.map((skill, i) => ({
+            value: `archive:${i}`,
+            label: `${skill.name}（暂无战斗数据） · ${skill.level || '未标级'}`,
+            group: '档案招式'
+        }));
+        const dexOptions = info.pool.map(skill => ({
+            value: skill.id,
+            label: `${skill.type} · ${skill.name} · ${skill.category} · 威力 ${VowPower.formatPower(skill.power)}`,
+            group: isIndividual ? '图鉴招式' : ''
+        }));
+        let options = isIndividual ? archiveOptions.concat(dexOptions) : dexOptions;
+        if (isIndividual && !archiveOptions.length) {
+            options = [{ value: '', label: '该个体暂无档案招式', disabled: true, group: '档案招式' }].concat(options);
+        }
+        const value = selectedArchive ? `archive:${selectedArchive.index}` : (selectedDex ? selectedDex.id : '');
         const hint = isIndividual
             ? `档案 ${info.archive.length} 条 · 图鉴 ${info.learned.length ? `${info.learned.length} 条` : `全部 ${SKILLS.length} 条`}`
             : (info.learned.length ? `可学 ${info.learned.length} 条` : `全部 ${SKILLS.length} 条 · 暂无登记`);
@@ -2942,9 +2984,7 @@ function bootApp() {
         return `<div class="skill-select-wrap">
             <div class="section-mini-head"><span class="section-kicker">招式选择</span><span class="hint">${hint}</span></div>
             ${fallback}
-            <select class="select" data-field="${sideKey}.skillId" aria-label="${sideKey === 'atk' ? '攻击方' : '防守方'}招式">
-                ${options}
-            </select>
+            ${ddHTML({ field: `${sideKey}.skillId`, value, options, aria: `${sideKey === 'atk' ? '攻击方' : '防守方'}招式` })}
             ${selectedArchive ? archiveSkillCard(selectedArchive) : skillCard(selectedDex)}
         </div>`;
     }
@@ -2953,9 +2993,7 @@ function bootApp() {
         const item = DEF_STATUSES.find(s => s.key === current) || DEF_STATUSES[0];
         return `<div class="skill-select-wrap">
             <div class="section-mini-head"><span class="section-kicker">防守技能 / 状态</span><span class="hint">只列数据里有明确阶级的</span></div>
-            <select class="select" data-field="def.defStatus" aria-label="防守技能或状态">
-                ${DEF_STATUSES.map(s => `<option value="${esc(s.key)}" ${s.key === current ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
-            </select>
+            ${ddHTML({ field: 'def.defStatus', value: current, options: DEF_STATUSES.map(s => ({ value: s.key, label: s.name })), aria: '防守技能或状态' })}
             <div class="def-note">${esc(item.key === 'none' ? '无额外防守状态；不伪造不存在的 70% 减伤。' : item.name + '：变化招式效果，按防御/特防能力阶级计入。')}</div>
         </div>`;
     }
@@ -3039,9 +3077,12 @@ function bootApp() {
                     </div>
                     <div class="control-box">
                         <label class="label">性格 · ${esc(nature.en || nature.name)}</label>
-                        <select class="select" data-field="${sideKey}.nature" aria-label="${sideKey === 'atk' ? '攻击方' : '防守方'}性格">
-                            ${NATURES.map(n => `<option value="${esc(n.name)}" ${n.name === nature.name ? 'selected' : ''}>${esc(n.name)}${n.up ? ` ↑${n.up} / ↓${n.down}` : ' · 中性'}</option>`).join('')}
-                        </select>
+                        ${ddHTML({
+                            field: `${sideKey}.nature`,
+                            value: nature.name,
+                            options: NATURES.map(n => ({ value: n.name, label: n.name + (n.up ? ` ↑${n.up} / ↓${n.down}` : ' · 中性') })),
+                            aria: `${sideKey === 'atk' ? '攻击方' : '防守方'}性格`
+                        })}
                         <div class="nature-effect">${natureText(nature)}</div>
                     </div>
                     ${sideKey === 'atk' ? `<div class="control-box hp-box">
@@ -3142,11 +3183,11 @@ function bootApp() {
             <details class="adv-box" ${state.adv.open ? 'open' : ''}>
                 <summary>进阶修正 · 状态 / 天气 / 能力阶级</summary>
                 <div class="adv-grid">
-                    <div><label class="label">天气</label><select class="select" data-field="adv.weather">${WEATHERS.map(w => `<option value="${w.key}" ${state.adv.weather === w.key ? 'selected' : ''}>${w.name}</option>`).join('')}</select></div>
-                    <div><label class="label">场地</label><select class="select" data-field="adv.terrain">${TERRAINS.map(t => `<option value="${t.key}" ${state.adv.terrain === t.key ? 'selected' : ''}>${t.name}</option>`).join('')}</select></div>
-                    <div><label class="label">攻方异常状态</label><select class="select" data-field="adv.status">${STATUSES.map(s => `<option value="${s.key}" ${state.adv.status === s.key ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div>
-                    <div><label class="label">攻方攻击 / 特攻阶级</label><select class="select" data-field="adv.atkStage">${Array.from({length:13}, (_, i) => i - 6).map(n => `<option value="${n}" ${state.adv.atkStage === n ? 'selected' : ''}>${n > 0 ? '+' : ''}${n}</option>`).join('')}</select></div>
-                    <div><label class="label">守方防御 / 特防阶级</label><select class="select" data-field="adv.defStage">${Array.from({length:13}, (_, i) => i - 6).map(n => `<option value="${n}" ${state.adv.defStage === n ? 'selected' : ''}>${n > 0 ? '+' : ''}${n}</option>`).join('')}</select></div>
+                    <div><label class="label">天气</label>${ddHTML({ field: 'adv.weather', value: state.adv.weather, options: WEATHERS.map(w => ({ value: w.key, label: w.name })), aria: '天气' })}</div>
+                    <div><label class="label">场地</label>${ddHTML({ field: 'adv.terrain', value: state.adv.terrain, options: TERRAINS.map(t => ({ value: t.key, label: t.name })), aria: '场地' })}</div>
+                    <div><label class="label">攻方异常状态</label>${ddHTML({ field: 'adv.status', value: state.adv.status, options: STATUSES.map(s => ({ value: s.key, label: s.name })), aria: '攻方异常状态' })}</div>
+                    <div><label class="label">攻方攻击 / 特攻阶级</label>${ddHTML({ field: 'adv.atkStage', value: state.adv.atkStage, options: STAGE_OPTIONS, aria: '攻方攻击或特攻阶级' })}</div>
+                    <div><label class="label">守方防御 / 特防阶级</label>${ddHTML({ field: 'adv.defStage', value: state.adv.defStage, options: STAGE_OPTIONS, aria: '守方防御或特防阶级' })}</div>
                     <label class="adv-check"><input type="checkbox" data-field="adv.crit" ${state.adv.crit ? 'checked' : ''}> 计入击中要害 ×1.5</label>
                 </div>
                 <p class="hint" style="margin:7px 0 0">天气/场地按 battle-engine 的倍率；命中率、回合末伤害、追加效果不自动结算。</p>
@@ -3295,9 +3336,9 @@ function bootApp() {
         return `<section class="workspace">
             <div class="workspace-head"><div><h2>对阵分析</h2><p>每格取该配置四个招式中对目标最有利的一个；小字为技能与速度先后。</p></div></div>
             <div class="matchup-toolbar">
-                <div class="m-field"><label class="label">我方阵容</label><select class="select" data-field="matchup.my">${teamsA.map(t => `<option value="${esc(t.id)}" ${t.id === my.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
+                <div class="m-field"><label class="label">我方阵容</label>${ddHTML({ field: 'matchup.my', value: my.id, options: teamsA.map(t => ({ value: t.id, label: t.name })), aria: '我方阵容' })}</div>
                 <span class="m-vs">VS</span>
-                <div class="m-field"><label class="label">对方阵容</label><select class="select" data-field="matchup.opp">${teamsA.filter(t => t.id !== my.id).map(t => `<option value="${esc(t.id)}" ${t.id === opp.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
+                <div class="m-field"><label class="label">对方阵容</label>${ddHTML({ field: 'matchup.opp', value: opp.id, options: teamsA.filter(t => t.id !== my.id).map(t => ({ value: t.id, label: t.name })), aria: '对方阵容' })}</div>
             </div>
             <div class="matrix-wrap"><table class="matrix"><thead><tr><th>我方 / 对方</th>${oppMembers.map(o => `<th>${esc(o.name)}<br><span style="font-family:var(--mono);font-size:8px">速度 ${combatantFromConfig(o).stats.spe}</span></th>`).join('')}</tr></thead><tbody>${matrix}</tbody></table></div>
             <div class="matrix-legend"><span><b>×0</b> 无效</span><span><b>×0.25 / ×0.5</b> 抵抗</span><span><b>×1</b> 常规</span><span><b>×2</b> 克制</span><span><b>×4</b> 双克制</span><span>格内小字：最优技能 / 速度先后</span></div>
@@ -3377,7 +3418,11 @@ function bootApp() {
             const curSkill = cur ? findSkill(cur) : null;
             const extra = (curSkill && !pool.some(s => String(s.id) === String(curSkill.id))) ? curSkill : null;
             const opts = extra ? [extra].concat(pool) : pool;
-            return `<div class="cfg-skill-select"><label>技能 ${i + 1}</label><select class="select" data-skill-slot="${i}"><option value="">— 未选 —</option>${opts.map(s => `<option value="${esc(s.id)}" ${cur === s.id ? 'selected' : ''}>${esc(s.type)} · ${esc(s.name)} · ${esc(s.category)} · 威力 ${VowPower.formatPower(s.power)}${extra && String(s.id) === String(extra.id) ? '（非本系可学）' : ''}</option>`).join('')}</select></div>`;
+            const options = [{ value: '', label: '— 未选 —' }].concat(opts.map(s => ({
+                value: s.id,
+                label: `${s.type} · ${s.name} · ${s.category} · 威力 ${VowPower.formatPower(s.power)}${extra && String(s.id) === String(extra.id) ? '（非本系可学）' : ''}`
+            })));
+            return `<div class="cfg-skill-select"><label>技能 ${i + 1}</label>${ddHTML({ value: cur == null ? '' : cur, options, aria: `技能 ${i + 1}`, attrs: `data-skill-slot="${i}"` })}</div>`;
         }).join('');
     }
     function cfgSkillSectionHTML(speciesId, keepSkills) {
@@ -3399,8 +3444,8 @@ function bootApp() {
                 <div class="config-form">
                     <div class="cfg-preview"><div class="cfg-preview-art" id="cfg-preview-art">${artInner(vow, c.shiny)}</div><h3 id="cfg-preview-name">${esc(vow.name)}</h3><div class="cfg-preview-id" id="cfg-preview-id">NO.${esc(padId(vow.id))} · ${esc(vow.stage)}</div><div class="type-row" id="cfg-preview-types">${(vow.types || []).map(typePill).join('')}</div></div>
                     <div class="cfg-fields">
-                        <div class="cfg-section"><div class="cfg-section-title">基本 <span>NAME / SPECIES</span></div><div class="field-row"><div><label class="label">配置名</label><input class="input" id="cfg-name" value="${esc(c.name || vow.name + ' · ' + nature.name)}" maxlength="24"></div><div><label class="label">精灵</label><select class="select" id="cfg-species">${VOWS.map(v => `<option value="${esc(v.id)}" ${v.id === c.speciesId ? 'selected' : ''}>${esc(v.name)} · ${esc(v.stage)}</option>`).join('')}</select></div></div></div>
-                        <div class="cfg-section"><div class="cfg-section-title">等级 / 性格 <span>LEVEL / NATURE</span></div><div class="field-row"><div><label class="label">等级</label><input class="input" id="cfg-level" type="number" min="1" max="100" value="${clamp(c.level, 1, 100)}"></div><div><label class="label">性格</label><select class="select" id="cfg-nature">${NATURES.map(n => `<option value="${esc(n.name)}" ${n.name === nature.name ? 'selected' : ''}>${esc(n.name)}${n.up ? ' ↑' + n.up + ' / ↓' + n.down : ' · 中性'}</option>`).join('')}</select></div></div><label class="adv-check" style="margin-top:7px"><input type="checkbox" id="cfg-shiny" ${c.shiny ? 'checked' : ''}> 使用异色立绘</label></div>
+                        <div class="cfg-section"><div class="cfg-section-title">基本 <span>NAME / SPECIES</span></div><div class="field-row"><div><label class="label">配置名</label><input class="input" id="cfg-name" value="${esc(c.name || vow.name + ' · ' + nature.name)}" maxlength="24"></div><div><label class="label">精灵</label>${ddHTML({ value: c.speciesId, options: VOWS.map(v => ({ value: v.id, label: `${v.name} · ${v.stage}` })), aria: '配置精灵', attrs: 'id="cfg-species"' })}</div></div></div>
+                        <div class="cfg-section"><div class="cfg-section-title">等级 / 性格 <span>LEVEL / NATURE</span></div><div class="field-row"><div><label class="label">等级</label><input class="input" id="cfg-level" type="number" min="1" max="100" value="${clamp(c.level, 1, 100)}"></div><div><label class="label">性格</label>${ddHTML({ value: nature.name, options: NATURES.map(n => ({ value: n.name, label: n.name + (n.up ? ' ↑' + n.up + ' / ↓' + n.down : ' · 中性') })), aria: '配置性格', attrs: 'id="cfg-nature"' })}</div></div><label class="adv-check" style="margin-top:7px"><input type="checkbox" id="cfg-shiny" ${c.shiny ? 'checked' : ''}> 使用异色立绘</label></div>
                         <div class="cfg-section"><div class="cfg-section-title">个体值 <span>IV 0–31 · 满值 31 与 battle-engine 一致</span></div><div class="cfg-iv-grid">${STAT_KEYS.map(k => `<label class="cfg-iv"><span>${STAT_LABELS[k]}</span><input type="range" min="0" max="31" value="${clamp(ivs[k], 0, 31)}" data-iv="${k}"><b id="cfg-iv-${k}">${clamp(ivs[k], 0, 31)}</b></label>`).join('')}</div><div class="hint" style="margin-top:5px">默认 31（战斗引擎口径）；降低个体值只按同一公式替换该一项。</div></div>
                         ${cfgSkillSectionHTML(c.speciesId, c.skills)}
                         <div class="cfg-footer"><button class="btn btn-primary" data-act="config-save">${isEdit ? '保存修改' : '保存配置'}</button><button class="btn" data-act="config-cancel">取消</button><span class="hint">${isEdit ? '原 ID 保留' : '保存后写入本机'}</span></div>
@@ -3662,10 +3707,9 @@ function bootApp() {
     });
 
     /* ==========================================================================
-       VOW-066 · 自定义下拉
-       渐进增强：原生 select 留在 DOM 里当唯一数据源，负责取值和 change 事件；
-       上面盖一层自绘按钮 + 弹出层，只做展示和点击代理。
-       好处：不动任何既有 data-field 绑定，新增的 select 也自动生效。
+       VOW-117 · 自绘下拉交互
+       DOM 里没有原生 select；.dd-value 隐藏字段承载值并派发 change，
+       既有的 data-field / data-skill-slot / id 绑定与 onFieldChange 全部不动。
        ========================================================================== */
     function closeAllDropdowns(except) {
         document.querySelectorAll('.dd.open').forEach(wrap => {
@@ -3692,89 +3736,106 @@ function bootApp() {
             pop.style.bottom = Math.round(window.innerHeight - r.top + gap) + 'px';
         }
     }
-    function ddOptionMarkup(option, index, selectedIndex) {
-        if (!option) return '';
-        return `<button type="button" class="dd-item${index === selectedIndex ? ' on' : ''}" data-dd-i="${index}" role="option" aria-selected="${index === selectedIndex}"${option.disabled ? ' disabled' : ''}>${esc(String(option.textContent || '').trim())}</button>`;
+    function ddItems(wrap) {
+        return $$('.dd-item', wrap).filter(item => !item.disabled);
     }
-    function syncDropdown(wrap) {
+    function closeDropdown(wrap) {
         if (!wrap) return;
-        const sel = wrap.querySelector('select');
+        wrap.classList.remove('open');
         const btn = wrap.querySelector('.dd-btn');
-        const pop = wrap.querySelector('.dd-pop');
-        if (!sel || !btn || !pop) return;
-        const opts = Array.from(sel.options);
-        const idx = sel.selectedIndex < 0 ? 0 : sel.selectedIndex;
-        const cur = opts[idx];
-        const lab = btn.querySelector('.dd-label');
-        if (lab) lab.textContent = cur ? String(cur.textContent || '').trim() : '';
-        if (sel.querySelector('optgroup')) {
-            pop.innerHTML = Array.from(sel.children).map(node => {
-                if (node.tagName === 'OPTGROUP') {
-                    const group = `<div class="dd-group">${esc(node.label)}</div>`;
-                    return group + Array.from(node.children).map(option => ddOptionMarkup(option, opts.indexOf(option), idx)).join('');
-                }
-                if (node.tagName === 'OPTION') return ddOptionMarkup(node, opts.indexOf(node), idx);
-                return '';
-            }).join('');
-        } else {
-            pop.innerHTML = opts.map((o, i) => ddOptionMarkup(o, i, idx)).join('');
-        }
+        if (btn) btn.setAttribute('aria-expanded', 'false');
     }
-    function syncAllDropdowns() {
-        document.querySelectorAll('.dd').forEach(syncDropdown);
+    function openDropdown(wrap) {
+        if (!wrap) return;
+        const willOpen = !wrap.classList.contains('open');
+        closeAllDropdowns(wrap);
+        wrap.classList.toggle('open', willOpen);
+        const btn = wrap.querySelector('.dd-btn');
+        if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) placeDropdown(wrap);
     }
-    function enhanceSelects(scope) {
-        (scope || document).querySelectorAll('select.select').forEach(sel => {
-            if (sel.closest('.dd')) return;
-            const wrap = document.createElement('div');
-            wrap.className = 'dd';
-            sel.parentNode.insertBefore(wrap, sel);
-            wrap.appendChild(sel);
-            sel.setAttribute('tabindex', '-1');
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'dd-btn';
-            btn.setAttribute('aria-haspopup', 'listbox');
-            btn.setAttribute('aria-expanded', 'false');
-            btn.innerHTML = '<span class="dd-label"></span><i class="dd-caret" aria-hidden="true"></i>';
-            const pop = document.createElement('div');
-            pop.className = 'dd-pop';
-            pop.setAttribute('role', 'listbox');
-            wrap.appendChild(btn);
-            wrap.appendChild(pop);
-            syncDropdown(wrap);
-            btn.addEventListener('click', ev => {
-                ev.stopPropagation();
-                const willOpen = !wrap.classList.contains('open');
-                closeAllDropdowns(wrap);
-                wrap.classList.toggle('open', willOpen);
-                btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-                if (willOpen) placeDropdown(wrap);
-            });
-            pop.addEventListener('click', ev => {
-                const item = ev.target.closest('.dd-item');
-                if (!item) return;
-                ev.stopPropagation();
-                const i = Number(item.dataset.ddI);
-                if (Number.isNaN(i)) return;
-                const option = sel.options[i];
-                if (!option || option.disabled) return;
-                sel.selectedIndex = i;
-                wrap.classList.remove('open');
-                btn.setAttribute('aria-expanded', 'false');
-                syncDropdown(wrap);
-                sel.dispatchEvent(new Event('change', { bubbles: true }));
-            });
+    function pickDropdownValue(wrap, value) {
+        if (!wrap) return false;
+        const input = wrap.querySelector('.dd-value');
+        const items = $$('.dd-item', wrap);
+        const item = items.find(i => i.dataset.ddValue === String(value));
+        if (!input || !item || item.disabled) return false;
+        input.value = item.dataset.ddValue;
+        const lab = wrap.querySelector('.dd-label');
+        if (lab) lab.textContent = item.textContent.trim();
+        items.forEach(i => {
+            const on = i === item;
+            i.classList.toggle('on', on);
+            i.setAttribute('aria-selected', on ? 'true' : 'false');
         });
+        closeDropdown(wrap);
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        const btn = wrap.querySelector('.dd-btn');
+        if (wrap.isConnected && btn) btn.focus();
+        return true;
     }
-    // 页面内容每次 render 全量重建，靠观察器补齐新出现的 select
-    let ddEnhanceTimer = 0;
-    const ddObserver = new MutationObserver(() => {
-        clearTimeout(ddEnhanceTimer);
-        ddEnhanceTimer = setTimeout(() => { enhanceSelects(); }, 0);
+    document.addEventListener('click', ev => {
+        const btn = ev.target.closest && ev.target.closest('.dd-btn');
+        if (btn) {
+            ev.preventDefault();
+            openDropdown(btn.closest('.dd'));
+            return;
+        }
+        const item = ev.target.closest && ev.target.closest('.dd-item');
+        if (item) {
+            ev.preventDefault();
+            pickDropdownValue(item.closest('.dd'), item.dataset.ddValue);
+            return;
+        }
+        if (!ev.target.closest || !ev.target.closest('.dd')) closeAllDropdowns(null);
     });
-    document.addEventListener('click', () => closeAllDropdowns(null));
-    document.addEventListener('change', () => requestAnimationFrame(syncAllDropdowns), true);
+    // 键盘：按钮 Enter / Space 开合、↑↓ 进入选项；选项 ↑↓ 移动、Enter / Space 选中、Esc 关闭
+    document.addEventListener('keydown', ev => {
+        const btn = ev.target.closest && ev.target.closest('.dd-btn');
+        const item = ev.target.closest && ev.target.closest('.dd-item');
+        const open = document.querySelector('.dd.open');
+        if (ev.key === 'Escape' && (btn || item || open)) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const wrap = (btn || item) ? (btn || item).closest('.dd') : open;
+            const focusBtn = wrap && wrap.querySelector('.dd-btn');
+            if (open) closeAllDropdowns(null);
+            if (focusBtn) focusBtn.focus();
+            return;
+        }
+        if (btn) {
+            const wrap = btn.closest('.dd');
+            if (!wrap) return;
+            if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+                ev.preventDefault();
+                openDropdown(wrap);
+                return;
+            }
+            if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+                ev.preventDefault();
+                if (!wrap.classList.contains('open')) openDropdown(wrap);
+                const items = ddItems(wrap);
+                const on = wrap.querySelector('.dd-item.on:not([disabled])');
+                const idx = on ? items.indexOf(on) : (ev.key === 'ArrowDown' ? 0 : items.length - 1);
+                if (items[idx]) items[idx].focus();
+                return;
+            }
+        }
+        if (!item) return;
+        const wrap = item.closest('.dd');
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            const items = ddItems(wrap);
+            const idx = items.indexOf(item);
+            const next = items[Math.max(0, Math.min(items.length - 1, idx + (ev.key === 'ArrowDown' ? 1 : -1)))];
+            if (next) next.focus();
+            return;
+        }
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+            ev.preventDefault();
+            pickDropdownValue(wrap, item.dataset.ddValue);
+        }
+    }, true);
     window.addEventListener('resize', () => closeAllDropdowns(null));
     // 滚动策略：
     //   1. 弹层自己的滚动不算——长列表（25 个性情、14 条招式）必须能滚，不能一滚就关；
@@ -3795,12 +3856,10 @@ function bootApp() {
     }, true);
 
     /* ------------------------------ 启动 ------------------------------ */
-    ddObserver.observe(document.body, { childList: true, subtree: true });
     loadAll();
     render();
     /* 首屏先渲染；御兽数据异步补入，失败静默降级。 */
     loadIndividuals();
-    enhanceSelects();
 }
 </script>
 </body>
