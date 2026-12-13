@@ -84,6 +84,12 @@
         tbody tr:hover td { background: var(--bg-soft); }
 
         .skill-name { font-weight: 900; color: var(--text-main); }
+        /* 可学精灵：数字主色，单位弱化；0 只走占位符；招式石单独小胶囊 */
+        .learner-cell { white-space: nowrap; }
+        .learner-num { font-weight: 900; color: var(--text-main); }
+        .learner-num small { font-size: 11px; font-weight: 800; color: var(--text-muted); margin-left: 2px; }
+        .learner-none { color: var(--text-muted); font-weight: 800; }
+        .learner-stone { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: var(--rank-orange-deep); background: var(--warning-weak); vertical-align: 1px; }
         .racial-lines { display: flex; flex-direction: column; gap: 2px; margin-top: 5px; }
         .racial-line { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; color: var(--rank-orange-deep); line-height: 1.55; }
         .racial-line i { font-size: 10px; opacity: .85; }
@@ -210,6 +216,7 @@
                         <th class="sortable" @click="sortBy('category')">招式类型<span class="sort-indicator" v-html="sortArrow('category')"></span></th>
                         <th class="sortable" @click="sortBy('cost')">能耗<span class="sort-indicator" v-html="sortArrow('cost')"></span></th>
                         <th class="sortable" @click="sortBy('power')">威力<span class="sort-indicator" v-html="sortArrow('power')"></span></th>
+                        <th class="sortable" style="width: 9%;" @click="sortBy('learnerTotal')">可学精灵<span class="sort-indicator" v-html="sortArrow('learnerTotal')"></span></th>
                         <th style="width: 32%;">招式说明</th>
                     </tr>
                 </thead>
@@ -237,6 +244,11 @@
                         </td>
                         <td class="font-num">{{ skill.cost }}</td>
                         <td class="font-num">{{ formatPower(skill.power, '-') }}</td>
+                        <td class="learner-cell">
+                            <span v-if="skill.learnerTotal" class="learner-num font-num">{{ skill.learnerTotal }}<small>只</small></span>
+                            <span v-else class="learner-none" title="暂无直接可学精灵；若是种族招式，按所属种族自动获得">—</span>
+                            <span v-if="skill.stoneTotal" class="learner-stone font-num" :title="'招式石可学 ' + skill.stoneTotal + ' 只'">石 {{ skill.stoneTotal }}</span>
+                        </td>
                         <td style="color: var(--text-muted);">{{ listDesc(skill) }}</td>
                     </tr>
                 </tbody>
@@ -267,12 +279,22 @@ VowmonData.ready(['skills']).then(function () {
                 '防御': '变化', '状态': '变化', '变化': '变化'
             };
             const normalizeCategory = (c) => CATEGORY_ALIAS[c] || categories[0];
+            // learners / stoneLearners 可能存图鉴编号、名字或 { id } 旧写法；这里只做计数，统一转成字符串
+            const idKey = (v) => {
+                if (v == null) return '';
+                if (typeof v === 'object') return String(v.id ?? v.code ?? v.name ?? '').trim();
+                return String(v).trim();
+            };
+            const idList = (v) => (Array.isArray(v) ? v.map(idKey).filter(Boolean) : []);
             // 数据规整：category 归一到三类；tags 保证是数组且都在 tag-config.js 里登记过
             const toSkill = (s) => ({
                 ...s,
                 category: normalizeCategory(s.category),
                 // 保留所有字符串标签（含后台新建的自定义标签），不能按内置 tagNames 过滤
                 tags: Array.isArray(s.tags) ? s.tags.map(t => String(t)).filter(t => t && t.trim()) : [],
+                // 可学精灵：自学 ∪ 招式石去重后的数量，与详情页「全部 N 只」同口径；种族归属另在名称下方展示
+                learnerTotal: new Set([...idList(s.learners), ...idList(s.stoneLearners)]).size,
+                stoneTotal: idList(s.stoneLearners).length,
                 // 种族招式归属：skills[].racial = [{ rank, kingdom, node, level }]
                 racial: Array.isArray(s.racial) ? s.racial.filter(r => r && r.rank && r.node).map(r => ({
                     rank: String(r.rank),
@@ -440,7 +462,7 @@ VowmonData.ready(['skills']).then(function () {
                 const order = sortOrder.value;
                 if (!key || !order) return list;
                 const dir = order === 'asc' ? 1 : -1;
-                const numeric = key === 'cost' || key === 'power';
+                const numeric = key === 'cost' || key === 'power' || key === 'learnerTotal';
                 const seq = key === 'type' ? typeData.map(t => t.name)
                           : key === 'category' ? categoryNames : null;
                 return list.sort((a, b) => {
