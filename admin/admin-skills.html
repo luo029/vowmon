@@ -95,13 +95,13 @@
                                 </div>
                             </td>
                             <td v-if="visibleCols.includes('learners')" class="col-learners">
-                                <span class="learner-count-pill" :style="((skill.learners || []).length + (skill.stoneLearners || []).length) ? {} : { background: 'var(--border-soft)', color: 'var(--text-muted)' }">
-                                    <i class="fa-solid fa-paw"></i> <span class="font-num">{{ (skill.learners || []).length + (skill.stoneLearners || []).length }}</span> 只
+                                <span class="learner-count-pill" :style="learnerIds(skill).length ? {} : { background: 'var(--border-soft)', color: 'var(--text-muted)' }">
+                                    <i class="fa-solid fa-paw"></i> <span class="font-num">{{ learnerIds(skill).length }}</span> 只
                                 </span>
                                 <span v-if="(skill.stoneLearners || []).length" class="learner-stone-badge" title="其中需靠招式石学习的数量">
                                     <i class="fa-solid fa-gem"></i> <span class="font-num">{{ (skill.stoneLearners || []).length }}</span>
                                 </span>
-                                <span v-if="((skill.learners || []).length + (skill.stoneLearners || []).length)" class="learner-names" :title="learnerTitle(skill)">{{ learnerPreview(skill) }}</span>
+                                <span v-if="learnerIds(skill).length" class="learner-names" :title="learnerTitle(skill)">{{ learnerPreview(skill) }}</span>
                                 <span v-else style="color:var(--border-strong);">-</span>
                             </td>
                             <td v-if="visibleCols.includes('effect')" style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ skill.effect }}</td>
@@ -192,7 +192,7 @@
                     </div>
 
                     <div class="form-group full" style="grid-column: span 2;">
-                        <label>可学会精灵 <span class="opt">已选 <span class="font-num">{{ (form.learners || []).length + (form.stoneLearners || []).length }}</span> 只 · 勾选默认「种族招式」，点「石」标记为「学习招式」（无法自行领悟）</span></label>
+                        <label>可学精灵 <span class="opt">已选 <span class="font-num">{{ learnerIds(form).length }}</span> 只 · 勾选默认「种族招式」，点「石」标记为「学习招式」（无法自行领悟）</span></label>
                         <div v-if="learnerIssues.length" class="opt" style="color:var(--danger); margin-bottom:6px;">
                             <i class="fa-solid fa-triangle-exclamation"></i> 有 {{ learnerIssues.length }} 项旧引用无法解析（已在控制台列出，保存会丢弃，请先补精灵库）
                         </div>

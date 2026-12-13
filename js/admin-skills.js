@@ -201,7 +201,7 @@ createApp({
             if (window.VowmonStore) VowmonStore.save('skills', { skills: skills.value });
         };
 
-        /* ---------------------------------------------------- 可学会精灵选择 */
+        /* ---------------------------------------------------- 可学精灵选择 */
         // 精灵池（来自 game/vow-data.json），支持按属性筛选 + 勾选 + 全选/取消全选
         const vows = ref([]);
         const learnerFilter = ref('');   // '' = 全部属性；否则为属性名
@@ -286,11 +286,22 @@ createApp({
             return list.every(p => hasLearner(p.id));
         });
 
-        // 存的是编号，列表仍显示精灵名（编号在精灵库里查不到时原样显示编号）
-        const learnerNames = (skill) => {
-            const raw = (skill.learners || []).concat(skill.stoneLearners || []);
-            return raw.map(v => VowLearner.nameOf(v, vowIndex) || String(v));
+        // learners / stoneLearners 可能存图鉴编号、名字或 { id } 旧写法；跨组合并去重后再计数 / 显示
+        const learnerIds = (skill) => {
+            const raw = [].concat((skill && skill.learners) || [], (skill && skill.stoneLearners) || []);
+            const out = [];
+            const seen = new Set();
+            raw.forEach(v => {
+                const key = String(v == null ? '' : (typeof v === 'object' ? (v.id ?? v.code ?? v.name ?? '') : v)).trim();
+                if (key && !seen.has(key)) {
+                    seen.add(key);
+                    out.push(key);
+                }
+            });
+            return out;
         };
+        // 存的是编号，列表仍显示精灵名（编号在精灵库里查不到时原样显示编号）
+        const learnerNames = (skill) => learnerIds(skill).map(id => VowLearner.nameOf(id, vowIndex) || id);
         const learnerTitle = (skill) => learnerNames(skill).join('、');
         const learnerPreview = (skill) => {
             const names = learnerNames(skill);
@@ -468,7 +479,7 @@ createApp({
                 skills.value = normalizeSkills(allSkillsData);
             }
 
-            // 精灵池：给「可学会精灵」选择器用（ready(['skills','vows']) 已保证 allVowsData 就绪）
+            // 精灵池：给「可学精灵」选择器用（ready(['skills','vows']) 已保证 allVowsData 就绪）
             try {
                 vows.value = JSON.parse(localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data') || 'null')
                     || JSON.parse(JSON.stringify(allVowsData));
@@ -548,7 +559,7 @@ createApp({
             learnerFilter, learnerSearch, filteredLearnerVows,
             hasLearner, learnMode, toggleLearner, toggleStoneLearner,
             selectAllLearners, clearLearners, allFilteredSelected,
-            learnerIssues, learnerTitle, learnerPreview,
+            learnerIssues, learnerIds, learnerTitle, learnerPreview,
             showColSettings, allColumns, visibleCols,
             config,
             skills,

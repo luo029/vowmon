@@ -133,7 +133,7 @@ body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont
 
 .settings-card { background: var(--bg-card); padding: 26px; border-radius: 14px; border: 1px solid var(--border-soft); max-width: 620px; box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 5%, transparent); }
 
-/* 招式编辑：可学会精灵选择器（工具栏 + 紧凑属性胶囊 + 可滚动网格） */
+/* 招式编辑：可学精灵选择器（工具栏 + 紧凑属性胶囊 + 可滚动网格） */
 .learner-picker { border: 1px solid var(--border); border-radius: 12px; background: var(--info-weak); padding: 12px; }
 .learner-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .learner-search {

@@ -134,7 +134,7 @@
             <div class="search-row">
                 <div class="search-box">
                     <i class="fa-solid fa-magnifying-glass search-ico"></i>
-                    <input type="text" v-model="searchName" placeholder="输入招式名称、说明、效果或标签...">
+                    <input type="text" v-model="searchName" placeholder="输入招式、精灵或来源节点...">
                     <button v-if="searchName" class="search-clear" @click="searchName = ''" title="清空搜索"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
@@ -259,7 +259,7 @@
 <script>
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     const { createApp, ref, computed, onMounted } = Vue;
-VowmonData.ready(['skills']).then(function () {
+VowmonData.ready(['skills','vows']).then(function () {
 
     createApp({
         setup() {
@@ -278,18 +278,32 @@ VowmonData.ready(['skills']).then(function () {
                 return String(v).trim();
             };
             const idList = (v) => (Array.isArray(v) ? v.map(idKey).filter(Boolean) : []);
+            // 精灵编号 → 名称；搜索「圆笙童子」「401」都能命中挂它的招式，不额外请求
+            const vowNameById = new Map((Array.isArray(allVowsData) ? allVowsData : [])
+                .map(v => [idKey(v && v.id), String((v && v.name) || '').trim()]));
             // 数据规整：category 归一到三类；tags 保证是数组且都在 tag-config.js 里登记过
-            const toSkill = (s) => ({
-                ...s,
-                category: normalizeCategory(s.category),
-                // 保留所有字符串标签（含后台新建的自定义标签），不能按内置 tagNames 过滤
-                tags: Array.isArray(s.tags) ? s.tags.map(t => String(t)).filter(t => t && t.trim()) : [],
-                // 可学精灵：种族招式 ∪ 学习招式去重后的数量，与详情页「全部 N 只」同口径
-                learnerTotal: new Set([...idList(s.learners), ...idList(s.stoneLearners)]).size,
-                stoneTotal: idList(s.stoneLearners).length,
+            const toSkill = (s) => {
                 // 阶元归属：skills[].racial = [{ rank, kingdom, node, level }]，列表只用于「种族」筛选计数
-                racial: Array.isArray(s.racial) ? s.racial.filter(r => r && r.rank && r.node) : []
-            });
+                const racial = Array.isArray(s.racial) ? s.racial.filter(r => r && r.rank && r.node) : [];
+                // 搜索附带：种族来源节点 + 可学精灵编号 + 编号反查到的精灵名
+                const learnerIds = [...idList(s.learners), ...idList(s.stoneLearners)];
+                const searchExtra = [
+                    ...racial.map(r => String(r.node || '').trim()),
+                    ...learnerIds,
+                    ...learnerIds.map(id => vowNameById.get(id) || '')
+                ].filter(Boolean).join(' ');
+                return {
+                    ...s,
+                    category: normalizeCategory(s.category),
+                    // 保留所有字符串标签（含后台新建的自定义标签），不能按内置 tagNames 过滤
+                    tags: Array.isArray(s.tags) ? s.tags.map(t => String(t)).filter(t => t && t.trim()) : [],
+                    // 可学精灵：种族招式 ∪ 学习招式去重后的数量，与详情页「全部 N 只」同口径
+                    learnerTotal: new Set([...idList(s.learners), ...idList(s.stoneLearners)]).size,
+                    stoneTotal: idList(s.stoneLearners).length,
+                    racial,
+                    searchExtra
+                };
+            };
 
             /* 列表页只显示说明；老数据没有 desc 时退回 effect 第一段，不能留空格子。 */
             const listDesc = (s) => {
@@ -311,14 +325,14 @@ VowmonData.ready(['skills']).then(function () {
             const selectedTags = ref([]);
             const selectedTypes = ref([]);
             const selectedAcquire = ref([]);
-            // 获取方式：可教 / 种族；血脉表清空，暂不显示，等有数据再开
+            // 获取方式：可学 / 种族；血脉表清空，暂不显示，等有数据再开
             const isTeach = (s) => !!((Array.isArray(s.learners) && s.learners.length) || (Array.isArray(s.stoneLearners) && s.stoneLearners.length));
             const hasRacial = (s) => !!(Array.isArray(s.racial) && s.racial.length);
             const hasBloodline = (s) => !!(s && (s.bloodline === true || (Array.isArray(s.bloodline) && s.bloodline.length) || s.source === 'bloodline'));
             const hasBloodlineSkills = computed(() => skills.value.some(hasBloodline));
             const acquireOptions = computed(() => {
                 const defs = [
-                    { key: 'teach', label: '可教', icon: 'fa-solid fa-chalkboard-user', color: cssVar('--info') },
+                    { key: 'teach', label: '可学', icon: 'fa-solid fa-chalkboard-user', color: cssVar('--info') },
                     { key: 'racial', label: '种族', icon: 'fa-solid fa-sitemap', color: cssVar('--rank-orange-deep') }
                 ];
                 if (hasBloodlineSkills.value) {
@@ -412,8 +426,8 @@ VowmonData.ready(['skills']).then(function () {
             const filteredSkills = computed(() => {
                 const kw = searchName.value.trim().toLowerCase();
                 return skills.value.filter(s => {
-                    // 搜索：名称 / 说明 / 效果 / 标签名
-                    const hay = [s.name, s.desc, s.effect, ...(s.tags || [])].join(' ').toLowerCase();
+                    // 搜索：招式名称 / 说明 / 效果 / 标签 + 精灵编号与名称 + 种族来源节点
+                    const hay = [s.name, s.desc, s.effect, ...(s.tags || []), s.searchExtra || ''].join(' ').toLowerCase();
                     const matchName = !kw || hay.includes(kw);
                     // 组内 OR、组间 AND
                     const matchCat = !selectedCategories.value.length || selectedCategories.value.includes(s.category);
