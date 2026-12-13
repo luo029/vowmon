@@ -180,7 +180,7 @@ def verify_skill_sets(original, migrated, vows, index):
     def match_before(value, vid):
         return vid in resolve(value, index)[0]
 
-    print("\n技能存量核对（按旧值解析 vs 按编号反查，%d 只精灵，自学+技能石合并）:" % len(vows))
+    print("\n技能存量核对（按旧值解析 vs 按编号反查，%d 只精灵，种族招式+学习招式合并）:" % len(vows))
     bad, checked = [], 0
     for vow in vows:
         vid, name = _s(vow.get("id")), _s(vow.get("name"))

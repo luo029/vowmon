@@ -62,6 +62,16 @@
         .learn-mode-txt span { font-size: 11.5px; color: var(--text-muted); }
         .learn-mode-num { font-size: 16px; font-weight: 900; color: var(--text-main); }
 
+        /* 种族招式来源：阶元徽章 + 节点名 + 领悟等级，逐条一行 */
+        .racial-src { margin: -2px 0 8px; padding: 8px 12px; border-radius: 12px; background: var(--bg-soft); border: 1px dashed var(--border-soft); }
+        .racial-src-head { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 900; color: var(--text-muted); letter-spacing: .04em; margin-bottom: 5px; }
+        .racial-src-list { display: flex; flex-direction: column; gap: 4px; }
+        .racial-src-item { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+        .rank-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 6px; background: var(--info-weak); color: var(--info-strong); font-size: 12px; font-weight: 900; flex-shrink: 0; }
+        .kingdom-hint { font-size: 11px; font-weight: 700; color: var(--text-faint); }
+        .racial-node { font-size: 13px; font-weight: 900; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .racial-lv { font-size: 11.5px; font-weight: 800; color: var(--text-muted); }
+
         /* ---------------- 右侧：可学精灵 ---------------- */
         .learners-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 22px; }
         .learners-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
@@ -108,6 +118,21 @@
 
         .empty-state { text-align: center; color: var(--text-muted); padding: 60px 20px; font-weight: 700; }
         .empty-state i { font-size: 30px; display: block; margin-bottom: 12px; }
+
+        /* 窄屏：左右两列收成单列，避免 320px 固定左列把右卡挤成竖排 */
+        @media (max-width: 900px) {
+            .container { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+            .learners-card { padding: 18px 16px; }
+        }
+        @media (max-width: 480px) {
+            .learners-card { padding: 16px 14px; border-radius: 16px; }
+            .mode-tabs { gap: 6px; }
+            .mode-tab { padding: 6px 10px; font-size: 12px; }
+            .mode-tab .badge { font-size: 10px; padding: 1px 6px; }
+            .learner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .learn-mode-row { padding: 9px 10px; gap: 8px; }
+            .learn-mode-ico { width: 30px; height: 30px; font-size: 12px; }
+        }
 
         .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
         .no-anim { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
@@ -174,12 +199,23 @@
                 <div class="sec-label">学习方式</div>
                 <div class="learn-mode-row self">
                     <div class="learn-mode-ico"><i class="fa-solid fa-wand-sparkles"></i></div>
-                    <div class="learn-mode-txt"><b>自学领悟</b><span>可自我觉醒学会，无需道具</span></div>
+                    <div class="learn-mode-txt"><b>种族招式</b><span>到等级自动领悟，按所属阶元获得，无需道具</span></div>
                     <div class="learn-mode-num font-num">{{ selfIds.length }}</div>
+                </div>
+                <div class="racial-src" v-if="racialRows.length">
+                    <div class="racial-src-head"><i class="fa-solid fa-sitemap"></i> 来源</div>
+                    <div class="racial-src-list">
+                        <span class="racial-src-item" v-for="(r, ri) in racialRows" :key="'src-' + ri">
+                            <span class="rank-badge">{{ r.rankText }}</span>
+                            <span class="kingdom-hint" v-if="r.kingdomHint">{{ r.kingdomHint }} ·</span>
+                            <b class="racial-node">{{ r.node }}</b>
+                            <span class="racial-lv font-num" v-if="r.level !== null">Lv{{ r.level }}</span>
+                        </span>
+                    </div>
                 </div>
                 <div class="learn-mode-row stone">
                     <div class="learn-mode-ico"><i class="fa-solid fa-gem"></i></div>
-                    <div class="learn-mode-txt"><b>招式石学习</b><span>无法自我领悟，需通过招式石学会</span></div>
+                    <div class="learn-mode-txt"><b>学习招式</b><span>无法自行领悟，需通过招式石学会</span></div>
                     <div class="learn-mode-num font-num">{{ stoneIds.length }}</div>
                 </div>
             </div>
@@ -197,10 +233,10 @@
                     <i class="fa-solid fa-paw"></i> 全部 <span class="badge font-num">{{ allEntries.length }}</span>
                 </span>
                 <span class="mode-tab" :class="{ active: modeFilter === 'self' }" @click="setMode('self')">
-                    <i class="fa-solid fa-wand-sparkles"></i> 自学 <span class="badge font-num">{{ selfEntries.length }}</span>
+                    <i class="fa-solid fa-wand-sparkles"></i> 种族招式 <span class="badge font-num">{{ selfEntries.length }}</span>
                 </span>
                 <span class="mode-tab" :class="{ active: modeFilter === 'stone' }" @click="setMode('stone')">
-                    <i class="fa-solid fa-gem"></i> 招式石 <span class="badge font-num">{{ stoneEntries.length }}</span>
+                    <i class="fa-solid fa-gem"></i> 学习招式 <span class="badge font-num">{{ stoneEntries.length }}</span>
                 </span>
             </div>
 
@@ -218,7 +254,7 @@
                      @click="gotoVow(entry.vow)">
                     <div class="lc-top">
                         <span class="lc-no font-num">NO.{{ entry.vow.id }}</span>
-                        <span class="lc-mode" :title="entry.mode === 'stone' ? '招式石学习' : '自学领悟'">
+                        <span class="lc-mode" :title="entry.mode === 'stone' ? '学习招式' : '种族招式'">
                             <i :class="entry.mode === 'stone' ? 'fa-solid fa-gem' : 'fa-solid fa-wand-sparkles'"></i>
                         </span>
                     </div>
@@ -390,6 +426,40 @@ VowmonData.ready(['skills', 'vows']).then(function () {
             const selfIds = computed(() => skill.value ? skill.value.learners : []);
             const stoneIds = computed(() => skill.value ? skill.value.stoneLearners : []);
 
+            /* ---------------- 种族招式来源（按界→门→纲→目→科→属→种由粗到细） ---------------- */
+            const RANK_SEQ = ['domain', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species'];
+            const RANK_TEXT = { domain: '域', kingdom: '界', phylum: '门', class: '纲', order: '目', family: '科', genus: '属', species: '种' };
+            const toLevel = (v) => {
+                if (v === null || v === undefined || v === '' || typeof v === 'boolean') return null;
+                const n = Number(v);
+                return Number.isFinite(n) ? n : null;
+            };
+            // 界名补「界」字；域（元）与界本身不再加前缀，避免「元界」「虫界界」
+            const kingdomText = (k) => {
+                const s = String(k || '').trim();
+                if (!s) return '';
+                if (s === '元') return '元';
+                return /界$/.test(s) ? s : s + '界';
+            };
+            const racialRows = computed(() => {
+                const list = skill.value && Array.isArray(skill.value.racial) ? skill.value.racial : [];
+                return list
+                    .filter(r => r && r.rank && r.node)
+                    .map(r => {
+                        const rank = String(r.rank);
+                        return {
+                            rank,
+                            rankText: RANK_TEXT[rank] || '',
+                            node: String(r.node),
+                            kingdomHint: (rank !== 'kingdom' && rank !== 'domain') ? kingdomText(r.kingdom) : '',
+                            level: toLevel(r.level),
+                            order: RANK_SEQ.indexOf(rank) < 0 ? 99 : RANK_SEQ.indexOf(rank)
+                        };
+                    })
+                    .filter(r => r.rankText)
+                    .sort((a, b) => a.order - b.order);
+            });
+
             const vowById = computed(() => {
                 const m = new Map();
                 (vows.value || []).forEach(p => {
@@ -400,7 +470,7 @@ VowmonData.ready(['skills', 'vows']).then(function () {
                 return m;
             });
 
-            // 统一构造条目列表：自学在前、招式石在后；同组内按图鉴编号排序
+            // 统一构造条目列表：种族招式在前、学习招式在后；同组内按图鉴编号排序
             const buildEntries = (ids, mode) => {
                 const out = [];
                 ids.forEach(id => {
@@ -466,7 +536,7 @@ VowmonData.ready(['skills', 'vows']).then(function () {
             return {
                 skill, notFound, renderEffect,
                 formatPower: VowPower.formatPower,
-                selfIds, stoneIds,
+                selfIds, stoneIds, racialRows,
                 selfEntries, stoneEntries, allEntries,
                 modeFilter, searchName, page, setMode,
                 filteredEntries, pagedEntries, totalPages,

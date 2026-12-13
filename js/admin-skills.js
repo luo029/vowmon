@@ -60,8 +60,8 @@ createApp({
             cost: 0,
             power: 0,
             tags: [],
-            learners: [],        // 自学（自我觉醒领悟）的图鉴编号列表
-            stoneLearners: [],   // 招式石学习（无法自学）的图鉴编号列表
+            learners: [],        // 种族招式（所属阶元自带，到等级自动领悟）的图鉴编号列表
+            stoneLearners: [],   // 学习招式（无法自行领悟，靠招式石学会）的图鉴编号列表
             origin: '',          // 原型 / 取材自（自由填写，默认空）
             effect: ''
         });
@@ -227,11 +227,11 @@ createApp({
             (form.value.learners || []).includes(learnerKey(id)) ||
             (form.value.stoneLearners || []).includes(learnerKey(id));
 
-        // 学习方式：'self' = 自学领悟；'stone' = 招式石学习（无法自我领悟）
+        // 学习方式：'self' = 种族招式；'stone' = 学习招式（无法自行领悟）
         const learnMode = (id) =>
             (form.value.stoneLearners || []).includes(learnerKey(id)) ? 'stone' : 'self';
 
-        // 勾选/取消勾选：勾上默认归入「自学」；取消时两个列表都移除
+        // 勾选/取消勾选：勾上默认归入「种族招式」；取消时两个列表都移除
         const toggleLearner = (id) => {
             const key = learnerKey(id);
             if (!Array.isArray(form.value.learners)) form.value.learners = [];
@@ -246,7 +246,7 @@ createApp({
             }
         };
 
-        // 自学 ↔ 招式石 互相切换
+        // 种族招式 ↔ 学习招式 互相切换
         const toggleStoneLearner = (id) => {
             const key = learnerKey(id);
             if (!Array.isArray(form.value.learners)) form.value.learners = [];
@@ -260,7 +260,7 @@ createApp({
             }
         };
 
-        // 全选：把当前筛选出的精灵全部加入「自学」
+        // 全选：把当前筛选出的精灵全部加入「种族招式」
         const selectAllLearners = () => {
             if (!Array.isArray(form.value.learners)) form.value.learners = [];
             filteredLearnerVows.value.forEach(p => {

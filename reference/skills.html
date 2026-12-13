@@ -90,9 +90,6 @@
         .learner-num small { font-size: 11px; font-weight: 800; color: var(--text-muted); margin-left: 2px; }
         .learner-none { color: var(--text-muted); font-weight: 800; }
         .learner-stone { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: var(--rank-orange-deep); background: var(--warning-weak); vertical-align: 1px; }
-        .racial-lines { display: flex; flex-direction: column; gap: 2px; margin-top: 5px; }
-        .racial-line { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; color: var(--rank-orange-deep); line-height: 1.55; }
-        .racial-line i { font-size: 10px; opacity: .85; }
         .skill-link { color: inherit; text-decoration: none; cursor: pointer; border-bottom: 1px dashed var(--border-strong); padding-bottom: 1px; transition: color .15s, border-color .15s; }
         .skill-link:hover { color: var(--info-strong); border-color: var(--info-strong); }
         .skill-link i { font-size: 10px; margin-left: 4px; color: var(--text-muted); }
@@ -224,11 +221,6 @@
                     <tr v-for="skill in sortedSkills" :key="skill.id">
                         <td class="skill-name">
                             <a class="skill-link" :href="'skill-detail.html?id=' + encodeURIComponent(skill.id || '')" :title="'查看「' + skill.name + '」的可学精灵'">{{ skill.name }}<i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-                            <div class="racial-lines" v-if="skill.racial.length">
-                                <span class="racial-line" v-for="(r, ri) in skill.racial" :key="'racial-' + ri">
-                                    <i class="fa-solid fa-sitemap"></i>种族招式 · {{ racialLabel(r) }}
-                                </span>
-                            </div>
                         </td>
                         <td>
                             <span class="type-tag">
@@ -246,7 +238,7 @@
                         <td class="font-num">{{ formatPower(skill.power, '-') }}</td>
                         <td class="learner-cell">
                             <span v-if="skill.learnerTotal" class="learner-num font-num">{{ skill.learnerTotal }}<small>只</small></span>
-                            <span v-else class="learner-none" title="暂无直接可学精灵；若是种族招式，按所属种族自动获得">—</span>
+                            <span v-else class="learner-none" title="暂无直接可学精灵；若为阶元自带招式，按所属阶元自动获得">—</span>
                             <span v-if="skill.stoneTotal" class="learner-stone font-num" :title="'招式石可学 ' + skill.stoneTotal + ' 只'">石 {{ skill.stoneTotal }}</span>
                         </td>
                         <td style="color: var(--text-muted);">{{ listDesc(skill) }}</td>
@@ -292,16 +284,11 @@ VowmonData.ready(['skills']).then(function () {
                 category: normalizeCategory(s.category),
                 // 保留所有字符串标签（含后台新建的自定义标签），不能按内置 tagNames 过滤
                 tags: Array.isArray(s.tags) ? s.tags.map(t => String(t)).filter(t => t && t.trim()) : [],
-                // 可学精灵：自学 ∪ 招式石去重后的数量，与详情页「全部 N 只」同口径；种族归属另在名称下方展示
+                // 可学精灵：种族招式 ∪ 学习招式去重后的数量，与详情页「全部 N 只」同口径
                 learnerTotal: new Set([...idList(s.learners), ...idList(s.stoneLearners)]).size,
                 stoneTotal: idList(s.stoneLearners).length,
-                // 种族招式归属：skills[].racial = [{ rank, kingdom, node, level }]
-                racial: Array.isArray(s.racial) ? s.racial.filter(r => r && r.rank && r.node).map(r => ({
-                    rank: String(r.rank),
-                    kingdom: String(r.kingdom || (r.rank === 'kingdom' ? r.node : '') || (r.rank === 'domain' ? '元' : '')),
-                    node: String(r.node),
-                    level: r.level == null || r.level === '' ? null : Number(r.level)
-                })) : []
+                // 阶元归属：skills[].racial = [{ rank, kingdom, node, level }]，列表只用于「种族」筛选计数
+                racial: Array.isArray(s.racial) ? s.racial.filter(r => r && r.rank && r.node) : []
             });
 
             /* 列表页只显示说明；老数据没有 desc 时退回 effect 第一段，不能留空格子。 */
@@ -325,7 +312,6 @@ VowmonData.ready(['skills']).then(function () {
             const selectedTypes = ref([]);
             const selectedAcquire = ref([]);
             // 获取方式：可教 / 种族；血脉表清空，暂不显示，等有数据再开
-            const RACIAL_RANK_LABEL = { domain: '域', kingdom: '界', phylum: '门', class: '纲', order: '目', family: '科', genus: '属', species: '种' };
             const isTeach = (s) => !!((Array.isArray(s.learners) && s.learners.length) || (Array.isArray(s.stoneLearners) && s.stoneLearners.length));
             const hasRacial = (s) => !!(Array.isArray(s.racial) && s.racial.length);
             const hasBloodline = (s) => !!(s && (s.bloodline === true || (Array.isArray(s.bloodline) && s.bloodline.length) || s.source === 'bloodline'));
@@ -346,17 +332,6 @@ VowmonData.ready(['skills']).then(function () {
             const toggleAcquire = (key) => {
                 const i = selectedAcquire.value.indexOf(key);
                 i > -1 ? selectedAcquire.value.splice(i, 1) : selectedAcquire.value.push(key);
-            };
-            const racialLabel = (r) => {
-                if (!r) return '';
-                const rank = String(r.rank || '');
-                const kingdom = String(r.kingdom || '元');
-                const node = String(r.node || '');
-                let text;
-                if (rank === 'domain') text = '域 · ' + node;
-                else if (rank === 'kingdom') text = kingdom + '界';
-                else text = kingdom + '界 / ' + (RACIAL_RANK_LABEL[rank] || rank) + ' / ' + node;
-                return r.level == null || r.level === '' ? text : text + ' · Lv' + r.level;
             };
             // 系别折叠面板
             const typeOpen = ref(false);
@@ -437,8 +412,8 @@ VowmonData.ready(['skills']).then(function () {
             const filteredSkills = computed(() => {
                 const kw = searchName.value.trim().toLowerCase();
                 return skills.value.filter(s => {
-                    // 搜索：名称 / 说明 / 效果 / 标签名 / 种族节点
-                    const hay = [s.name, s.desc, s.effect, ...(s.tags || []), ...((s.racial || []).map(r => r.node))].join(' ').toLowerCase();
+                    // 搜索：名称 / 说明 / 效果 / 标签名
+                    const hay = [s.name, s.desc, s.effect, ...(s.tags || [])].join(' ').toLowerCase();
                     const matchName = !kw || hay.includes(kw);
                     // 组内 OR、组间 AND
                     const matchCat = !selectedCategories.value.length || selectedCategories.value.includes(s.category);
@@ -483,7 +458,7 @@ VowmonData.ready(['skills']).then(function () {
             return {
                 searchName, categories, usedTagNames, selectedCategories, selectedCosts, selectedTags, selectedTypes, selectedAcquire,
                 skills, acquireOptions, typeOpen, typeQuery, filteredTypeOptions,
-                costOptions, typeOptions, filteredSkills, sortedSkills, sortKey, sortOrder, sortBy, sortArrow, listDesc, racialLabel,
+                costOptions, typeOptions, filteredSkills, sortedSkills, sortKey, sortOrder, sortBy, sortArrow, listDesc,
                 formatPower: VowPower.formatPower,
                 toggleCategory, toggleCost, toggleTag, toggleType, toggleAcquire, clearFilters,
                 getCategoryCount, getCostCount, getTagCount, getTypeCount,

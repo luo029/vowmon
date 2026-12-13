@@ -98,7 +98,7 @@
                                 <span class="learner-count-pill" :style="((skill.learners || []).length + (skill.stoneLearners || []).length) ? {} : { background: 'var(--border-soft)', color: 'var(--text-muted)' }">
                                     <i class="fa-solid fa-paw"></i> <span class="font-num">{{ (skill.learners || []).length + (skill.stoneLearners || []).length }}</span> 只
                                 </span>
-                                <span v-if="(skill.stoneLearners || []).length" class="learner-stone-badge" title="其中通过招式石学习的数量">
+                                <span v-if="(skill.stoneLearners || []).length" class="learner-stone-badge" title="其中需靠招式石学习的数量">
                                     <i class="fa-solid fa-gem"></i> <span class="font-num">{{ (skill.stoneLearners || []).length }}</span>
                                 </span>
                                 <span v-if="((skill.learners || []).length + (skill.stoneLearners || []).length)" class="learner-names" :title="learnerTitle(skill)">{{ learnerPreview(skill) }}</span>
@@ -192,7 +192,7 @@
                     </div>
 
                     <div class="form-group full" style="grid-column: span 2;">
-                        <label>可学会精灵 <span class="opt">已选 <span class="font-num">{{ (form.learners || []).length + (form.stoneLearners || []).length }}</span> 只 · 勾选默认「自学」，点「石」标记为招式石学习（无法自我领悟）</span></label>
+                        <label>可学会精灵 <span class="opt">已选 <span class="font-num">{{ (form.learners || []).length + (form.stoneLearners || []).length }}</span> 只 · 勾选默认「种族招式」，点「石」标记为「学习招式」（无法自行领悟）</span></label>
                         <div v-if="learnerIssues.length" class="opt" style="color:var(--danger); margin-bottom:6px;">
                             <i class="fa-solid fa-triangle-exclamation"></i> 有 {{ learnerIssues.length }} 项旧引用无法解析（已在控制台列出，保存会丢弃，请先补精灵库）
                         </div>
@@ -227,7 +227,7 @@
                                     <button type="button" class="learner-mode-btn"
                                             v-if="hasLearner(p.id)"
                                             :class="{ stone: learnMode(p.id) === 'stone' }"
-                                            :title="learnMode(p.id) === 'stone' ? '招式石学习（点击改回自学）' : '自学领悟（点击改为招式石学习）'"
+                                            :title="learnMode(p.id) === 'stone' ? '学习招式（点击改回种族招式）' : '种族招式（点击改为学习招式）'"
                                             @click.prevent.stop="toggleStoneLearner(p.id)">
                                         <i :class="learnMode(p.id) === 'stone' ? 'fa-solid fa-gem' : 'fa-solid fa-wand-sparkles'"></i>
                                         {{ learnMode(p.id) === 'stone' ? '石' : '自' }}
