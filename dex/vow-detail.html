@@ -146,6 +146,16 @@
         .evo-node .e-id { font-size: 10px; color: var(--text-faint); }
         .evo-node.cur { border-color: var(--accent); background: var(--accent-weak); }
         .evo-arrow { color: var(--text-faint); font-size: 16px; }
+        .evo-methods { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border-soft); display: flex; flex-direction: column; gap: 10px; }
+        .evo-methods-title { font-size: 12.5px; font-weight: 900; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+        .evo-methods-title i { color: var(--accent); }
+        .evo-method-seg { background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 12px; }
+        .evo-method-to { font-size: 12.5px; font-weight: 900; color: var(--text-main); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        .evo-method-to .em-arrow { color: var(--accent); font-weight: 900; }
+        .evo-method-row { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; font-size: 12.5px; line-height: 1.65; }
+        .evo-method-lbl { flex: 0 0 auto; min-width: 40px; font-weight: 900; color: var(--info-strong); }
+        .evo-method-val { flex: 1; min-width: 0; color: var(--text-main); word-break: break-word; }
+        .evo-method-empty { font-size: 12px; color: var(--text-faint); }
 
         /* 系别克制 */
         .chart-sub { font-size: 12.5px; font-weight: 900; color: var(--text-muted); margin: 12px 0 8px; display: flex; align-items: center; gap: 6px; }
@@ -329,10 +339,10 @@
                     <div class="bl-foot">按本种族属性匹配；实际血脉招式由所在族群的族尊决定，随时可能改变。</div>
                 </div>
 
-                <!-- 进化链 -->
-                <div class="info-card" v-if="evoNodes.length > 1">
+                <!-- 进化链 + 进化方式（三钥匙） -->
+                <div class="info-card" v-if="evoNodes.length > 1 || evoMethodSegs.length">
                     <h2><i class="fa-solid fa-arrows-turn-to-dots"></i> 进化链</h2>
-                    <div class="evo-chain">
+                    <div class="evo-chain" v-if="evoNodes.length > 1">
                         <template v-for="(n, i) in evoNodes" :key="n.id + i">
                             <span class="evo-arrow" v-if="i > 0"><i class="fa-solid fa-angle-right"></i></span>
                             <div class="evo-node" :class="{ cur: n.id === vow.id }" @click="gotoId(n.id)">
@@ -341,6 +351,17 @@
                                 <div class="e-id font-num">{{ n.id }}</div>
                             </div>
                         </template>
+                    </div>
+                    <div class="evo-methods" v-if="evoMethodSegs.length">
+                        <div class="evo-methods-title"><i class="fa-solid fa-key"></i> 进化方式</div>
+                        <div class="evo-method-seg" v-for="(seg, i) in evoMethodSegs" :key="seg.to + '-' + i">
+                            <div class="evo-method-to"><span class="em-arrow">→</span><span>{{ seg.name }}</span></div>
+                            <div class="evo-method-row" v-for="r in seg.rows" :key="r.label">
+                                <span class="evo-method-lbl">{{ r.label }}</span>
+                                <span class="evo-method-val">{{ r.value }}</span>
+                            </div>
+                            <div class="evo-method-empty" v-if="!seg.rows.length">未记录</div>
+                        </div>
                     </div>
                 </div>
 
@@ -634,7 +655,27 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                 return nodes;
             });
 
-            /* ---------------- 系别克制 ---------------- */
+            /* ---------------- 进化方式（图鉴标准三钥匙：材料 / 环境 / 方法） ---------------- */
+            const evoMethodSegs = computed(() => {
+                if (!vow.value) return [];
+                const list = Array.isArray(vow.value.evoMethods) ? vow.value.evoMethods : [];
+                const KEY_META = [
+                    ['material', '材料'],
+                    ['environment', '环境'],
+                    ['ritual', '方法']
+                ];
+                return list.filter(m => m && typeof m === 'object').map(m => {
+                    const toId = String(m.to == null ? '' : m.to).trim();
+                    const target = toId ? vowById.value.get(toId) : null;
+                    const rows = KEY_META.map(([key, label]) => ({
+                        label,
+                        value: String(m[key] == null ? '' : m[key]).trim()
+                    })).filter(r => r.value);
+                    return { to: toId, name: target ? target.name : (toId || '未知目标'), rows };
+                }).filter(seg => seg.to || seg.rows.length);
+            });
+
+/* ---------------- 系别克制 ---------------- */
             const fmtMul = (m) => m === 0 ? '×0' : ('×' + m);
             // 进攻：本系攻击 18 系的倍率（每种属性单独一组）
             const attackGroups = computed(() => {
@@ -711,7 +752,7 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                 isShiny, displayImg, showcaseStyle, bubbleStyle,
                 statLines, hasStats, statsTotal,
                 heightText, weightText, stageRank, realmLabels,
-                abilityRows, evoNodes, bloodlineSkillRows, taxonomyRows, regionText,
+                abilityRows, evoNodes, evoMethodSegs, bloodlineSkillRows, taxonomyRows, regionText,
                 attackGroups, defendGroups, exportCard
             };
         }

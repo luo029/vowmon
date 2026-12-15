@@ -99,6 +99,15 @@
             .bp-list { grid-template-columns: 1fr; }
             .bp-head-btn { margin-left: 0; width: 100%; justify-content: center; }
         }
+        /* VOW-127：图鉴编辑「进化方式」三钥匙 */
+        .evo-method-list { display: flex; flex-direction: column; gap: 10px; }
+        .evo-method-block { border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 12px 12px; background: var(--bg-subtle); }
+        .evo-method-head { font-size: 12.5px; font-weight: 800; color: var(--text-sub); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .evo-method-head .em-to { color: var(--info-strong); }
+        .evo-method-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .evo-method-inputs .form-group { min-width: 0; }
+        .evo-method-inputs input { width: 100%; box-sizing: border-box; }
+        @media (max-width: 720px) { .evo-method-inputs { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -564,6 +573,20 @@
                             </div>
                             <p class="hint">双向不用都填：在二阶精灵上填「进化自」即可，对应的一阶精灵会自动关联；进化链支持分支（如多种进化方向）。</p>
                         </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label>进化方式 <span style="font-weight: 400; color: var(--text-muted); font-size: 12px;">（按「进化为」目标逐段填写三把钥匙；没有的项留空）</span></label>
+                            <div class="evo-method-list" v-if="form.evoTo.length">
+                                <div class="evo-method-block" v-for="m in form.evoMethods" :key="m.to">
+                                    <div class="evo-method-head"><span class="em-to">→ {{ vowNameById(m.to) }}</span></div>
+                                    <div class="evo-method-inputs">
+                                        <div class="form-group"><label>材料</label><input v-model="m.material" placeholder="材料（物品 / 祭品）"></div>
+                                        <div class="form-group"><label>环境</label><input v-model="m.environment" placeholder="环境（地方 / 祭坛）"></div>
+                                        <div class="form-group"><label>方法</label><input v-model="m.ritual" placeholder="方法（仪式 / 做法）"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="hint" v-else>先在「进化链」里设置「进化为」目标，这里会出现对应目标的进化方式段落。</p>
+                        </div>
                     </div>
                 </div>
 
@@ -845,7 +868,7 @@
     };
 })();
 </script>
-<script src="../js/admin.js?v=20261216a"></script>
+<script src="../js/admin.js?v=20261216b"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

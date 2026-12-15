@@ -297,6 +297,19 @@
             .ms-head-row .ms-del { margin-left: auto; }
             .level-row .lv-tag { min-width: 68px; padding: 0 10px; }
         }
+
+        /* VOW-127：个体进化（目标下拉 + 三钥匙勾选 + 对应输入） */
+        .evo-plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+        .evo-plan-grid .form-group { min-width: 0; }
+        .evo-key-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+        .evo-key-check { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--bg-card); font-size: 13px; font-weight: 800; color: var(--text-sub); cursor: pointer; font-family: inherit; transition: all .12s; }
+        .evo-key-check i { font-size: 13px; }
+        .evo-key-check.on { border-color: var(--info); background: var(--info-weak); color: var(--info-strong); }
+        .evo-inputs { margin-top: 12px; }
+        .evo-inputs .form-group { min-width: 0; }
+        .evo-plan-empty { font-size: 12.5px; color: var(--text-muted); margin-top: 8px; }
+        @media (max-width: 640px) { .evo-plan-grid { grid-template-columns: 1fr; } }
+
     </style>
 </head>
 <body>
@@ -619,6 +632,32 @@
                     </div>
                 </div>
 
+                <!-- 个体进化（VOW-127） -->
+                <div class="sect">
+                    <div class="sect-title"><i class="fa-solid fa-arrows-turn-to-dots"></i> 个体进化 <i class="tip" data-tip="只填这只精灵身上实际生效的进化条件；勾哪项才显示哪项输入框，留空则沿用图鉴同目标字段">?</i></div>
+                    <div class="evo-plan-grid">
+                        <div class="form-group"><label>进化目标</label>
+                            <vow-select v-model="form.evoPlan.to" :options="evoToOptions" placeholder="不设置"></vow-select>
+                            <div class="evo-plan-empty" v-if="!form.evoPlan.to">未选目标时，本次不保存个体进化方案。</div>
+                        </div>
+                        <div class="form-group"><label>需要的条件</label>
+                            <div class="evo-key-checks">
+                                <button type="button" class="evo-key-check" v-for="k in EVO_KEYS" :key="k.key" :class="{ on: form.evoPlan.keys.includes(k.key) }" @click="toggleEvoKey(k.key)">
+                                    <i class="fa-solid" :class="form.evoPlan.keys.includes(k.key) ? 'fa-square-check' : 'fa-square'"></i>{{ k.label }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="evo-inputs" v-if="form.evoPlan.keys.length">
+                        <template v-for="k in EVO_KEYS" :key="'evo-in-' + k.key">
+                            <div class="form-group" v-if="form.evoPlan.keys.includes(k.key)">
+                                <label>{{ k.label }}</label>
+                                <input v-model="form.evoPlan[k.key]" :placeholder="evoPlanPlaceholder(k.label, k.key)">
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
                 <!-- 契约与成就经历 -->
                 <div class="sect">
                     <div class="sect-title"><i class="fa-solid fa-calendar-check"></i> 契约与成就经历</div>
@@ -722,7 +761,7 @@
 <script src="../js/vow-select.js?v=20261212a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/racial-skills.js?v=20261212b"></script>
-<script src="../js/admin-individuals.js?v=20261212c"></script>
+<script src="../js/admin-individuals.js?v=20261216a"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

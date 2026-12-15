@@ -41,6 +41,12 @@ const TAX_FIELDS = [
     { key: 'order', label: '目' }, { key: 'family', label: '科' },
     { key: 'genus', label: '属' }, { key: 'species', label: '种' }
 ];
+/* VOW-127：个体进化的三把钥匙（顺序固定 材料 → 环境 → 方法） */
+const EVO_KEYS = [
+    { key: 'material', label: '材料' },
+    { key: 'environment', label: '环境' },
+    { key: 'ritual', label: '方法' }
+];
 /* 阶位 → 可掌的阶元：初灵掌种、升灵掌属、族尊掌科、基座掌目、
    灵相掌纲、律冠掌门、元灵掌界、元掌域（八阶对八级阶元） */
 const RANK_SCOPE = {
@@ -147,6 +153,20 @@ function normalizeIndividual(v) {
             value: String((f && f.value) || '')
         })).filter(f => f.label)
         : [];
+    /* 个体进化（可选）：归一 keys 顺序并保底字符串；无 evoPlan 保持缺省，不凭空写入 */
+    if (p.evoPlan && typeof p.evoPlan === 'object' && !Array.isArray(p.evoPlan)) {
+        const ep = p.evoPlan;
+        const rawKeys = Array.isArray(ep.keys) ? ep.keys : [];
+        p.evoPlan = {
+            to: String(ep.to == null ? '' : ep.to).trim(),
+            keys: EVO_KEYS.map(k => k.key).filter(k => rawKeys.indexOf(k) > -1),
+            material: String(ep.material == null ? '' : ep.material),
+            environment: String(ep.environment == null ? '' : ep.environment),
+            ritual: String(ep.ritual == null ? '' : ep.ritual)
+        };
+    } else {
+        delete p.evoPlan;
+    }
     return p;
 }
 
@@ -183,7 +203,8 @@ const app = createApp({
             scopeNote: '',
             taxonomy: { domain: '', kingdom: '', phylum: '', class: '', order: '', family: '', genus: '', species: '' },
             contractDate: '', contractChapter: '', milestones: [],
-            experience: '', customFields: []
+            experience: '', customFields: [],
+            evoPlan: { to: '', keys: [], material: '', environment: '', ritual: '' }
         });
         const form = ref(defaultForm());
         const traitInput = ref('');
@@ -372,6 +393,7 @@ const app = createApp({
                 isEdit.value = true;
                 editIndex.value = index;
                 form.value = normalizeIndividual(item);
+                if (!form.value.evoPlan) form.value.evoPlan = { to: '', keys: [], material: '', environment: '', ritual: '' };
             } else {
                 isEdit.value = false;
                 editIndex.value = -1;
@@ -633,6 +655,22 @@ const app = createApp({
             }
             const item = normalizeIndividual(form.value);
             item.items = itemsInput.value.split(/[,，、]/).map(t => t.trim()).filter(Boolean);
+            /* VOW-127：个体进化（可选）——选了目标才保存 evoPlan；只保留 keys 勾选的项，没选则不带该字段 */
+            const ep = form.value.evoPlan || {};
+            const epTo = String(ep.to || '').trim();
+            if (epTo) {
+                const epKeys = Array.isArray(ep.keys) ? ep.keys : [];
+                const want = EVO_KEYS.map(k => k.key).filter(k => epKeys.indexOf(k) > -1);
+                item.evoPlan = {
+                    to: epTo,
+                    keys: want,
+                    material: want.indexOf('material') > -1 ? String(ep.material || '').trim() : '',
+                    environment: want.indexOf('environment') > -1 ? String(ep.environment || '').trim() : '',
+                    ritual: want.indexOf('ritual') > -1 ? String(ep.ritual || '').trim() : ''
+                };
+            } else {
+                delete item.evoPlan;
+            }
             if (isEdit.value && editIndex.value > -1) {
                 individuals.value.splice(editIndex.value, 1, item);
             } else {
@@ -671,6 +709,43 @@ const app = createApp({
 
         /* --------------------------------------------------- 主人下拉选项 */
         const ownerOptions = computed(() => characters.value.map(c => ({ value: c.id, label: c.name })));
+
+        /* --------------------------------------------------- 个体进化（VOW-127） */
+        const evoToOptions = computed(() => {
+            const sp = speciesOf(form.value.speciesId);
+            const ids = (sp && Array.isArray(sp.evoTo) ? sp.evoTo : []).map(x => String(x)).filter(Boolean);
+            const cur = form.value.evoPlan ? String(form.value.evoPlan.to || '') : '';
+            if (cur && ids.indexOf(cur) === -1) ids.push(cur);
+            return [{ value: '', label: '不设置' }].concat(ids.map(id => {
+                const v = (vows.value || []).find(x => String(x.id) === id);
+                return { value: id, label: v ? (v.name + ' №' + id) : ('№' + id + '（图鉴未收录）') };
+            }));
+        });
+        const evoPlanFallback = computed(() => {
+            const sp = speciesOf(form.value.speciesId);
+            const to = form.value.evoPlan ? String(form.value.evoPlan.to || '') : '';
+            const list = (sp && Array.isArray(sp.evoMethods)) ? sp.evoMethods : [];
+            const hit = to ? list.find(m => m && String(m.to) === to) : null;
+            return {
+                material: hit && hit.material ? String(hit.material) : '',
+                environment: hit && hit.environment ? String(hit.environment) : '',
+                ritual: hit && hit.ritual ? String(hit.ritual) : ''
+            };
+        });
+        const evoPlanPlaceholder = (label, key) => {
+            const fb = evoPlanFallback.value[key];
+            if (fb) return '留空沿用图鉴：' + fb;
+            return '留空沿用图鉴：图鉴未填写' + label;
+        };
+        const toggleEvoKey = (key) => {
+            if (!form.value.evoPlan) form.value.evoPlan = { to: '', keys: [], material: '', environment: '', ritual: '' };
+            const cur = Array.isArray(form.value.evoPlan.keys) ? form.value.evoPlan.keys : [];
+            if (cur.indexOf(key) > -1) {
+                form.value.evoPlan.keys = cur.filter(k => k !== key);
+            } else {
+                form.value.evoPlan.keys = EVO_KEYS.map(k => k.key).filter(k => cur.indexOf(k) > -1 || k === key);
+            }
+        };
 
         /* --------------------------------------------------- 血脉招式：属性 → 招式两级选择 */
         const attrOptions = (typeof typeData !== 'undefined' && Array.isArray(typeData)) ? typeData.map(t => t.name) : [];
@@ -912,6 +987,7 @@ const app = createApp({
             stageName: stageNameOf, RANK_BANDS: StageConfig.bands(),
             GENDERS, BLOODLINES, SKILL_LEVELS, TAX_FIELDS, traitInputEl,
             natureOptions, natureHintOf, ownerOptions,
+            EVO_KEYS, evoToOptions, evoPlanPlaceholder, toggleEvoKey,
             attrOptions, bloodlineSkillOptions, bloodlineAttrModel, speciesFamily, effectiveFamily,
             showTraitMenu, onTraitInput, traitSuggestions, addTrait, pickTrait, removeTrait, addTraitViaDialog, traitFromBook,
             traitAdding, openTraitInput, focusTraitInput, cancelTraitInput,

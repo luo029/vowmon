@@ -117,6 +117,7 @@ createApp({
             ability2: '', ability2Effect: '',           // 第二天禀（多天禀随机触发其一）
             hiddenAbility: '', hiddenAbilityEffect: '', // 隐藏天禀（不填默认为空）
             evoFrom: [], evoTo: [],                     // 进化链：进化自 / 进化为（存精灵 id，可多选）
+            evoMethods: [],                             // 进化方式（三钥匙）：[{ to, material, environment, ritual }]，按 evoTo 目标逐段
             realmTags: [],                              // 天地图鉴类别：legendary/mythical/starter/late（天地图鉴页按此分组展示）
             eggGroup: '', rideable: '', height: '', weight: '',
             // 分类学：域界门纲目科属种（科决定族尊下发的十八系血脉招式；同一条进化链共用同一套，保存时自动同步）
@@ -378,10 +379,27 @@ createApp({
                 });
             }
             showEvoModal.value = false;
+            if (target === 'evoTo') syncEvoMethods();
         };
         const removeEvo = (target, id) => {
             if (!Array.isArray(form[target])) form[target] = [];
             form[target] = form[target].filter(x => String(x) !== String(id));
+            if (target === 'evoTo') syncEvoMethods();
+        };
+
+        /* VOW-127：进化方式（图鉴标准三钥匙）——段落与 evoTo 目标一一对齐，保留已填内容 */
+        const syncEvoMethods = () => {
+            const toIds = (Array.isArray(form.evoTo) ? form.evoTo : []).map(id => String(id)).filter(Boolean);
+            const old = Array.isArray(form.evoMethods) ? form.evoMethods : [];
+            form.evoMethods = toIds.map(id => {
+                const hit = old.find(m => m && String(m.to) === id) || {};
+                return {
+                    to: id,
+                    material: String(hit.material == null ? '' : hit.material),
+                    environment: String(hit.environment == null ? '' : hit.environment),
+                    ritual: String(hit.ritual == null ? '' : hit.ritual)
+                };
+            });
         };
 
         /* -------------------------------------------------------- 出现地区（多选 + 可新增） */
@@ -673,6 +691,15 @@ createApp({
             if (!Array.isArray(form.evoFrom)) form.evoFrom = [];
             if (form.evoTo && !Array.isArray(form.evoTo)) form.evoTo = [form.evoTo];
             if (!Array.isArray(form.evoTo)) form.evoTo = [];
+            // 进化方式：兼容旧数据没有 evoMethods；段落与 evoTo 目标对齐
+            if (!Array.isArray(form.evoMethods)) form.evoMethods = [];
+            form.evoMethods = form.evoMethods.filter(m => m && typeof m === 'object').map(m => ({
+                to: String(m.to == null ? '' : m.to),
+                material: String(m.material == null ? '' : m.material),
+                environment: String(m.environment == null ? '' : m.environment),
+                ritual: String(m.ritual == null ? '' : m.ritual)
+            }));
+            syncEvoMethods();
             // 出现地区：多选数组；旧数据可能是单个字符串
             if (typeof form.region === 'string') form.region = form.region.trim() ? [form.region.trim()] : [];
             if (!Array.isArray(form.region)) form.region = [];
@@ -997,7 +1024,14 @@ createApp({
                 isSaving.value = false;
             }
 
+            syncEvoMethods();
             const vowData = JSON.parse(JSON.stringify(form));
+            vowData.evoMethods = (Array.isArray(form.evoMethods) ? form.evoMethods : []).map(m => ({
+                to: String((m && m.to) || ''),
+                material: String((m && m.material) || '').trim(),
+                environment: String((m && m.environment) || '').trim(),
+                ritual: String((m && m.ritual) || '').trim()
+            })).filter(m => m.to);
             if (!Array.isArray(vowData.shiny)) vowData.shiny = [];
             vowData.origin = String(vowData.origin || '').trim();   // 原型 / 取材自，默认留空
             // 出现地区：统一存成去空、去重的字符串数组（兼容旧的字符串形态）

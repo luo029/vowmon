@@ -87,6 +87,16 @@
         .info-card h2 { font-size: 16px; font-weight: 900; color: var(--text-main); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
         .info-card h2 i { color: var(--accent); font-size: 14px; }
 
+        /* 个体进化（只显示 evoPlan.keys 列出的项） */
+        .evo-plan-to { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 900; }
+        .evo-plan-to .ept-label { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--text-muted); background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 999px; padding: 1px 9px; }
+        .evo-plan-to .ept-name { color: var(--info-strong); text-decoration: none; word-break: break-word; }
+        .evo-plan-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; margin-bottom: 6px; border-radius: 10px; background: var(--bg-subtle); border: 1px solid var(--border-soft); font-size: 13px; line-height: 1.65; }
+        .evo-plan-row:last-child { margin-bottom: 0; }
+        .evo-plan-row .epr-lbl { flex: 0 0 auto; min-width: 40px; font-weight: 900; color: var(--info-strong); }
+        .evo-plan-row .epr-val { flex: 1; min-width: 0; color: var(--text-main); word-break: break-word; }
+        .evo-plan-empty { font-size: 12px; color: var(--text-faint); }
+
         .personality { font-size: 14px; line-height: 2; color: var(--info-strong); }
         .nature-band { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
         .nature-chip { font-size: 12.5px; font-weight: 900; color: var(--text-inverse); background: var(--rank-pink); padding: 4px 14px; border-radius: 999px; box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color) 16%, transparent); }
@@ -378,6 +388,21 @@
                     </div>
                 </div>
 
+                <!-- 个体进化（VOW-127：只按 evoPlan.keys 显示需要的项，不展示图鉴默认全表） -->
+                <div class="info-card" v-if="evoPlanView">
+                    <h2><i class="fa-solid fa-arrows-turn-to-dots"></i> 进化</h2>
+                    <div class="evo-plan-to" v-if="evoPlanView.toName">
+                        <span class="ept-label">目标</span>
+                        <a class="ept-name" v-if="evoPlanView.toId" :href="'../dex/vow-detail.html?id=' + encodeURIComponent(evoPlanView.toId)">→ {{ evoPlanView.toName }}</a>
+                        <span class="ept-name" v-else>{{ evoPlanView.toName }}</span>
+                    </div>
+                    <div class="evo-plan-row" v-for="r in evoPlanView.rows" :key="r.key">
+                        <span class="epr-lbl">{{ r.label }}</span>
+                        <span class="epr-val">{{ r.value }}</span>
+                    </div>
+                    <div class="evo-plan-empty" v-if="!evoPlanView.rows.length">所需项目暂未记录。</div>
+                </div>
+
                 <div class="info-card" v-if="ind.items && ind.items.length">
                     <h2><i class="fa-solid fa-suitcase"></i> 携带道具</h2>
                     <div class="item-row" v-for="it in ind.items" :key="it">
@@ -602,6 +627,34 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
             const speciesName = computed(() => species.value ? species.value.name : '');
             const speciesImage = computed(() => (ind.value ? speciesImageOf(ind.value) : ''));
 
+            /* ---------------- 个体进化（evoPlan：只显示 keys 列出的项；空值回退图鉴同 to 字段） ---------------- */
+            const EVO_KEY_META = [
+                { key: 'material', label: '材料' },
+                { key: 'environment', label: '环境' },
+                { key: 'ritual', label: '方法' }
+            ];
+            const evoPlanView = computed(() => {
+                if (!ind.value) return null;
+                const plan = ind.value.evoPlan;
+                if (!plan || typeof plan !== 'object' || Array.isArray(plan)) return null;
+                const toId = String(plan.to == null ? '' : plan.to).trim();
+                const rawKeys = Array.isArray(plan.keys) ? plan.keys.map(String) : [];
+                const keys = EVO_KEY_META.map(x => x.key).filter(k => rawKeys.indexOf(k) > -1);
+                if (!toId && !keys.length) return null;
+                const target = toId ? vows.value.find(s => String(s.id) === toId) : null;
+                const stdList = (species.value && Array.isArray(species.value.evoMethods)) ? species.value.evoMethods : [];
+                const std = toId ? stdList.find(m => m && String(m.to) === toId) : null;
+                const rows = [];
+                EVO_KEY_META.forEach(({ key, label }) => {
+                    if (keys.indexOf(key) === -1) return;
+                    let val = String(plan[key] == null ? '' : plan[key]).trim();
+                    if (!val && std) val = String(std[key] == null ? '' : std[key]).trim();
+                    if (!val) return;
+                    rows.push({ key, label, value: val });
+                });
+                return { toId, toName: target ? target.name : toId, rows };
+            });
+
             /* ---------------- 招式四组（普通 / 种族 / 遗传 / 血脉） ---------------- */
             const racialVersion = ref(0);
             const normalSkills = computed(() => (ind.value && ind.value.skills) ? ind.value.skills : []);
@@ -809,7 +862,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 searchName, filterOwner, filterStage, filterBlood,
                 ownerOptions, stageOptions, bloodOptions,
                 getTypeColor, getTypeIcon,
-                species, speciesTypes, speciesName, speciesImage,
+                species, speciesTypes, speciesName, speciesImage, evoPlanView,
                 normalSkills, racialSkills, inheritedSkills, bloodlineSkillRow, coreTotal, hasAnySkill,
                 speciesImageOf, speciesNameOf,
                 stageName, stageColor, cardColor, showcaseStyle,
