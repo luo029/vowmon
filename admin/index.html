@@ -72,6 +72,33 @@
         .rc-add-item > i { color: var(--success); }
         .realm-actions { display: flex; gap: 10px; margin-top: 6px; }
         @media (max-width: 900px) { .realm-grid { grid-template-columns: 1fr; } }
+        /* —— VOW-125 一键拉取全部数据 —— */
+        .bulk-pull-panel { margin-bottom: 18px; }
+        .bp-head { flex-wrap: wrap; }
+        .bp-head-btn { margin-left: auto; white-space: nowrap; }
+        .bp-summary { font-size: 13px; font-weight: 800; color: var(--text-sub); background: var(--bg-soft); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 13px; }
+        .bp-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .bp-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; padding: 8px 12px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--border-soft); }
+        .bp-name { font-size: 13px; font-weight: 800; color: var(--text-main); }
+        .bp-status { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-soft); white-space: nowrap; }
+        .bp-row.is-loading .bp-status { background: var(--info-weak); color: var(--info-strong); }
+        .bp-row.is-ok .bp-status { background: var(--success-weak); color: var(--success); }
+        .bp-row.is-fail .bp-status { background: var(--danger-weak); color: var(--danger); }
+        .bp-row.is-skipped { opacity: .62; }
+        .bp-row.is-skipped .bp-status { background: var(--bg-soft); color: var(--text-muted); }
+        .bp-count { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+        .bp-error { flex-basis: 100%; font-size: 12px; color: var(--danger); line-height: 1.5; word-break: break-word; }
+        .bp-foot { display: flex; justify-content: flex-end; }
+        .bulk-confirm-modal { width: 620px; }
+        .bc-text { font-size: 14px; font-weight: 700; color: var(--text-main); }
+        .bc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .bc-chip { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; background: var(--warning-weak); color: var(--rank-orange-deep); font-size: 12.5px; font-weight: 800; }
+        .bc-hint { font-size: 12.5px; color: var(--text-muted); line-height: 1.65; }
+        .bc-footer { flex-wrap: wrap; }
+        @media (max-width: 720px) {
+            .bp-list { grid-template-columns: 1fr; }
+            .bp-head-btn { margin-left: 0; width: 100%; justify-content: center; }
+        }
     </style>
 </head>
 <body>
@@ -257,6 +284,35 @@
                         <small>已完成</small>
                     </div>
                 </div>
+
+                <!-- VOW-125：一键拉取全部数据 -->
+                <section class="settings-panel bulk-pull-panel">
+                    <div class="panel-head bp-head">
+                        <span class="panel-icon blue"><i class="fa-solid fa-cloud-arrow-down"></i></span>
+                        <div>
+                            <h3>一键拉取全部数据</h3>
+                            <p>遍历全部数据类别强制回源拉取，写本机镜像并清除未同步标记；图片不在其中</p>
+                        </div>
+                        <button class="btn btn-primary bp-head-btn" @click.stop="pullAllData" :disabled="isBulkPulling">
+                            <i class="fa-solid" :class="isBulkPulling ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-down'"></i>
+                            {{ isBulkPulling ? '拉取中…' : '一键拉取全部数据' }}
+                        </button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="bp-summary" v-if="bulkSummary">成功 {{ bulkSummary.ok }} / 失败 {{ bulkSummary.fail }} / 跳过 {{ bulkSummary.skip }}</div>
+                        <div class="bp-list">
+                            <div class="bp-row" v-for="row in bulkRows" :key="row.key" :class="'is-' + row.status">
+                                <span class="bp-name">{{ row.label }}</span>
+                                <span class="bp-status">{{ bulkStatusText(row.status) }}</span>
+                                <span class="bp-count" v-if="row.count">{{ row.count }}</span>
+                                <span class="bp-error" v-if="row.error">{{ row.error }}</span>
+                            </div>
+                        </div>
+                        <div class="bp-foot" v-if="hasFailedBulk && !isBulkPulling">
+                            <button class="btn btn-outline" @click.stop="retryFailedBulk"><i class="fa-solid fa-rotate-right"></i> 重试失败项</button>
+                        </div>
+                    </div>
+                </section>
 
                 <div class="settings-grid">
                     <!-- 认证 -->
@@ -742,11 +798,33 @@
         </div>
     </div>
 
+    <!-- VOW-125：一键拉取全部数据 · 未同步改动确认（自绘三选一） -->
+    <div class="modal-overlay" v-if="bulkConfirmOpen" @vowmon:modal-close="cancelBulkConfirm" style="z-index: 1200;">
+        <div class="modal bulk-confirm-modal" @click.stop>
+            <div class="modal-header">
+                <h3>本机有未同步的修改</h3>
+                <button class="btn-close" @click="cancelBulkConfirm"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="bc-text">以下 {{ bulkDirtyKeys.length }} 类数据在本机有未同步的修改，拉取会覆盖它们：</p>
+                <div class="bc-chips">
+                    <span class="bc-chip" v-for="k in bulkDirtyKeys" :key="k">{{ bulkLabel(k) }}</span>
+                </div>
+                <p class="bc-hint">「只拉没有未同步改动的」会跳过这些类，保留本机修改；「全部覆盖」会丢弃本机修改并以云端为准。</p>
+            </div>
+            <div class="modal-footer bc-footer">
+                <button class="btn btn-outline" @click="cancelBulkConfirm">取消</button>
+                <button class="btn btn-outline" @click="confirmBulkPull('skip')">只拉没有未同步改动的（跳过 {{ bulkDirtyKeys.length }} 类）</button>
+                <button class="btn btn-danger" @click="confirmBulkPull('overwrite')">全部覆盖（丢弃本机改动）</button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script src="../js/site-config.js?v=20261127a"></script>
 <script src="../js/type-config.js?v=20261126s"></script>
-<script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/data-loader.js?v=20261216a"></script>
 <script src="../js/learner-resolver.js?v=20261203a"></script>
 <script src="../js/audit-log.js?v=20261128"></script>
 <script src="../js/github-api.js?v=20261127b"></script>
@@ -767,7 +845,7 @@
     };
 })();
 </script>
-<script src="../js/admin.js?v=20261203a"></script>
+<script src="../js/admin.js?v=20261216a"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

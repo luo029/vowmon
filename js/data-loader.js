@@ -484,6 +484,26 @@
             return window[meta.keys[first]];
         },
         /**
+         * 强制回源拉取单类数据并返回（带 ?_=时间戳，绕开数据代理 60 秒边缘缓存）。
+         * 只取数，不写镜像、不改全局；后台批量拉取由调用方决定写镜像 / 清脏。
+         */
+        fetchFresh: function (key) { return fetchRemote(key, true); },
+        /**
+         * 把一份数据写进全局变量并通知页面（与内部 applyData 同源）。
+         * 供后台从云端拉取后刷新已打开的页面，避免另写一套赋值逻辑。
+         */
+        apply: function (key, data) { applyData(key, data); },
+        /**
+         * 强制回源拉取单类数据并返回（带 ?_=时间戳，绕开数据代理 60 秒边缘缓存）。
+         * 只取数，不写镜像、不改全局；后台批量拉取由调用方决定写镜像 / 清脏。
+         */
+        fetchFresh: function (key) { return fetchRemote(key, true); },
+        /**
+         * 把一份数据写进全局变量并通知页面（与内部 applyData 同源）。
+         * 供后台从云端拉取后刷新已打开的页面，避免另写一套赋值逻辑。
+         */
+        apply: function (key, data) { applyData(key, data); },
+        /**
          * 监听某类数据的变化。
          * 回调会收到新的原始数据对象，页面自己决定怎么更新界面。
          */

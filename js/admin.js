@@ -153,6 +153,7 @@ createApp({
         });
 
         onMounted(() => {
+            initBulkRows();
             const storedData = localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data');
             if (storedData) {
                 vows.value = JSON.parse(storedData);
@@ -470,6 +471,185 @@ createApp({
             localStorage.setItem('vowmon_sync_config', JSON.stringify(config.value));
             saveToLocal();
             VowmonDialog.toast('同步配置已保存', 'success');
+        };
+
+        /* ================================================================
+           VOW-125 · 同步配置「一键拉取全部数据」
+           遍历 VowmonData.files 的全部数据键：强制回源（带时间戳）→ 写本机镜像并清脏
+           → 更新全局数据；拉取前检查未同步的脏键，弹自绘三选一确认。
+           ================================================================ */
+        const isBulkPulling = ref(false);
+        const bulkRows = ref([]);
+        const bulkSummary = ref(null);
+        const bulkConfirmOpen = ref(false);
+        const bulkDirtyKeys = ref([]);
+
+        const bulkKeys = () => Object.keys((window.VowmonData && VowmonData.files) || {});
+        const bulkLabel = (key) => {
+            const meta = window.VowmonData && VowmonData.files && VowmonData.files[key];
+            return (meta && meta.label) || key;
+        };
+        const makeBulkRow = (key, skipped) => ({
+            key,
+            label: bulkLabel(key),
+            status: skipped ? 'skipped' : 'pending',
+            count: '',
+            error: ''
+        });
+        const initBulkRows = () => {
+            if (bulkRows.value.length) return;
+            bulkRows.value = bulkKeys().map(k => makeBulkRow(k, false));
+        };
+        const bulkStatusText = (status) => ({
+            pending: '等待中',
+            loading: '拉取中…',
+            ok: '成功',
+            fail: '失败',
+            skipped: '已跳过'
+        }[status] || status);
+
+        const bulkCountText = (key, data) => {
+            const meta = window.VowmonData && VowmonData.files && VowmonData.files[key];
+            if (!meta || !data) return '';
+            const fields = Object.keys(meta.keys || {});
+            // 优先与数据键同名的数组字段（如 vows / skills / items），否则取第一个数组字段
+            const arrField = fields.find(f => f === key && Array.isArray(data[f]))
+                || fields.find(f => Array.isArray(data[f]));
+            if (arrField) return data[arrField].length + ' 条';
+            const objField = fields.find(f => data[f] && typeof data[f] === 'object');
+            if (objField) return Object.keys(data[objField]).length + ' 项';
+            return '';
+        };
+
+        const updateBulkSummary = () => {
+            const rows = bulkRows.value;
+            bulkSummary.value = {
+                ok: rows.filter(r => r.status === 'ok').length,
+                fail: rows.filter(r => r.status === 'fail').length,
+                skip: rows.filter(r => r.status === 'skipped').length
+            };
+        };
+        const hasFailedBulk = computed(() => bulkRows.value.some(r => r.status === 'fail'));
+
+        // 拉取成功后同步本页正在用的数据（其余数据由 VowmonData.apply 写入全局并通知）
+        const applyBulkRowToPage = (key, data) => {
+            if (!data) return;
+            if (key === 'vows' && Array.isArray(data.vows)) {
+                vows.value = JSON.parse(JSON.stringify(data.vows));
+                localStorage.setItem('vowmon_vows_data', JSON.stringify(vows.value));
+                if (window.VowLearner) traitVowIndex = VowLearner.createIndex(vows.value);
+            }
+            if (key === 'traits' && Array.isArray(data.traits)) {
+                try {
+                    traits.value = data.traits.map((t, i) => {
+                        const res = VowLearner.resolveTrait(t, traitVowIndex, i + 1);
+                        return { ...t, pokemons: res.self, hiddenPokemons: res.stone };
+                    });
+                } catch (e) {
+                    traits.value = JSON.parse(JSON.stringify(data.traits));
+                }
+                localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
+            }
+        };
+
+        const runBulkPull = async (keysToPull, skippedKeys, isRetry) => {
+            if (isBulkPulling.value) return;
+            const keys = bulkKeys();
+            if (!keys.length) {
+                VowmonDialog.toast('没有可拉取的数据项', 'warning');
+                return;
+            }
+            if (!window.VowmonData || typeof VowmonData.fetchFresh !== 'function' || !window.VowmonStore) {
+                VowmonDialog.alert('数据加载模块未就绪，请刷新页面后重试。', { type: 'danger', title: '无法拉取' });
+                return;
+            }
+            const skipSet = new Set(skippedKeys || []);
+            if (!isRetry) {
+                bulkRows.value = keys.map(k => makeBulkRow(k, skipSet.has(k)));
+                bulkSummary.value = null;
+            } else {
+                bulkRows.value.forEach(r => {
+                    if (keysToPull.indexOf(r.key) !== -1) {
+                        r.status = 'pending';
+                        r.count = '';
+                        r.error = '';
+                    }
+                });
+                bulkSummary.value = null;
+            }
+            isBulkPulling.value = true;
+            let okCount = 0;
+            try {
+                const targets = bulkRows.value.filter(r => keysToPull.indexOf(r.key) !== -1 && r.status !== 'skipped');
+                for (const row of targets) {
+                    row.status = 'loading';
+                    row.error = '';
+                    row.count = '';
+                    try {
+                        const data = await VowmonData.fetchFresh(row.key);
+                        VowmonStore.replace(row.key, data);
+                        if (typeof VowmonData.apply === 'function') VowmonData.apply(row.key, data);
+                        applyBulkRowToPage(row.key, data);
+                        row.count = bulkCountText(row.key, data);
+                        row.status = 'ok';
+                        okCount++;
+                    } catch (e) {
+                        row.status = 'fail';
+                        row.error = (e && e.message) ? e.message : String(e);
+                    }
+                }
+            } finally {
+                isBulkPulling.value = false;
+                updateBulkSummary();
+            }
+            const sum = bulkSummary.value || { ok: 0, fail: 0, skip: 0 };
+            if (okCount > 0 && sum.fail === 0) {
+                VowmonDialog.toast('已拉取 ' + sum.ok + ' 类数据' + (sum.skip ? '，跳过 ' + sum.skip + ' 类' : ''), 'success', { duration: 2800 });
+            } else if (sum.fail > 0) {
+                VowmonDialog.toast('拉取结束：成功 ' + sum.ok + ' 类，失败 ' + sum.fail + ' 类', 'warning', { duration: 3200 });
+            }
+        };
+
+        const pullAllData = () => {
+            if (isBulkPulling.value) return;
+            const keys = bulkKeys();
+            if (!keys.length) {
+                VowmonDialog.toast('没有可拉取的数据项', 'warning');
+                return;
+            }
+            initBulkRows();
+            const dm = (window.VowmonStore && VowmonStore.dirtyKeys) ? (VowmonStore.dirtyKeys() || {}) : {};
+            const dirty = keys.filter(k => !!dm[k]);
+            if (dirty.length) {
+                bulkDirtyKeys.value = dirty;
+                bulkConfirmOpen.value = true;
+                return;
+            }
+            runBulkPull(keys, [], false);
+        };
+
+        const cancelBulkConfirm = () => {
+            bulkConfirmOpen.value = false;
+            bulkDirtyKeys.value = [];
+        };
+
+        const confirmBulkPull = (mode) => {
+            const dirty = bulkDirtyKeys.value.slice();
+            const keys = bulkKeys();
+            bulkConfirmOpen.value = false;
+            bulkDirtyKeys.value = [];
+            if (mode === 'skip') {
+                runBulkPull(keys.filter(k => dirty.indexOf(k) === -1), dirty, false);
+            } else if (mode === 'overwrite') {
+                runBulkPull(keys, [], false);
+            }
+        };
+
+        const retryFailedBulk = () => {
+            if (isBulkPulling.value) return;
+            const failed = bulkRows.value.filter(r => r.status === 'fail').map(r => r.key);
+            if (!failed.length) return;
+            runBulkPull(failed, [], true);
         };
 
         const openEditor = (vow = null) => {
@@ -1201,6 +1381,8 @@ createApp({
             REALM_KEYS, realmLabels, realmDescs, isRealmSyncing, saveRealm, syncRealm,
             realmSearch, realmMembers, realmSearchResults, addRealmVow, removeRealmVow, hideImgOnError,
             showToken, configFilledCount, resetDataBase, resetImgBase,
+            isBulkPulling, bulkRows, bulkSummary, bulkConfirmOpen, bulkDirtyKeys,
+            bulkStatusText, hasFailedBulk, bulkLabel, pullAllData, cancelBulkConfirm, confirmBulkPull, retryFailedBulk,
             activeDropdown, fileInput, previewImageUrl,
             shinyFileInput, shinyInput, isShinyUploading, shinyProgress,
             shinyPreview, addShinyByInput, removeShiny, triggerShinyUpload, handleShinyUpload,
