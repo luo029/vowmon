@@ -129,6 +129,27 @@ createApp({
         });
 
         const form = reactive(defaultForm());
+        // VOW-128：天禀 2 / 隐藏天禀按需展开
+        const showAbility2 = ref(false);
+        const showHiddenAbility = ref(false);
+        const abilityMenuOpen = ref(false);
+        const addAbilityExtra = (kind) => {
+            if (kind === 'ability2') showAbility2.value = true;
+            else if (kind === 'hiddenAbility') showHiddenAbility.value = true;
+            abilityMenuOpen.value = false;
+        };
+        const removeAbilityExtra = (kind) => {
+            if (kind === 'ability2') {
+                form.ability2 = '';
+                form.ability2Effect = '';
+                showAbility2.value = false;
+            } else if (kind === 'hiddenAbility') {
+                form.hiddenAbility = '';
+                form.hiddenAbilityEffect = '';
+                showHiddenAbility.value = false;
+            }
+            abilityMenuOpen.value = false;
+        };
 
         // 天禀持有者统一存图鉴编号；旧数据里的名字 / {id} 写法由共用解析器归一。
         let traitVowIndex = VowLearner.createIndex([]);
@@ -312,9 +333,11 @@ createApp({
                 if (selectionTarget.value === 'ability2') {
                     form.ability2 = item.key;
                     form.ability2Effect = desc;
+                    showAbility2.value = true;
                 } else if (selectionTarget.value === 'hiddenAbility') {
                     form.hiddenAbility = item.key;
                     form.hiddenAbilityEffect = desc;
+                    showHiddenAbility.value = true;
                 } else {
                     form.ability = item.key;
                     form.abilityEffect = desc;
@@ -682,6 +705,10 @@ createApp({
             } else {
                 Object.assign(form, defaultForm(), { id: generateNextId() });
             }
+            // 天禀 2 / 隐藏天禀：旧数据非空自动展开，新建默认收起
+            showAbility2.value = !!(vow && String(vow.ability2 || '').trim());
+            showHiddenAbility.value = !!(vow && String(vow.hiddenAbility || '').trim());
+            abilityMenuOpen.value = false;
             // 兼容早期没有 shiny 字段的旧数据
             if (!Array.isArray(form.shiny)) form.shiny = [];
             // 天地图鉴类别：缺省为空数组（旧数据没有此字段）
@@ -990,6 +1017,7 @@ createApp({
         const closeModal = (target) => {
             if (target === 'edit') showModal.value = false;
             else if (target === 'selection') showSelectionModal.value = false;
+            abilityMenuOpen.value = false;
         };
 
         const saveVow = async () => {
@@ -1421,6 +1449,7 @@ createApp({
             shinyFileInput, shinyInput, isShinyUploading, shinyProgress,
             shinyPreview, addShinyByInput, removeShiny, triggerShinyUpload, handleShinyUpload,
             showColSettings, allColumns, visibleCols,
+            showAbility2, showHiddenAbility, abilityMenuOpen, addAbilityExtra, removeAbilityExtra,
             showSelectionModal, selectionType, selectionSearchQuery, selectionPage,
             filteredSelectionList, paginatedSelectionList,
             showEvoModal, evoTarget, evoSearchQuery, evoSelection,

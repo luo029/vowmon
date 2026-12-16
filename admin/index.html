@@ -99,15 +99,30 @@
             .bp-list { grid-template-columns: 1fr; }
             .bp-head-btn { margin-left: 0; width: 100%; justify-content: center; }
         }
-        /* VOW-127：图鉴编辑「进化方式」三钥匙 */
-        .evo-method-list { display: flex; flex-direction: column; gap: 10px; }
-        .evo-method-block { border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 12px 12px; background: var(--bg-subtle); }
-        .evo-method-head { font-size: 12.5px; font-weight: 800; color: var(--text-sub); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        /* VOW-127/VOW-128：图鉴编辑「进化方式」三钥匙（紧凑行式） */
+        .evo-method-list { display: flex; flex-direction: column; gap: 7px; }
+        .evo-method-block { padding: 1px 0 1px 9px; border-left: 2px solid var(--info-weak); }
+        .evo-method-head { font-size: 11.5px; font-weight: 700; line-height: 1.3; color: var(--text-muted); margin-bottom: 5px; }
         .evo-method-head .em-to { color: var(--info-strong); }
-        .evo-method-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-        .evo-method-inputs .form-group { min-width: 0; }
-        .evo-method-inputs input { width: 100%; box-sizing: border-box; }
-        @media (max-width: 720px) { .evo-method-inputs { grid-template-columns: 1fr; } }
+        .evo-method-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .evo-key-field { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .evo-key-label { flex: none; font-size: 11px; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+        .evo-key-field input { width: 100%; min-width: 0; box-sizing: border-box; height: 30px; padding: 4px 8px; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--bg-card); color: var(--text-main); font-size: 12.5px; line-height: 1.3; outline: none; }
+        .evo-key-field input::placeholder { color: var(--text-muted); font-weight: 600; }
+        .evo-key-field input:focus { border-color: var(--info); box-shadow: 0 0 0 2px color-mix(in srgb, var(--info) 12%, transparent); }
+        @media (max-width: 720px) { .evo-method-inputs { grid-template-columns: 1fr; gap: 5px; } }
+        /* VOW-128：天禀区按需添加 */
+        .ability-add-wrap { position: relative; margin-left: auto; }
+        .ability-add-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 12px; font-weight: 700; line-height: 1.4; }
+        .ability-add-btn i { font-size: 10px; }
+        .ability-add-btn:disabled { opacity: .45; cursor: default; }
+        .ability-add-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 132px; padding: 5px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--bg-card); box-shadow: 0 8px 22px color-mix(in srgb, var(--shadow-color) 18%, transparent); z-index: 40; display: flex; flex-direction: column; gap: 2px; }
+        .ability-add-opt { display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 9px; border: none; border-radius: 6px; background: transparent; color: var(--text-main); font-size: 12.5px; font-weight: 700; font-family: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
+        .ability-add-opt:hover { background: var(--bg-hover); color: var(--info-strong); }
+        .ability-add-opt i { font-size: 11px; color: var(--info); }
+        .ability-extra-label { display: flex; align-items: center; gap: 7px; }
+        .ability-remove-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 0 2px; border: none; background: transparent; color: var(--text-muted); font-size: 11.5px; font-weight: 700; font-family: inherit; cursor: pointer; }
+        .ability-remove-btn:hover { color: var(--danger); }
     </style>
 </head>
 <body>
@@ -427,7 +442,7 @@
     <div class="modal-overlay" v-if="showModal" @vowmon:modal-close="closeModal('edit')">
         <!-- 弹窗内任意空白处/其它表单项点击时，统一收起当前打开的自定义下拉；
              下拉自身及其触发器已 @click.stop，不会误收。 -->
-        <div class="modal" @click.stop="activeDropdown = ''">
+        <div class="modal" @click.stop="activeDropdown = ''; abilityMenuOpen = false">
             <div class="modal-header">
                 <h3>{{ isEdit ? '编辑精灵' : '添加新精灵' }}</h3>
                 <button class="btn-close" @click="showModal = false"><i class="fa-solid fa-xmark"></i></button>
@@ -579,9 +594,9 @@
                                 <div class="evo-method-block" v-for="m in form.evoMethods" :key="m.to">
                                     <div class="evo-method-head"><span class="em-to">→ {{ vowNameById(m.to) }}</span></div>
                                     <div class="evo-method-inputs">
-                                        <div class="form-group"><label>材料</label><input v-model="m.material" placeholder="材料（物品 / 祭品）"></div>
-                                        <div class="form-group"><label>环境</label><input v-model="m.environment" placeholder="环境（地方 / 祭坛）"></div>
-                                        <div class="form-group"><label>方法</label><input v-model="m.ritual" placeholder="方法（仪式 / 做法）"></div>
+                                        <label class="evo-key-field"><span class="evo-key-label">材料</span><input v-model="m.material" placeholder="物品 / 祭品"></label>
+                                        <label class="evo-key-field"><span class="evo-key-label">环境</span><input v-model="m.environment" placeholder="地方 / 祭坛"></label>
+                                        <label class="evo-key-field"><span class="evo-key-label">方法</span><input v-model="m.ritual" placeholder="仪式 / 做法"></label>
                                     </div>
                                 </div>
                             </div>
@@ -610,7 +625,18 @@
                 </div>
 
                 <div class="form-section">
-                    <div class="section-title"><i class="fa-solid fa-leaf"></i> 生态与天禀</div>
+                    <div class="section-title">
+                        <i class="fa-solid fa-leaf"></i> 生态与天禀
+                        <div class="ability-add-wrap" @click.stop>
+                            <button type="button" class="btn btn-outline btn-sm ability-add-btn" :disabled="showAbility2 && showHiddenAbility" @click.stop="abilityMenuOpen = !abilityMenuOpen">
+                                ＋ 添加 <i class="fa-solid fa-caret-down"></i>
+                            </button>
+                            <div class="ability-add-menu" v-if="abilityMenuOpen && (!showAbility2 || !showHiddenAbility)">
+                                <button type="button" class="ability-add-opt" v-if="!showAbility2" @click.stop="addAbilityExtra('ability2')"><i class="fa-solid fa-plus"></i> 第二天禀</button>
+                                <button type="button" class="ability-add-opt" v-if="!showHiddenAbility" @click.stop="addAbilityExtra('hiddenAbility')"><i class="fa-solid fa-plus"></i> 隐藏天禀</button>
+                            </div>
+                        </div>
+                    </div>
                     <div class="form-grid">
                         <div class="form-group">
                             <label>天禀 (点击搜索或直接输入)</label>
@@ -621,42 +647,48 @@
                                 </button>
                             </div>
                         </div>
-                        
+
                         <div class="form-group">
                             <label>天禀效果说明</label>
                             <input v-model="form.abilityEffect" placeholder="选择已有天禀会自动填入">
                         </div>
 
-                        <div class="form-group">
-                            <label>天禀 2 <span class="opt">可选 · 多天禀随机触发其一</span></label>
-                            <div class="input-with-btn">
-                                <input v-model="form.ability2" placeholder="第二天禀名，留空则只有天禀 1">
-                                <button class="btn btn-outline btn-icon" @click.stop="openSelectionModal('ability', 'ability2')">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                </button>
+                        <template v-if="showAbility2">
+                            <div class="form-group">
+                                <label class="ability-extra-label">天禀 2 <span class="opt">可选 · 多天禀随机触发其一</span>
+                                    <button type="button" class="ability-remove-btn" @click.stop="removeAbilityExtra('ability2')" title="移除第二天禀"><i class="fa-solid fa-xmark"></i> 移除</button>
+                                </label>
+                                <div class="input-with-btn">
+                                    <input v-model="form.ability2" placeholder="第二天禀名">
+                                    <button class="btn btn-outline btn-icon" @click.stop="openSelectionModal('ability', 'ability2')">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label>天禀 2 效果说明</label>
-                            <input v-model="form.ability2Effect" placeholder="不填写则默认为空">
-                        </div>
-
-                        <div class="form-group">
-                            <label>隐藏天禀 <span class="opt">可选</span></label>
-                            <div class="input-with-btn">
-                                <input v-model="form.hiddenAbility" placeholder="隐藏天禀名，留空默认为空">
-                                <button class="btn btn-outline btn-icon" @click.stop="openSelectionModal('ability', 'hiddenAbility')">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                </button>
+                            <div class="form-group">
+                                <label>天禀 2 效果说明</label>
+                                <input v-model="form.ability2Effect" placeholder="不填写则默认为空">
                             </div>
-                        </div>
+                        </template>
 
-                        <div class="form-group">
-                            <label>隐藏天禀说明</label>
-                            <input v-model="form.hiddenAbilityEffect" placeholder="不填写则默认为空">
-                        </div>
-                        
+                        <template v-if="showHiddenAbility">
+                            <div class="form-group">
+                                <label class="ability-extra-label">隐藏天禀 <span class="opt">可选</span>
+                                    <button type="button" class="ability-remove-btn" @click.stop="removeAbilityExtra('hiddenAbility')" title="移除隐藏天禀"><i class="fa-solid fa-xmark"></i> 移除</button>
+                                </label>
+                                <div class="input-with-btn">
+                                    <input v-model="form.hiddenAbility" placeholder="隐藏天禀名">
+                                    <button class="btn btn-outline btn-icon" @click.stop="openSelectionModal('ability', 'hiddenAbility')">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>隐藏天禀说明</label>
+                                <input v-model="form.hiddenAbilityEffect" placeholder="不填写则默认为空">
+                            </div>
+                        </template>
+
                         <div class="form-group">
                             <label>蛋组 (点击搜索或直接输入)</label>
                             <div class="input-with-btn">
@@ -868,7 +900,7 @@
     };
 })();
 </script>
-<script src="../js/admin.js?v=20261216b"></script>
+<script src="../js/admin.js?v=20261216c"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>
