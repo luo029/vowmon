@@ -15,6 +15,12 @@
     <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
     <link rel="stylesheet" href="../css/dialog.css?v=20261202d">
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
+    <style>
+        .badge-type-sprite { background: var(--purple-weak); color: var(--purple); }
+        .badge-type-character { background: var(--accent-weak); color: var(--accent-strong); }
+        .badge-type-item { background: var(--info-weak); color: var(--info-strong); }
+        .badge-type-other { background: var(--bg-soft); color: var(--text-muted); }
+    </style>
 </head>
 <body>
 <div id="app" v-cloak>
@@ -37,7 +43,7 @@
         <main class="main-content">
             <div class="alert-box">
                 <i class="fa-solid fa-circle-info"></i>
-                自动扫描「同步配置」中填写的<strong>所有图片仓库</strong>（支持多个仓库 1、2、3……）。图片缩略图按各仓库的 CDN 地址生成；仓库为空或不存在时会自动跳过。
+                自动递归扫描「同步配置」中填写的<strong>所有图片仓库</strong>全部目录（精灵、人物、物品及其他），按路径自动归类。图片缩略图按各仓库的 CDN 地址生成；仓库为空或不存在时会自动跳过。
                 <a href="index.html?tab=settings" style="margin-left:auto;white-space:nowrap;font-weight:800;">前往配置 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
             </div>
 
@@ -49,7 +55,7 @@
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon" style="background:var(--purple-weak);color:var(--purple);"><i class="fa-solid fa-image"></i></div>
-                    <div><div class="stat-num">{{ allImages.length }}</div><div class="stat-label">仓库图片</div></div>
+                    <div><div class="stat-num">{{ allImages.length }}</div><div class="stat-label">全部图片</div></div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon" style="background:var(--success-weak);color:var(--success);"><i class="fa-solid fa-paw"></i></div>
@@ -77,14 +83,14 @@
                 <!-- 标签切换 -->
                 <div class="img-tabs">
                     <button class="img-tab" :class="{ active: currentTab === 'repo' }" @click="currentTab = 'repo'">
-                        <i class="fa-solid fa-cloud-arrow-up"></i> 仓库图片 <span class="tab-count">{{ allImages.length }}</span>
+                        <i class="fa-solid fa-images"></i> 全部图片 <span class="tab-count">{{ allImages.length }}</span>
                     </button>
                     <button class="img-tab" :class="{ active: currentTab === 'vows' }" @click="currentTab = 'vows'">
                         <i class="fa-solid fa-paw"></i> 精灵图片 <span class="tab-count">{{ vows.length }}</span>
                     </button>
                 </div>
 
-                <!-- ============ 仓库图片 ============ -->
+                <!-- ============ 全部图片 ============ -->
                 <section v-if="currentTab === 'repo'">
                     <!-- 仓库状态条 -->
                     <div class="repo-status-bar" v-if="repoStatus.length">
@@ -100,11 +106,12 @@
                         <div class="toolbar-left">
                             <div class="search-field">
                                 <i class="fa-solid fa-magnifying-glass sf-icon"></i>
-                                <input v-model="repoSearch" placeholder="搜索文件名 / 路径 / 精灵名">
+                                <input v-model="repoSearch" placeholder="搜索文件名 / 路径 / 使用者">
                                 <button class="sf-clear" v-if="repoSearch" @click="repoSearch = ''" title="清空"><i class="fa-solid fa-xmark"></i></button>
                             </div>
+                            <vow-select v-model="typeFilter" :options="typeOptions" placeholder="全部类型" searchable style="width:140px;flex:0 0 140px;"></vow-select>
                             <vow-select v-model="repoFilter" :options="[{ label: '全部仓库', value: 'all' }].concat(imgRepos.map(r => ({ label: r, value: r })))" placeholder="全部仓库" searchable style="width:150px;flex:0 0 150px;"></vow-select>
-                            <vow-select v-model="usageFilter" :options="[{ label: '全部状态', value: 'all' }, { label: '已被精灵使用', value: 'used' }, { label: '未被使用', value: 'unused' }]" placeholder="全部状态" searchable style="width:150px;flex:0 0 150px;"></vow-select>
+                            <vow-select v-model="usageFilter" :options="[{ label: '全部状态', value: 'all' }, { label: '已被使用', value: 'used' }, { label: '未被使用', value: 'unused' }]" placeholder="全部状态" searchable style="width:150px;flex:0 0 150px;"></vow-select>
                         </div>
                         <div class="toolbar-right">
                             <button class="btn btn-primary" @click="openUpload()"><i class="fa-solid fa-cloud-arrow-up"></i> 上传图片</button>
@@ -114,7 +121,7 @@
                     <!-- 加载 / 错误 / 空 -->
                     <div class="state-box" v-if="isLoading"><i class="fa-solid fa-spinner fa-spin"></i> 正在扫描 {{ imgRepos.length }} 个图片仓库…</div>
                     <div class="state-box error" v-else-if="loadError"><i class="fa-solid fa-triangle-exclamation"></i> {{ loadError }}</div>
-                    <div class="state-box" v-else-if="filteredRepoImages.length === 0"><i class="fa-solid fa-folder-open"></i> 没有找到图片（可尝试上传，或检查仓库名与目录路径是否正确）</div>
+                    <div class="state-box" v-else-if="filteredRepoImages.length === 0"><i class="fa-solid fa-folder-open"></i> 没有找到图片（可尝试调整筛选、上传，或检查仓库名与目录路径是否正确）</div>
 
                     <!-- 图片网格 -->
                     <div class="img-grid" v-else>
@@ -126,6 +133,7 @@
                                 <div class="img-name" :title="img.name">{{ img.name }}</div>
                                 <div class="img-path" :title="img.path">{{ img.path }}</div>
                                 <div class="img-badges">
+                                    <span class="badge" :class="img.typeBadgeClass"><i class="fa-solid" :class="img.typeIcon"></i> {{ img.typeLabel }}</span>
                                     <span class="badge badge-repo" :title="img.repo"><i class="fa-solid fa-database"></i> {{ shortRepo(img.repo) }}</span>
                                     <span class="badge" :class="img.usedBy.length ? 'badge-used' : 'badge-unused'">
                                         <i class="fa-solid" :class="img.usedBy.length ? 'fa-link' : 'fa-unlink'"></i>
@@ -134,11 +142,11 @@
                                     <span class="badge badge-shiny" v-if="looksShiny(img.path)" title="文件名是异色图格式（_s / _s2）"><i class="fa-solid fa-star"></i> 异色</span>
                                 </div>
                                 <div class="img-used-names" v-if="img.usedBy.length">
-                                    <span class="used-chip" v-for="(n, ni) in img.usedBy" :key="ni"><i class="fa-solid fa-paw"></i>{{ n }}</span>
+                                    <span class="used-chip" v-for="(n, ni) in img.usedBy" :key="ni"><i class="fa-solid" :class="(img.usedByIcons && img.usedByIcons[ni]) || 'fa-paw'"></i>{{ n }}</span>
                                 </div>
                                 <div class="img-actions">
                                     <button class="action-btn mini" @click="copyPath(img.path)"><i class="fa-regular fa-copy"></i> 复制路径</button>
-                                    <button class="action-btn mini" @click="replaceVowWith(img)"><i class="fa-solid fa-paw"></i> 设为精灵图</button>
+                                    <button class="action-btn mini" v-if="img.type === 'sprite'" @click="replaceVowWith(img)"><i class="fa-solid fa-paw"></i> 设为精灵图</button>
                                     <button class="action-btn mini delete-btn" @click="openDelete(img)"><i class="fa-solid fa-trash"></i> 删除</button>
                                 </div>
                             </div>
@@ -338,7 +346,7 @@
     };
 })();
 </script>
-<script src="../js/admin-images.js?v=20261128"></script>
+<script src="../js/admin-images.js?v=20261216a"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

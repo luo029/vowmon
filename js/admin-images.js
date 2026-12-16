@@ -3,13 +3,13 @@
    --------------------------------------------------------------------------
    职责：
      1. 读取「同步配置」中的所有图片仓库（支持英文逗号分隔的多个仓库）；
-     2. 扫描每个仓库的图片文件，展示缩略图 / 路径 / 所属仓库；
-     3. 把仓库图片与精灵数据做关联（按路径 / 文件名匹配）；
-     4. 支持上传图片到指定仓库、删除图片、把图片绑定到精灵。
-   依赖：Vue3 / type-config.js / vow-data.js / github-api.js / common-ui.js
+     2. 递归扫描每个仓库的全部目录（精灵 / 人物 / 物品 / 其他），展示缩略图 / 路径 / 所属仓库；
+     3. 把仓库图片与精灵、人物、物品数据做关联（按路径 / 文件名匹配）；
+     4. 支持上传图片到指定仓库、删除图片、把精灵类图片绑定到精灵。
+   依赖：Vue3 / type-config.js / data-loader.js / github-api.js / common-ui.js
    ========================================================================== */
 const { createApp, ref, reactive, computed, watch, onMounted } = Vue;
-VowmonData.ready(['vows'], { fresh: true }).then(function () {
+VowmonData.ready(['vows', 'characters', 'items'], { fresh: true }).then(function () {
 
 createApp({
     setup() {
@@ -17,15 +17,32 @@ createApp({
 
         const config = ref({ token: '', owner: '', dataRepos: '', imgRepos: '', imgCdnBase: '' });
         const vows = ref([]);
+        const characters = ref([]);
+        const items = ref([]);
+
+        const TYPE_OPTIONS = [
+            { label: '全部类型', value: 'all' },
+            { label: '精灵', value: 'sprite' },
+            { label: '人物', value: 'character' },
+            { label: '物品', value: 'item' },
+            { label: '其他', value: 'other' }
+        ];
+        const TYPE_META = {
+            sprite: { label: '精灵', icon: 'fa-paw', badgeClass: 'badge-type-sprite' },
+            character: { label: '人物', icon: 'fa-user', badgeClass: 'badge-type-character' },
+            item: { label: '物品', icon: 'fa-cube', badgeClass: 'badge-type-item' },
+            other: { label: '其他', icon: 'fa-file-image', badgeClass: 'badge-type-other' }
+        };
 
         const currentTab = ref('repo');
         const isLoading = ref(false);
         const loadError = ref('');
         const repoStatus = ref([]);   // [{ repo, ok, count, error }]
-        const allImages = ref([]);    // [{ repo, path, name, sha, url, usedBy:[] }]
+        const allImages = ref([]);    // [{ repo, path, name, sha, type, url, usedBy:[] }]
 
         const repoSearch = ref('');
         const repoFilter = ref('all');
+        const typeFilter = ref('all');
         const usageFilter = ref('all');
 
         const vowSearch = ref('');
@@ -85,6 +102,20 @@ createApp({
             } else if (typeof allVowsData !== 'undefined') {
                 vows.value = JSON.parse(JSON.stringify(allVowsData));
             }
+            characters.value = readDataList('characters', 'allCharactersData', 'characters');
+            items.value = readDataList('items', 'allItemsData', 'items');
+        };
+
+        // 优先取本机镜像（后台刚改过、尚未同步的数据），没有再退回数据加载器写入的全局变量
+        const readDataList = (key, globalName, field) => {
+            try {
+                if (window.VowmonStore && typeof VowmonStore.getMirror === 'function') {
+                    const mirror = VowmonStore.getMirror(key);
+                    if (mirror && Array.isArray(mirror[field])) return mirror[field];
+                }
+            } catch (e) { /* ignore */ }
+            const g = window[globalName];
+            return Array.isArray(g) ? g : [];
         };
 
         const saveVows = () => {
@@ -132,8 +163,86 @@ createApp({
         };
 
         /* ------------------------------ 扫描仓库 ------------------------------ */
-        // 精灵图片实际存放在 sprites/ 目录（见 admin.js 的上传逻辑），同时兼容仓库根目录。
-        const SCAN_DIRS = ['sprites', ''];
+        // 按仓库路径前缀归类：sprites/ 精灵、characters/ 人物、items/ 物品，其余归其他。
+        const classifyImage = (path) => {
+            const p = String(path || '').replace(/^\/+/, '').toLowerCase();
+            if (p.indexOf('sprites/') === 0) return 'sprite';
+            if (p.indexOf('characters/') === 0) return 'character';
+            if (p.indexOf('items/') === 0) return 'item';
+            return 'other';
+        };
+
+        const githubHeaders = () => ({
+            'Authorization': `Bearer ${config.value.token}`,
+            'Accept': 'application/vnd.github.v3+json'
+        });
+
+        const githubErrorMessage = async (res, fallback) => {
+            const err = await res.json().catch(() => ({}));
+            if (res.status === 401 || res.status === 403) {
+                return err.message || '没有权限读取该仓库，请检查 Token 是否授权了 Contents 读权限。';
+            }
+            return err.message || fallback;
+        };
+
+        // Git Trees 被截断时的兜底：逐目录递归读取 Contents API，保证不遗漏嵌套目录
+        const listRepoFilesByContents = async (owner, repo) => {
+            const headers = githubHeaders();
+            const out = [];
+            const queue = [''];
+            const visited = new Set();
+            while (queue.length) {
+                const dir = queue.shift();
+                if (visited.has(dir)) continue;
+                visited.add(dir);
+                const clean = String(dir || '').replace(/^\/+|\/+$/g, '');
+                const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${clean}`;
+                const res = await fetch(url, { headers });
+                if (res.status === 404) continue;
+                if (!res.ok) throw new Error(await githubErrorMessage(res, '读取仓库目录失败'));
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (data && data.path ? [data] : []);
+                list.forEach(item => {
+                    if (!item || !item.path) return;
+                    if (item.type === 'dir') {
+                        queue.push(item.path);
+                    } else if (item.type === 'file') {
+                        const name = item.name || item.path.split('/').pop();
+                        if (!IMAGE_EXT.test(name)) return;
+                        out.push({ name, path: item.path, sha: item.sha, size: item.size || 0, type: 'file' });
+                    }
+                });
+            }
+            return out;
+        };
+
+        // 每个仓库只取一次默认分支 + 一次递归树，覆盖仓库内所有目录（含嵌套），避免逐目录请求触发限流
+        const listRepoImages = async (repo) => {
+            const owner = config.value.owner;
+            const headers = githubHeaders();
+            const repoUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+            const repoRes = await fetch(repoUrl, { headers });
+            if (repoRes.status === 404) return [];
+            if (!repoRes.ok) throw new Error(await githubErrorMessage(repoRes, '读取仓库信息失败'));
+            const meta = await repoRes.json();
+            const branch = meta.default_branch || 'main';
+
+            const treeRes = await fetch(`${repoUrl}/git/trees/${encodeURIComponent(branch)}?recursive=1`, { headers });
+            if (treeRes.status === 404 || treeRes.status === 409) return [];
+            if (!treeRes.ok) throw new Error(await githubErrorMessage(treeRes, '读取仓库文件树失败'));
+            const payload = await treeRes.json();
+            if (payload && payload.truncated) return listRepoFilesByContents(owner, repo);
+
+            return (payload.tree || [])
+                .filter(node => node && node.type === 'blob' && node.path && IMAGE_EXT.test(node.path))
+                .map(node => ({
+                    name: node.path.split('/').pop(),
+                    path: node.path,
+                    sha: node.sha,
+                    size: node.size || 0,
+                    type: 'file'
+                }));
+        };
 
         const loadAll = async () => {
             if (!hasConfig.value) return;
@@ -145,18 +254,12 @@ createApp({
             const seen = new Set();
             const collected = [];
 
-            // 多仓库 × 多目录并行读取（原来是一个个 await，仓库多时会明显慢）
-            const tasks = [];
-            imgRepos.value.forEach(repo => {
-                SCAN_DIRS.forEach(dir => {
-                    tasks.push(
-                        GitHubSync.listDirectory(config.value.token, config.value.owner, repo, dir)
-                            .then(files => ({ repo, files, error: '' }))
-                            .catch(e => ({ repo, files: [], error: (e && e.message) || '读取失败' }))
-                    );
-                });
-            });
-            const results = await Promise.all(tasks);
+            // 多仓库并行读取，每仓库一份完整文件树
+            const results = await Promise.all(imgRepos.value.map(repo =>
+                listRepoImages(repo)
+                    .then(files => ({ repo, files, error: '' }))
+                    .catch(e => ({ repo, files: [], error: (e && e.message) || '读取失败' }))
+            ));
 
             const statusMap = new Map();
             imgRepos.value.forEach(repo => statusMap.set(repo, { repo, ok: true, count: 0, error: '' }));
@@ -174,16 +277,23 @@ createApp({
                     const key = r.repo + '|' + f.path;
                     if (seen.has(key)) return;
                     seen.add(key);
+                    const type = classifyImage(f.path);
+                    const typeMeta = TYPE_META[type];
                     collected.push({
                         repo: r.repo,
                         path: f.path,
                         name: f.name,
                         sha: f.sha,
                         size: f.size,
+                        type,
+                        typeLabel: typeMeta.label,
+                        typeIcon: typeMeta.icon,
+                        typeBadgeClass: typeMeta.badgeClass,
                         // 缩略图 URL 带上文件 sha 作缓存戳：同名替换上传后 sha 会变，
                         // 新 URL 必然绕开 CF/浏览器缓存，刷新仓库立刻就能看到新图
                         url: fileUrl(r.repo, f.path) + (f.sha ? '?v=' + String(f.sha).slice(0, 8) : ''),
-                        usedBy: []
+                        usedBy: [],
+                        usedByIcons: []
                     });
                     st.count++;
                 });
@@ -192,7 +302,7 @@ createApp({
             repoStatus.value = imgRepos.value.map(repo => statusMap.get(repo));
             allImages.value = collected;
 
-            // 建立图片 -> 精灵 的关联
+            // 建立图片 -> 精灵 / 人物 / 物品 的关联
             buildUsage();
 
             isLoading.value = false;
@@ -241,17 +351,43 @@ createApp({
             return out;
         };
 
+        const toRefList = (v) => {
+            if (Array.isArray(v)) return v.filter(Boolean);
+            const s = v == null ? '' : String(v).trim();
+            return s ? [s] : [];
+        };
+
         const buildUsage = () => {
-            allImages.value.forEach(img => { img.usedBy = []; });
+            allImages.value.forEach(img => { img.usedBy = []; img.usedByIcons = []; });
+            const mark = (img, who, icon) => {
+                if (!who || !img) return;
+                if (!img.usedBy.includes(who)) {
+                    img.usedBy.push(who);
+                    if (!Array.isArray(img.usedByIcons)) img.usedByIcons = [];
+                    img.usedByIcons.push(icon || 'fa-link');
+                }
+            };
+            const markRef = (ref, who, icon) => {
+                toRefList(ref).forEach(v => matchImages(v).forEach(img => mark(img, who, icon)));
+            };
+            // 精灵：主图 + 异色图
             vows.value.forEach(p => {
                 const label = p.name || p.id;
-                const mark = (img, who) => { if (!img.usedBy.includes(who)) img.usedBy.push(who); };
-                // 主图
-                matchImages(p.image).forEach(img => mark(img, label));
-                // 异色图（shiny 数组，可多张）——也要算"被使用"，否则会被误判成未使用图片
-                (Array.isArray(p.shiny) ? p.shiny : []).forEach(sp => {
-                    matchImages(sp).forEach(img => mark(img, label + '（异色）'));
-                });
+                markRef(p.image, label, 'fa-paw');
+                toRefList(p.shiny).forEach(sp => markRef(sp, label + '（异色）', 'fa-paw'));
+            });
+            // 人物：头像（立绘 / 圆头像）
+            characters.value.forEach(c => {
+                const label = c && (c.name || c.id);
+                if (!label) return;
+                markRef(c.avatar, String(label), 'fa-user');
+                markRef(c.avatarFace, String(label), 'fa-user');
+            });
+            // 物品：图标
+            items.value.forEach(it => {
+                const label = it && (it.name || it.id);
+                if (!label) return;
+                markRef(it.icon, String(label), 'fa-cube');
             });
         };
 
@@ -260,6 +396,7 @@ createApp({
             const kw = repoSearch.value.trim().toLowerCase();
             return allImages.value.filter(img => {
                 if (repoFilter.value !== 'all' && img.repo !== repoFilter.value) return false;
+                if (typeFilter.value !== 'all' && img.type !== typeFilter.value) return false;
                 if (usageFilter.value === 'used' && !img.usedBy.length) return false;
                 if (usageFilter.value === 'unused' && img.usedBy.length) return false;
                 if (kw) {
@@ -317,7 +454,7 @@ createApp({
         });
 
         // 搜索结果或筛选条件一变就回到第 1 页，否则可能停在一个空页上
-        watch([repoSearch, repoFilter, usageFilter], () => { repoPage.value = 1; });
+        watch([repoSearch, repoFilter, typeFilter, usageFilter], () => { repoPage.value = 1; });
         watch([vowSearch, vowStatusFilter], () => { vowPage.value = 1; });
         // 重新扫描后总页数可能变少，越界就纠正回来
         watch(repoTotalPages, (n) => { if (repoPage.value > n) repoPage.value = n; });
@@ -430,7 +567,7 @@ createApp({
             if (!img) return;
             const usedBy = Array.isArray(img.usedBy) ? img.usedBy : [];
             const extra = usedBy.length
-                ? `<br><span class="vdlg-mark">该图片正被精灵「${VowmonDialog.esc(usedBy.join('、'))}」使用，删除后这些精灵的图片将失效。</span>`
+                ? `<br><span class="vdlg-mark">该图片正被「${VowmonDialog.esc(usedBy.join('、'))}」使用，删除后相关精灵 / 人物 / 物品的图片将失效。</span>`
                 : '';
             VowmonDialog.confirm(
                 `确定要从仓库 <strong>${VowmonDialog.esc(img.repo)}</strong> 永久删除图片 <strong>${VowmonDialog.esc(img.name)}</strong> 吗？此操作不可撤销。${extra}`,
@@ -463,6 +600,10 @@ createApp({
 
         /* ------------------------------ 绑定精灵 ------------------------------ */
         const replaceVowWith = (img) => {
+            if (!img || img.type !== 'sprite') {
+                showToast('只有精灵类图片可以设为精灵图', 'err');
+                return;
+            }
             bindImage.value = img;
             bindSearch.value = '';
             // 文件名像异色图就默认选「异色」，避免一按就把主图覆盖掉
@@ -479,7 +620,7 @@ createApp({
         });
 
         const confirmBind = (vow) => {
-            if (!bindImage.value) return;
+            if (!bindImage.value || bindImage.value.type !== 'sprite') return;
             const path = bindImage.value.path;
             if (bindMode.value === 'shiny') {
                 const added = addShinyToVow(vow, path);
@@ -522,7 +663,7 @@ createApp({
         return {
             config, vows, imgRepos, hasConfig, currentTab,
             isLoading, loadError, repoStatus, allImages, loadAll,
-            repoSearch, repoFilter, usageFilter, filteredRepoImages,
+            repoSearch, repoFilter, typeFilter, typeOptions: TYPE_OPTIONS, usageFilter, filteredRepoImages,
             vowSearch, vowStatusFilter, filteredVowRows, linkedCount, missingVows,
             repoPage, vowPage, repoTotalPages, vowTotalPages,
             paginatedRepoImages, paginatedVowRows, PAGE_SIZE,
