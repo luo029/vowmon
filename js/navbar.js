@@ -344,12 +344,11 @@
         var wide = item.columns.length > 1 ? ' dropdown-wide' : ' dropdown-slim';
         var colCount = ' dropdown-cols-' + item.columns.length;
         var panelId = 'nav-panel-' + item.key;
-        var mobileHome = '<a class="dd-mobile-home" href="' + esc(ROOT + item.href) + '">进入「' + esc(item.label) + '」首页</a>';
         return '<div class="nav-item has-dropdown">' +
             '<a class="nav-parent' + (isActive ? ' active' : '') + '" href="' + esc(ROOT + item.href) + '">' +
             esc(item.label) + '</a>' +
             '<button type="button" class="nav-caret" aria-label="展开' + esc(item.label) + '菜单" aria-expanded="false" aria-controls="' + panelId + '">▾</button>' +
-            '<div class="dropdown-panel' + wide + colCount + '" id="' + panelId + '">' + mobileHome + cols + '</div>' +
+            '<div class="dropdown-panel' + wide + colCount + '" id="' + panelId + '">' + cols + '</div>' +
             '</div>';
     }
 

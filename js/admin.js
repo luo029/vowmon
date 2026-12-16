@@ -524,6 +524,12 @@ createApp({
         const bulkSummary = ref(null);
         const bulkConfirmOpen = ref(false);
         const bulkDirtyKeys = ref([]);
+        // VOW-129：未同步改动确认弹窗里的只读差异预览（默认开，可关）
+        const bulkShowDiff = ref(true);
+        const bulkDiffLoading = ref(false);
+        const bulkDiffError = ref('');
+        const bulkDiffGroups = ref([]);
+        let bulkDiffSeq = 0;
 
         const bulkKeys = () => Object.keys((window.VowmonData && VowmonData.files) || {});
         const bulkLabel = (key) => {
@@ -651,6 +657,145 @@ createApp({
             }
         };
 
+        // VOW-129：每种数据里多个字段的中文名（差异预览里按字段分块展示）
+        const BULK_FIELD_LABELS = {
+            vows: { vows: '精灵列表' },
+            skills: { skills: '招式列表' },
+            traits: { traits: '天禀列表' },
+            items: { kinds: '物品类别', groups: '物品分组', categories: '物品分类', currencies: '货币', items: '物品列表' },
+            natures: { natures: '性格列表', stats: '属性统计' },
+            bloodlineSkills: { skills: '血脉招式', families: '科系血脉' },
+            individuals: { individuals: '御兽精灵列表' },
+            stages: { stages: '阶段境界' },
+            characters: { characters: '御兽人物', factions: '阵营', groups: '人物分组' },
+            lore: { pages: '页面清单', blocks: '文本块' },
+            realm: { labels: '类别名称', descs: '类别说明' },
+            intelStory: { story: '故事日' },
+            intelSources: { sources: '信源列表' }
+        };
+        const bulkFieldLabel = (key, field) => {
+            const map = BULK_FIELD_LABELS[key] || {};
+            return map[field] || field;
+        };
+
+        const makeBulkPreviewSections = (key, localBag, remoteBag) => {
+            const meta = window.VowmonData && VowmonData.files && VowmonData.files[key];
+            const fields = Object.keys((meta && meta.keys) || {});
+            const out = [];
+            fields.forEach(field => {
+                const lv = localBag && typeof localBag === 'object' ? localBag[field] : undefined;
+                const rv = remoteBag && typeof remoteBag === 'object' ? remoteBag[field] : undefined;
+                const isArr = Array.isArray(lv) || Array.isArray(rv);
+                const isMap = !isArr && ((lv && typeof lv === 'object') || (rv && typeof rv === 'object'));
+                let section;
+                if (isArr) {
+                    section = {
+                        label: bulkFieldLabel(key, field), kind: 'array',
+                        local: Array.isArray(lv) ? lv : [],
+                        remote: Array.isArray(rv) ? rv : [],
+                        name: v => (v && typeof v === 'object') ? (v.name || v.title || v.nickname || v.label || v.id) : v
+                    };
+                } else if (isMap) {
+                    section = {
+                        label: bulkFieldLabel(key, field), kind: 'map',
+                        local: (lv && typeof lv === 'object') ? lv : {},
+                        remote: (rv && typeof rv === 'object') ? rv : {}
+                    };
+                } else {
+                    // 标量字段（如故事日的单个字符串）包成一行键值对，复用同一套字段对比
+                    section = {
+                        label: bulkFieldLabel(key, field), kind: 'map',
+                        local: { 值: lv }, remote: { 值: rv }
+                    };
+                }
+                out.push({ field, label: section.label, section });
+            });
+            return out;
+        };
+
+        const loadBulkDiff = async (keys) => {
+            const seq = ++bulkDiffSeq;
+            const list = Array.isArray(keys) ? keys.slice() : [];
+            bulkDiffError.value = '';
+            bulkDiffLoading.value = true;
+            bulkDiffGroups.value = list.map(k => ({ key: k, label: bulkLabel(k), status: 'loading', count: 0, fields: [], error: '' }));
+            if (!list.length) {
+                bulkDiffLoading.value = false;
+                return;
+            }
+            if (!window.VowmonData || typeof VowmonData.fetchFresh !== 'function' || !window.VowmonStore || typeof VowmonStore.getMirror !== 'function') {
+                bulkDiffLoading.value = false;
+                bulkDiffError.value = '云端差异获取失败：数据加载模块未就绪';
+                return;
+            }
+            if (!window.VowmonDiff || typeof VowmonDiff.preview !== 'function') {
+                bulkDiffLoading.value = false;
+                bulkDiffError.value = '云端差异获取失败：差异模块未就绪';
+                return;
+            }
+            const results = await Promise.all(list.map(async (key) => {
+                const label = bulkLabel(key);
+                try {
+                    const remote = await VowmonData.fetchFresh(key);
+                    if (seq !== bulkDiffSeq) return null;
+                    const local = VowmonStore.getMirror(key) || {};
+                    const built = makeBulkPreviewSections(key, local, remote || {});
+                    const fields = [];
+                    let count = 0;
+                    built.forEach(({ field, label: fieldLabel, section }) => {
+                        const items = VowmonDiff.preview({ sections: [section] });
+                        if (!items.length) return;
+                        fields.push({ field, subLabel: built.length > 1 ? fieldLabel : '', items });
+                        count += items.length;
+                    });
+                    return { key, label, status: 'ok', count, fields, error: '' };
+                } catch (e) {
+                    return { key, label, status: 'error', count: 0, fields: [], error: (e && e.message) ? e.message : String(e) };
+                }
+            }));
+            if (seq !== bulkDiffSeq) return;
+            bulkDiffGroups.value = results.filter(Boolean);
+            const failed = bulkDiffGroups.value.filter(g => g.status === 'error');
+            if (failed.length && failed.length === list.length) {
+                bulkDiffError.value = '云端差异获取失败：' + (failed[0].error || '请稍后重试');
+            }
+            bulkDiffLoading.value = false;
+        };
+
+        const toggleBulkShowDiff = () => {
+            bulkShowDiff.value = !bulkShowDiff.value;
+            if (!bulkShowDiff.value) return;
+            const notReady = bulkDiffError.value || !bulkDiffGroups.value.length
+                || bulkDiffGroups.value.some(g => g.status === 'loading');
+            if (!bulkDiffLoading.value && notReady && bulkDirtyKeys.value.length) {
+                loadBulkDiff(bulkDirtyKeys.value);
+            }
+        };
+
+        const bulkDiffCounts = computed(() => {
+            const counts = { added: 0, modified: 0, removed: 0, total: 0 };
+            bulkDiffGroups.value.forEach(g => {
+                (g.fields || []).forEach(f => {
+                    (f.items || []).forEach(it => {
+                        if (counts[it.type] !== undefined) counts[it.type]++;
+                        counts.total++;
+                    });
+                });
+            });
+            return counts;
+        });
+        const bulkDiffHasError = computed(() => bulkDiffGroups.value.some(g => g.status === 'error'));
+
+        const resetBulkConfirmState = () => {
+            bulkConfirmOpen.value = false;
+            bulkDirtyKeys.value = [];
+            bulkShowDiff.value = true;
+            bulkDiffSeq++;
+            bulkDiffLoading.value = false;
+            bulkDiffError.value = '';
+            bulkDiffGroups.value = [];
+        };
+
         const pullAllData = () => {
             if (isBulkPulling.value) return;
             const keys = bulkKeys();
@@ -662,23 +807,23 @@ createApp({
             const dm = (window.VowmonStore && VowmonStore.dirtyKeys) ? (VowmonStore.dirtyKeys() || {}) : {};
             const dirty = keys.filter(k => !!dm[k]);
             if (dirty.length) {
+                resetBulkConfirmState();
                 bulkDirtyKeys.value = dirty;
                 bulkConfirmOpen.value = true;
+                loadBulkDiff(dirty);
                 return;
             }
             runBulkPull(keys, [], false);
         };
 
         const cancelBulkConfirm = () => {
-            bulkConfirmOpen.value = false;
-            bulkDirtyKeys.value = [];
+            resetBulkConfirmState();
         };
 
         const confirmBulkPull = (mode) => {
             const dirty = bulkDirtyKeys.value.slice();
             const keys = bulkKeys();
-            bulkConfirmOpen.value = false;
-            bulkDirtyKeys.value = [];
+            resetBulkConfirmState();
             if (mode === 'skip') {
                 runBulkPull(keys.filter(k => dirty.indexOf(k) === -1), dirty, false);
             } else if (mode === 'overwrite') {
@@ -1444,6 +1589,8 @@ createApp({
             realmSearch, realmMembers, realmSearchResults, addRealmVow, removeRealmVow, hideImgOnError,
             showToken, configFilledCount, resetDataBase, resetImgBase,
             isBulkPulling, bulkRows, bulkSummary, bulkConfirmOpen, bulkDirtyKeys,
+            bulkShowDiff, bulkDiffLoading, bulkDiffError, bulkDiffGroups, bulkDiffCounts, bulkDiffHasError,
+            toggleBulkShowDiff,
             bulkStatusText, hasFailedBulk, bulkLabel, pullAllData, cancelBulkConfirm, confirmBulkPull, retryFailedBulk,
             activeDropdown, fileInput, previewImageUrl,
             shinyFileInput, shinyInput, isShinyUploading, shinyProgress,

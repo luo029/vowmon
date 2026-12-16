@@ -124,7 +124,7 @@
         var keyFn = typeof section.key === 'function' ? section.key : function (x) { return x && (x.id !== undefined ? x.id : x.name); };
         data.forEach(function (item) {
             if (item === null || item === undefined) return;
-            var k = keyFn(item);
+            var k = (typeof item === 'object') ? keyFn(item) : item;
             if (k === undefined || k === null || k === '') k = '(no-key)';
             list.push({ key: String(k), value: item });
         });
@@ -133,6 +133,7 @@
 
     function nameOf(section, value) {
         if (value === null || value === undefined) return '（未命名）';
+        if (typeof value !== 'object') return String(value);
         if (typeof section.name === 'function') return String(section.name(value) || '（未命名）');
         if (section.kind === 'map') return '（值）';
         return String((value && (value.name || value.nickname || value.id)) || '（未命名）');
@@ -644,8 +645,63 @@
         });
     }
 
+    /*
+     * VOW-129：只读差异预览（不弹窗、不勾选、不改数据）。
+     * 方向固定为「本机值 → 云端值」：added=云端多出，removed=本机多出，modified=两边不同。
+     * 复用上面的 entriesOf / fieldChanges / fmt / nameOf 规则，供后台确认弹窗直接渲染。
+     */
+    function isPlainObject(v) {
+        return !!(v && typeof v === 'object' && !Array.isArray(v));
+    }
+    function preview(opts) {
+        opts = opts || {};
+        var sections = Array.isArray(opts.sections) ? opts.sections : [];
+        var items = [];
+        sections.forEach(function (sec, si) {
+            var L = entriesOf(sec, 'local');
+            var R = entriesOf(sec, 'remote');
+            var lmap = {}, rmap = {};
+            L.forEach(function (e) { if (!lmap[e.key]) lmap[e.key] = e; });
+            R.forEach(function (e) { if (!rmap[e.key]) rmap[e.key] = e; });
+
+            function push(type, key, localValue, remoteValue) {
+                var changes;
+                if (type === 'modified') {
+                    if (isPlainObject(localValue) && isPlainObject(remoteValue)) changes = fieldChanges(localValue, remoteValue);
+                    else changes = [{ field: '值', from: fmt(localValue), to: fmt(remoteValue) }];
+                } else if (type === 'added') {
+                    if (isPlainObject(remoteValue)) changes = fieldChanges(null, remoteValue);
+                    else changes = [{ field: '值', from: '（空）', to: fmt(remoteValue) }];
+                } else {
+                    if (isPlainObject(localValue)) changes = fieldChanges(localValue, null);
+                    else changes = [{ field: '值', from: fmt(localValue), to: '（空）' }];
+                }
+                items.push({
+                    section: sec.label || '',
+                    sectionIndex: si,
+                    type: type,
+                    key: key,
+                    name: sec.kind === 'map' ? String(key) : nameOf(sec, type === 'removed' ? localValue : remoteValue),
+                    changes: changes,
+                    localValue: localValue,
+                    remoteValue: remoteValue
+                });
+            }
+
+            R.forEach(function (e) {
+                if (!lmap[e.key]) push('added', e.key, undefined, e.value);
+                else if (!same(lmap[e.key].value, e.value)) push('modified', e.key, lmap[e.key].value, e.value);
+            });
+            L.forEach(function (e) {
+                if (!rmap[e.key]) push('removed', e.key, e.value, undefined);
+            });
+        });
+        return items;
+    }
+
     window.VowmonDiff = {
         review: review,
+        preview: preview,
         same: same,
         /** 供页面直接复用的合并函数（一般不用手动调） */
         mergeSection: mergeSection,

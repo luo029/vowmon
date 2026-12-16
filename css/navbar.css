@@ -254,7 +254,6 @@
 .dropdown-panel a.dd-sub:hover { color: var(--accent, var(--danger)); }
 .dropdown-panel span.dd-sub { cursor: not-allowed; color: var(--text-muted, var(--text-sub)); }
 
-.dd-mobile-home { display: none; }
 
 .dropdown-column a.soon .soon-tag {
     font-size: 10px;
@@ -502,17 +501,6 @@
 
     .dropdown-column a { padding: 7px 0; white-space: normal; }
     .dropdown-column a.dd-sub { padding: 2px 0; }
-
-    .dd-mobile-home {
-        display: flex;
-        align-items: center;
-        margin: 0 0 4px;
-        padding: 10px 10px 10px 0 !important;
-        color: var(--accent, var(--danger)) !important;
-        font-size: 13.5px !important;
-        font-weight: 800 !important;
-        border-bottom: 1px dashed var(--border-soft, var(--border));
-    }
 
     .nav-search { position: fixed; top: 70px; left: 0; right: 0; z-index: 1001; }
 

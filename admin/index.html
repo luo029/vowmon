@@ -89,15 +89,55 @@
         .bp-count { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
         .bp-error { flex-basis: 100%; font-size: 12px; color: var(--danger); line-height: 1.5; word-break: break-word; }
         .bp-foot { display: flex; justify-content: flex-end; }
-        .bulk-confirm-modal { width: 620px; }
+        .bulk-confirm-modal { width: 720px; }
         .bc-text { font-size: 14px; font-weight: 700; color: var(--text-main); }
         .bc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
         .bc-chip { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; background: var(--warning-weak); color: var(--rank-orange-deep); font-size: 12.5px; font-weight: 800; }
         .bc-hint { font-size: 12.5px; color: var(--text-muted); line-height: 1.65; }
         .bc-footer { flex-wrap: wrap; }
+        /* VOW-129：脏数据确认弹窗 · 只读差异预览（自绘开关 + vwdiff 风格） */
+        .bc-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .bc-switch { display: inline-flex; align-items: center; gap: 8px; padding: 4px 2px; border: none; border-radius: 8px; background: transparent; color: var(--text-main); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .bc-switch-track { position: relative; flex: none; width: 38px; height: 22px; border-radius: 999px; background: var(--border); transition: background 0.16s; }
+        .bc-switch-thumb { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg-card); box-shadow: 0 1px 4px color-mix(in srgb, var(--shadow-color) 28%, transparent); transition: transform 0.16s; }
+        .bc-switch.is-on .bc-switch-track { background: var(--info); }
+        .bc-switch.is-on .bc-switch-thumb { transform: translateX(16px); }
+        .bc-switch:focus-visible { outline: 2px solid var(--info); outline-offset: 3px; }
+        .bc-switch-tip { font-size: 12px; color: var(--text-muted); }
+        .bc-diff-panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%; padding: 10px; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--bg-card); }
+        .bc-diff-state { display: flex; align-items: center; gap: 7px; padding: 8px 4px; font-size: 12.5px; font-weight: 700; color: var(--text-muted); line-height: 1.6; word-break: break-word; }
+        .bc-diff-state.is-error { color: var(--danger); }
+        .bc-diff-state.is-same { color: var(--success); }
+        .bc-diff-summary { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 800; color: var(--text-sub); }
+        .bc-diff-summary .vwdiff-chip { padding: 2px 8px; font-size: 11px; }
+        .bc-diff-scroll { max-height: min(42vh, 320px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
+        .bc-diff-group { flex: 0 0 auto; border: 1px solid var(--border-soft); border-radius: 10px; overflow: hidden; background: var(--bg-card); min-width: 0; }
+        .bc-diff-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-soft); }
+        .bc-diff-group-title { font-size: 12.5px; font-weight: 900; color: var(--text-main); }
+        .bc-diff-group-meta { font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+        .bc-diff-group-meta.is-error { color: var(--danger); }
+        .bc-diff-group-note { padding: 8px 10px; font-size: 12px; line-height: 1.6; color: var(--text-muted); word-break: break-word; }
+        .bc-diff-group-note.is-error { color: var(--danger); }
+        .bc-diff-group-note.is-same { color: var(--success); }
+        .bc-diff-field-title { padding: 7px 10px 3px; font-size: 11.5px; font-weight: 800; color: var(--text-muted); background: var(--bg-subtle); border-bottom: 1px solid var(--bg-soft); }
+        .bc-diff-item { padding: 8px 10px; cursor: default; }
+        .bc-diff-item:hover { background: transparent; }
+        .bc-diff-item .vwdiff-item-main { gap: 8px; }
+        .bc-diff-extra { font-size: 11.5px; font-weight: 700; color: var(--success); }
+        .bc-diff-key { font-size: 11.5px; font-weight: 700; color: var(--text-faint); }
+        .bc-diff-changes { margin: 5px 0 0 0; gap: 2px; }
+        .bc-diff-changes .vwdiff-field { min-width: 44px; }
+        .bc-diff-changes .vwdiff-old, .bc-diff-changes .vwdiff-new { max-width: 220px; }
         @media (max-width: 720px) {
             .bp-list { grid-template-columns: 1fr; }
             .bp-head-btn { margin-left: 0; width: 100%; justify-content: center; }
+            .bulk-confirm-modal { width: 100%; }
+            .bc-switch-row { margin-top: 2px; }
+            .bc-diff-panel { padding: 8px; }
+            .bc-diff-scroll { max-height: 34vh; }
+            .bc-diff-item { padding: 8px; }
+            .bc-diff-item .vwdiff-item-main { flex-wrap: wrap; }
+            .bc-diff-changes .vwdiff-old, .bc-diff-changes .vwdiff-new { max-width: 34vw; }
         }
         /* VOW-127/VOW-128：图鉴编辑「进化方式」三钥匙（紧凑行式） */
         .evo-method-list { display: flex; flex-direction: column; gap: 7px; }
@@ -865,6 +905,63 @@
                 <div class="bc-chips">
                     <span class="bc-chip" v-for="k in bulkDirtyKeys" :key="k">{{ bulkLabel(k) }}</span>
                 </div>
+                <div class="bc-switch-row">
+                    <button type="button" class="bc-switch" :class="{ 'is-on': bulkShowDiff }" role="switch" :aria-checked="bulkShowDiff ? 'true' : 'false'" @click="toggleBulkShowDiff">
+                        <span class="bc-switch-track"><span class="bc-switch-thumb"></span></span>
+                        <span class="bc-switch-label">显示具体差异</span>
+                    </button>
+                    <span class="bc-switch-tip">只读预览，不会改动任何数据</span>
+                </div>
+                <div v-if="bulkShowDiff" class="bc-diff-panel">
+                    <div v-if="bulkDiffLoading" class="bc-diff-state"><i class="fa-solid fa-spinner fa-spin"></i> 正在对比云端差异…</div>
+                    <div v-else-if="bulkDiffError" class="bc-diff-state is-error"><i class="fa-solid fa-triangle-exclamation"></i> {{ bulkDiffError }}</div>
+                    <template v-else>
+                        <div v-if="!bulkDiffCounts.total && !bulkDiffHasError" class="bc-diff-state is-same"><i class="fa-solid fa-circle-check"></i> 本机与云端一致（没有字段差异，脏标记可能已过期）</div>
+                        <div v-else class="bc-diff-summary">
+                            <span>共 {{ bulkDiffCounts.total }} 处差异</span>
+                            <span v-if="bulkDiffCounts.added" class="vwdiff-chip vwdiff-chip-added">新增 {{ bulkDiffCounts.added }}</span>
+                            <span v-if="bulkDiffCounts.modified" class="vwdiff-chip vwdiff-chip-modified">修改 {{ bulkDiffCounts.modified }}</span>
+                            <span v-if="bulkDiffCounts.removed" class="vwdiff-chip vwdiff-chip-removed">删除 {{ bulkDiffCounts.removed }}</span>
+                        </div>
+                        <div class="bc-diff-scroll">
+                            <div v-for="g in bulkDiffGroups" :key="g.key" class="bc-diff-group">
+                                <div class="bc-diff-group-head">
+                                    <span class="bc-diff-group-title">{{ g.label }}</span>
+                                    <span v-if="g.status === 'error'" class="bc-diff-group-meta is-error">获取失败</span>
+                                    <span v-else class="bc-diff-group-meta">{{ g.count }} 处差异</span>
+                                </div>
+                                <div v-if="g.status === 'error'" class="bc-diff-group-note is-error">云端差异获取失败：{{ g.error }}</div>
+                                <div v-else-if="!g.fields.length" class="bc-diff-group-note is-same">本机与云端一致</div>
+                                <template v-else>
+                                    <div v-for="f in g.fields" :key="f.field" class="bc-diff-field">
+                                        <div v-if="f.subLabel" class="bc-diff-field-title">{{ f.subLabel }}</div>
+                                        <div v-for="it in f.items" :key="it.type + ':' + it.key" class="vwdiff-item bc-diff-item" :data-type="it.type">
+                                            <div class="vwdiff-item-main">
+                                                <span class="vwdiff-badge"><i :class="it.type === 'added' ? 'fa-solid fa-circle-plus' : (it.type === 'removed' ? 'fa-solid fa-circle-minus' : 'fa-solid fa-pen')"></i>{{ it.type === 'added' ? '新增' : (it.type === 'removed' ? '删除' : '修改') }}</span>
+                                                <div class="vwdiff-name-wrap">
+                                                    <span class="vwdiff-name">{{ it.name }}</span>
+                                                    <span v-if="it.type === 'added'" class="bc-diff-extra">云端多出</span>
+                                                    <span v-else-if="it.type === 'removed'" class="vwdiff-removed-hint">本机多出 · 拉取后将从本机删除</span>
+                                                    <span v-else-if="it.key && String(it.key) !== it.name" class="bc-diff-key">#{{ it.key }}</span>
+                                                </div>
+                                            </div>
+                                            <div v-if="it.changes.length" class="vwdiff-preview bc-diff-changes">
+                                                <div class="vwdiff-change" v-for="(ch, ci) in it.changes" :key="ci">
+                                                    <span class="vwdiff-field">{{ ch.field }}</span>
+                                                    <span class="vwdiff-vals">
+                                                        <span class="vwdiff-old">{{ ch.from }}</span>
+                                                        <i class="fa-solid fa-arrow-right-long"></i>
+                                                        <span class="vwdiff-new">{{ ch.to }}</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
                 <p class="bc-hint">「只拉没有未同步改动的」会跳过这些类，保留本机修改；「全部覆盖」会丢弃本机修改并以云端为准。</p>
             </div>
             <div class="modal-footer bc-footer">
@@ -886,7 +983,7 @@
 <script src="../js/image-utils.js?v=20261128"></script>
 <script src="../js/common-ui.js?v=20261126s"></script>
 <script src="../js/dialog.js?v=20261126s"></script>
-<script src="../js/diff-modal.js?v=20261201b"></script>
+<script src="../js/diff-modal.js?v=20261216a"></script>
 <script src="../js/vow-select.js?v=20261212a"></script>
 <script>
 /* VOW-076：本页只允许改 HTML，在既有 Vue app 创建时自动挂上 vow-select。 */
@@ -900,7 +997,7 @@
     };
 })();
 </script>
-<script src="../js/admin.js?v=20261216c"></script>
+<script src="../js/admin.js?v=20261216d"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>
