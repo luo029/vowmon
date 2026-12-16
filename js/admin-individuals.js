@@ -345,6 +345,17 @@ const app = createApp({
         /* 图鉴天禀（game/traits-data.json）；图鉴性格（game/natures-data.json，影响种族值） */
         const allTraits = (typeof allTraitsData !== 'undefined' && Array.isArray(allTraitsData)) ? allTraitsData : [];
         const traitNames = allTraits.map(t => String(t.name || '')).filter(Boolean);
+        /* 某物种可学天禀：ability / ability2 / hiddenAbility + traits-data 里绑定该物种（id 或 name）的
+           VOW-142：提前到天禀候选之前定义，避免 setup 初始化顺序问题 */
+        const traitsForSpecies = (vow) => {
+            if (!vow) return [];
+            const found = [vow.ability, vow.ability2, vow.hiddenAbility].filter(Boolean).map(String);
+            allTraits.forEach(t => {
+                const binds = (Array.isArray(t.pokemons) ? t.pokemons : []).concat(Array.isArray(t.hiddenPokemons) ? t.hiddenPokemons : []);
+                if (binds.some(id => String(id) === String(vow.id) || String(id) === String(vow.name)) && t.name) found.push(String(t.name));
+            });
+            return Array.from(new Set(found.map(n => n.trim()).filter(Boolean)));
+        };
         const allNatures = (typeof allNaturesData !== 'undefined' && Array.isArray(allNaturesData)) ? allNaturesData : [];
 
         const nextId = () => {
@@ -417,16 +428,25 @@ const app = createApp({
             showSpeciesModal.value = true;
         };
 
-        /* --------------------------------------------------- 天禀（输入关键词搜索图鉴） */
+        /* --------------------------------------------------- 天禀（只列当前种族可学的） */
         const showTraitMenu = ref(false);
         const onTraitInput = () => { showTraitMenu.value = true; };
-        /* 点开即展示全部图鉴天禀，输入关键词再过滤 */
+        /* 当前种族的可学天禀（去重）；没选种族就是空，不铺全图鉴 */
+        const speciesTraits = computed(() => {
+            const sp = speciesOf(form.value.speciesId);
+            return sp ? traitsForSpecies(sp) : [];
+        });
+        const traitLocked = computed(() => !String(form.value.speciesId || ''));
+        /* VOW-142：候选只从当前种族可学天禀里取，再按输入关键词过滤 */
         const traitSuggestions = computed(() => {
             const kw = traitInput.value.trim().toLowerCase();
-            return traitNames
+            if (traitLocked.value) return [];
+            return speciesTraits.value
                 .filter(n => !kw || n.toLowerCase().includes(kw))
                 .slice(0, 50);
         });
+        /* 手输的名字是否在本族可学范围内（只提示，不拦保存） */
+        const traitInSpecies = (name) => !traitLocked.value && speciesTraits.value.indexOf(name) > -1;
         const addTrait = (e) => {
             /* 中文输入法回车确认拼音时也会触发 keydown（isComposing / 229），不能当成「添加」 */
             if (e && (e.isComposing || e.keyCode === 229)) return;
@@ -437,6 +457,12 @@ const app = createApp({
             traitInput.value = '';
             showTraitMenu.value = false;
             traitAdding.value = false;
+            /* VOW-142：手输不在本族可学里 → 轻提示，仍按自定义天禀保存 */
+            if (traitLocked.value) {
+                VowmonDialog.toast('还没选种族：天禀先按自定义名「' + name + '」填入', 'info', { duration: 2400 });
+            } else if (!traitInSpecies(name)) {
+                VowmonDialog.toast('「' + name + '」不在该种族可学天禀内，仍按自定义天禀保存', 'warning', { duration: 2800 });
+            }
         };
         const pickTrait = (name) => {
             form.value.traits = [name];
@@ -471,6 +497,12 @@ const app = createApp({
             }
             /* 一只精灵只有一个天禀：直接替换，不追加 */
             form.value.traits = [v];
+            /* VOW-142：弹窗添加同样只做轻提示，不拦保存 */
+            if (traitLocked.value) {
+                VowmonDialog.toast('还没选种族：天禀先按自定义名「' + v + '」填入', 'info', { duration: 2400 });
+            } else if (!traitInSpecies(v)) {
+                VowmonDialog.toast('「' + v + '」不在该种族可学天禀内，仍按自定义天禀保存', 'warning', { duration: 2800 });
+            }
         };
         const traitFromBook = (name) => traitNames.includes(name);
 
@@ -790,23 +822,19 @@ const app = createApp({
             return pool.slice(0, 120);
         });
         /* 种族自带唯一天禀时（ability 字段 / 图鉴天禀绑定），选完种族直接自动填上 */
-        const traitsForSpecies = (vow) => {
-            if (!vow) return [];
-            const found = [vow.ability, vow.ability2, vow.hiddenAbility].filter(Boolean).map(String);
-            allTraits.forEach(t => {
-                const binds = (Array.isArray(t.pokemons) ? t.pokemons : []).concat(Array.isArray(t.hiddenPokemons) ? t.hiddenPokemons : []);
-                if (binds.some(id => String(id) === String(vow.id) || String(id) === String(vow.name)) && t.name) found.push(String(t.name));
-            });
-            return Array.from(new Set(found.map(n => n.trim()).filter(Boolean)));
-        };
         const pickSpecies = (vow) => {
-            form.value.speciesId = vow.id;
-            const auto = traitsForSpecies(vow);
+            /* 列表项只有 id/name/img，ability 得回图鉴取全量（VOW-142：默认天禀要优先主天禀） */
+            const full = speciesOf(vow.id) || vow;
+            form.value.speciesId = full.id;
+            const auto = traitsForSpecies(full);
             /* 单个天禀槽：选种族时只填默认的一个（优先种族主天禀），不累积成多个 */
             if (auto.length) {
-                const primary = String(vow.ability || '').trim() || auto[0];
+                const primary = String(full.ability || '').trim() || auto[0];
                 form.value.traits = [primary];
                 VowmonDialog.toast('已自动填入该种族的天禀：' + primary, 'success', { duration: 2200 });
+            } else {
+                /* VOW-142：新种族没有可学天禀时，清掉上个种族的残留，不留跨种族天禀 */
+                if (form.value.traits.length) form.value.traits = [];
             }
             showSpeciesModal.value = false;
             nextTick(syncRacialSkills);
@@ -991,6 +1019,7 @@ const app = createApp({
             EVO_KEYS, evoToOptions, evoPlanPlaceholder, toggleEvoKey,
             attrOptions, bloodlineSkillOptions, bloodlineAttrModel, speciesFamily, effectiveFamily,
             showTraitMenu, onTraitInput, traitSuggestions, addTrait, pickTrait, removeTrait, addTraitViaDialog, traitFromBook,
+            speciesTraits, traitLocked, traitInSpecies,
             traitAdding, openTraitInput, focusTraitInput, cancelTraitInput,
             activeSkillIndex, skillSuggestions, setSkillName,
             editingSkillIndex, skillTypeIcon, newSkill, editSkill, finishSkill, removeSkill,

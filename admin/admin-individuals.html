@@ -463,23 +463,25 @@
                             <vow-select v-model="form.nature" :options="natureOptions" placeholder="（未定性格）"></vow-select>
                             <div class="nature-hint" v-if="form.nature && natureHintOf(form.nature)">{{ form.nature }}：{{ natureHintOf(form.nature) }}</div>
                         </div>
-                        <div class="form-group"><label>天禀 <i class="tip" data-tip="一只精灵只有一个天禀。点开下拉选择图鉴天禀；也可以直接输入自定义名称后回车">?</i></label>
+                        <div class="form-group"><label>天禀 <i class="tip" data-tip="一只精灵只有一个天禀。下拉只列当前种族可学的天禀；也可以直接输入名称后回车自定义（不在本族可学范围内会提示，但仍可保存）">?</i></label>
                             <div class="trait-wrap" :class="{ open: showTraitMenu }">
                                 <div class="trait-field" @click="focusTraitInput">
                                     <span class="trait-chip" v-for="t in form.traits.slice(0, 1)" :key="t">{{ t }}<i class="fa-solid fa-xmark chip-x" @click.stop="removeTrait(t)"></i></span>
                                     <input ref="traitInputEl" class="trait-native" v-model="traitInput"
-                                           :placeholder="form.traits.length ? '更换天禀…' : '选择或搜索天禀…'"
+                                           :placeholder="traitLocked ? '先选择种族…' : (form.traits.length ? '更换天禀…' : '选择或搜索天禀…')"
                                            @focus="onTraitInput" @click="onTraitInput" @input="onTraitInput" @keydown.enter="addTrait($event)">
                                     <i class="fa-solid fa-chevron-down trait-arrow" aria-hidden="true"></i>
                                 </div>
                                 <div class="trait-drop" v-if="showTraitMenu">
-                                    <div class="td-head">图鉴天禀<span v-if="traitInput.trim()"> · 匹配「{{ traitInput.trim() }}」</span></div>
+                                    <div class="td-head">本族可学天禀<span v-if="!traitLocked"> · 共 {{ speciesTraits.length }} 个</span><span v-if="traitInput.trim()"> · 匹配「{{ traitInput.trim() }}」</span></div>
                                     <div class="td-item" v-for="n in traitSuggestions" :key="n" :class="{ on: form.traits.includes(n) }" @click.stop="pickTrait(n)">
                                         <i class="fa-solid" :class="form.traits.includes(n) ? 'fa-circle-check' : 'fa-crown'"></i>{{ n }}
-                                        <span class="td-tag">{{ form.traits.includes(n) ? '当前天禀' : '图鉴天禀' }}</span>
+                                        <span class="td-tag">{{ form.traits.includes(n) ? '当前天禀' : '本族天禀' }}</span>
                                     </div>
-                                    <div class="td-none" v-if="!traitSuggestions.length">没有匹配项 · 按回车使用「{{ traitInput.trim() }}」</div>
-                                    <div class="td-none" v-else-if="!traitInput.trim() && traitNames.length > 50">仅展示前 50 个，输入关键词可继续筛选</div>
+                                    <div class="td-none" v-if="traitLocked">先选择种族，才能看到该族可学天禀</div>
+                                    <div class="td-none" v-else-if="!speciesTraits.length">该种族暂无绑定天禀 · 输入名称后回车可自定义</div>
+                                    <div class="td-none" v-else-if="!traitSuggestions.length">本族可学天禀里没有「{{ traitInput.trim() }}」 · 按回车仍可自定义</div>
+                                    <div class="td-none" v-else-if="!traitInput.trim() && speciesTraits.length > 50">仅展示前 50 个，输入关键词可继续筛选</div>
                                 </div>
                             </div>
                         </div>
@@ -771,7 +773,7 @@
 <script src="../js/vow-date.js?v=20261217a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/racial-skills.js?v=20261212b"></script>
-<script src="../js/admin-individuals.js?v=20261217b"></script>
+<script src="../js/admin-individuals.js?v=20261217c"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>
