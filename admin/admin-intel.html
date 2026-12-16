@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202d">
     <link rel="stylesheet" href="../css/admin.css?v=20261202d">
     <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
+    <link rel="stylesheet" href="../css/vow-date.css?v=20261217a">
     <link rel="stylesheet" href="../css/dialog.css?v=20261202d">
     <link rel="stylesheet" href="../css/diff-modal.css?v=20261202d">
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
@@ -299,8 +300,8 @@
                         </div>
                     </div>
                     <div class="story-fields">
-                        <label class="f"><span>故事起点</span><input type="text" v-model.trim="story.start" placeholder="2333-03-01"></label>
-                        <label class="f"><span>当前故事日</span><input type="text" v-model.trim="story.current" placeholder="2333-03-04"></label>
+                        <label class="f"><span>故事起点</span><vow-date v-model="story.start" :clearable="false"></vow-date></label>
+                        <label class="f"><span>当前故事日</span><vow-date v-model="story.current" :clearable="false"></vow-date></label>
                     </div>
                 </div>
                 <div class="warn" v-if="storyIssue"><i class="fa-solid fa-triangle-exclamation"></i> {{ storyIssue }}</div>
@@ -315,7 +316,7 @@
                 <div class="toolbar">
                     <div class="date-box">
                         <button @click="stepBoardDate(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-                        <input type="text" v-model.trim="boardDate" placeholder="2333-03-04">
+                        <vow-date v-model="boardDate" compact :clearable="false"></vow-date>
                         <button @click="stepBoardDate(1)"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
                     <button class="date-box jump" style="border:1px solid var(--info-weak);background:var(--info-weak);color:var(--info)" @click="boardDate = story.current">今天</button>
@@ -384,7 +385,7 @@
                         <div class="battle-line">
                             <span class="lab">对战日</span>
                             <span class="chip" v-for="(d, di) in s.battle" :key="d + di">{{ d }}<i class="fa-solid fa-xmark" @click="removeBattle(i, di)"></i></span>
-                            <input class="d-in" type="text" v-model.trim="newBattle[i]" placeholder="2333-03-04" @keyup.enter="addBattle(i)">
+                            <vow-date v-model="newBattle[i]" compact></vow-date>
                             <button class="mini" @click="addBattle(i)"><i class="fa-solid fa-plus"></i> 加一天</button>
                         </div>
                         <details class="more">
@@ -423,7 +424,7 @@
                     </div>
                 </div>
                 <div class="dm-form">
-                    <label class="f"><span>日期</span><input type="text" v-model.trim="dmDate" placeholder="2333-03-04"></label>
+                    <label class="f"><span>日期</span><vow-date v-model="dmDate" :clearable="false"></vow-date></label>
                     <div class="f"><span>时段</span>
                         <vow-select v-model="dmSlot" :options="[{ label: '早', value: '早' }, { label: '午', value: '午' }, { label: '晚', value: '晚' }]" style="width:100%;"></vow-select>
                     </div>
@@ -527,14 +528,16 @@
 <script src="../js/dialog.js?v=20261126s"></script>
 <script src="../js/diff-modal.js?v=20261128"></script>
 <script src="../js/vow-select.js?v=20261212a"></script>
+<script src="../js/vow-date.js?v=20261217a"></script>
 <script>
-/* VOW-076：本页只允许改 HTML，在既有 Vue app 创建时自动挂上 vow-select。 */
+/* VOW-076：本页只允许改 HTML，在既有 Vue app 创建时自动挂上 vow-select / vow-date。 */
 (function () {
     if (!window.Vue || !window.VowSelect) return;
     var createApp = Vue.createApp;
     Vue.createApp = function (options, rootProps) {
         var app = createApp.call(this, options, rootProps);
         app.component('vow-select', window.VowSelect);
+        app.component('vow-date', window.VowDate);
         return app;
     };
 })();

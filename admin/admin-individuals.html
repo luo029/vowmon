@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202d">
     <link rel="stylesheet" href="../css/admin.css?v=20261202d">
     <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
+    <link rel="stylesheet" href="../css/vow-date.css?v=20261217a">
     <link rel="stylesheet" href="../css/dialog.css?v=20261202d">
     <link rel="stylesheet" href="../css/diff-modal.css?v=20261202d">
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
@@ -662,16 +663,16 @@
                 <div class="sect">
                     <div class="sect-title"><i class="fa-solid fa-calendar-check"></i> 契约与成就经历</div>
                     <div class="contract-panel">
-                        <div><label>契约日 <i class="tip" data-tip="书内时间或现实日期均可">?</i></label><input v-model="form.contractDate" placeholder="如：第三纪元 · 春"></div>
-                        <div><label>契约章节 <i class="tip" data-tip="记录在书的第几章">?</i></label><input v-model="form.contractChapter" placeholder="如：第 12 章"></div>
+                        <div><label>契约日 <i class="tip" data-tip="精灵历：12 个月 × 30 天；李德穿越的起点是 2333 年 3 月 1 日">?</i></label><vow-date v-model="form.contractDate"></vow-date></div>
+                        <div><label>契约章节 <i class="tip" data-tip="只填数字，自动生成「第X章」">?</i></label><vow-chapter v-model="form.contractChapter"></vow-chapter></div>
                     </div>
                     <div class="ms-cols" v-if="form.milestones.length"><span></span><span>章节</span><span>事件</span><span>日期</span><span></span></div>
                     <div class="ms-item" v-for="(m, i) in form.milestones" :key="i">
                         <div class="ms-head-row">
                             <span class="ms-num font-num">{{ i + 1 }}</span>
-                            <input v-model="m.chapter" placeholder="第几章">
+                            <vow-chapter v-model="m.chapter"></vow-chapter>
                             <input v-model="m.title" placeholder="发生了什么">
-                            <input class="ms-date" v-model="m.date" placeholder="日期">
+                            <vow-date v-model="m.date"></vow-date>
                             <button type="button" class="ms-del" @click="form.milestones.splice(i, 1)" title="删除该经历"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                         <input class="ms-note" v-model="m.note" placeholder="补充说明：这一章它突破到了什么程度…">
@@ -759,9 +760,10 @@
 <script src="../js/dialog.js?v=20261126s"></script>
 <script src="../js/diff-modal.js?v=20261128"></script>
 <script src="../js/vow-select.js?v=20261212a"></script>
+<script src="../js/vow-date.js?v=20261217a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/racial-skills.js?v=20261212b"></script>
-<script src="../js/admin-individuals.js?v=20261216a"></script>
+<script src="../js/admin-individuals.js?v=20261217a"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

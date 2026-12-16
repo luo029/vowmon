@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202d">
     <link rel="stylesheet" href="../css/admin.css?v=20261202d">
     <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
+    <link rel="stylesheet" href="../css/vow-date.css?v=20261217a">
     <link rel="stylesheet" href="../css/dialog.css?v=20261202d">
     <link rel="stylesheet" href="../css/diff-modal.css?v=20261202d">
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
@@ -412,7 +413,7 @@
                             <label>编号历程 <i class="tip" data-tip="每行依次为：日期、阶、段、编号、原因。初生 / 精英 / 职业可填 1–9 段；枢座及以上无段，段会自动清空。保存时联盟编号有变化也会自动补一条。">?</i></label>
                             <div class="lh-list" v-if="leagueHistoryView.length">
                                 <div class="lh-item" v-for="h in leagueHistoryView" :key="h._i">
-                                    <input v-model="h.row.date" aria-label="日期" placeholder="日期">
+                                    <vow-date v-model="h.row.date" compact></vow-date>
                                     <vow-select :model-value="h.row.rank" :options="LEAGUE_RANK_OPTIONS" placeholder="阶" @update:model-value="setLeagueRank(h.row, $event)"></vow-select>
                                     <vow-select :model-value="h.row.segment == null ? '' : String(h.row.segment)" :options="LEAGUE_SEGMENT_OPTIONS" placeholder="段" :disabled="!leagueRankHasSegment(h.row.rank)" @update:model-value="setLeagueSegment(h.row, $event)"></vow-select>
                                     <input v-model="h.row.no" class="font-num" aria-label="编号" placeholder="编号">
@@ -422,7 +423,7 @@
                             </div>
                             <div class="lh-empty" v-else>还没有变更记录；改一次联盟编号会自动记一条。</div>
                             <div class="lh-add">
-                                <input v-model="lhDraft.date" aria-label="新记录日期" placeholder="日期">
+                                <vow-date v-model="lhDraft.date" compact></vow-date>
                                 <vow-select :model-value="lhDraft.rank" :options="LEAGUE_RANK_OPTIONS" placeholder="阶" @update:model-value="setDraftLeagueRank"></vow-select>
                                 <vow-select :model-value="lhDraft.segment" :options="LEAGUE_SEGMENT_OPTIONS" placeholder="段" :disabled="!leagueRankHasSegment(lhDraft.rank)" @update:model-value="setDraftLeagueSegment"></vow-select>
                                 <input v-model="lhDraft.no" class="font-num" aria-label="新记录编号" placeholder="编号">
@@ -440,9 +441,9 @@
                     <div class="ms-item" v-for="(m, i) in form.milestones" :key="i">
                         <div class="ms-head-row">
                             <span class="ms-num font-num">{{ i + 1 }}</span>
-                            <input v-model="m.chapter" placeholder="第几章">
+                            <vow-chapter v-model="m.chapter"></vow-chapter>
                             <input v-model="m.title" placeholder="发生了什么">
-                            <input class="ms-date" v-model="m.date" placeholder="日期">
+                            <vow-date v-model="m.date"></vow-date>
                             <button type="button" class="ms-del" @click="form.milestones.splice(i, 1)" title="删除该经历"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                         <input class="ms-note" v-model="m.note" placeholder="补充说明：成就的细节、影响…">
@@ -662,7 +663,8 @@
 <script src="../js/diff-modal.js?v=20261128"></script>
 <script src="../js/image-utils.js?v=20261128"></script>
 <script src="../js/vow-select.js?v=20261212a"></script>
-<script src="../js/admin-characters.js?v=20261212b"></script>
+<script src="../js/vow-date.js?v=20261217a"></script>
+<script src="../js/admin-characters.js?v=20261217a"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

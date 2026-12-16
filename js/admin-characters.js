@@ -558,6 +558,7 @@ const app = createApp({
 
         /* ------------------------------------------------- 联盟编号变更记录 */
         const todayStr = () => {
+            if (window.VowDateUtil && window.VowDateUtil.today) return window.VowDateUtil.today();
             const d = new Date();
             const p = (n) => String(n).padStart(2, '0');
             return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
@@ -927,5 +928,7 @@ const app = createApp({
 });
 app.component('vow-textarea', window.VowTextarea);
 app.component('vow-select', window.VowSelect);
+app.component('vow-date', window.VowDate);
+app.component('vow-chapter', window.VowChapter);
 app.mount('#app');
 });

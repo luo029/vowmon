@@ -1011,5 +1011,7 @@ const app = createApp({
 });
 app.component('vow-select', window.VowSelect);
 app.component('vow-textarea', window.VowTextarea);
+app.component('vow-date', window.VowDate);
+app.component('vow-chapter', window.VowChapter);
 app.mount('#app');
 });
