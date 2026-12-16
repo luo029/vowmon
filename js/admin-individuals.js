@@ -419,15 +419,13 @@ const app = createApp({
 
         /* --------------------------------------------------- 天禀（输入关键词搜索图鉴） */
         const showTraitMenu = ref(false);
-        const onTraitInput = () => { showTraitMenu.value = !!traitInput.value.trim(); };
-        /* 只有输入关键词后才出候选，避免天禀一多就整屏弹列表 */
+        const onTraitInput = () => { showTraitMenu.value = true; };
+        /* 点开即展示全部图鉴天禀，输入关键词再过滤 */
         const traitSuggestions = computed(() => {
             const kw = traitInput.value.trim().toLowerCase();
-            if (!kw) return [];
             return traitNames
-                .filter(n => !form.value.traits.includes(n))
-                .filter(n => n.toLowerCase().includes(kw))
-                .slice(0, 8);
+                .filter(n => !kw || n.toLowerCase().includes(kw))
+                .slice(0, 50);
         });
         const addTrait = (e) => {
             /* 中文输入法回车确认拼音时也会触发 keydown（isComposing / 229），不能当成「添加」 */
@@ -471,7 +469,8 @@ const app = createApp({
                 VowmonDialog.toast('这个天禀已经添加过了', 'warning');
                 return;
             }
-            form.value.traits.push(v);
+            /* 一只精灵只有一个天禀：直接替换，不追加 */
+            form.value.traits = [v];
         };
         const traitFromBook = (name) => traitNames.includes(name);
 
@@ -803,9 +802,11 @@ const app = createApp({
         const pickSpecies = (vow) => {
             form.value.speciesId = vow.id;
             const auto = traitsForSpecies(vow);
-            if (auto.length === 1 && !form.value.traits.includes(auto[0])) {
-                form.value.traits.push(auto[0]);
-                VowmonDialog.toast('已自动填入该种族的天禀：' + auto[0], 'success', { duration: 2200 });
+            /* 单个天禀槽：选种族时只填默认的一个（优先种族主天禀），不累积成多个 */
+            if (auto.length) {
+                const primary = String(vow.ability || '').trim() || auto[0];
+                form.value.traits = [primary];
+                VowmonDialog.toast('已自动填入该种族的天禀：' + primary, 'success', { duration: 2200 });
             }
             showSpeciesModal.value = false;
             nextTick(syncRacialSkills);
@@ -985,7 +986,7 @@ const app = createApp({
             cardColor, stageColorOf, stageColorOfName, bloodColorOf,
             lvColorOf, lvDescOf,
             stageName: stageNameOf, RANK_BANDS: StageConfig.bands(),
-            GENDERS, BLOODLINES, SKILL_LEVELS, TAX_FIELDS, traitInputEl,
+            GENDERS, BLOODLINES, SKILL_LEVELS, TAX_FIELDS, traitInputEl, traitNames,
             natureOptions, natureHintOf, ownerOptions,
             EVO_KEYS, evoToOptions, evoPlanPlaceholder, toggleEvoKey,
             attrOptions, bloodlineSkillOptions, bloodlineAttrModel, speciesFamily, effectiveFamily,

@@ -112,6 +112,11 @@
         /* ---- 天禀（单行输入框 + 图鉴搜索下拉） ---- */
         .trait-wrap { position: relative; min-width: 0; }
         .trait-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 42px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-hover); cursor: text; transition: border-color .15s, background .15s, box-shadow .15s; }
+        .trait-wrap.open .trait-field { border-color: var(--info); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+        .trait-arrow { flex: none; margin-left: auto; font-size: 10px; color: var(--text-muted); pointer-events: none; transition: transform .18s cubic-bezier(.2,.8,.2,1), color .15s; will-change: transform; }
+        .trait-wrap.open .trait-arrow { transform: rotate(180deg); color: var(--info-strong); }
+        .trait-drop .td-item.on { background: var(--info-weak); }
+        .trait-drop .td-item.on i { color: var(--info); }
         .trait-field:hover { border-color: var(--info-weak); }
         .trait-field:focus-within { border-color: var(--info); background: var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
         .form-group .trait-field input.trait-native { flex: 1 1 90px; width: auto; min-width: 70px; height: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: 13.5px; font-weight: 700; color: var(--text-main); font-family: inherit; outline: none; }
@@ -458,20 +463,23 @@
                             <vow-select v-model="form.nature" :options="natureOptions" placeholder="（未定性格）"></vow-select>
                             <div class="nature-hint" v-if="form.nature && natureHintOf(form.nature)">{{ form.nature }}：{{ natureHintOf(form.nature) }}</div>
                         </div>
-                        <div class="form-group"><label>天禀 <i class="tip" data-tip="直接在这里输入或搜索图鉴天禀，回车即可添加；已添加的按 × 移除">?</i></label>
-                            <div class="trait-wrap">
+                        <div class="form-group"><label>天禀 <i class="tip" data-tip="一只精灵只有一个天禀。点开下拉选择图鉴天禀；也可以直接输入自定义名称后回车">?</i></label>
+                            <div class="trait-wrap" :class="{ open: showTraitMenu }">
                                 <div class="trait-field" @click="focusTraitInput">
-                                    <span class="trait-chip" v-for="t in form.traits" :key="t">{{ t }}<i class="fa-solid fa-xmark chip-x" @click.stop="removeTrait(t)"></i></span>
+                                    <span class="trait-chip" v-for="t in form.traits.slice(0, 1)" :key="t">{{ t }}<i class="fa-solid fa-xmark chip-x" @click.stop="removeTrait(t)"></i></span>
                                     <input ref="traitInputEl" class="trait-native" v-model="traitInput"
-                                           :placeholder="form.traits.length ? '更换天禀…' : '暂未添加天禀'"
-                                           @focus="onTraitInput" @input="onTraitInput" @keydown.enter="addTrait($event)">
+                                           :placeholder="form.traits.length ? '更换天禀…' : '选择或搜索天禀…'"
+                                           @focus="onTraitInput" @click="onTraitInput" @input="onTraitInput" @keydown.enter="addTrait($event)">
+                                    <i class="fa-solid fa-chevron-down trait-arrow" aria-hidden="true"></i>
                                 </div>
-                                <div class="trait-drop" v-if="showTraitMenu && traitSuggestions.length">
-                                    <div class="td-head">图鉴天禀匹配</div>
-                                    <div class="td-item" v-for="n in traitSuggestions" :key="n" @click.stop="pickTrait(n)">
-                                        <i class="fa-solid fa-crown"></i>{{ n }}
-                                        <span class="td-tag">图鉴天禀</span>
+                                <div class="trait-drop" v-if="showTraitMenu">
+                                    <div class="td-head">图鉴天禀<span v-if="traitInput.trim()"> · 匹配「{{ traitInput.trim() }}」</span></div>
+                                    <div class="td-item" v-for="n in traitSuggestions" :key="n" :class="{ on: form.traits.includes(n) }" @click.stop="pickTrait(n)">
+                                        <i class="fa-solid" :class="form.traits.includes(n) ? 'fa-circle-check' : 'fa-crown'"></i>{{ n }}
+                                        <span class="td-tag">{{ form.traits.includes(n) ? '当前天禀' : '图鉴天禀' }}</span>
                                     </div>
+                                    <div class="td-none" v-if="!traitSuggestions.length">没有匹配项 · 按回车使用「{{ traitInput.trim() }}」</div>
+                                    <div class="td-none" v-else-if="!traitInput.trim() && traitNames.length > 50">仅展示前 50 个，输入关键词可继续筛选</div>
                                 </div>
                             </div>
                         </div>
@@ -763,7 +771,7 @@
 <script src="../js/vow-date.js?v=20261217a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/racial-skills.js?v=20261212b"></script>
-<script src="../js/admin-individuals.js?v=20261217a"></script>
+<script src="../js/admin-individuals.js?v=20261217b"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>
