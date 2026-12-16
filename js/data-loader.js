@@ -85,7 +85,9 @@
             keys: {
                 characters: 'allCharactersData',
                 factions: 'allCharFactions',
-                groups: 'allCharGroups'
+                groups: 'allCharGroups',
+                // 关系预设表：后台人物编辑用（旧数据没这字段时为 undefined，调用方回退内置 15 条）
+                relationPresets: 'allCharRelationPresets'
             }
         },
         // 页面内容（世界观四页的文本块）：blocks 是「页.序 → {label, html}」的扁平映射，

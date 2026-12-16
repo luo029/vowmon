@@ -58,8 +58,10 @@ function normalizeOrgList(list, deft) {
     })).filter(o => o.name);
 }
 
-/* 关系预设：rev = 在对方档案里自动补的反向关系（没有 rev 的关系不做反向同步） */
-const REL_PRESETS = [
+/* 关系预设默认表：rev = 在对方档案里自动补的反向关系（没有 rev 的关系不做反向同步）。
+   实际可用的预设表存在 book/characters-data.json 的 relationPresets 里，可增删、可关默认；
+   数据里没有这个字段（旧数据）时回退到这张 15 条内置表，行为与以前完全一致。 */
+const DEFT_REL_PRESETS = [
     { name: '师父', rev: '徒弟' },
     { name: '徒弟', rev: '师父' },
     { name: '父亲', rev: '子女' },
@@ -75,7 +77,28 @@ const REL_PRESETS = [
     { name: '宿敌', rev: '宿敌' },
     { name: '仇敌', rev: '仇敌' },
     { name: '契约搭档', rev: '契约搭档' }
-];
+].map(p => ({ name: p.name, rev: p.rev, isDefault: true }));
+
+const cloneRelPresets = () => DEFT_REL_PRESETS.map(p => ({ name: p.name, rev: p.rev, isDefault: p.isDefault }));
+
+/* 关系预设归一：只认 name 非空、同名只留第一条；isDefault 只有显式 false 才算「关掉默认」。
+   传进来的不是数组（旧数据没这字段）才回退内置 15 条；传空数组是用户把预设全删了，就真的空着。 */
+function normalizeRelationPresets(list) {
+    if (!Array.isArray(list)) return cloneRelPresets();
+    const seen = new Set();
+    const out = [];
+    list.forEach(item => {
+        const name = String((item && item.name) || '').trim();
+        if (!name || seen.has(name)) return;
+        seen.add(name);
+        out.push({
+            name: name,
+            rev: String((item && item.rev) || '').trim(),
+            isDefault: !(item && item.isDefault === false)
+        });
+    });
+    return out;
+}
 
 /* 联盟编号历程统一口径：{date, rank, segment, no, reason}。
    旧数据 {no, at, note} 一次性映射：date=at、reason=note、rank=""、segment=null。
@@ -173,6 +196,8 @@ const app = createApp({
         const groups = ref(normalizeOrgList(null, DEFT_GROUPS));
         /* 默认字段模板：勾选「默认」的字段名，新建人物自动带出 */
         const fieldTemplates = ref([]);
+        /* 关系预设表：存进 characters 数据随人物一起同步；可增删、可关「默认」 */
+        const relationPresets = ref(cloneRelPresets());
 
         const showModal = ref(false);
         const isEdit = ref(false);
@@ -459,7 +484,7 @@ const app = createApp({
 
         const saveLocal = () => {
             if (window.VowmonStore) {
-                VowmonStore.save('characters', { characters: characters.value, factions: factions.value, groups: groups.value, fieldTemplates: fieldTemplates.value });
+                VowmonStore.save('characters', { characters: characters.value, factions: factions.value, groups: groups.value, fieldTemplates: fieldTemplates.value, relationPresets: relationPresets.value });
             }
         };
 
@@ -708,20 +733,122 @@ const app = createApp({
         const toggleRelPicker = (i) => {
             activeRelIndex.value = activeRelIndex.value === i ? -1 : i;
             relInput.value = '';
+            showMorePresets.value = false;
         };
         const setRel = (i, name) => {
             if (!form.value.links[i]) return;
             form.value.links[i].rel = String(name || '').trim();
             activeRelIndex.value = -1;
             relInput.value = '';
+            showMorePresets.value = false;
         };
         const applyCustomRel = (i) => {
             const name = relInput.value.trim();
             if (!name) return;
             setRel(i, name);
         };
+
+        /* ------------------------------------------- 关系预设：默认区 + 更多区 + 管理弹窗 */
+        const defaultPresets = computed(() => relationPresets.value.filter(p => p.isDefault !== false));
+        const morePresets = computed(() => relationPresets.value.filter(p => p.isDefault === false));
+        const showMorePresets = ref(false);
+        const toggleMorePresets = () => { showMorePresets.value = !showMorePresets.value; };
+
+        const showRelPresetModal = ref(false);
+        const blankRelPresetDraft = () => ({ name: '', rev: '' });
+        const relPresetDraft = ref(blankRelPresetDraft());
+
+        const openRelPresetModal = () => {
+            relPresetDraft.value = blankRelPresetDraft();
+            showRelPresetModal.value = true;
+        };
+        const relPresetNameExists = (name, except) =>
+            relationPresets.value.some(p => p !== except && p.name === name);
+
+        const addRelPreset = () => {
+            const name = String(relPresetDraft.value.name || '').trim();
+            const rev = String(relPresetDraft.value.rev || '').trim();
+            if (!name) { VowmonDialog.toast('请先填写关系名称', 'warning'); return; }
+            if (relPresetNameExists(name)) { VowmonDialog.toast('已有同名关系预设：' + name, 'warning'); return; }
+            relationPresets.value.push({ name: name, rev: rev, isDefault: true });
+            relPresetDraft.value = blankRelPresetDraft();
+            saveLocal();
+            VowmonDialog.toast('已添加关系预设「' + name + '」' + (rev ? '（反向：' + rev + '）' : '（不做反向同步）'), 'success', { duration: 2600 });
+        };
+
+        /* 改名：档案与当前表单里所有 rel 等于旧名的关系一起改，避免出现「预设叫新的、档案还是旧的」 */
+        const renameRelPreset = (p, newName, ev) => {
+            if (!p) return;
+            const name = String(newName || '').trim();
+            if (!name || name === p.name) {
+                if (ev && ev.target) ev.target.value = p.name;
+                return;
+            }
+            if (relPresetNameExists(name, p)) {
+                if (ev && ev.target) ev.target.value = p.name;
+                VowmonDialog.toast('已有同名关系预设：' + name, 'warning');
+                return;
+            }
+            const old = p.name;
+            p.name = name;
+            let touched = 0;
+            characters.value.forEach((c, idx) => {
+                const links = Array.isArray(c.links) ? c.links : [];
+                let hit = false;
+                links.forEach(l => { if (String(l.rel) === old) { l.rel = name; hit = true; } });
+                if (hit) {
+                    characters.value.splice(idx, 1, normalizeCharacter(Object.assign({}, c, { links: links })));
+                    touched++;
+                }
+            });
+            (form.value.links || []).forEach(l => { if (String(l.rel) === old) l.rel = name; });
+            saveLocal();
+            VowmonDialog.toast(touched
+                ? '已改名为「' + name + '」，并同步更新 ' + touched + ' 位人物的关系记录'
+                : '已改名为「' + name + '」', 'success', { duration: 2600 });
+        };
+
+        const removeRelPreset = (p) => {
+            if (!p) return;
+            VowmonDialog.confirm(
+                '删除关系预设「' + VowmonDialog.esc(p.name) + '」？<br>已经用了这个名字的人物关系不会被改动，只是这个胶囊不再出现在快捷区。',
+                { type: 'danger', title: '删除预设', okText: '删除', cancelText: '算了', html: true }
+            ).then(ok => {
+                if (!ok) return;
+                const i = relationPresets.value.indexOf(p);
+                if (i < 0) return;
+                relationPresets.value.splice(i, 1);
+                saveLocal();
+                VowmonDialog.toast('已删除预设「' + p.name + '」', 'success', { duration: 2200 });
+            });
+        };
+
+        /* 开关「默认」：关掉只是不在快捷区直接铺开，仍能在「更多」里选到 */
+        const toggleRelPresetDefault = (p) => {
+            if (!p) return;
+            p.isDefault = p.isDefault === false;
+            showMorePresets.value = false;
+            saveLocal();
+            VowmonDialog.toast(p.isDefault ? '「' + p.name + '」已设为默认，展开关系时直接显示' : '「' + p.name + '」已取消默认，收进「更多」里', 'success', { duration: 2200 });
+        };
+
+        /* 反向关系就地改（输入框失焦 / 回车提交），去掉首尾空格后存本机 */
+        const setRelPresetRev = (p, value) => {
+            if (!p) return;
+            const rev = String(value == null ? '' : value).trim();
+            if (rev === p.rev) return;
+            p.rev = rev;
+            saveLocal();
+            VowmonDialog.toast(rev ? '「' + p.name + '」的反向关系设为「' + rev + '」' : '「' + p.name + '」不再做反向同步', 'success', { duration: 2000 });
+        };
+
+        const isCustomRel = (rel) => {
+            const r = String(rel || '').trim();
+            return !!r && !relationPresets.value.some(p => p.name === r);
+        };
+
         const revOf = (rel) => {
-            const hit = REL_PRESETS.find(p => p.name === rel);
+            const hit = relationPresets.value.find(p => p.name === rel);
             return hit ? (hit.rev || '') : '';
         };
         /* 保存时给对方补反向关系：A 写「师父·B」→ B 的档案里补「徒弟·A」 */
@@ -803,7 +930,7 @@ const app = createApp({
                     return;
                 }
 
-                const content = JSON.stringify({ characters: res.sections[0].merged, factions: factions.value, groups: groups.value, fieldTemplates: fieldTemplates.value }, null, 1) + '\n';
+                const content = JSON.stringify({ characters: res.sections[0].merged, factions: factions.value, groups: groups.value, fieldTemplates: fieldTemplates.value, relationPresets: relationPresets.value }, null, 1) + '\n';
                 for (const repo of targetRepos()) {
                     await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, 'book/characters-data.json', content, 'update characters data');
                 }
@@ -854,8 +981,9 @@ const app = createApp({
                 factions.value = normalizeOrgList(bag.factions, DEFT_FACTIONS);
                 groups.value = normalizeOrgList(bag.groups, DEFT_GROUPS);
                 fieldTemplates.value = Array.isArray(bag.fieldTemplates) ? bag.fieldTemplates.map(String).filter(Boolean) : [];
-                if (res.all && window.VowmonStore) VowmonStore.replace('characters', { characters: characters.value, factions: factions.value, groups: groups.value, fieldTemplates: fieldTemplates.value });
-                else if (window.VowmonStore) VowmonStore.save('characters', { characters: characters.value, factions: factions.value, groups: groups.value, fieldTemplates: fieldTemplates.value });
+                relationPresets.value = normalizeRelationPresets(bag.relationPresets);
+                if (res.all && window.VowmonStore) VowmonStore.replace('characters', { characters: characters.value, factions: factions.value, groups: groups.value, fieldTemplates: fieldTemplates.value, relationPresets: relationPresets.value });
+                else if (window.VowmonStore) VowmonStore.save('characters', { characters: characters.value, factions: factions.value, groups: groups.value, fieldTemplates: fieldTemplates.value, relationPresets: relationPresets.value });
                 VowmonDialog.toast('已拉取 ' + res.count + ' 处修改（共 ' + characters.value.length + ' 位御兽人物）', 'success', { duration: 3200 });
             } catch (err) {
                 VowmonDialog.alert('拉取失败，请检查 Token 权限和仓库名。', {
@@ -881,11 +1009,15 @@ const app = createApp({
                     factions.value = normalizeOrgList(mirror.factions, DEFT_FACTIONS);
                     groups.value = normalizeOrgList(mirror.groups, DEFT_GROUPS);
                     fieldTemplates.value = Array.isArray(mirror.fieldTemplates) ? mirror.fieldTemplates.map(String).filter(Boolean) : [];
+                    relationPresets.value = normalizeRelationPresets(mirror.relationPresets);
                 } else {
                     characters.value = ((typeof allCharactersData !== 'undefined' && allCharactersData) || []).map(normalizeCharacter);
                     factions.value = normalizeOrgList(typeof allCharFactions !== 'undefined' ? allCharFactions : null, DEFT_FACTIONS);
                     groups.value = normalizeOrgList(typeof allCharGroups !== 'undefined' ? allCharGroups : null, DEFT_GROUPS);
                     fieldTemplates.value = [];
+                    relationPresets.value = normalizeRelationPresets(
+                        typeof allCharRelationPresets !== 'undefined' ? allCharRelationPresets : null
+                    );
                 }
                 individuals.value = ((typeof allIndividualsData !== 'undefined' && allIndividualsData) || []).map(p => Object.assign({}, p));
             } catch (err) {
@@ -921,7 +1053,11 @@ const app = createApp({
             /* 人物关系 */
             showLinkModal, linkSearch, linkCandidates, linkChar, linkName, linkTitle,
             openLinkModal, addLink, removeLink,
-            activeRelIndex, relInput, toggleRelPicker, setRel, applyCustomRel, REL_PRESETS,
+            activeRelIndex, relInput, toggleRelPicker, setRel, applyCustomRel,
+            /* 关系预设管理 */
+            relationPresets, defaultPresets, morePresets, showMorePresets, toggleMorePresets,
+            showRelPresetModal, relPresetDraft, openRelPresetModal,
+            addRelPreset, renameRelPreset, removeRelPreset, toggleRelPresetDefault, setRelPresetRev, isCustomRel,
             syncToGitHub, pullFromRepo
         };
     }
