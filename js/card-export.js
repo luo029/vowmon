@@ -237,6 +237,11 @@
 
     /* 末行孤标点保护用的集合 */
     const PUNCT_SET = new Set(Array.from('，。、；：！？…）》”’'));
+    /* 中文避头尾：收尾标点不落行首，开引号/开括号不落行尾 */
+    const LINE_START_BAN = new Set(Array.from('，。、；：！？…）》」』】〉”’.,!?;:'));
+    const LINE_END_BAN = new Set(Array.from('（《「『【〈“‘([{'));
+    const BODY_SIZE = 25;
+    const BODY_LINE = 43;
 
     function wrap(ctx, text, maxW) {
         const str = String(text == null ? '' : text).replace(/\r/g, '');
@@ -259,6 +264,13 @@
                     break;
                 }
                 if (fit === 0) fit = 1; /* 单字超宽也至少推进一个字，避免死循环 */
+                /* 避头尾：收尾标点不能落到下一行行首，开引号/开括号不能留在行尾 */
+                while (fit > 1 && pos + fit < chars.length) {
+                    const nextCh = chars[pos + fit];
+                    const lastCh = chars[pos + fit - 1];
+                    if (LINE_START_BAN.has(nextCh) || LINE_END_BAN.has(lastCh)) fit -= 1;
+                    else break;
+                }
                 lines.push(chars.slice(pos, pos + fit).join(''));
                 pos += fit;
             }
@@ -543,20 +555,20 @@
         const bodyW = innerW - 100;
         let abLines = [];
         if (o.ability && o.ability.text) {
-            setFont(ctx, 26, 700);
+            setFont(ctx, BODY_SIZE, 700);
             abLines = fitLinesBalanced(ctx, o.ability.text, bodyW, 4);
         }
         let ab2Lines = [];
         if (o.ability2 && o.ability2.text) {
-            setFont(ctx, 26, 700);
+            setFont(ctx, BODY_SIZE, 700);
             ab2Lines = fitLinesBalanced(ctx, o.ability2.text, bodyW, 4);
         }
-        setFont(ctx, 26, 700);
+        setFont(ctx, BODY_SIZE, 700);
         /* 图鉴正文左缩进加大后，换行宽度同步收窄；用普通贪心换行 */
         const descLines = o.desc ? fitLines(ctx, o.desc, bodyW, 5) : [];
 
-        const abBlock = o.ability ? (abLines.length ? 96 + abLines.length * 45 : 60) : 0;
-        const ab2Block = o.ability2 ? (ab2Lines.length ? 96 + ab2Lines.length * 45 : 60) : 0;
+        const abBlock = o.ability ? (abLines.length ? 96 + abLines.length * BODY_LINE : 60) : 0;
+        const ab2Block = o.ability2 ? (ab2Lines.length ? 96 + ab2Lines.length * BODY_LINE : 60) : 0;
         /* 资料行（主人/性格等）：每行一条，单行截断。
            只截“值”，且截断宽度按真实起点（图标 + 标签 + 分隔线）计算，保证不超出右边框 */
         const infoLines = o.info.map(r => {
@@ -616,7 +628,7 @@
         });
         const statsBandH = chips.length ? chipH + 24 : 0;
         const statsBlock = chips.length ? statsBandH + 14 : 0;
-        const descBlock = descLines.length ? 96 + descLines.length * 45 : 0;
+        const descBlock = descLines.length ? 96 + descLines.length * BODY_LINE : 0;
         const gap = ((abBlock || ab2Block || infoBlock) && descBlock) ? 30 : 0;
         /* 说明区上下留白加大一点，纸面更舒展 */
         const bodyPad = 32;
@@ -1076,10 +1088,10 @@
             }
 
             if (lines.length) {
-                setFont(ctx, 26, 700);
+                setFont(ctx, BODY_SIZE, 700);
                 ctx.fillStyle = '#2f3945';
                 lines.forEach((ln, i) => {
-                    drawTextLine(ctx, ln, left + 50, ty + 88 + i * 45, bodyW, 26);
+                    drawTextLine(ctx, ln, left + 50, ty + 88 + i * BODY_LINE, bodyW, BODY_SIZE);
                 });
             }
             ty += block;
@@ -1156,11 +1168,11 @@
             ctx.fillStyle = '#fff';
             ctx.fillText(o.descLabel, tagX + (book ? 38 : 16), tagY + 29);
 
-            setFont(ctx, 26, 700);
+            setFont(ctx, BODY_SIZE, 700);
             ctx.fillStyle = '#2f3945';
             /* 标题胶囊与正文留一段呼吸感，正文小幅缩进、与标题文字对齐 */
             L.descLines.forEach((ln, i) => {
-                drawTextLine(ctx, ln, left + 50, ty + 88 + i * 45, bodyW, 26);
+                drawTextLine(ctx, ln, left + 50, ty + 88 + i * BODY_LINE, bodyW, BODY_SIZE);
             });
         }
 
