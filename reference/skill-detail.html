@@ -116,6 +116,13 @@
         .page-btn:disabled { opacity: .45; cursor: default; }
         .page-info { font-size: 13px; font-weight: 800; color: var(--text-muted); }
 
+        /* 血脉招式：族尊招式包去向 */
+        .blood-usage { display: flex; flex-direction: column; gap: 10px; }
+        .blood-usage-item { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 11px 14px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-soft); font-size: 13px; font-weight: 800; }
+        .blood-usage-item .bu-fam { color: var(--text-main); }
+        .blood-usage-item .bu-zun { font-size: 11.5px; font-weight: 900; color: var(--warning-strong); background: var(--warning-weak); border: 1px solid var(--warning-border); border-radius: 999px; padding: 2px 9px; }
+        .blood-usage-item .bu-type { margin-left: auto; font-size: 11.5px; color: var(--text-muted); }
+
         .empty-state { text-align: center; color: var(--text-muted); padding: 60px 20px; font-weight: 700; }
         .empty-state i { font-size: 30px; display: block; margin-bottom: 12px; }
 
@@ -197,11 +204,12 @@
 
             <div class="info-card">
                 <div class="sec-label">学习方式</div>
-                <div class="learn-mode-row self">
-                    <div class="learn-mode-ico"><i class="fa-solid fa-wand-sparkles"></i></div>
-                    <div class="learn-mode-txt"><b>种族招式</b><span>到等级自动领悟，按所属阶元获得，无需道具</span></div>
-                    <div class="learn-mode-num font-num">{{ selfIds.length }}</div>
-                </div>
+                <template v-if="!skill.isBloodline">
+                    <div class="learn-mode-row self">
+                        <div class="learn-mode-ico"><i class="fa-solid fa-wand-sparkles"></i></div>
+                        <div class="learn-mode-txt"><b>种族招式</b><span>到等级自动领悟，按所属阶元获得，无需道具</span></div>
+                        <div class="learn-mode-num font-num">{{ selfIds.length }}</div>
+                    </div>
                 <div class="racial-src" v-if="racialRows.length">
                     <div class="racial-src-head"><i class="fa-solid fa-sitemap"></i> 来源</div>
                     <div class="racial-src-list">
@@ -218,11 +226,34 @@
                     <div class="learn-mode-txt"><b>学习招式</b><span>无法自行领悟，需通过招式石学会</span></div>
                     <div class="learn-mode-num font-num">{{ stoneIds.length }}</div>
                 </div>
+                </template>
+                <div class="learn-mode-row self" v-else>
+                    <div class="learn-mode-ico"><i class="fa-solid fa-dna"></i></div>
+                    <div class="learn-mode-txt"><b>血脉招式</b><span>随血脉获得，不占招式位、不需要学习或招式石</span></div>
+                    <div class="learn-mode-num font-num">—</div>
+                </div>
             </div>
         </div>
 
-        <!-- 右列：可学精灵 -->
-        <div class="learners-card">
+        <!-- 右列：可学精灵（血脉招式没有可学列表，换成族尊招式包去向） -->
+        <div class="learners-card" v-if="skill.isBloodline">
+            <div class="learners-head">
+                <h2>族尊招式包</h2>
+                <span class="total font-num">{{ bloodUsage.length }} 处</span>
+            </div>
+            <div class="blood-usage" v-if="bloodUsage.length">
+                <div class="blood-usage-item" v-for="u in bloodUsage" :key="u.family + u.type">
+                    <span class="bu-fam">{{ u.family }}</span>
+                    <span class="bu-zun" v-if="u.zun">{{ u.zun }}</span>
+                    <span class="bu-type">{{ u.type }}系位置</span>
+                </div>
+            </div>
+            <div class="empty-state" v-else>
+                <i class="fa-solid fa-dna"></i>还没有族尊招式包用到这一招，可在后台「血脉招式」里配
+            </div>
+        </div>
+
+        <div class="learners-card" v-else>
             <div class="learners-head">
                 <h2>可学精灵</h2>
                 <span class="total font-num">{{ allEntries.length }} 只</span>
@@ -312,7 +343,7 @@ function escapeRegExp(value) {
     return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
     const { createApp, ref, computed, watch, onMounted } = Vue;
-VowmonData.ready(['skills', 'vows']).then(function () {
+VowmonData.ready(['skills', 'vows', 'bloodlineSkills']).then(function () {
 
     createApp({
         setup() {
@@ -341,10 +372,60 @@ VowmonData.ready(['skills', 'vows']).then(function () {
                 skills.value = ((data && data.skills) || allSkillsData || []).map(toSkill);
             });
 
+            /* 血脉招式：数据只有 {id, name, type, note}，这里补成与普通招式同形的展示结构，缺字段给安全默认 */
+            const toBloodSkill = (s) => {
+                const o = Object.assign({}, s || {});
+                const note = String(o.note == null ? '' : o.note);
+                return {
+                    id: String(o.id == null ? '' : o.id),
+                    name: String(o.name == null ? '' : o.name).trim(),
+                    type: String(o.type == null ? '' : o.type).trim(),
+                    category: '血脉',
+                    tags: Array.isArray(o.tags) ? o.tags.map(t => String(t)).filter(Boolean) : [],
+                    power: o.power === undefined ? null : o.power,
+                    cost: o.cost === undefined ? null : o.cost,
+                    /* 血脉招式没有独立说明/效果字段，note 当效果说明用 */
+                    desc: String(o.desc == null ? '' : o.desc),
+                    effect: String(o.effect == null ? note : o.effect),
+                    learners: [],
+                    stoneLearners: [],
+                    learnerErrors: [],
+                    isBloodline: true
+                };
+            };
+            /* 数据层 keys 已把 skills 摊成数组：allBloodlineSkillsData 就是招式数组，
+               families 才是族表（{族: {zun, skills}}）。onChange 回调拿到的是整份 JSON，故走 data.skills */
+            const bloodSkills = ref(((typeof allBloodlineSkillsData !== 'undefined' && Array.isArray(allBloodlineSkillsData)) ? allBloodlineSkillsData : []).map(toBloodSkill));
+            VowmonData.onChange('bloodlineSkills', (data) => {
+                const list = (data && Array.isArray(data.skills)) ? data.skills
+                    : ((typeof allBloodlineSkillsData !== 'undefined' && Array.isArray(allBloodlineSkillsData)) ? allBloodlineSkillsData : []);
+                bloodSkills.value = list.map(toBloodSkill);
+            });
+
+            /* 普通招式优先，查不到再查血脉招式；id 与 name 两条路都一样 */
             const skill = computed(() => {
-                if (urlId) return skills.value.find(s => String(s.id) === urlId) || null;
-                if (urlName) return skills.value.find(s => s.name === urlName) || null;
-                return null;
+                const pick = (list) => {
+                    if (urlId) return list.find(s => String(s.id) === urlId) || null;
+                    if (urlName) return list.find(s => s.name === urlName) || null;
+                    return null;
+                };
+                return pick(skills.value) || pick(bloodSkills.value) || null;
+            });
+
+            /* 这条血脉招式被哪些族尊招式包用到（读 families：{族: {zun, skills: {属性: 招式名}}}） */
+            const bloodUsage = computed(() => {
+                if (!skill.value || !skill.value.isBloodline) return [];
+                const fams = ((allBloodlineFamiliesData || {})) || {};
+                const out = [];
+                Object.keys(fams).forEach(fam => {
+                    const f = fams[fam] || {};
+                    Object.keys(f.skills || {}).forEach(t => {
+                        if (String(f.skills[t] || '').trim() === skill.value.name) {
+                            out.push({ family: fam, zun: String(f.zun || ''), type: String(t || '') });
+                        }
+                    });
+                });
+                return out;
             });
 
             /* ---------------- 招式效果里的状态词 ---------------- */
@@ -541,7 +622,8 @@ VowmonData.ready(['skills', 'vows']).then(function () {
                 modeFilter, searchName, page, setMode,
                 filteredEntries, pagedEntries, totalPages,
                 gotoVow, getImgUrl, getTypeColor, getTypeIcon,
-                getCategoryColor, getCategoryIcon
+                getCategoryColor, getCategoryIcon,
+                bloodUsage,
             };
         }
     }).mount('#app');

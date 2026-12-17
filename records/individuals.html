@@ -508,7 +508,7 @@
 <script src="../js/vow-select.js?v=20261212a"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
-VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'skills']).then(function () {
+VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'skills', 'bloodlineSkills']).then(function () {
 
     /* 阶段境界统一走 js/stage-config.js（后台「阶段境界管理」可自定义） */
     const RANK_BANDS = StageConfig.bands();
@@ -724,13 +724,16 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
                 return out;
             });
             const traitHref = (name) => '../reference/traits.html?q=' + encodeURIComponent(String(name || '').trim());
-            /* 招式名：招式库里有同名招式就走 ?id=（详情更全），查不到退回 ?name= */
+            /* 招式名：招式库里有同名就走 ?id=（详情更全），查不到退回 ?name=；血脉招式单独查血脉库 */
             const skillIndex = computed(() => {
                 const m = new Map();
-                ((typeof allSkillsData !== 'undefined' && allSkillsData) || []).forEach(s => {
+                const add = (list) => (list || []).forEach(s => {
                     const n = String((s && s.name) || '').trim();
                     if (n && !m.has(n)) m.set(n, s);
                 });
+                add(typeof allSkillsData !== 'undefined' ? allSkillsData : []);
+                /* 血脉库的 skills 已被数据层摊成数组，别再取 .skills（普通库同名优先，add 内已去重） */
+                add((typeof allBloodlineSkillsData !== 'undefined' && Array.isArray(allBloodlineSkillsData)) ? allBloodlineSkillsData : []);
                 return m;
             });
             const skillHref = (name) => {
