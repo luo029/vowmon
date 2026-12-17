@@ -137,6 +137,10 @@
         .skill-row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-soft); margin-bottom: 8px; flex-wrap: wrap; }
         .skill-row:last-child { margin-bottom: 0; }
         .skill-row .sk-name { font-size: 14px; font-weight: 900; color: var(--text-main); min-width: 96px; }
+        /* 招式名可点：默认不带链接蓝下划线，悬停才给强调色 + 下划线 */
+        .skill-row a.sk-name { color: var(--text-main); text-decoration: none; cursor: pointer; transition: color .15s; }
+        .skill-row a.sk-name:hover { color: var(--info-strong); text-decoration: underline; text-underline-offset: 3px; }
+        .skill-row a.sk-name:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; border-radius: 4px; }
         .lv-chip { font-size: 11.5px; font-weight: 900; padding: 4px 13px; border-radius: 999px; color: var(--text-inverse); }
         .mode-chip { font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; }
         .mode-chip.fast { background: var(--success-weak); color: var(--success); border: 1px solid var(--success-border); }
@@ -175,7 +179,12 @@
         }
 
         .trait-row { display: flex; flex-wrap: wrap; gap: 8px; }
-        .trait-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; color: var(--info-strong); background: var(--info-weak); border: 1px solid var(--info-border); padding: 7px 16px; border-radius: 999px; }
+        .trait-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; color: var(--info-strong); background: var(--info-weak); border: 1px solid var(--info-border); padding: 7px 16px; border-radius: 999px; text-decoration: none; transition: border-color .15s, filter .15s, transform .15s; }
+        /* 天禀胶囊可点：外观不变，只多一个小外链图标，悬停提亮 */
+        .trait-chip .chip-go { font-size: 9px; opacity: .45; }
+        .trait-chip:hover { border-color: var(--info-strong); filter: brightness(1.03); transform: translateY(-1px); }
+        .trait-chip:hover .chip-go { opacity: .9; }
+        .trait-chip:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
 
         .item-row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--warning-weak); border: 1px solid var(--warning-border); margin-bottom: 8px; font-size: 13.5px; font-weight: 800; color: var(--rank-yellow-deep); }
         .item-row:last-child { margin-bottom: 0; }
@@ -320,7 +329,7 @@
                 <div class="info-card" v-if="ind.traits && ind.traits.length">
                     <h2><i class="fa-solid fa-crown"></i> 天禀</h2>
                     <div class="trait-row">
-                        <span class="trait-chip" v-for="t in ind.traits" :key="t"><i class="fa-solid fa-crown"></i>{{ t }}</span>
+                        <a class="trait-chip" v-for="t in traitChips" :key="t" :href="traitHref(t)" :title="'查看天禀「' + t + '」的介绍'"><i class="fa-solid fa-crown"></i>{{ t }}<i class="fa-solid fa-arrow-up-right-from-square chip-go"></i></a>
                     </div>
                 </div>
 
@@ -330,7 +339,8 @@
                     <div class="skill-group" v-if="normalSkills.length">
                         <div class="sg-head"><i class="fa-solid fa-bolt"></i> 普通 <span class="sg-count font-num">{{ normalSkills.length }}</span></div>
                         <div class="skill-row" v-for="(s, i) in normalSkills" :key="'n' + i">
-                            <span class="sk-name">{{ s.name }}</span>
+                            <a class="sk-name" v-if="s.name" :href="skillHref(s.name)" :title="'查看招式「' + s.name + '」的介绍'">{{ s.name }}</a>
+                            <span class="sk-name" v-else></span>
                             <span class="lv-chip" :style="{ background: lvColor(s.level) }">{{ s.level }}</span>
                             <span class="core-mark" v-if="s.core"><i class="fa-solid fa-circle-check"></i> 核心</span>
                             <span class="sk-desc">{{ lvDesc(s.level) }}</span>
@@ -340,7 +350,8 @@
                     <div class="skill-group" v-if="racialSkills.length">
                         <div class="sg-head"><i class="fa-solid fa-sitemap"></i> 种族 <span class="sg-count font-num">{{ racialSkills.length }}</span></div>
                         <div class="skill-row" v-for="(s, i) in racialSkills" :key="'r' + i">
-                            <span class="sk-name">{{ s.name }}</span>
+                            <a class="sk-name" v-if="s.name" :href="skillHref(s.name)" :title="'查看招式「' + s.name + '」的介绍'">{{ s.name }}</a>
+                            <span class="sk-name" v-else></span>
                             <span class="lv-chip" :style="{ background: lvColor(s.level) }">{{ s.level }}</span>
                             <span class="unlock-chip" v-if="s.unlockLevel != null">Lv.{{ s.unlockLevel }} 领悟</span>
                             <span class="unlock-chip muted" v-if="s.learned === false">未领悟</span>
@@ -352,7 +363,8 @@
                     <div class="skill-group" v-if="inheritedSkills.length">
                         <div class="sg-head"><i class="fa-solid fa-seedling"></i> 遗传 <span class="sg-count font-num">{{ inheritedSkills.length }}</span></div>
                         <div class="skill-row" v-for="(s, i) in inheritedSkills" :key="'i' + i">
-                            <span class="sk-name">{{ s.name }}</span>
+                            <a class="sk-name" v-if="s.name" :href="skillHref(s.name)" :title="'查看招式「' + s.name + '」的介绍'">{{ s.name }}</a>
+                            <span class="sk-name" v-else></span>
                             <span class="lv-chip" :style="{ background: lvColor(s.level) }">{{ s.level }}</span>
                             <span class="mode-chip" :class="s.mode === '迅疾' ? 'fast' : 'heavy'" v-if="s.mode">{{ s.mode }}</span>
                             <span class="core-mark" v-if="s.core"><i class="fa-solid fa-circle-check"></i> 核心</span>
@@ -363,13 +375,14 @@
                     <div class="skill-group" v-if="bloodlineSkillRow.length">
                         <div class="sg-head"><i class="fa-solid fa-dna"></i> 血脉 <span class="sg-count font-num">{{ bloodlineSkillRow.length }}</span></div>
                         <div class="skill-row" v-for="(s, i) in bloodlineSkillRow" :key="'b' + i">
-                            <span class="sk-name">{{ s.name }}</span>
+                            <a class="sk-name" v-if="s.name" :href="skillHref(s.name)" :title="'查看招式「' + s.name + '」的介绍'">{{ s.name }}</a>
+                            <span class="sk-name" v-else></span>
                             <span class="blood-mark"><i class="fa-solid fa-dna"></i> 血脉</span>
                             <span class="sk-desc">{{ s.attr ? s.attr + '系' : '血脉招式' }}</span>
                         </div>
                     </div>
 
-                    <div class="skill-foot">熟练度档位：入门（80% 威力 · 10s）→ 熟练（满威力 · 3s）→ 专精（不失败 · 1s，可开皆传）→ 完美（0.1s，可组合技）。皆传的两种模式（迅疾 / 刚猛）在出手时选择。</div>
+                    <div class="skill-foot">熟练度档位：入门（80% 威力 · 5s）→ 熟练（满威力 · 3s）→ 专精（不失败 · 1s，可开皆传）→ 完美（0.1s，可组合技）。皆传的两种模式（迅疾 / 刚猛）在出手时选择。</div>
                 </div>
 
                 <div class="info-card" v-if="ind.bloodline && ind.bloodline !== '无'">
@@ -495,7 +508,7 @@
 <script src="../js/vow-select.js?v=20261212a"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
-VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).then(function () {
+VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'skills']).then(function () {
 
     /* 阶段境界统一走 js/stage-config.js（后台「阶段境界管理」可自定义） */
     const RANK_BANDS = StageConfig.bands();
@@ -699,6 +712,35 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
             });
             const hasAnySkill = computed(() => !!(normalSkills.value.length || racialSkills.value.length || inheritedSkills.value.length || bloodlineSkillRow.value.length));
 
+            /* ---------------- 天禀 / 招式 跳介绍页 ---------------- */
+            /* 天禀胶囊：去天禀列表并直接按名字过滤（traits.html?q=） */
+            const traitChips = computed(() => {
+                const list = (ind.value && Array.isArray(ind.value.traits)) ? ind.value.traits : [];
+                const out = [];
+                list.forEach(t => {
+                    const name = String(t == null ? '' : t).trim();
+                    if (name && out.indexOf(name) < 0) out.push(name);
+                });
+                return out;
+            });
+            const traitHref = (name) => '../reference/traits.html?q=' + encodeURIComponent(String(name || '').trim());
+            /* 招式名：招式库里有同名招式就走 ?id=（详情更全），查不到退回 ?name= */
+            const skillIndex = computed(() => {
+                const m = new Map();
+                ((typeof allSkillsData !== 'undefined' && allSkillsData) || []).forEach(s => {
+                    const n = String((s && s.name) || '').trim();
+                    if (n && !m.has(n)) m.set(n, s);
+                });
+                return m;
+            });
+            const skillHref = (name) => {
+                const n = String(name == null ? '' : name).trim();
+                if (!n) return '';
+                const hit = skillIndex.value.get(n);
+                if (hit && hit.id) return '../reference/skill-detail.html?id=' + encodeURIComponent(hit.id);
+                return '../reference/skill-detail.html?name=' + encodeURIComponent(n);
+            };
+
             /* ---------------- 阶段推导（StageConfig 统一来源） ---------------- */
             const stageName = (p) => StageConfig.stageName(p && p.level);
             const stageColor = (p) => StageConfig.stageColor(stageName(p));
@@ -745,7 +787,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
 
             /* ---------------- 熟练度 / 血脉配色 ---------------- */
             const LV_META = {
-                '入门': { color: 'var(--info)', desc: '80% 威力 · 有概率失败 · 10s' },
+                '入门': { color: 'var(--info)', desc: '80% 威力 · 有概率失败 · 5s' },
                 '熟练': { color: 'var(--info)', desc: '满威力 · 稳定释放 · 3s' },
                 '专精': { color: 'var(--rank-purple)', desc: '满威力 · 不失败 · 1s' },
                 '完美': { color: 'var(--rank-yellow-deep)', desc: '不失败 · 0.1s · 可组合技' }
@@ -864,6 +906,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages']).the
                 getTypeColor, getTypeIcon,
                 species, speciesTypes, speciesName, speciesImage, evoPlanView,
                 normalSkills, racialSkills, inheritedSkills, bloodlineSkillRow, coreTotal, hasAnySkill,
+                traitChips, traitHref, skillHref,
                 speciesImageOf, speciesNameOf,
                 stageName, stageColor, cardColor, showcaseStyle,
                 levelPercent, segWidth, segStart,

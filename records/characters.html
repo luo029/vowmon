@@ -211,8 +211,8 @@
         <div class="detail-wrap">
             <div>
                 <div class="profile-card">
-                    <div class="pf-portrait" v-if="photoOf(cha)" :class="{ 'is-face': !!faceOf(cha) }">
-                        <img :src="photoOf(cha)" :alt="cha.name">
+                    <div class="pf-portrait" v-if="portraitOf(cha)" :class="{ 'is-face': !cha.avatar && !!faceOf(cha) }">
+                        <img :src="portraitOf(cha)" :alt="cha.name">
                     </div>
                     <div class="profile-top">
                         <div class="pf-id font-num">CHARACTER · {{ cha.id }}</div>
@@ -539,6 +539,8 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
             /* 圆头像优先；没有 avatarFace 就回落到整张立绘（CSS 用 center 18% 兜底，竖图也能看到头） */
             const faceOf = (c) => (c && c.avatarFace ? getImgUrl(c.avatarFace) : '');
             const photoOf = (c) => faceOf(c) || (c && c.avatar ? getImgUrl(c.avatar) : '');
+            /* 档案大图优先原立绘（384 圆头像放大会糊），没有原图才回落到圆头像 */
+            const portraitOf = (c) => (c && c.avatar ? getImgUrl(c.avatar) : faceOf(c));
             /* 编号历程：数据里旧值在前，按存储顺序展示（日期是叙事历法，不做字符串排序） */
             const showLeagueHistory = ref(false);
             const leagueHistoryView = computed(() => {
@@ -760,7 +762,7 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 chaVows, inventory, vowsPreview,
                 speciesImageOf, stageName, stageColor, indName,
                 fmtMoney, gotoIndividual, gotoCharacter, getImgUrl,
-                faceOf, photoOf, showLeagueHistory, leagueHistoryView,
+                faceOf, photoOf, portraitOf, showLeagueHistory, leagueHistoryView,
                 /* 关系 / 关系谱 */
                 linkRows, avatarColor, gotoCharacterById,
                 leagueColor, groupInfoOf, groupColorOf,

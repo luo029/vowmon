@@ -670,7 +670,11 @@ const app = createApp({
             } else {
                 characters.value.push(item);
             }
-            syncReverseLinks(item);
+            /* 双向同步要知道「改之前」的关系，才能区分新增 / 改关系 / 删关系 */
+            const prevLinks = (prev && Array.isArray(prev.links))
+                ? prev.links.map(l => ({ id: String(l.id), rel: String(l.rel || ''), note: String(l.note || '') }))
+                : [];
+            syncReverseLinks(item, prevLinks);
             saveLocal();
             showModal.value = false;
             VowmonDialog.toast('已保存到本机，前台已生效。改完记得点「一键同步」推到仓库', 'success', { duration: 3600 });
@@ -683,7 +687,19 @@ const app = createApp({
                 { type: 'danger', title: '确认删除', okText: '确认删除', cancelText: '再想想', html: true }
             ).then((ok) => {
                 if (ok && deleteTargetIndex.value > -1) {
+                    const gone = characters.value[deleteTargetIndex.value];
+                    const goneId = gone ? String(gone.id) : '';
                     characters.value.splice(deleteTargetIndex.value, 1);
+                    /* 别人档案里指向他/她的关系一并清掉，避免留下悬空记录 */
+                    if (goneId) {
+                        characters.value = characters.value.map(c => {
+                            const links = Array.isArray(c.links) ? c.links : [];
+                            if (!links.some(l => String(l.id) === goneId)) return c;
+                            return normalizeCharacter(Object.assign({}, c, {
+                                links: links.filter(l => String(l.id) !== goneId)
+                            }));
+                        });
+                    }
                     saveLocal();
                     VowmonDialog.toast('已删除', 'success');
                 }
@@ -858,23 +874,57 @@ const app = createApp({
             const hit = relationPresets.value.find(p => p.name === rel);
             return hit ? (hit.rev || '') : '';
         };
-        /* 保存时给对方补反向关系：A 写「师父·B」→ B 的档案里补「徒弟·A」 */
-        const syncReverseLinks = (saved) => {
-            (saved.links || []).forEach(link => {
-                const target = linkChar(link.id);
+        /* 保存时双向同步：A 那边新增 / 修改 / 移除关系，都同步写到对方档案里（最近一次保存为准） */
+        const linkPairMap = (links) => {
+            const m = new Map();
+            (Array.isArray(links) ? links : []).forEach(l => {
+                if (!l || l.id == null) return;
+                const k = String(l.id);
+                if (!m.has(k)) m.set(k, l);
+            });
+            return m;
+        };
+        /* 把对方的 links 写回 characters（走 normalizeCharacter，随后由 saveLocal / 一键同步落盘） */
+        const writeBackLinks = (target, links) => {
+            const idx = characters.value.indexOf(target);
+            if (idx < 0) return;
+            characters.value.splice(idx, 1, normalizeCharacter(Object.assign({}, target, { links: links })));
+        };
+        const syncReverseLinks = (saved, prevLinks) => {
+            const savedId = String(saved.id);
+            const prevMap = linkPairMap(prevLinks);
+            const curMap = linkPairMap(saved.links);
+            const ids = new Set(Array.from(prevMap.keys()).concat(Array.from(curMap.keys())));
+            ids.forEach(id => {
+                /* 自己和自己不成对，直接跳过 */
+                if (id === savedId) return;
+                const target = linkChar(id);
                 if (!target) return;
-                const rev = revOf(link.rel);
-                if (!rev) return;
-                const links = Array.isArray(target.links) ? target.links.slice() : [];
-                const exist = links.find(l => String(l.id) === String(saved.id));
-                if (exist) {
-                    if (!exist.rel) exist.rel = rev;
+                const cur = curMap.get(id);
+                const old = prevMap.get(id);
+                const curRel = cur ? String(cur.rel || '').trim() : '';
+                const rev = curRel ? revOf(curRel) : '';
+                const oldRev = old ? revOf(String(old.rel || '')) : '';
+                let links = (Array.isArray(target.links) ? target.links : []).map(l => Object.assign({}, l));
+                const mine = [];
+                links.forEach((l, i) => { if (String(l.id) === savedId) mine.push(i); });
+                if (rev) {
+                    /* 反向关系：保证只有一条，rel 以本次保存为准，note 保留 */
+                    if (mine.length) {
+                        links[mine[0]].rel = String(rev).trim();
+                        const dup = mine.slice(1);
+                        links = links.filter((l, i) => dup.indexOf(i) < 0);
+                    } else {
+                        links.push({ id: savedId, rel: String(rev).trim(), note: '' });
+                    }
                 } else {
-                    links.push({ id: String(saved.id), rel: rev, note: '' });
+                    /* 没有反向关系：删掉 A→B 的关系时清掉对方指向 A 的条目；
+                       无 rev 的自定义关系只存自己这边，若旧关系本来有反向则清掉旧的 */
+                    const shouldDrop = (!cur && !!old) || (!!oldRev && (!cur || !curRel));
+                    if (!shouldDrop || !mine.length) return;
+                    links = links.filter(l => String(l.id) !== savedId);
                 }
-                const idx = characters.value.indexOf(target);
-                const next = normalizeCharacter(Object.assign({}, target, { links }));
-                if (idx > -1) characters.value.splice(idx, 1, next);
+                writeBackLinks(target, links);
             });
         };
 

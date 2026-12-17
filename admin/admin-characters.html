@@ -488,7 +488,7 @@
 
                 <!-- 人物关系 -->
                 <div class="sect">
-                    <div class="sect-title"><i class="fa-solid fa-diagram-project"></i> 人物关系 <i class="tip" data-tip="点「添加关系」选择另一位御兽人物，再点关系胶囊选彼此的关系（也可自己输入）。选中带反向的关系（师父↔徒弟、父亲↔子女等）保存时会在对方档案里自动补上反向记录。快捷胶囊来自「管理预设」，可自己增删、可关掉默认收进「更多」。">?</i>
+                    <div class="sect-title"><i class="fa-solid fa-diagram-project"></i> 人物关系 <i class="tip" data-tip="点「添加关系」选择另一位御兽人物，再点关系胶囊选彼此的关系（也可自己输入）。保存时会双向同步：新增、修改、移除关系会同步到对方档案（无反向预设的自定义关系只存自己这一边）。快捷胶囊来自「管理预设」，可自己增删、可关掉默认收进「更多」。">?</i>
                         <button type="button" class="rel-mgr-link rel-mgr-title" @click="openRelPresetModal">
                             <i class="fa-solid fa-sliders"></i> 管理预设
                         </button>
@@ -749,7 +749,7 @@
 <script src="../js/image-utils.js?v=20261128"></script>
 <script src="../js/vow-select.js?v=20261212a"></script>
 <script src="../js/vow-date.js?v=20261217a"></script>
-<script src="../js/admin-characters.js?v=20261217c"></script>
+<script src="../js/admin-characters.js?v=20261217d"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

@@ -49,6 +49,11 @@
         td { padding: 15px; border-bottom: 1px solid var(--border-soft); font-size: 14px; color: var(--text-sub); background: var(--bg-card); }
         tbody tr:hover td { background: var(--bg-soft); }
         .trait-name { font-weight: 900; color: var(--text-main); }
+        /* 从精灵详情页 ?q=名字 直达时，精确同名那条淡色高亮 */
+        tbody tr.trait-hit td { background: var(--warning-weak); }
+        tbody tr.trait-hit .trait-name { color: var(--warning-strong); }
+        .trait-empty { padding: 30px 18px; text-align: center; color: var(--text-muted); font-size: 13.5px; font-weight: 700; line-height: 2; background: var(--bg-card); }
+        .trait-empty b { color: var(--text-main); }
         .type-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: var(--on-strong); font-size: 12px; margin-right: 4px;}
         .pokemon-tag { display: inline-block; background: var(--border-soft); color: var(--text-sub); padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-right: 5px; font-weight: bold; }
         .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
@@ -113,7 +118,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="trait in filteredTraits" :key="trait.id">
+                    <tr v-for="trait in filteredTraits" :key="trait.id" :class="{ 'trait-hit': isHit(trait) }">
                         <td class="trait-name">{{ trait.name }}</td>
                         <td>
                             <span class="type-icon" v-for="t in trait.types" :key="t" :style="{backgroundColor: getTypeColor(t)}"><i :class="getTypeIcon(t)"></i></span>
@@ -126,6 +131,10 @@
                     </tr>
                 </tbody>
             </table>
+            <div class="trait-empty" v-if="!filteredTraits.length">
+                没有匹配的天禀<b v-if="searchName">「{{ searchName }}」</b><br>
+                <small>换个名称，或点「清空筛选」看全部</small>
+            </div>
         </div>
     </div>
 </div>
@@ -149,6 +158,9 @@ VowmonData.ready(['traits', 'vows']).then(function () {
                 return { ...t, pokemons: res.self, hiddenPokemons: res.stone };
             }));
             const searchName = ref('');
+            /* 从精灵详情页点天禀过来带 ?q=名字：进页面就按这个名字过滤，并高亮精确同名的那条 */
+            const urlQuery = ref(String(new URLSearchParams(window.location.search).get('q') || '').trim());
+            const isHit = (trait) => !!urlQuery.value && String((trait && trait.name) || '').trim() === urlQuery.value;
             const selectedTypes = ref([]);
             // 系别折叠面板
             const typeOpen = ref(false);
@@ -161,6 +173,7 @@ VowmonData.ready(['traits', 'vows']).then(function () {
             onMounted(() => {
                 const isAnimOn = localStorage.getItem('vowmon_anim_on') !== 'false';
                 if (!isAnimOn) document.body.classList.add('no-anim');
+                if (urlQuery.value) searchName.value = urlQuery.value;
             });
 
             // 属性查找走 Map：列表里每条都要取色 / 取图标，避免每次 find 扫一遍 typeData
@@ -187,7 +200,7 @@ VowmonData.ready(['traits', 'vows']).then(function () {
                 });
             });
 
-            return { searchName, selectedTypes, typeData, typeOpen, typeQuery, filteredTypeData, filteredTraits, toggleType, clearFilters, getTypeCount, getTypeColor, getTypeIcon, pokemonName };
+            return { searchName, selectedTypes, typeData, typeOpen, typeQuery, filteredTypeData, filteredTraits, toggleType, clearFilters, getTypeCount, getTypeColor, getTypeIcon, pokemonName, isHit };
         }
     }).mount('#app');
 });
