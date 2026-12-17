@@ -87,8 +87,8 @@
                     title: '世界观',
                     links: [
                         { label: '等级体系', href: 'world/ranks.html', subs: [
-                            { label: '阶元路径', href: 'world/ranks-path.html' },
-                            { label: '权柄看板', href: 'world/authority.html' }
+                            { label: '阶元路径', href: 'world/ranks-path.html', icon: 'fa-solid fa-route' },
+                            { label: '权柄看板', href: 'world/authority.html', icon: 'fa-solid fa-crown' }
                         ] },
                         { label: '血脉图鉴', href: 'reference/bloodlines.html', subs: [
                             { label: '血脉共鸣', href: 'reference/bloodline-sim.html' }
@@ -110,9 +110,9 @@
                     title: '认证与境界',
                     links: [
                         { label: '认证换算', href: 'world/certification.html', icon: 'fa-solid fa-id-card' },
-                        { label: '等级体系', href: 'world/ranks.html' },
-                        { label: '阶元路径', href: 'world/ranks-path.html' },
-                        { label: '权柄看板', href: 'world/authority.html' }
+                        { label: '等级体系', href: 'world/ranks.html', icon: 'fa-solid fa-layer-group' },
+                        { label: '阶元路径', href: 'world/ranks-path.html', icon: 'fa-solid fa-route' },
+                        { label: '权柄看板', href: 'world/authority.html', icon: 'fa-solid fa-crown' }
                     ]
                 },
                 {
