@@ -198,6 +198,12 @@ const app = createApp({
             const editing = isEdit.value && editIndex.value > -1;
             const prev = editing ? skills.value[editIndex.value] : null;
             const oldName = prev ? String(prev.name == null ? '' : prev.name).trim() : '';
+            /* 引用全按名字关联，重名会分不清是谁：归一后撞名就不让存（编辑时跳过自己） */
+            const dupIndex = skills.value.findIndex((s, i) => (!editing || i !== editIndex.value) && sameName(s && s.name, item.name));
+            if (dupIndex > -1) {
+                VowmonDialog.toast('已经有同名招式「' + String(skills.value[dupIndex].name || '') + '」，换个名字再存', 'warning', { duration: 3200 });
+                return;
+            }
             if (editing) skills.value.splice(editIndex.value, 1, item);
             else skills.value.push(item);
             saveLocal();

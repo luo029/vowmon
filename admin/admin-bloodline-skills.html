@@ -16,10 +16,15 @@
     <link rel="stylesheet" href="../css/diff-modal.css?v=20261202d">
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
     <style>
-        .toolbar { max-width: 1100px; margin: 0 auto 14px; justify-content: center; }
-        .toolbar .search-box { flex: 0 0 280px; }
-        .toolbar .count-pill { font-size: 14px; }
-        .bs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; max-width: 1100px; margin: 0 auto; }
+        /* 工具栏自带样式：这页没有公共 .toolbar / .search-box，旧规则只剩占位，得自己画 */
+        .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto 14px; justify-content: flex-start; }
+        .toolbar .search-box { position: relative; display: flex; align-items: center; gap: 8px; flex: 1 1 260px; max-width: 380px; height: 38px; padding: 0 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px; transition: border-color .16s, box-shadow .16s; }
+        .toolbar .search-box:focus-within { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 14%, transparent); }
+        .toolbar .search-box > i { font-size: 13px; color: var(--info-border); pointer-events: none; }
+        .toolbar .search-box input { flex: 1; min-width: 0; height: 100%; border: none; background: transparent; outline: none; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--text-main); }
+        .toolbar .search-box input::placeholder { color: var(--info-border); font-weight: 600; }
+        .toolbar .count-pill { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 13px; border-radius: 999px; background: var(--info-weak); color: var(--info-strong); font-size: 14px; font-weight: 800; white-space: nowrap; }
+        .bs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; max-width: 1100px; margin: 0 auto; }
         .bs-card { position: relative; background: var(--bg-card); border: 1px solid var(--info-weak); border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 4%, transparent); transition: transform .14s, box-shadow .14s; }
         .bs-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px color-mix(in srgb, var(--shadow-color) 10%, transparent); }
         .bs-head { display: flex; align-items: center; gap: 8px; }
@@ -45,6 +50,28 @@
         .vow-pick small { font-size: 11px; color: var(--text-muted); }
         .vow-pick.on { border-color: var(--info); background: var(--info-weak); }
         .vow-pick i { position: absolute; top: 9px; right: 10px; color: var(--info); }
+        /* 血脉招式一览 */
+        .bs-section { max-width: 1100px; margin: 0 auto 18px; }
+        .bs-section .toolbar { margin: 0 auto 12px; flex-wrap: wrap; }
+        .bs-card .bs-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bs-card .bs-tag { flex: 0 0 auto; white-space: nowrap; }
+        .bs-ops { align-items: center; }
+        .bs-ops .btn { white-space: nowrap; padding: 5px 10px; flex: 0 0 auto; }
+        .bs-ops .btn { white-space: nowrap; padding: 5px 10px; flex: 0 0 auto; }
+        .bs-id { font-size: 11.5px; color: var(--text-muted); margin-right: auto; letter-spacing: .3px; }
+        .bs-del { color: var(--danger, #d64545); border-color: color-mix(in srgb, var(--danger, #d64545) 35%, transparent); }
+        .bs-empty { max-width: 1100px; margin: 0 auto; padding: 30px 20px; border: 1px dashed var(--border); border-radius: 14px; background: var(--bg-card); color: var(--text-muted); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .bs-empty i { font-size: 26px; color: var(--info); opacity: .7; }
+        .bs-empty b { color: var(--text-main); font-size: 15px; }
+        .bs-empty span { font-size: 13px; line-height: 1.8; max-width: 520px; }
+        /* 弹窗表单 */
+        .bs-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .bs-form .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .bs-form .form-group.full { grid-column: 1 / -1; }
+        .bs-form .form-group label { font-size: 13px; font-weight: 800; color: var(--text-sub); }
+        .bs-form .form-group .opt { font-weight: 600; font-size: 12px; color: var(--text-muted); }
+        .bs-form .form-group > input { padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; font-family: inherit; outline: none; background: var(--bg-card); color: var(--text-main); }
+        .bs-form .form-group > input[readonly] { background: var(--bg-hover); color: var(--text-muted); }
         /* 窄屏：顶栏与十八系网格改成换行 / 两列，避免 375 横向溢出 */
         @media (max-width: 720px) {
             .topbar { flex-wrap: wrap; gap: 8px; }
@@ -52,6 +79,9 @@
             .fam-head { grid-template-columns: 1fr; }
             .fam-grid { grid-template-columns: repeat(2, 1fr); }
             .fam-card { padding: 14px 12px; }
+            .bs-section .toolbar { justify-content: flex-start; }
+            .bs-section .toolbar .search-box { flex: 1 1 100%; }
+            .bs-form { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -73,6 +103,44 @@
 
         <main class="main-content">
             <div class="bs-tip"><i class="fa-solid fa-circle-info"></i> 每个科由一位族尊下发十八系血脉招式。选择或新建科 → 指定族尊（来自御兽精灵档案）→ 填好十八属性招式并保存；同科精灵自动适用。</div>
+
+            <!-- 血脉招式一览：改名会按 VOW-151 级联到精灵档案与族尊招式包 -->
+            <section class="bs-section">
+                <div class="toolbar">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input v-model="search" placeholder="搜索血脉招式名 / 属性 / 备注">
+                    </div>
+                    <span class="count-pill"><i class="fa-solid fa-dna"></i> {{ filtered.length }} / {{ skills.length }} 条</span>
+                    <button class="btn btn-primary btn-sm" @click="openAdd"><i class="fa-solid fa-plus"></i> 新增血脉招式</button>
+                </div>
+
+                <div class="bs-grid" v-if="filtered.length">
+                    <div class="bs-card" v-for="s in filtered" :key="s.id || s.name">
+                        <div class="bs-head">
+                            <b>{{ s.name }}</b>
+                            <span class="bs-tag" :style="{ background: typeColor(s.type) }"><i :class="typeIcon(s.type)"></i>{{ s.type || '未定属性' }}</span>
+                        </div>
+                        <div class="bs-note" :title="s.note || ''">{{ s.note || '（没有填备注）' }}</div>
+                        <div class="bs-ops">
+                            <span class="bs-id font-num">{{ s.id }}</span>
+                            <button class="btn btn-outline btn-sm" @click="openEdit(s, skills.indexOf(s))"><i class="fa-solid fa-pen"></i> 编辑</button>
+                            <button class="btn btn-outline btn-sm bs-del" @click="askDelete(skills.indexOf(s), s.name)"><i class="fa-solid fa-trash"></i> 删除</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="bs-empty" v-else-if="!skills.length">
+                    <i class="fa-solid fa-dna"></i>
+                    <b>还没有血脉招式</b>
+                    <span>点右上角「＋ 新增血脉招式」建第一条；建好后族尊招式包就能按属性挑名字。</span>
+                </div>
+                <div class="bs-empty" v-else>
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <b>没有匹配「{{ search }}」的招式</b>
+                    <span>换个名字 / 属性 / 备注关键词，或者清空搜索框。</span>
+                </div>
+            </section>
+
             <div class="fam-card">
                 <div class="fam-head">
                     <div class="fam-cell"><label>选择 / 新建科 <i class="tip" data-tip="点击下拉选已有科；直接输入新名字即新建科">?</i></label><vow-select creatable :model-value="activeFamily" :options="familyOptions" @update:model-value="loadFamily" placeholder="选择或输入科名"></vow-select></div>
@@ -89,6 +157,40 @@
         </main>
     </div>
 
+    <!-- 新增 / 编辑血脉招式 -->
+    <div class="modal-overlay" v-if="showModal" @vowmon:modal-close="closeModal">
+        <div class="modal" style="width: min(560px, 92vw);" @click.stop>
+            <div class="modal-header">
+                <h3>{{ isEdit ? '编辑血脉招式' : '新增血脉招式' }}</h3>
+                <button class="btn-close" @click="closeModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="bs-form">
+                    <div class="form-group">
+                        <label>编号 <span class="opt">自动生成，不可改</span></label>
+                        <input :value="form.id" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>所属属性</label>
+                        <vow-select v-model="form.type" :options="typeOptions" placeholder="选择属性"></vow-select>
+                    </div>
+                    <div class="form-group full">
+                        <label>招式名 <span class="opt">精灵档案与族尊招式包都按这个名字关联</span></label>
+                        <input v-model="form.name" placeholder="例如：虫噬血脉" @keyup.enter="save">
+                    </div>
+                    <div class="form-group full">
+                        <label>备注 <span class="opt">前台招式详情拿它当「招式效果」</span></label>
+                        <vow-textarea v-model="form.note" :rows="3" placeholder="一句话说清这招干什么，可留空"></vow-textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" @click="closeModal">取消</button>
+                <button class="btn btn-primary" @click="save">{{ isEdit ? '保存修改' : '保存' }}</button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script src="../js/site-config.js?v=20261127a"></script>
@@ -102,7 +204,7 @@
 <script src="../js/diff-modal.js?v=20261128"></script>
 <script src="../js/vow-select.js?v=20261212a"></script>
 <script src="../js/vow-textarea.js?v=20261126s"></script>
-<script src="../js/admin-bloodline-skills.js?v=20261217a"></script>
+<script src="../js/admin-bloodline-skills.js?v=20261217b"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>
