@@ -447,6 +447,13 @@ const app = createApp({
             return true;
         };
         /* 输入框失焦/回车触发：被拒或被清空时把输入框回填旧名，不留一个"看起来生效了"的假名字 */
+        /* 点「完成」：输入框里还留着没提交的名字，先落库再关（不然用户填了名字点完成会觉得没生效） */
+        const closeGroupModal = () => {
+            const name = String(groupDraft.value.name || '').trim();
+            if (name) addGroup();
+            showGroupModal.value = false;
+            groupDraft.value = { name: '', color: IND_PALETTE[5] };
+        };
         const onGroupRename = (oldName, e) => {
             const ok = renameGroup(oldName, e && e.target ? e.target.value : '');
             if (!ok && e && e.target) e.target.value = oldName;
@@ -497,6 +504,15 @@ const app = createApp({
         ];
         const viewMode = ref('flat');
         const setView = (key) => { viewMode.value = key; };
+        /* 分组视图的「隐藏空组」开关：默认关（空组也成节），开了只留有精灵的节；偏好记在本机 */
+        const HIDE_EMPTY_KEY = 'vowmon_hide_empty_groups';
+        const hideEmptyGroups = ref((() => {
+            try { return localStorage.getItem(HIDE_EMPTY_KEY) === '1'; } catch (e) { return false; }
+        })());
+        const toggleHideEmpty = () => {
+            hideEmptyGroups.value = !hideEmptyGroups.value;
+            try { localStorage.setItem(HIDE_EMPTY_KEY, hideEmptyGroups.value ? '1' : '0'); } catch (e) { /* ignore */ }
+        };
 
         /* 主人分组：人物镜像（含 groups）优先，其次全局人物数据；都是只读，不写回精灵数据 */
         const charOwnerGroups = ref([]);
@@ -530,10 +546,12 @@ const app = createApp({
             if (mode === 'flat') return [mk('all', '', '', list)];
 
             if (mode === 'group') {
+                /* VOW-144：自定义分组每个都成节，空组也留标题和 0 计数；开了「隐藏空组」就只留有精灵的节 */
                 const out = [];
                 individualGroups.value.forEach(g => {
                     const items = list.filter(p => p.groupId === g.name);
-                    if (items.length) out.push(mk('g:' + g.name, g.name, g.color, items));
+                    if (!items.length && hideEmptyGroups.value) return;
+                    out.push(mk('g:' + g.name, g.name, g.color, items));
                 });
                 const names = new Set(individualGroups.value.map(o => o.name));
                 const rest = list.filter(p => !p.groupId || !names.has(p.groupId));
@@ -583,6 +601,11 @@ const app = createApp({
             return out;
         });
         const viewCount = computed(() => viewSections.value.reduce((a, s) => a + s.count, 0));
+        /* VOW-144：全空的自定义分组也要画出分节，所以外层显示条件不能只看 viewCount */
+        const showSections = computed(() => viewCount.value > 0 || (viewMode.value === 'group' && viewSections.value.length > 0));
+        const secEmptyText = () => searchName.value.trim()
+            ? '这个分组里没有匹配「' + searchName.value.trim() + '」的精灵'
+            : '这个分组还没有精灵';
 
         /* ------------------------------------------------------------ 统计 */
         const avgLevel = computed(() => {
@@ -1230,9 +1253,9 @@ const app = createApp({
             config, individuals, characters, isSyncing,
             showModal, isEdit, form, traitInput, itemsInput,
             searchName, filteredList, indexOfItem,
-            VIEW_MODES, viewMode, setView, viewSections, viewCount,
+            VIEW_MODES, viewMode, setView, viewSections, viewCount, showSections, secEmptyText, hideEmptyGroups, toggleHideEmpty,
             individualGroups, groupInfo, groupColor, groupOptions,
-            showGroupModal, groupDraft, openGroupModal, addGroup, renameGroup, onGroupRename, setGroupColor, removeGroup, IND_PALETTE,
+            showGroupModal, groupDraft, openGroupModal, addGroup, renameGroup, onGroupRename, closeGroupModal, setGroupColor, removeGroup, IND_PALETTE,
             ownerGroupOf, tagsOf, typesOfItem, REALM_KEYS,
             avgLevel, bloodCount, ownerCount,
             speciesLabel, speciesImageOf, ownerLabel, displayName,

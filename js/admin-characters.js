@@ -395,22 +395,29 @@ const app = createApp({
             if (list.some(o => o.name === name)) { VowmonDialog.toast('已有同名' + (kind === 'faction' ? '势力' : '分组'), 'warning'); return; }
             list.push({ name: name, color: orgDraft.value.color || orgAutoColor(name) });
             orgDraft.value = { name: '', color: ORG_PALETTE[list.length % ORG_PALETTE.length] };
-            saveOrgs();
+            saveLocal();
         };
-        const delOrg = (kind, name) => {
-            const list = orgListOf(kind).value;
+        /* 点「完成」：输入框里还留着没提交的名字，先落库再关（不然用户填了名字点完成会觉得没生效） */
+        const finishOrgModal = () => {
+            const kind = showOrgModal.value;
+            const name = String(orgDraft.value.name || '').trim();
+            if (kind && name) addOrg(kind);
+            showOrgModal.value = '';
+            orgDraft.value = { name: '', color: ORG_PALETTE[5] };
+        };
+        const delOrg = (kind, name) => {            const list = orgListOf(kind).value;
             const i = list.findIndex(o => o.name === name);
             if (i < 0) return;
             const label = kind === 'faction' ? '势力' : '分组';
             VowmonDialog.confirm('删除「' + VowmonDialog.esc(name) + '」这个' + label + '？<br>人物档案里的' + label + '名字不会被改动，只是不再有专属颜色。', {
                 type: 'danger', title: '删除' + label, okText: '删除', html: true
             }).then((ok) => {
-                if (ok) { list.splice(i, 1); saveOrgs(); }
+                if (ok) { list.splice(i, 1); saveLocal(); }
             });
         };
         const setOrgColor = (kind, name, color) => {
             const hit = orgListOf(kind).value.find(o => o.name === name);
-            if (hit) { hit.color = color; saveOrgs(); }
+            if (hit) { hit.color = color; saveLocal(); }
         };
         const renameOrg = (kind, oldName, newName) => {
             const name = String(newName || '').trim();
@@ -426,7 +433,7 @@ const app = createApp({
             } else {
                 characters.value.forEach(c => { if (c.groupId === oldName) c.groupId = name; });
             }
-            saveOrgs();
+            saveLocal();
         };
         /* 表单下拉选项：vow-select creatable 模式，可直接输入新名称（保存时自动建档） */
         const factionOptions = computed(() => factions.value.map(o => ({ value: o.name, label: o.name })));
@@ -1035,7 +1042,7 @@ const app = createApp({
             factionColor, avatarChar, avatarColor,
             /* 势力 / 分组 */
             factions, groups, groupInfo, groupColor, orgAutoColor,
-            showOrgModal, orgDraft, openOrgModal, addOrg, delOrg, setOrgColor, renameOrg,
+            showOrgModal, orgDraft, openOrgModal, addOrg, finishOrgModal, delOrg, setOrgColor, renameOrg,
             factionOptions, groupOptions, ORG_PALETTE,
             viewMode, displaySections,
             /* 自定义属性 */

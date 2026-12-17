@@ -324,11 +324,18 @@
         .view-btn.on { background: var(--info); color: var(--on-strong); }
         .view-btn i { font-size: 11px; }
         .view-note { font-size: 11.5px; font-weight: 700; color: var(--text-faint); }
+        .view-toggle { display: inline-flex; align-items: center; gap: 6px; height: 29px; padding: 0 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); color: var(--text-muted); font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer; transition: all .15s; white-space: nowrap; }
+        .view-toggle:hover { border-color: var(--info-border); color: var(--text-main); }
+        .view-toggle.on { border-color: var(--info); background: var(--info); color: var(--on-strong); }
+        .view-toggle i { font-size: 11px; }
         .ind-sec + .ind-sec { margin-top: 22px; }
         .sec-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 0 2px; }
         .sec-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
         .sec-name { font-size: 14px; font-weight: 900; color: var(--text-main); }
         .sec-count { font-size: 11.5px; font-weight: 900; color: var(--text-muted); background: var(--bg-soft); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; }
+        /* VOW-144：空分组也成节，节内给一个轻量空态，不只是一个孤零零的标题 */
+        .sec-empty { display: flex; align-items: center; gap: 8px; padding: 13px 15px; border: 1px dashed var(--border); border-radius: 12px; background: var(--bg-card); color: var(--text-faint); font-size: 12.5px; font-weight: 700; }
+        .sec-empty i { font-size: 13px; }
         .mini-chip.group { color: var(--on-strong); }
         @media (max-width: 720px) {
             .view-seg { width: 100%; }
@@ -416,19 +423,28 @@
                         <i class="fa-solid" :class="m.icon"></i>{{ m.label }}
                     </button>
                 </div>
-                <span class="view-note" v-if="viewMode === 'owner'">按主人的人物分组归节，改人物分组后刷新本页即更新</span>
+                <span class="view-note" v-if="viewMode === 'group'">按自定义分组归节，空分组也会留一节占位</span>
+                <button type="button" class="view-toggle" v-if="viewMode === 'group'" :class="{ on: hideEmptyGroups }"
+                        :title="hideEmptyGroups ? '当前只显示有精灵的分组，点一下恢复显示空分组' : '当前空分组也显示，点一下隐藏空分组'"
+                        @click="toggleHideEmpty">
+                    <i class="fa-solid" :class="hideEmptyGroups ? 'fa-eye-slash' : 'fa-eye'"></i>隐藏空组
+                </button>
+                <span class="view-note" v-else-if="viewMode === 'owner'">按主人的人物分组归节，改人物分组后刷新本页即更新</span>
                 <span class="view-note" v-else-if="viewMode === 'realm'">按种族定位标签归节，多标签的精灵会同时出现在多节</span>
                 <span class="view-note" v-else-if="viewMode === 'type'">按种族属性归节，双属性精灵会同时出现在两节</span>
             </div>
 
-            <div class="ind-sections" v-if="viewCount">
+            <div class="ind-sections" v-if="showSections">
                 <section class="ind-sec" v-for="sec in viewSections" :key="sec.key">
                     <div class="sec-head" v-if="sec.label">
                         <span class="sec-dot" :style="{ background: sec.color }"></span>
                         <span class="sec-name">{{ sec.label }}</span>
                         <span class="sec-count font-num">{{ sec.count }}</span>
                     </div>
-                    <div class="ind-grid">
+                    <div class="sec-empty" v-if="!sec.items.length">
+                        <i class="fa-solid fa-folder-open"></i> {{ secEmptyText() }}
+                    </div>
+                    <div class="ind-grid" v-else>
                         <div class="ind-card" v-for="item in sec.items" :key="sec.key + '-' + item.id"
                              :style="{ '--card-c': cardColor(item), '--stage-c': stageColorOf(item), '--accent': stageColorOf(item) }">
                             <div class="top">
@@ -832,7 +848,7 @@
                 </div>
             </div>
             <div class="selection-pagination" style="justify-content: flex-end;">
-                <button class="btn btn-primary" style="padding: 4px 14px;" @click="showGroupModal = false">完成</button>
+                <button class="btn btn-primary" style="padding: 4px 14px;" @click="closeGroupModal" title="关闭弹窗；输入框里填了名字会先自动添加">完成</button>
             </div>
         </div>
     </div>
@@ -879,7 +895,7 @@
 <script src="../js/vow-date.js?v=20261217a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/racial-skills.js?v=20261212b"></script>
-<script src="../js/admin-individuals.js?v=20261217e"></script>
+<script src="../js/admin-individuals.js?v=20261217h"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>
