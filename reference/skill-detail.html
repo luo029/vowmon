@@ -342,6 +342,15 @@ function escapeHtml(value) {
 function escapeRegExp(value) {
     return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
+/* 招式名归一：去首尾空格、合并连续空格、全角字母数字符号转半角（中文字形不动）。
+   拿来兜底 handedit 时的空格 / 全半角差异，正常名字命中结果不变。 */
+function normSkillName(value) {
+    return String(value == null ? '' : value)
+        .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/\u3000/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
     const { createApp, ref, computed, watch, onMounted } = Vue;
 VowmonData.ready(['skills', 'vows', 'bloodlineSkills']).then(function () {
 
@@ -402,12 +411,17 @@ VowmonData.ready(['skills', 'vows', 'bloodlineSkills']).then(function () {
                 bloodSkills.value = list.map(toBloodSkill);
             });
 
-            /* 普通招式优先，查不到再查血脉招式；id 与 name 两条路都一样 */
+            /* 普通招式优先，查不到再查血脉招式；id 与 name 两条路都一样。
+               name 先精确比，再归一后比（兜底首尾空格 / 连续空格 / 全角差异） */
             const skill = computed(() => {
                 const pick = (list) => {
                     if (urlId) return list.find(s => String(s.id) === urlId) || null;
-                    if (urlName) return list.find(s => s.name === urlName) || null;
-                    return null;
+                    if (!urlName) return null;
+                    const exact = list.find(s => String(s.name == null ? '' : s.name) === urlName);
+                    if (exact) return exact;
+                    const key = normSkillName(urlName);
+                    if (!key) return null;
+                    return list.find(s => normSkillName(s.name) === key) || null;
                 };
                 return pick(skills.value) || pick(bloodSkills.value) || null;
             });

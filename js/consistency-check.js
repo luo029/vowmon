@@ -15,6 +15,16 @@
 (function (root) {
     'use strict';
 
+    /* 名字比对口径：去首尾空格、合并连续空格、全角字母数字符号转半角（中文字形不动）。
+       血脉招式引用全是按名字存的，这里用同一口径，避免只差空格/全半角就误报「不在库里」。 */
+    function normName(value) {
+        return String(value == null ? '' : value)
+            .replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+            .replace(/\u3000/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
     function stageOf(level, stages) {
         var lv = Number(level) || 0;
         var list = Array.isArray(stages) && stages.length ? stages : [
@@ -146,10 +156,12 @@
             });
         });
 
-        /* 6. 血脉招式 */
-        var bsNames = (data.bloodlineSkills || []).map(function (s) { return s.name; });
+        /* 6. 血脉招式（名字按 normName 口径比，空格 / 全半角差异不误报，真正缺失照样报） */
+        var bsNames = (data.bloodlineSkills || [])
+            .map(function (s) { return normName(s && s.name); })
+            .filter(function (n) { return !!n; });
         individuals.forEach(function (i) {
-            if (i.bloodlineSkill && bsNames.length && !bsNames.includes(i.bloodlineSkill)) {
+            if (i.bloodlineSkill && bsNames.length && bsNames.indexOf(normName(i.bloodlineSkill)) === -1) {
                 add('warn', '血脉招式', i.id, '血脉招式「' + i.bloodlineSkill + '」不在血脉招式库中');
             }
         });
@@ -157,7 +169,10 @@
         Object.keys(families).forEach(function (fam) {
             var g = families[fam];
             if (!g.zun) add('info', '血脉招式', fam, '族群未登记族尊（zun）');
-            if (!(g.skills || []).length) add('warn', '血脉招式', fam, '族群招式包为空');
+            /* skills 是「属性 → 招式名」的对象，旧写法拿 .length 恒为 undefined，会一直误报空包 */
+            var picks = g.skills || {};
+            var pickCount = Object.keys(picks).filter(function (t) { return normName(picks[t]); }).length;
+            if (!pickCount) add('warn', '血脉招式', fam, '族群招式包为空');
         });
 
         var counts = { error: 0, warn: 0, info: 0 };

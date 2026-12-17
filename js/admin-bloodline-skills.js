@@ -14,6 +14,22 @@ function normalizeSkill(s) {
     return o;
 }
 
+/* 招式名比对口径：去首尾空格、合并连续空格、全角字母数字符号转半角（中文字形不动）。
+   引用全是按名字存的，改名前要按这个口径认「同一个名字」，避免全半角/空格差一个就漏改。 */
+function normalizeName(value) {
+    return String(value == null ? '' : value)
+        .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/\u3000/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+function sameName(a, b) {
+    const x = String(a == null ? '' : a).trim();
+    const y = String(b == null ? '' : b).trim();
+    if (!x || !y) return false;
+    return x === y || normalizeName(x) === normalizeName(y);
+}
+
 VowmonData.ready(['bloodlineSkills', 'individuals', 'vows']).then(function () {
 
 const app = createApp({
@@ -123,18 +139,95 @@ const app = createApp({
             form.value = normalizeSkill(s);
             showModal.value = true;
         };
+        /* 改名级联：精灵档案的 bloodlineSkill、各族尊招式包里引用旧名的项一起改成新名。
+           返回 { indChanged, famChanged }，调用方据此提示并决定要不要写 individuals。 */
+        const cascadeRename = (oldName, newName) => {
+            let indChanged = 0;
+            let famChanged = 0;
+
+            /* 1. 精灵档案：只改确实引用旧名的那几条，其余对象原样带回去 */
+            const nextInd = (individuals.value || []).map(p => {
+                if (p && p.bloodlineSkill && sameName(p.bloodlineSkill, oldName)) {
+                    indChanged++;
+                    return Object.assign({}, p, { bloodlineSkill: newName });
+                }
+                return p;
+            });
+            if (indChanged) {
+                individuals.value = nextInd;
+                /* 写回 individuals 时以镜像里那份为底，保住 groups / fieldTemplates 等别的字段 */
+                if (window.VowmonStore) {
+                    const mirror = VowmonStore.getMirror('individuals');
+                    const bag = Object.assign({}, (mirror && typeof mirror === 'object' && !Array.isArray(mirror)) ? mirror : {});
+                    bag.individuals = nextInd;
+                    VowmonStore.save('individuals', bag);
+                }
+            }
+
+            /* 2. 族尊招式包：逐科逐属性换值，别的属性与 zun 不动 */
+            const nextFams = {};
+            Object.keys(families.value || {}).forEach(fam => {
+                const f = families.value[fam] || {};
+                const picks = {};
+                let changed = false;
+                Object.keys(f.skills || {}).forEach(t => {
+                    const v = f.skills[t];
+                    if (v && sameName(v, oldName)) { picks[t] = newName; changed = true; }
+                    else picks[t] = v;
+                });
+                if (changed) famChanged++;
+                nextFams[fam] = Object.assign({}, f, { skills: picks });
+            });
+            if (famChanged) {
+                families.value = nextFams;
+                /* 当前正在编辑的族尊招式包也换掉，界面上不留旧名 */
+                const formPicks = Object.assign({}, familyForm.value.skills || {});
+                Object.keys(formPicks).forEach(t => {
+                    if (formPicks[t] && sameName(formPicks[t], oldName)) formPicks[t] = newName;
+                });
+                familyForm.value = Object.assign({}, familyForm.value, { skills: formPicks });
+            }
+
+            return { indChanged, famChanged };
+        };
+
         const save = () => {
             const item = normalizeSkill(form.value);
             if (!item.name) { VowmonDialog.toast('请填写招式名', 'warning'); return; }
             if (!item.type) { VowmonDialog.toast('请选择所属属性', 'warning'); return; }
-            if (isEdit.value && editIndex.value > -1) skills.value.splice(editIndex.value, 1, item);
+            const editing = isEdit.value && editIndex.value > -1;
+            const prev = editing ? skills.value[editIndex.value] : null;
+            const oldName = prev ? String(prev.name == null ? '' : prev.name).trim() : '';
+            if (editing) skills.value.splice(editIndex.value, 1, item);
             else skills.value.push(item);
             saveLocal();
+
+            /* 改名才级联；没改名不做任何多余写入 */
+            let msg = '已保存到本机；改完记得点「一键同步」';
+            if (editing && oldName && oldName !== item.name) {
+                const hit = cascadeRename(oldName, item.name);
+                if (hit.famChanged) saveLocal();
+                if (hit.indChanged || hit.famChanged) {
+                    msg = '已保存；同时更新了 ' + hit.indChanged + ' 个精灵、' + hit.famChanged + ' 处族尊招式包，记得「一键同步」';
+                }
+            }
             showModal.value = false;
-            VowmonDialog.toast('已保存到本机；改完记得点「一键同步」', 'success');
+            VowmonDialog.toast(msg, 'success');
         };
         const askDelete = (i, name) => {
-            VowmonDialog.confirm('确定删除血脉招式 <strong>' + VowmonDialog.esc(name) + '</strong> 吗？', {
+            /* 删之前报一下影响面：仍有引用时不静默清空，让同志自己决定 */
+            const target = String(name == null ? '' : name).trim();
+            let indHits = 0;
+            let famHits = 0;
+            (individuals.value || []).forEach(p => { if (p && p.bloodlineSkill && sameName(p.bloodlineSkill, target)) indHits++; });
+            Object.keys(families.value || {}).forEach(fam => {
+                const f = families.value[fam] || {};
+                if (Object.keys(f.skills || {}).some(t => f.skills[t] && sameName(f.skills[t], target))) famHits++;
+            });
+            const impact = (indHits || famHits)
+                ? '<div style="margin-top:8px;line-height:1.7;">还有 <b>' + indHits + '</b> 个精灵、<b>' + famHits + '</b> 处族尊招式包在用它。<br>删除后这些引用会断开（不会自动清掉，需要手工改）。</div>'
+                : '';
+            VowmonDialog.confirm('确定删除血脉招式 <strong>' + VowmonDialog.esc(name) + '</strong> 吗？' + impact, {
                 type: 'danger', title: '确认删除', html: true, okText: '删除', cancelText: '再想想'
             }).then(ok => {
                 if (!ok) return;
@@ -226,14 +319,19 @@ const app = createApp({
                 if (savedConfig) config.value = Object.assign({}, config.value, JSON.parse(savedConfig));
             } catch (e) { console.warn('同步配置解析失败', e); }
             try {
+                /* 数据层 keys 已把 skills / families 摊开：allBloodlineSkillsData 是数组，
+                   allBloodlineFamiliesData 才是族表；镜像里才是整包 { skills, families } */
                 const mirror = window.VowmonStore ? VowmonStore.getMirror('bloodlineSkills') : null;
-                const bag = mirror || (typeof allBloodlineSkillsData !== 'undefined' && allBloodlineSkillsData) || { skills: [] };
-                skills.value = (bag.skills || []).map(normalizeSkill);
+                const mirrorSkills = (mirror && Array.isArray(mirror.skills)) ? mirror.skills : null;
+                const globalSkills = (typeof allBloodlineSkillsData !== 'undefined' && Array.isArray(allBloodlineSkillsData)) ? allBloodlineSkillsData : [];
+                skills.value = (mirrorSkills || globalSkills).map(normalizeSkill);
                 const indMirror = window.VowmonStore ? VowmonStore.getMirror('individuals') : null;
                 individuals.value = (indMirror && Array.isArray(indMirror.individuals))
                     ? indMirror.individuals
                     : ((typeof allIndividualsData !== 'undefined' && Array.isArray(allIndividualsData)) ? allIndividualsData : []);
-                families.value = (bag.families && typeof bag.families === 'object') ? bag.families : {};
+                const mirrorFams = (mirror && mirror.families && typeof mirror.families === 'object') ? mirror.families : null;
+                const globalFams = (typeof allBloodlineFamiliesData !== 'undefined' && allBloodlineFamiliesData && typeof allBloodlineFamiliesData === 'object') ? allBloodlineFamiliesData : {};
+                families.value = mirrorFams || globalFams;
                 loadFamily(Object.keys(families.value)[0] || '');
             } catch (e) { console.error('血脉招式初始化失败', e); }
         });
