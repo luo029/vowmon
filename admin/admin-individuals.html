@@ -316,6 +316,46 @@
         .evo-plan-empty { font-size: 12.5px; color: var(--text-muted); margin-top: 8px; }
         @media (max-width: 640px) { .evo-plan-grid { grid-template-columns: 1fr; } }
 
+        /* ============ VOW-143 视图切换 / 分节 / 分组管理 ============ */
+        .view-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; }
+        .view-seg { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 4px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; max-width: 100%; }
+        .view-btn { display: inline-flex; align-items: center; gap: 6px; height: 31px; padding: 0 11px; border: none; border-radius: 9px; background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 800; font-family: inherit; cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
+        .view-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+        .view-btn.on { background: var(--info); color: var(--on-strong); }
+        .view-btn i { font-size: 11px; }
+        .view-note { font-size: 11.5px; font-weight: 700; color: var(--text-faint); }
+        .ind-sec + .ind-sec { margin-top: 22px; }
+        .sec-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 0 2px; }
+        .sec-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+        .sec-name { font-size: 14px; font-weight: 900; color: var(--text-main); }
+        .sec-count { font-size: 11.5px; font-weight: 900; color: var(--text-muted); background: var(--bg-soft); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; }
+        .mini-chip.group { color: var(--on-strong); }
+        @media (max-width: 720px) {
+            .view-seg { width: 100%; }
+            .view-btn { flex: 1 1 auto; justify-content: center; padding: 0 8px; font-size: 12px; }
+            .view-note { display: none; }
+        }
+
+        /* ============ 分组管理弹窗（沿用人物页分组管理样式） ============ */
+        .org-field { display: flex; gap: 7px; align-items: stretch; }
+        .org-mgr { flex: none; width: 42px; border: 1px solid var(--info-weak); border-radius: 11px; background: var(--bg-subtle); color: var(--text-muted); cursor: pointer; font-size: 13px; transition: all .15s; }
+        .org-mgr:hover { border-color: var(--rank-gold); color: var(--rank-orange); background: var(--warning-weak); }
+        .org-mgr-body { padding: 14px 18px; max-height: 55vh; overflow-y: auto; }
+        .org-mgr-tip { font-size: 12px; color: var(--text-muted); font-weight: 700; line-height: 1.6; margin: 0 0 12px; }
+        .org-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--info-weak); flex-wrap: wrap; }
+        .org-item:last-child { border-bottom: none; }
+        .org-name { flex: 1 1 120px; min-width: 0; height: 36px; padding: 0 11px; border: 1px solid var(--info-weak); border-radius: 9px; font-size: 13.5px; font-weight: 800; font-family: inherit; color: var(--text-main); background: var(--bg-card); outline: none; }
+        .org-name::placeholder { color: var(--info-border); font-weight: 600; }
+        .org-name:focus { border-color: var(--rank-gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rank-gold-deep) 14%, transparent); }
+        .org-colors { display: flex; gap: 5px; flex-wrap: wrap; }
+        .org-c { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--bg-card); box-shadow: 0 0 0 1px var(--border); cursor: pointer; padding: 0; transition: transform .12s; }
+        .org-c:hover { transform: scale(1.15); }
+        .org-c.on { box-shadow: 0 0 0 2px var(--text-main); transform: scale(1.1); }
+        .org-del, .org-ok { flex: none; width: 36px; height: 36px; border: none; border-radius: 9px; cursor: pointer; font-size: 12px; }
+        .org-del { background: var(--danger-weak); color: var(--danger); }
+        .org-ok { background: var(--success-weak); color: var(--success); }
+        .org-empty { font-size: 12.5px; color: var(--info-border); font-weight: 700; }
+
     </style>
 </head>
 <body>
@@ -369,39 +409,62 @@
                 </div>
             </div>
 
-            <div class="ind-grid" v-if="filteredList.length">
-                <div class="ind-card" v-for="item in filteredList" :key="item.id"
-                     :style="{ '--card-c': cardColor(item), '--stage-c': stageColorOf(item), '--accent': stageColorOf(item) }">
-                    <div class="top">
-                        <span class="stage-badge">{{ stageName(item.level) }}</span>
-                        <span class="lv-badge font-num">Lv.{{ item.level }}</span>
-                        <img v-if="speciesImageOf(item)" :src="speciesImageOf(item)" :alt="displayName(item)">
-                        <i v-else class="fa-solid fa-paw no-img"></i>
-                    </div>
-                    <div class="body">
-                        <div class="name">{{ displayName(item) }}<span class="gender" v-if="item.gender">{{ item.gender }}</span></div>
-                        <div class="species">{{ speciesLabel(item.speciesId) }}</div>
-                        <div class="chips">
-                            <span class="mini-chip star-only" v-if="item.shiny" title="异色（闪光）"><i class="fa-solid fa-star"></i></span>
-                            <span class="mini-chip" v-if="item.rankFlags && item.rankFlags.quan" style="background: var(--rank-orange);"><i class="fa-solid fa-sitemap"></i>{{ scopeTextOf(item) }}</span>
-                            <span class="mini-chip" v-if="item.rankFlags && item.rankFlags.wei" style="background: var(--info);"><i class="fa-solid fa-layer-group"></i>{{ stageName(item.level) }}</span>
-                            <span class="mini-chip" v-if="item.bloodline && item.bloodline !== '无'" :style="{ background: bloodColorOf(item.bloodline) }"><i class="fa-solid fa-dna"></i>{{ item.bloodline }}血脉</span>
-                            <span class="mini-chip" v-for="t in (item.traits || []).slice(0, 2)" :key="t" style="background: var(--info-strong);"><i class="fa-solid fa-crown"></i>{{ t }}</span>
-                            <span class="mini-chip plain" v-if="(item.skills || []).length"><i class="fa-solid fa-bolt"></i>{{ (item.skills || []).length }} 招式</span>
-                        </div>
-                        <div class="owner-line">
-                            <i class="fa-solid fa-user-shield"></i> {{ ownerLabel(item.ownerId) }}
-                        </div>
-                    </div>
-                    <div class="ops">
-                        <button class="op-btn edit" title="编辑" @click.stop="openEditor(item, indexOfItem(item))"><i class="fa-solid fa-pen"></i> 编辑</button>
-                        <button class="op-btn del" title="删除" @click.stop="openDeleteConfirm(indexOfItem(item), displayName(item))"><i class="fa-solid fa-trash"></i> 删除</button>
-                    </div>
+            <div class="view-bar">
+                <div class="view-seg">
+                    <button type="button" class="view-btn" v-for="m in VIEW_MODES" :key="m.key"
+                            :class="{ on: viewMode === m.key }" @click="setView(m.key)">
+                        <i class="fa-solid" :class="m.icon"></i>{{ m.label }}
+                    </button>
                 </div>
+                <span class="view-note" v-if="viewMode === 'owner'">按主人的人物分组归节，改人物分组后刷新本页即更新</span>
+                <span class="view-note" v-else-if="viewMode === 'realm'">按种族定位标签归节，多标签的精灵会同时出现在多节</span>
+                <span class="view-note" v-else-if="viewMode === 'type'">按种族属性归节，双属性精灵会同时出现在两节</span>
+            </div>
+
+            <div class="ind-sections" v-if="viewCount">
+                <section class="ind-sec" v-for="sec in viewSections" :key="sec.key">
+                    <div class="sec-head" v-if="sec.label">
+                        <span class="sec-dot" :style="{ background: sec.color }"></span>
+                        <span class="sec-name">{{ sec.label }}</span>
+                        <span class="sec-count font-num">{{ sec.count }}</span>
+                    </div>
+                    <div class="ind-grid">
+                        <div class="ind-card" v-for="item in sec.items" :key="sec.key + '-' + item.id"
+                             :style="{ '--card-c': cardColor(item), '--stage-c': stageColorOf(item), '--accent': stageColorOf(item) }">
+                            <div class="top">
+                                <span class="stage-badge">{{ stageName(item.level) }}</span>
+                                <span class="lv-badge font-num">Lv.{{ item.level }}</span>
+                                <img v-if="speciesImageOf(item)" :src="speciesImageOf(item)" :alt="displayName(item)">
+                                <i v-else class="fa-solid fa-paw no-img"></i>
+                            </div>
+                            <div class="body">
+                                <div class="name">{{ displayName(item) }}<span class="gender" v-if="item.gender">{{ item.gender }}</span></div>
+                                <div class="species">{{ speciesLabel(item.speciesId) }}</div>
+                                <div class="chips">
+                                    <span class="mini-chip star-only" v-if="item.shiny" title="异色（闪光）"><i class="fa-solid fa-star"></i></span>
+                                    <span class="mini-chip" v-if="item.rankFlags && item.rankFlags.quan" style="background: var(--rank-orange);"><i class="fa-solid fa-sitemap"></i>{{ scopeTextOf(item) }}</span>
+                                    <span class="mini-chip" v-if="item.rankFlags && item.rankFlags.wei" style="background: var(--info);"><i class="fa-solid fa-layer-group"></i>{{ stageName(item.level) }}</span>
+                                    <span class="mini-chip" v-if="item.bloodline && item.bloodline !== '无'" :style="{ background: bloodColorOf(item.bloodline) }"><i class="fa-solid fa-dna"></i>{{ item.bloodline }}血脉</span>
+                                    <span class="mini-chip" v-for="t in (item.traits || []).slice(0, 2)" :key="t" style="background: var(--info-strong);"><i class="fa-solid fa-crown"></i>{{ t }}</span>
+                                    <span class="mini-chip group" v-if="item.groupId" :style="{ background: groupColor(item.groupId) }"><i class="fa-solid fa-folder"></i>{{ item.groupId }}</span>
+                                    <span class="mini-chip plain" v-if="(item.skills || []).length"><i class="fa-solid fa-bolt"></i>{{ (item.skills || []).length }} 招式</span>
+                                </div>
+                                <div class="owner-line">
+                                    <i class="fa-solid fa-user-shield"></i> {{ ownerLabel(item.ownerId) }}
+                                </div>
+                            </div>
+                            <div class="ops">
+                                <button class="op-btn edit" title="编辑" @click.stop="openEditor(item, indexOfItem(item))"><i class="fa-solid fa-pen"></i> 编辑</button>
+                                <button class="op-btn del" title="删除" @click.stop="openDeleteConfirm(indexOfItem(item), displayName(item))"><i class="fa-solid fa-trash"></i> 删除</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
             <div class="empty-box" v-else>
                 <i class="fa-solid fa-paw"></i>
-                暂无御兽精灵档案，点右上角「添加御兽精灵」开始录入书中的精灵个体。
+                <span v-if="searchName.trim()">没有匹配「{{ searchName.trim() }}」的御兽精灵，换个关键词试试。</span>
+                <span v-else>暂无御兽精灵档案，点右上角「添加御兽精灵」开始录入书中的精灵个体。</span>
             </div>
         </main>
     </div>
@@ -697,6 +760,12 @@
                         <div class="form-group"><label>主人 <i class="tip" data-tip="来自御兽人物档案">?</i></label>
                             <vow-select v-model="form.ownerId" :options="ownerOptions" placeholder="（未定 / 无主）"></vow-select>
                         </div>
+                        <div class="form-group"><label>精灵分组 <i class="tip" data-tip="和御兽人物分组分开的自定义分组（如：主角团 / 支线 / 反派）。列表切到「自定义分组」时按它分节，卡片上也会显示分组小标签。点右侧文件夹按钮管理分组与颜色">?</i></label>
+                            <div class="org-field">
+                                <vow-select v-model="form.groupId" :options="groupOptions" placeholder="（未分组）" style="flex: 1; min-width: 0;"></vow-select>
+                                <button type="button" class="org-mgr" title="管理分组（名称与颜色）" @click="openGroupModal"><i class="fa-solid fa-folder-tree"></i></button>
+                            </div>
+                        </div>
                         <div class="form-group"><label>携带道具 <i class="tip" data-tip="多个道具用逗号分隔">?</i></label><input v-model="itemsInput" placeholder="如：疗伤药、风铃草"></div>
                         <div class="form-group" style="grid-column: span 2;"><label>经历 <i class="tip" data-tip="这只精灵的故事">?</i></label><vow-textarea v-model="form.experience" :rows="3" placeholder="这只精灵的经历：出身、被契约、关键战斗、成长变化…"></vow-textarea></div>
                     </div>
@@ -731,6 +800,43 @@
     </div>
 
     <!-- 种族选择弹窗（单选） -->
+    <!-- VOW-143：精灵分组管理（和人物分组分开的一套） -->
+    <div class="modal-overlay" v-if="showGroupModal" @vowmon:modal-close="showGroupModal = false" style="z-index: 1150;">
+        <div class="selection-modal" style="width: 460px;" @click.stop>
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-folder-tree" style="color:var(--rank-gold);"></i> 精灵分组</h3>
+                <button class="btn-close" @click="showGroupModal = false"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="org-mgr-body">
+                <p class="org-mgr-tip">和御兽人物分组分开的一套，只用于御兽精灵。颜色用于分组标题与卡片标签。改名会把精灵的归属一起改；删组只把精灵改成「未分组」，不删档案。</p>
+                <div class="org-item" v-for="o in individualGroups" :key="o.name">
+                    <input class="org-name" :value="o.name" @change="onGroupRename(o.name, $event)" title="改名（精灵归属同步更新）">
+                    <div class="org-colors">
+                        <button type="button" v-for="c in IND_PALETTE" :key="c" class="org-c"
+                                :class="{ on: o.color === c }" :style="{ background: c }"
+                                @click="setGroupColor(o.name, c)"></button>
+                    </div>
+                    <button type="button" class="org-del" title="删除" @click="removeGroup(o.name)"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <div class="org-item" v-if="!individualGroups.length">
+                    <span class="org-empty">还没有分组，在下面添加一个。</span>
+                </div>
+                <div class="org-item org-add">
+                    <input class="org-name" v-model="groupDraft.name" placeholder="新分组名（如：主角团）" @keydown.enter.prevent="addGroup">
+                    <div class="org-colors">
+                        <button type="button" v-for="c in IND_PALETTE" :key="c" class="org-c"
+                                :class="{ on: groupDraft.color === c }" :style="{ background: c }"
+                                @click="groupDraft.color = c"></button>
+                    </div>
+                    <button type="button" class="org-ok" title="添加" @click="addGroup"><i class="fa-solid fa-check"></i></button>
+                </div>
+            </div>
+            <div class="selection-pagination" style="justify-content: flex-end;">
+                <button class="btn btn-primary" style="padding: 4px 14px;" @click="showGroupModal = false">完成</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal-overlay" v-if="showSpeciesModal" @vowmon:modal-close="closeModal('species')" style="z-index: 1100;">
         <div class="selection-modal" style="width: 560px;" @click.stop>
             <div class="modal-header">
@@ -773,7 +879,7 @@
 <script src="../js/vow-date.js?v=20261217a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/racial-skills.js?v=20261212b"></script>
-<script src="../js/admin-individuals.js?v=20261217c"></script>
+<script src="../js/admin-individuals.js?v=20261217e"></script>
 <script src="sidebar.js?v=20261128b"></script>
 </body>
 </html>

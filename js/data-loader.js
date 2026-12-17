@@ -72,7 +72,7 @@
         // 书内档案：御兽精灵（书中个体，与图鉴的「种族」分开存）
         individuals: {
             file: 'book/individuals-data.json', label: '御兽精灵',
-            keys: { individuals: 'allIndividualsData' }
+            keys: { individuals: 'allIndividualsData', groups: 'allIndividualGroups' }
         },
         // 阶段境界（等级 → 境界名/颜色），后台 admin-stages 可自定义；读取走 js/stage-config.js
         stages: {

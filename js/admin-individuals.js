@@ -68,6 +68,30 @@ const RANK_FLAGS = [
 /* 新建个体默认勾【位】【力】；【权】要明确是某层阶元的掌权者才勾 */
 const DEFAULT_FLAGS = { quan: false, wei: true, li: true };
 
+/* VOW-143：精灵自定义分组的配色盘（与人物分组同一套色板，分组表各存各的） */
+const IND_PALETTE = ['#e53e3e', '#dd6b20', '#d69e2e', '#38a169', '#38b2ac', '#3182ce', '#5a67d8', '#9f7aea', '#d53f8c', '#718096', '#2f855a', '#b7791f'];
+function indAutoColor(name) {
+    const s = String(name || '');
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003;
+    return IND_PALETTE[h % IND_PALETTE.length];
+}
+/* 分组表归一：只收有名字的，颜色缺省按名字取稳定色，同名只留第一条 */
+function normalizeIndGroups(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const out = [];
+    list.forEach(o => {
+        const name = String((o && o.name) != null ? o.name : o || '').trim();
+        if (!name || seen.has(name)) return;
+        seen.add(name);
+        out.push({ name: name, color: String((o && o.color) || '').trim() || indAutoColor(name) });
+    });
+    return out;
+}
+/* VOW-143：定位标签顺序（显示名读 realm-data.json 的 labels，不写死文案） */
+const REALM_KEYS = ['legendary', 'mythical', 'starter', 'late'];
+
 const stageNameOf = (level) => StageConfig.stageName(level);
 const numOrNull = (v) => {
     if (v === null || v === undefined || String(v).trim() === '') return null;
@@ -131,6 +155,8 @@ function normalizeIndividual(v) {
     p.taxonomy = {};
     TAX_KEYS.forEach(k => { p.taxonomy[k] = String(tax[k] == null ? '' : tax[k]); });
     p.ownerId = String(p.ownerId == null ? '' : p.ownerId);
+    /* VOW-143：自定义分组（分组表单独存，这里只存名字，默认未分组） */
+    p.groupId = String(p.groupId == null ? '' : p.groupId);
     p.items = Array.isArray(p.items)
         ? p.items.map(t => String(t).trim()).filter(t => t && t.trim())
         : String(p.items == null ? '' : p.items).split(/[,，、]/).map(t => t.trim()).filter(Boolean);
@@ -170,7 +196,7 @@ function normalizeIndividual(v) {
     return p;
 }
 
-VowmonData.ready(['individuals', 'vows', 'characters', 'traits', 'natures', 'skills', 'bloodlineSkills', 'stages'], { fresh: true }).then(function () {
+VowmonData.ready(['individuals', 'vows', 'characters', 'traits', 'natures', 'skills', 'bloodlineSkills', 'stages', 'realm'], { fresh: true }).then(function () {
 
 const app = createApp({
     setup() {
@@ -182,6 +208,16 @@ const app = createApp({
         const characters = ref([]);
         const vows = ref([]);
         const isSyncing = ref(false);
+
+        /* ------------------------------------- VOW-143：精灵自定义分组（存 book/individuals-data.json 的 groups） */
+        const individualGroups = ref([]);
+        const groupInfo = (id) => individualGroups.value.find(o => o.name === id) || null;
+        const groupColor = (id) => {
+            const g = groupInfo(id);
+            return g ? g.color : (id ? indAutoColor(id) : '#a0aec0');
+        };
+        const groupOptions = computed(() => [{ value: '', label: '（未分组）' }]
+            .concat(individualGroups.value.map(o => ({ value: o.name, label: o.name }))));
 
         /* ---------------------------------------------------------------- 弹窗 */
         const showModal = ref(false);
@@ -196,7 +232,7 @@ const app = createApp({
             nature: '', personality: '', traits: [], skills: [],
             racialSkills: [], inheritedSkills: [],
             bloodline: '无', bloodlineSkill: '', bloodlineAttr: '',
-            level: 1, ownerId: '', items: [], shiny: false,
+            level: 1, ownerId: '', items: [], shiny: false, groupId: '',
             body: null, spirit: null, energy: null,
             body: null, spirit: null, energy: null,
             rankFlags: { quan: false, wei: true, li: true },
@@ -369,8 +405,74 @@ const app = createApp({
 
         const saveLocal = () => {
             if (window.VowmonStore) {
-                VowmonStore.save('individuals', { individuals: individuals.value, fieldTemplates: fieldTemplates.value });
+                VowmonStore.save('individuals', {
+                    individuals: individuals.value,
+                    fieldTemplates: fieldTemplates.value,
+                    groups: individualGroups.value
+                });
             }
+        };
+
+        /* ---------------------------------------- VOW-143：分组管理（增删改 + 配色 + 引用同步） */
+        const showGroupModal = ref(false);
+        const groupDraft = ref({ name: '', color: IND_PALETTE[5] });
+        const openGroupModal = () => {
+            showGroupModal.value = true;
+            groupDraft.value = { name: '', color: IND_PALETTE[individualGroups.value.length % IND_PALETTE.length] };
+        };
+        const addGroup = () => {
+            const name = String(groupDraft.value.name || '').trim();
+            if (!name) { VowmonDialog.toast('请先填写分组名', 'warning'); return; }
+            if (individualGroups.value.some(o => o.name === name)) { VowmonDialog.toast('已有同名分组', 'warning'); return; }
+            individualGroups.value.push({ name: name, color: groupDraft.value.color || indAutoColor(name) });
+            groupDraft.value = { name: '', color: IND_PALETTE[individualGroups.value.length % IND_PALETTE.length] };
+            saveLocal();
+        };
+        const renameGroup = (oldName, newName) => {
+            const name = String(newName || '').trim();
+            if (!name || name === oldName) return false;
+            if (individualGroups.value.some(o => o.name === name && o.name !== oldName)) {
+                VowmonDialog.toast('已有同名分组', 'warning');
+                return false;
+            }
+            const hit = individualGroups.value.find(o => o.name === oldName);
+            if (!hit) return false;
+            hit.name = name;
+            /* 改了分组名，精灵档案里的归属跟着改，不留悬空值 */
+            individuals.value.forEach((p, i) => {
+                if (p.groupId === oldName) individuals.value.splice(i, 1, normalizeIndividual(Object.assign({}, p, { groupId: name })));
+            });
+            if (form.value.groupId === oldName) form.value.groupId = name;
+            saveLocal();
+            return true;
+        };
+        /* 输入框失焦/回车触发：被拒或被清空时把输入框回填旧名，不留一个"看起来生效了"的假名字 */
+        const onGroupRename = (oldName, e) => {
+            const ok = renameGroup(oldName, e && e.target ? e.target.value : '');
+            if (!ok && e && e.target) e.target.value = oldName;
+            return ok;
+        };
+        const setGroupColor = (name, color) => {
+            const hit = individualGroups.value.find(o => o.name === name);
+            if (hit) { hit.color = color; saveLocal(); }
+        };
+        const removeGroup = (name) => {
+            const i = individualGroups.value.findIndex(o => o.name === name);
+            if (i < 0) return;
+            const used = individuals.value.filter(p => p.groupId === name).length;
+            VowmonDialog.confirm(
+                '删除分组「' + VowmonDialog.esc(name) + '」？' +
+                (used ? '<br>这 ' + used + ' 只精灵会被改成「未分组」，档案本身不删。' : ''),
+                { type: 'danger', title: '删除分组', okText: '删除', html: true }
+            ).then((ok) => {
+                if (!ok) return;
+                individualGroups.value.splice(i, 1);
+                individuals.value.forEach((p, idx) => {
+                    if (p.groupId === name) individuals.value.splice(idx, 1, normalizeIndividual(Object.assign({}, p, { groupId: '' })));
+                });
+                if (form.value.groupId === name) form.value.groupId = '';
+                saveLocal();
+            });
         };
 
         /* ------------------------------------------------------------- 列表 */
@@ -384,6 +486,103 @@ const app = createApp({
             );
         });
         const indexOfItem = (item) => individuals.value.indexOf(item);
+
+        /* ------------------------------------- VOW-143：多视图（平铺 / 自定义分组 / 主人 / 定位 / 属性） */
+        const VIEW_MODES = [
+            { key: 'flat', label: '平铺', icon: 'fa-table-cells-large' },
+            { key: 'group', label: '自定义分组', icon: 'fa-folder-tree' },
+            { key: 'owner', label: '按主人分组', icon: 'fa-user-shield' },
+            { key: 'realm', label: '按定位', icon: 'fa-compass' },
+            { key: 'type', label: '按属性', icon: 'fa-fire' }
+        ];
+        const viewMode = ref('flat');
+        const setView = (key) => { viewMode.value = key; };
+
+        /* 主人分组：人物镜像（含 groups）优先，其次全局人物数据；都是只读，不写回精灵数据 */
+        const charOwnerGroups = ref([]);
+        const charOwnerList = ref([]);
+        const ownerGroupOf = (ownerId) => {
+            if (!ownerId) return { name: '', label: '无主 / 未定', color: '#a0aec0' };
+            const c = charOwnerList.value.find(x => String(x.id) === String(ownerId));
+            const gname = c ? String(c.groupId || '') : '';
+            if (!gname) return { name: '', label: '主人未分组', color: '#b7791f' };
+            const g = charOwnerGroups.value.find(x => x.name === gname);
+            return { name: gname, label: gname, color: g ? g.color : indAutoColor(gname) };
+        };
+
+        const realmLabels = (typeof allRealmLabels !== 'undefined' && allRealmLabels && typeof allRealmLabels === 'object') ? allRealmLabels : {};
+        const REALM_COLORS = { legendary: '#d69e2e', mythical: '#9f7aea', starter: '#38a169', late: '#3182ce' };
+        const typeOrder = (typeof typeData !== 'undefined' && Array.isArray(typeData)) ? typeData.map(t => t.name) : [];
+        const tagsOf = (item) => {
+            const sp = speciesOf(item && item.speciesId);
+            return (sp && Array.isArray(sp.realmTags)) ? sp.realmTags.map(String) : [];
+        };
+        const typesOfItem = (item) => {
+            const sp = speciesOf(item && item.speciesId);
+            return (sp && Array.isArray(sp.types)) ? sp.types.map(String) : [];
+        };
+
+        /* 统一成分节结构：平铺也走同一套渲染，卡片编辑/删除仍用对象引用取原数组下标 */
+        const viewSections = computed(() => {
+            const list = filteredList.value;
+            const mode = viewMode.value;
+            const mk = (key, label, color, items) => ({ key, label, color, items, count: items.length });
+            if (mode === 'flat') return [mk('all', '', '', list)];
+
+            if (mode === 'group') {
+                const out = [];
+                individualGroups.value.forEach(g => {
+                    const items = list.filter(p => p.groupId === g.name);
+                    if (items.length) out.push(mk('g:' + g.name, g.name, g.color, items));
+                });
+                const names = new Set(individualGroups.value.map(o => o.name));
+                const rest = list.filter(p => !p.groupId || !names.has(p.groupId));
+                if (rest.length) out.push(mk('g:__none', '未分组', '#a0aec0', rest));
+                return out;
+            }
+
+            if (mode === 'owner') {
+                const out = [];
+                charOwnerGroups.value.forEach(g => {
+                    const items = list.filter(p => {
+                        const og = ownerGroupOf(p.ownerId);
+                        return og.name === g.name && og.label === g.name;
+                    });
+                    if (items.length) out.push(mk('o:' + g.name, g.name, g.color, items));
+                });
+                const orphan = list.filter(p => p.ownerId && ownerGroupOf(p.ownerId).label === '主人未分组');
+                if (orphan.length) out.push(mk('o:__nogroup', '主人未分组', '#b7791f', orphan));
+                const none = list.filter(p => !p.ownerId);
+                if (none.length) out.push(mk('o:__none', '无主 / 未定', '#a0aec0', none));
+                return out;
+            }
+
+            if (mode === 'realm') {
+                const out = [];
+                REALM_KEYS.forEach(k => {
+                    const items = list.filter(p => tagsOf(p).indexOf(k) > -1);
+                    if (items.length) out.push(mk('r:' + k, realmLabels[k] || k, REALM_COLORS[k] || '#718096', items));
+                });
+                const rest = list.filter(p => !tagsOf(p).length);
+                if (rest.length) out.push(mk('r:__none', '未分类', '#a0aec0', rest));
+                return out;
+            }
+
+            /* 属性：固定顺序（type-config.js 的属性顺序），双属性各进一节 */
+            const present = new Set();
+            list.forEach(p => typesOfItem(p).forEach(t => present.add(t)));
+            const ordered = typeOrder.filter(t => present.has(t))
+                .concat([...present].filter(t => typeOrder.indexOf(t) === -1));
+            const out = [];
+            ordered.forEach(t => {
+                const items = list.filter(p => typesOfItem(p).indexOf(t) > -1);
+                if (items.length) out.push(mk('t:' + t, t, typeColor(t), items));
+            });
+            const rest = list.filter(p => !typesOfItem(p).length);
+            if (rest.length) out.push(mk('t:__none', '未知属性', '#a0aec0', rest));
+            return out;
+        });
+        const viewCount = computed(() => viewSections.value.reduce((a, s) => a + s.count, 0));
 
         /* ------------------------------------------------------------ 统计 */
         const avgLevel = computed(() => {
@@ -906,7 +1105,11 @@ const app = createApp({
                     return;
                 }
 
-                const content = JSON.stringify({ individuals: res.sections[0].merged, fieldTemplates: fieldTemplates.value }, null, 1) + '\n';
+                const content = JSON.stringify({
+                    individuals: res.sections[0].merged,
+                    fieldTemplates: fieldTemplates.value,
+                    groups: individualGroups.value
+                }, null, 1) + '\n';
                 for (const repo of targetRepos()) {
                     await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, 'book/individuals-data.json', content, 'update individuals data');
                 }
@@ -955,8 +1158,11 @@ const app = createApp({
 
                 individuals.value = res.sections[0].merged.map(normalizeIndividual);
                 fieldTemplates.value = Array.isArray(bag.fieldTemplates) ? bag.fieldTemplates.map(String).filter(Boolean) : [];
-                if (res.all && window.VowmonStore) VowmonStore.replace('individuals', { individuals: individuals.value, fieldTemplates: fieldTemplates.value });
-                else if (window.VowmonStore) VowmonStore.save('individuals', { individuals: individuals.value, fieldTemplates: fieldTemplates.value });
+                /* VOW-143：分组表跟着一起回来；远端旧文件没这个键就保留本机 */
+                if (Array.isArray(bag.groups)) individualGroups.value = normalizeIndGroups(bag.groups);
+                const bagOut = { individuals: individuals.value, fieldTemplates: fieldTemplates.value, groups: individualGroups.value };
+                if (res.all && window.VowmonStore) VowmonStore.replace('individuals', bagOut);
+                else if (window.VowmonStore) VowmonStore.save('individuals', bagOut);
                 VowmonDialog.toast('已拉取 ' + res.count + ' 处修改（共 ' + individuals.value.length + ' 位御兽精灵）', 'success', { duration: 3200 });
             } catch (err) {
                 VowmonDialog.alert('拉取失败，请检查 Token 权限和仓库名。', {
@@ -990,6 +1196,21 @@ const app = createApp({
                     individuals.value = ((typeof allIndividualsData !== 'undefined' && allIndividualsData) || []).map(normalizeIndividual);
                 }
                 fieldTemplates.value = (mirror && Array.isArray(mirror.fieldTemplates)) ? mirror.fieldTemplates.map(String).filter(Boolean) : [];
+                /* VOW-143：自定义分组表；无镜像回退全局（可空） */
+                if (mirror && Array.isArray(mirror.groups)) {
+                    individualGroups.value = normalizeIndGroups(mirror.groups);
+                } else {
+                    individualGroups.value = normalizeIndGroups(typeof allIndividualGroups !== 'undefined' ? allIndividualGroups : null);
+                }
+                /* 按主人分组用的人物镜像（含人物分组表），只读 */
+                const charMirror = window.VowmonStore ? VowmonStore.getMirror('characters') : null;
+                if (charMirror && Array.isArray(charMirror.characters)) {
+                    charOwnerList.value = charMirror.characters;
+                    charOwnerGroups.value = normalizeIndGroups(charMirror.groups);
+                } else {
+                    charOwnerList.value = ((typeof allCharactersData !== 'undefined' && allCharactersData) || []);
+                    charOwnerGroups.value = normalizeIndGroups(typeof allCharGroups !== 'undefined' ? allCharGroups : null);
+                }
                 characters.value = ((typeof allCharactersData !== 'undefined' && allCharactersData) || []).map(c => Object.assign({}, c));
                 vows.value = (typeof allVowsData !== 'undefined' && allVowsData) || [];
             } catch (err) {
@@ -1009,6 +1230,10 @@ const app = createApp({
             config, individuals, characters, isSyncing,
             showModal, isEdit, form, traitInput, itemsInput,
             searchName, filteredList, indexOfItem,
+            VIEW_MODES, viewMode, setView, viewSections, viewCount,
+            individualGroups, groupInfo, groupColor, groupOptions,
+            showGroupModal, groupDraft, openGroupModal, addGroup, renameGroup, onGroupRename, setGroupColor, removeGroup, IND_PALETTE,
+            ownerGroupOf, tagsOf, typesOfItem, REALM_KEYS,
             avgLevel, bloodCount, ownerCount,
             speciesLabel, speciesImageOf, ownerLabel, displayName,
             cardColor, stageColorOf, stageColorOfName, bloodColorOf,
