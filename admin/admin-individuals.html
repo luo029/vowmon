@@ -449,7 +449,7 @@
                              :style="{ '--card-c': cardColor(item), '--stage-c': stageColorOf(item), '--accent': stageColorOf(item) }">
                             <div class="top">
                                 <span class="stage-badge">{{ stageName(item.level) }}</span>
-                                <span class="lv-badge font-num">Lv.{{ item.level }}</span>
+                                <span class="lv-badge font-num">等级 {{ item.level }}</span>
                                 <img v-if="speciesImageOf(item)" :src="speciesImageOf(item)" :alt="displayName(item)">
                                 <i v-else class="fa-solid fa-paw no-img"></i>
                             </div>
@@ -576,7 +576,7 @@
                                     <span class="ri-name">{{ f.name }}</span>
                                     <span class="ri-val" v-if="f.key === 'quan'">{{ form.scopeNote || (formScope.label + ' · ' + (formScopeValue || '未填')) }}</span>
                                     <span class="ri-val" v-else-if="f.key === 'wei'">{{ stageName(form.level) }}</span>
-                                    <span class="ri-val" v-else>Lv.{{ form.level }}</span>
+                                    <span class="ri-val" v-else>等级 {{ form.level }}</span>
                                     <i class="fa-solid fa-check ri-tick" v-if="form.rankFlags[f.key]"></i>
                                 </button>
                             </div>
@@ -660,7 +660,7 @@
                             <span class="rr-node" :title="row.nodeName">{{ row.nodeName }}</span>
                             <span class="rr-move" v-if="row.move">{{ row.move.name }}<small>{{ row.move.type }}</small></span>
                             <span class="rr-move" v-else><span class="rr-pending">待定</span></span>
-                            <span class="rr-base" v-if="row.move">基础 Lv.{{ row.baseLevel == null ? '—' : row.baseLevel }}</span>
+                            <span class="rr-base" v-if="row.move">基础等级 {{ row.baseLevel == null ? '—' : row.baseLevel }}</span>
                             <span class="rr-base" v-else>等数据落库</span>
                             <span class="rr-unlock" v-if="row.entry">
                                 <input type="number" v-model.number="row.entry.unlockLevel" @change="clampUnlock(row)"

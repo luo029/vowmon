@@ -2195,7 +2195,7 @@ function setAppHtml(html) {
 }
 function showDataLoading() {
     setAppHtml(`<div class="data-state wrap"><div class="data-state-card">
-        <span class="data-state-kicker">VOWMON DATA</span>
+        <span class="data-state-kicker">数据状态</span>
         <h2>正在读取精灵数据…</h2>
         <p>网络 /data/game → 本地缓存 → ../../datas/game，逐级回落；命中即停。</p>
         <div class="data-bar"><i></i></div>
@@ -2204,7 +2204,7 @@ function showDataLoading() {
 function renderDataError(errors) {
     const list = (errors && errors.length ? errors : ['未知错误']).map(e => `<li>${dataEsc(e)}</li>`).join('');
     setAppHtml(`<div class="data-state wrap"><div class="data-state-card data-state-error">
-        <span class="data-state-kicker">DATA UNAVAILABLE</span>
+        <span class="data-state-kicker">数据未就绪</span>
         <h2>精灵数据没拿到</h2>
         <p>网络、localStorage 缓存、本地 <code>../../datas/game</code> 三级都没成功。修好网络或数据仓库后点下面重试，不用刷新页面。</p>
         <ul class="data-err-list">${list}</ul>
@@ -2558,14 +2558,14 @@ function bootApp() {
         for (const ab of (vow.abilities || [])) {
             const text = String(ab.effect || '');
             if (/HP\s*减少的时候[，,]?\s*虫属性的招式威力会提高/.test(text)) {
-                return { kind: 'damage', mult: 1.5, type: '虫', label: 'HP≤1/3 时虫招 ×1.5', name: ab.name, cond: { kind: 'hpPct', max: 33 } };
+                return { kind: 'damage', mult: 1.5, type: '虫', label: '生命≤1/3 时虫招 ×1.5', name: ab.name, cond: { kind: 'hpPct', max: 33 } };
             }
             if (/攻击时[，,]?\s*可以将威力较低的招式的威力提高/.test(text)) {
                 return { kind: 'damage', mult: 1.5, type: null, label: '威力≤60 时 ×1.5', name: ab.name, cond: { kind: 'power', max: 60 } };
             }
             if (/火系招式威力提升\s*(\d+)%/.test(text)) {
                 const p = Number(text.match(/火系招式威力提升\s*(\d+)%/)[1]);
-                return { kind: 'damage', mult: 1 + p / 100, type: '火', label: `HP≤1/2 时火系 ×${(1 + p / 100).toFixed(2)}`, name: ab.name };
+                return { kind: 'damage', mult: 1 + p / 100, type: '火', label: `生命≤1/2 时火系 ×${(1 + p / 100).toFixed(2)}`, name: ab.name };
             }
             if (/速度提升至\s*(\d+(?:\.\d+)?)\s*倍/.test(text)) {
                 const m = Number(text.match(/速度提升至\s*(\d+(?:\.\d+)?)\s*倍/)[1]);
@@ -2662,11 +2662,11 @@ function bootApp() {
             if (!abilityTypeOk) {
                 notes.push(`天禀「${atkAbility.name}」不适用于当前招式属性，未乘倍率。`);
             } else if (!abilityCondOk && atkAbility.cond && atkAbility.cond.kind === 'hpPct') {
-                notes.push(`天禀「${atkAbility.name}」未触发：HP ${atkHpPct}% 高于 1/3。`);
+                notes.push(`天禀「${atkAbility.name}」未触发：生命 ${atkHpPct}% 高于 1/3。`);
             } else if (!abilityCondOk && atkAbility.cond && atkAbility.cond.kind === 'power') {
                 notes.push(`天禀「${atkAbility.name}」未触发：威力 ${power} 高于 ${atkAbility.cond.max}。`);
             } else if (abilityMult !== 1) {
-                if (atkAbility.cond && atkAbility.cond.kind === 'hpPct') notes.push(`天禀「${atkAbility.name}」已计入：HP ${atkHpPct}% ≤ 1/3，${atkAbility.type ? atkAbility.type + '招' : '招式'} ×${abilityMult}。`);
+                if (atkAbility.cond && atkAbility.cond.kind === 'hpPct') notes.push(`天禀「${atkAbility.name}」已计入：生命 ${atkHpPct}% ≤ 1/3，${atkAbility.type ? atkAbility.type + '招' : '招式'} ×${abilityMult}。`);
                 else if (atkAbility.cond && atkAbility.cond.kind === 'power') notes.push(`天禀「${atkAbility.name}」已计入：威力 ${power} ≤ 60，×${abilityMult}。`);
                 else notes.push(`天禀「${atkAbility.name}」×${abilityMult} 已计入。`);
             }
@@ -2863,20 +2863,20 @@ function bootApp() {
         return `<header class="topbar"><div class="topbar-inner wrap">
             <button class="brand" data-act="view-calc" aria-label="回到伤害计算器">
                 <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="5" fill="currentColor" opacity=".95"/><circle cx="6.4" cy="7.1" r="2.3" fill="currentColor" opacity=".82"/><circle cx="10.2" cy="5.2" r="2.1" fill="currentColor" opacity=".82"/><circle cx="14.2" cy="5.2" r="2.1" fill="currentColor" opacity=".82"/><circle cx="18" cy="7.1" r="2.3" fill="currentColor" opacity=".82"/></svg></span>
-                <span class="brand-copy"><small>VOWMON / TOOLBOX</small><b>小工具集</b></span>
+                <span class="brand-copy"><small>御兽数据</small><b>小工具集</b></span>
             </button>
             <nav class="topnav" aria-label="工具切换">
                 <button class="nav-pill ${state.view === 'calc' ? 'active' : ''}" data-act="view-calc"><span class="nav-glyph">∑</span>伤害计算器</button>
                 <button class="nav-pill ${state.view === 'team' ? 'active' : ''}" data-act="view-team"><span class="nav-glyph">⌁</span>对战助手</button>
             </nav>
-            <span class="offline" title="数据来源：${esc(DATA_SOURCE_DETAIL || '待定')}"><span class="live-dot"></span>LOCAL · ${DATA_SOURCE ? '数据来自' + esc(DATA_SOURCE) : '运行时加载'}</span>
+            <span class="offline" title="数据来源：${esc(DATA_SOURCE_DETAIL || '待定')}"><span class="live-dot"></span>${DATA_SOURCE ? '数据来自' + esc(DATA_SOURCE) : '运行时加载'}</span>
         </div></header>`;
     }
     function hero() {
         if (state.view === 'calc') {
             return `<section class="hero wrap">
                 <div class="hero-copy">
-                    <span class="eyebrow"><span class="eyebrow-dash"></span>PVP DAMAGE CALC</span>
+                    <span class="eyebrow"><span class="eyebrow-dash"></span>伤害结算 · 实时演算</span>
                     <h1>伤害计算器</h1>
                     <p>实时结算 · 显示威力按「等级系数 × 威力 × 攻 ÷ 防」逐项拆开；天禀、能力阶级与异常状态只算有明确数值的部分。</p>
                 </div>
@@ -2889,7 +2889,7 @@ function bootApp() {
         }
         return `<section class="hero wrap">
             <div class="hero-copy">
-                <span class="eyebrow"><span class="eyebrow-dash"></span>BATTLE WORKBENCH</span>
+                <span class="eyebrow"><span class="eyebrow-dash"></span>对战工作台</span>
                 <h1>对战助手</h1>
                 <p>配置精灵与阵容，再用 6×6 对位矩阵推演四技能、速度线与克制窗口。数据落在本机 localStorage，不写后端。</p>
             </div>
@@ -3057,13 +3057,13 @@ function bootApp() {
         return `<section class="side-card" data-side="${sideKey}">
             <div class="side-head">
                 <div class="side-title"><span class="side-role"></span>${sideKey === 'atk' ? '攻击方' : '防守方'}</div>
-                <span class="side-sub">${sideKey === 'atk' ? 'ATTACKER' : 'DEFENDER'}</span>
+                <span class="side-sub">${sideKey === 'atk' ? '攻击方' : '防守方'}</span>
             </div>
             <div class="side-body">
                 <div class="pokemon-card">
                     <div class="pokemon-art">${artInner(vow, side.shiny)}</div>
                     <div class="pokemon-main">
-                        <div class="pokemon-name-row"><span class="pokemon-name">${esc(vow.name)}</span><span class="pokemon-id">NO.${esc(padId(vow.id))}</span></div>
+                        <div class="pokemon-name-row"><span class="pokemon-name">${esc(vow.name)}</span><span class="pokemon-id">编号 ${esc(padId(vow.id))}</span></div>
                         ${typeRow(vow.types)}
                         <div class="pokemon-side-meta">${individual ? `<span class="mini-tag archive-tag">档案 · ${esc(individual.nickname)}</span>` : ''}<span class="mini-tag">${esc(vow.stage || '阶元待定')}</span><label class="shiny-toggle"><input type="checkbox" data-field="${sideKey}.shiny" ${side.shiny ? 'checked' : ''}>异色</label><button class="btn btn-sm change-btn" data-act="open-picker" data-side="${sideKey}">更换</button></div>
                     </div>
@@ -3076,7 +3076,7 @@ function bootApp() {
                         <div class="level-line"><input class="input" type="number" min="1" max="100" step="1" value="${clamp(side.level, 1, 100)}" data-field="${sideKey}.level"><span class="stage-chip" style="background:${esc(stage.color)}1f;color:${mixHex(stage.color, '#3b3029', .35)}">${esc(stage.name)}</span></div>
                     </div>
                     <div class="control-box">
-                        <label class="label">性格 · ${esc(nature.en || nature.name)}</label>
+                        <label class="label">性格 · ${esc(nature.name)}</label>
                         ${ddHTML({
                             field: `${sideKey}.nature`,
                             value: nature.name,
@@ -3086,8 +3086,8 @@ function bootApp() {
                         <div class="nature-effect">${natureText(nature)}</div>
                     </div>
                     ${sideKey === 'atk' ? `<div class="control-box hp-box">
-                        <label class="label">当前 HP% <span class="hint">天禀条件按此判定</span></label>
-                        <div class="hp-line"><input class="input" type="number" min="0" max="100" step="1" value="${clamp(Number(side.hpPct == null ? 100 : side.hpPct), 0, 100)}" data-field="atk.hpPct" aria-label="攻击方当前 HP 百分比"><span class="hp-suffix">%</span></div>
+                        <label class="label">当前生命占比 <span class="hint">天禀条件按此判定</span></label>
+                        <div class="hp-line"><input class="input" type="number" min="0" max="100" step="1" value="${clamp(Number(side.hpPct == null ? 100 : side.hpPct), 0, 100)}" data-field="atk.hpPct" aria-label="攻击方当前生命百分比"><span class="hp-suffix">%</span></div>
                     </div>` : ''}
                 </div>
 
@@ -3116,14 +3116,14 @@ function bootApp() {
         const skill = selection.skill;
         const sub = [`${skill.name}（暂无战斗数据）`, skill.level].filter(Boolean).map(esc).join(' · ');
         return `<aside class="result-card archive-result">
-            <div class="result-head"><div><div class="result-title">结算台<small>DAMAGE SETTLEMENT</small></div></div><span class="result-badge">ARCHIVE · Lv.${atkC.level}</span></div>
+            <div class="result-head"><div><div class="result-title">结算台<small>伤害结算</small></div></div><span class="result-badge">存档 · ${atkC.level} 级</span></div>
             <div class="damage-hero">
                 <div class="damage-label">档案招式 / 暂无战斗数据</div>
                 <div class="damage-number zero">—</div>
                 <div class="damage-sub">${sub}</div>
             </div>
             <div class="archive-note">该招式来自御兽个体档案，只有名称与等级，没有威力 / 分类 / 属性数据，未参与伤害计算。</div>
-            <div class="speed-box"><span>目标 ${esc(defC.vow.name)} · Lv.${defC.level}</span><span class="speed-values">HP ${defC.stats.hp} · 不结算</span></div>
+            <div class="speed-box"><span>目标 ${esc(defC.vow.name)} · 等级 ${defC.level}</span><span class="speed-values">生命 ${defC.stats.hp} · 不结算</span></div>
             <div class="archive-hint">要算伤害，请在「图鉴招式」区块选择该物种登记过的招式。</div>
         </aside>`;
     }
@@ -3149,7 +3149,7 @@ function bootApp() {
             ['基础威力', r.statusMove ? '—' : `${r.power}`],
             ['显示威力', r.statusMove ? '—' : `${r.power}`],
             ['攻 / 防', `${r.A} / ${r.D}`],
-            ['等级系数', `${r.levelCoef || 0} · Lv.${r.atkC.level}`],
+            ['等级系数', `${r.levelCoef || 0} · 等级 ${r.atkC.level}`],
             ['前段伤害', `${r.base}`],
             ['本系加成', r.stab ? '×1.5' : '×1.0'],
             ['克制倍率', typeText],
@@ -3162,7 +3162,7 @@ function bootApp() {
         const koText = r.statusMove ? '—' : (r.ko ? `${r.ko} 次击倒` : '—');
         const formula = `前段 = floor( floor(等级系数 ${r.levelCoef || 0} × 威力 ${r.statusMove ? 0 : r.power} × 攻 ${r.A} ÷ 防 ${r.D}) ÷ 50 ) + 2<br>伤害 = 前段 ${r.base} × 本系 ${r.stab ? '1.5' : '1.0'} × 克制 ${r.statusMove ? '—' : r.typeMult} × 天气 ${r.statusMove ? '—' : r.weatherMult} × 场地 ${r.statusMove ? '—' : r.terrainMult} × 减伤 ${r.burnMult !== 1 ? '0.5' : '1.0'}${r.abilityMult !== 1 ? ' × 天禀 ' + r.abilityMult : ''}${r.crit ? ' × 要害 1.5' : ''}<br>${r.statusMove ? '变化招式无直接伤害。' : '基准随机 1.00；随机波动与 1/24 要害未计入。'}`;
         return `<aside class="result-card">
-            <div class="result-head"><div><div class="result-title">结算台<small>DAMAGE SETTLEMENT</small></div></div><span class="result-badge">VOWMON · Lv.${r.atkC.level}</span></div>
+            <div class="result-head"><div><div class="result-title">结算台<small>伤害结算</small></div></div><span class="result-badge">${r.atkC.level} 级</span></div>
             <div class="damage-hero">
                 <div class="damage-label">预计伤害 / 基准</div>
                 <div class="damage-number ${damage ? '' : 'zero'}">${damage}</div>
@@ -3171,11 +3171,11 @@ function bootApp() {
             <div class="hp-block">
                 <div class="hp-head"><span>${esc(r.defC.vow.name)} 剩余生命</span><b>${remain} / ${hp}</b></div>
                 <div class="hp-track"><div class="hp-fill ${hpPct <= 30 ? 'low' : ''}" style="width:${hpPct}%"></div></div>
-                <div class="hp-foot"><span>HP ${remain}</span><span>${hpPct.toFixed(1)}%</span></div>
+                <div class="hp-foot"><span>生命 ${remain}</span><span>${hpPct.toFixed(1)}%</span></div>
             </div>
             <div class="speed-box"><span>${speedText}</span><span class="speed-values">${speedSub}</span></div>
             <div class="breakdown">
-                <div class="breakdown-title"><b>伤害明细</b><span>DETERMINISTIC · NO RNG</span></div>
+                <div class="breakdown-title"><b>伤害明细</b><span>确定性结算 · 无随机</span></div>
                 ${rows.map(([k, v], i) => `<div class="breakdown-row ${i === rows.length - 1 ? 'total' : ''}"><span class="bk-label">${k}</span><span class="bk-val">${v}</span></div>`).join('')}
             </div>
             <div class="formula-box"><b>公式（与 battle-engine 同口径）</b><br>${formula}</div>
@@ -3237,13 +3237,13 @@ function bootApp() {
         return `<article class="config-card">
             <div class="config-art">
                 ${artInner(vow, c.shiny)}
-                <span class="config-level">Lv.${c.level} · ${esc(stageOf(c.level).name)}</span>
+                <span class="config-level">${c.level} 级 · ${esc(stageOf(c.level).name)}</span>
             </div>
             <div class="config-body">
                 <div class="config-title-row"><span class="config-title" title="${esc(c.name)}">${esc(c.name)}</span>${c.seed ? '<span class="seed-tag">示例</span>' : ''}<div class="config-actions"><button class="btn-icon btn" title="复制配置" data-act="copy-config" data-id="${esc(c.id)}">⧉</button><button class="btn-icon btn" title="编辑配置" data-act="edit-config" data-id="${esc(c.id)}">✎</button><button class="btn-icon btn" title="删除配置" data-act="delete-config" data-id="${esc(c.id)}">⌫</button></div></div>
                 <div class="config-sub">${esc(vow.name)} · ${esc(nature.name)} · ${esc(natureValue(nature))}</div>
                 <div class="config-types">${(vow.types || []).map(typePill).join('')}</div>
-                <div class="config-meta"><span class="mini-tag">Lv.${c.level}</span><span class="mini-tag">${esc(stageOf(c.level).name)}</span><span class="mini-tag">速度 ${stats.spe}</span><span class="mini-tag">IV ${ivMin}–${ivMax}</span></div>
+                <div class="config-meta"><span class="mini-tag">${c.level} 级</span><span class="mini-tag">${esc(stageOf(c.level).name)}</span><span class="mini-tag">速度 ${stats.spe}</span><span class="mini-tag">个体值 ${ivMin}–${ivMax}</span></div>
                 <div class="config-line"><span class="key">天禀</span><span class="val" title="${esc(ability ? ability.effect : '')}">${esc(ability ? ability.name : '未登记')}</span></div>
                 <div class="config-skills">${Array.from({length:4}, (_, i) => {
                     const s = skills[i];
@@ -3311,7 +3311,7 @@ function bootApp() {
         const matrix = myMembers.map(m => {
             const mC = combatantFromConfig(m);
             const mStats = mC.stats;
-            return `<tr><th><span class="mh-name">${esc(m.name)}</span><span class="mh-sub">速度 ${mStats.spe} · Lv.${m.level}</span></th>${oppMembers.map(o => {
+            return `<tr><th><span class="mh-name">${esc(m.name)}</span><span class="mh-sub">速度 ${mStats.spe} · 等级 ${m.level}</span></th>${oppMembers.map(o => {
                 const oC = combatantFromConfig(o);
                 const best = bestSkill(m, oC.vow);
                 const speed = mStats.spe > oC.stats.spe ? '我先' : mStats.spe < oC.stats.spe ? '敌先' : '同速';
@@ -3378,7 +3378,7 @@ function bootApp() {
             const vow = byId.get(ind.speciesId);
             if (!vow) return false;
             if (!q) return true;
-            return [ind.nickname, ind.id, ind.speciesId, vow.name, (vow.types || []).join(' '), `Lv.${ind.level}`, ind.ownerId || ''].join(' ').toLowerCase().includes(q);
+            return [ind.nickname, ind.id, ind.speciesId, vow.name, (vow.types || []).join(' '), `等级 ${ind.level}`, ind.ownerId || ''].join(' ').toLowerCase().includes(q);
         });
         const list = source === 'individual' ? individualList : dexList;
         const total = source === 'individual' ? state.individuals.length : VOWS.length;
@@ -3386,11 +3386,11 @@ function bootApp() {
             ? list.map(ind => {
                 const vow = byId.get(ind.speciesId);
                 const current = state[side].source === 'individual' && state[side].individualId === ind.id;
-                return `<button class="picker-card${current ? ' current' : ''}" data-act="pick-individual" data-side="${side}" data-id="${esc(ind.id)}"><span class="picker-art">${artInner(vow, false)}</span><span class="pick-id">IND · ${esc(ind.id)} · Lv.${ind.level}</span><b class="pick-name-ind">${esc(ind.nickname)} · ${esc(vow.name)} Lv.${ind.level}</b><span class="type-row">${(vow.types || []).map(typePill).join('')}</span></button>`;
+                return `<button class="picker-card${current ? ' current' : ''}" data-act="pick-individual" data-side="${side}" data-id="${esc(ind.id)}"><span class="picker-art">${artInner(vow, false)}</span><span class="pick-id">编号 ${esc(ind.id)} · 等级 ${ind.level}</span><b class="pick-name-ind">${esc(ind.nickname)} · ${esc(vow.name)} 等级 ${ind.level}</b><span class="type-row">${(vow.types || []).map(typePill).join('')}</span></button>`;
             }).join('')
             : list.map(v => {
                 const current = state[side].source === 'dex' && state[side].speciesId === v.id;
-                return `<button class="picker-card${current ? ' current' : ''}" data-act="pick" data-side="${side}" data-id="${esc(v.id)}"><span class="picker-art">${artInner(v, false)}</span><span class="pick-id">NO.${esc(padId(v.id))} · ${esc(v.stage)}</span><b>${esc(v.name)}</b><span class="type-row">${(v.types || []).map(typePill).join('')}</span></button>`;
+                return `<button class="picker-card${current ? ' current' : ''}" data-act="pick" data-side="${side}" data-id="${esc(v.id)}"><span class="picker-art">${artInner(v, false)}</span><span class="pick-id">编号 ${esc(padId(v.id))} · ${esc(v.stage)}</span><b>${esc(v.name)}</b><span class="type-row">${(v.types || []).map(typePill).join('')}</span></button>`;
             }).join('');
         const sourceSwitch = hasIndividuals ? `<div class="source-switch" role="tablist" aria-label="精灵数据源">
             <button class="source-tab ${source === 'dex' ? 'active' : ''}" data-act="picker-source" data-side="${side}" data-source="dex" role="tab" aria-selected="${source === 'dex'}">图鉴精灵 <b>${VOWS.length}</b></button>
@@ -3442,10 +3442,10 @@ function bootApp() {
             <div class="modal-head"><div><h2>${isEdit ? '编辑配置' : '新建配置'}</h2><p>先选精灵 → 性格 → 个体值 → 四技能；保存到本机 localStorage。</p></div><button class="modal-close" data-act="config-cancel" aria-label="关闭">×</button></div>
             <div class="modal-body">
                 <div class="config-form">
-                    <div class="cfg-preview"><div class="cfg-preview-art" id="cfg-preview-art">${artInner(vow, c.shiny)}</div><h3 id="cfg-preview-name">${esc(vow.name)}</h3><div class="cfg-preview-id" id="cfg-preview-id">NO.${esc(padId(vow.id))} · ${esc(vow.stage)}</div><div class="type-row" id="cfg-preview-types">${(vow.types || []).map(typePill).join('')}</div></div>
+                    <div class="cfg-preview"><div class="cfg-preview-art" id="cfg-preview-art">${artInner(vow, c.shiny)}</div><h3 id="cfg-preview-name">${esc(vow.name)}</h3><div class="cfg-preview-id" id="cfg-preview-id">编号 ${esc(padId(vow.id))} · ${esc(vow.stage)}</div><div class="type-row" id="cfg-preview-types">${(vow.types || []).map(typePill).join('')}</div></div>
                     <div class="cfg-fields">
-                        <div class="cfg-section"><div class="cfg-section-title">基本 <span>NAME / SPECIES</span></div><div class="field-row"><div><label class="label">配置名</label><input class="input" id="cfg-name" value="${esc(c.name || vow.name + ' · ' + nature.name)}" maxlength="24"></div><div><label class="label">精灵</label>${ddHTML({ value: c.speciesId, options: VOWS.map(v => ({ value: v.id, label: `${v.name} · ${v.stage}` })), aria: '配置精灵', attrs: 'id="cfg-species"' })}</div></div></div>
-                        <div class="cfg-section"><div class="cfg-section-title">等级 / 性格 <span>LEVEL / NATURE</span></div><div class="field-row"><div><label class="label">等级</label><input class="input" id="cfg-level" type="number" min="1" max="100" value="${clamp(c.level, 1, 100)}"></div><div><label class="label">性格</label>${ddHTML({ value: nature.name, options: NATURES.map(n => ({ value: n.name, label: n.name + (n.up ? ' ↑' + n.up + ' / ↓' + n.down : ' · 中性') })), aria: '配置性格', attrs: 'id="cfg-nature"' })}</div></div><label class="adv-check" style="margin-top:7px"><input type="checkbox" id="cfg-shiny" ${c.shiny ? 'checked' : ''}> 使用异色立绘</label></div>
+                        <div class="cfg-section"><div class="cfg-section-title">基本</div><div class="field-row"><div><label class="label">配置名</label><input class="input" id="cfg-name" value="${esc(c.name || vow.name + ' · ' + nature.name)}" maxlength="24"></div><div><label class="label">精灵</label>${ddHTML({ value: c.speciesId, options: VOWS.map(v => ({ value: v.id, label: `${v.name} · ${v.stage}` })), aria: '配置精灵', attrs: 'id="cfg-species"' })}</div></div></div>
+                        <div class="cfg-section"><div class="cfg-section-title">等级与性格</div><div class="field-row"><div><label class="label">等级</label><input class="input" id="cfg-level" type="number" min="1" max="100" value="${clamp(c.level, 1, 100)}"></div><div><label class="label">性格</label>${ddHTML({ value: nature.name, options: NATURES.map(n => ({ value: n.name, label: n.name + (n.up ? ' ↑' + n.up + ' / ↓' + n.down : ' · 中性') })), aria: '配置性格', attrs: 'id="cfg-nature"' })}</div></div><label class="adv-check" style="margin-top:7px"><input type="checkbox" id="cfg-shiny" ${c.shiny ? 'checked' : ''}> 使用异色立绘</label></div>
                         <div class="cfg-section"><div class="cfg-section-title">个体值 <span>IV 0–31 · 满值 31 与 battle-engine 一致</span></div><div class="cfg-iv-grid">${STAT_KEYS.map(k => `<label class="cfg-iv"><span>${STAT_LABELS[k]}</span><input type="range" min="0" max="31" value="${clamp(ivs[k], 0, 31)}" data-iv="${k}"><b id="cfg-iv-${k}">${clamp(ivs[k], 0, 31)}</b></label>`).join('')}</div><div class="hint" style="margin-top:5px">默认 31（战斗引擎口径）；降低个体值只按同一公式替换该一项。</div></div>
                         ${cfgSkillSectionHTML(c.speciesId, c.skills)}
                         <div class="cfg-footer"><button class="btn btn-primary" data-act="config-save">${isEdit ? '保存修改' : '保存配置'}</button><button class="btn" data-act="config-cancel">取消</button><span class="hint">${isEdit ? '原 ID 保留' : '保存后写入本机'}</span></div>
@@ -3661,7 +3661,7 @@ function bootApp() {
                 const artBox = $('#cfg-preview-art');
                 if (artBox) artBox.innerHTML = artInner(v, !!$('#cfg-shiny')?.checked);
                 const nameEl = $('#cfg-preview-name'); if (nameEl) nameEl.textContent = v.name;
-                const idEl = $('#cfg-preview-id'); if (idEl) idEl.textContent = 'NO.' + padId(v.id) + ' · ' + v.stage;
+                const idEl = $('#cfg-preview-id'); if (idEl) idEl.textContent = '编号 ' + padId(v.id) + ' · ' + v.stage;
                 const typesEl = $('#cfg-preview-types'); if (typesEl) typesEl.innerHTML = (v.types || []).map(typePill).join('');
                 const nameInput = $('#cfg-name');
                 if (nameInput && (!nameInput.value || nameInput.value === findVow(state.configModal.config.speciesId).name)) nameInput.value = v.name + ' · ' + ($('#cfg-nature')?.value || '勤奋');

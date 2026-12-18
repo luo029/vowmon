@@ -13,6 +13,37 @@
 (function () {
     'use strict';
 
+    /**
+     * 显示层去装饰性英文：数据里的词条偶尔夹带 <span class="post-en">GRAND CROWN</span>、
+     * <small>BODY</small>、STEP 1 这类英文小字，这里在渲染时摘掉 / 换成中文，
+     * 不改数据本身，后台词条编辑看到的仍是原样。
+     */
+    function stripDecor(html) {
+        var box = document.createElement('div');
+        box.innerHTML = html;
+
+        // 1) 整块英文小标签：post-en / sec-en / lore-en / en
+        var marks = box.querySelectorAll('.post-en, .sec-en, .lore-en, .en, .en-sub');
+        for (var i = 0; i < marks.length; i++) {
+            if (marks[i].parentNode) marks[i].parentNode.removeChild(marks[i]);
+        }
+
+        // 2) 只有大写英文的 <small>（如「肉身 <small>BODY</small>」）
+        var smalls = box.querySelectorAll('small');
+        for (var j = 0; j < smalls.length; j++) {
+            var st = (smalls[j].textContent || '').trim();
+            if (st && /^[A-Za-z][A-Za-z&.'’\-\/ ]*$/.test(st) && smalls[j].parentNode) {
+                smalls[j].parentNode.removeChild(smalls[j]);
+            }
+        }
+
+        var out = box.innerHTML.replace(/\bSTEP\s*(\d+)\b/g, '第 $1 步');
+
+        // 3) 中文后面挂着「· ALL CAPS」的尾巴
+        out = out.replace(/([\u4e00-\u9fa5）】」】])\s*[·・]\s*[A-Z][A-Z0-9&.'’\-\/ ]*(?=<|$)/g, '$1');
+        return out;
+    }
+
     function apply() {
         var map = window.allLoreBlocks;
         if (!map || typeof map !== 'object') return;
@@ -21,7 +52,7 @@
             var key = nodes[i].getAttribute('data-lore');
             var item = map[key];
             if (item && typeof item.html === 'string') {
-                nodes[i].innerHTML = item.html;
+                nodes[i].innerHTML = stripDecor(item.html);
             }
         }
         try {

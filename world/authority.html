@@ -198,7 +198,7 @@
             <div class="vcard" v-for="i in individuals" :key="i.id" :class="{on:selectedId===i.id}" @click="selectedId=i.id">
                 <img v-if="speciesOf(i).image" :src="imgUrl(speciesOf(i).image)" :alt="indName(i)">
                 <div class="nm">{{ indName(i) }}</div>
-                <div class="meta">{{ i.id }} · LV{{ i.level || 1 }} · {{ StageConfig.stageName(i.level) }}</div>
+                <div class="meta">{{ i.id }} · 等级 {{ i.level || 1 }} · {{ StageConfig.stageName(i.level) }}</div>
                 <div class="meta" v-if="i.bloodline" style="color:var(--accent)">{{ i.bloodline }}</div>
             </div>
         </div>
@@ -236,7 +236,7 @@ VowmonData.ready(['vows','individuals','characters','stages']).then(function () 
             const indName = ind => !ind ? '' : (ind.nickname || speciesOf(ind).name || ind.speciesId || ind.id);
             const ownerName = id => (characters.value.find(c => c.id === id) || {}).name || '未记录';
             const individualOptions = computed(() => [{ label: '— 请选择 —', value: '' }].concat(individuals.value.map(i => ({
-                label: indName(i) + ' · LV' + (i.level || 1) + (i.ownerId ? ' · ' + ownerName(i.ownerId) : ''),
+                label: indName(i) + ' · 等级 ' + (i.level || 1) + (i.ownerId ? ' · ' + ownerName(i.ownerId) : ''),
                 value: i.id
             }))));
             // 权柄状态：从个体里程碑推导；手动开关可覆盖做推演

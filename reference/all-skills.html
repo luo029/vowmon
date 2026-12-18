@@ -255,7 +255,7 @@
     <main class="page">
         <header class="hero">
             <div>
-                <div class="eyebrow">REFERENCE · SKILL ARCHIVE</div>
+                <div class="eyebrow">参考资料 · 招式档案</div>
                 <h1><span class="head-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>五源技能库</h1>
                 <p>把宝可梦、洛克王国、奥奇传说、赛尔号、幻兽帕鲁的招式收在一张表里。招式说明、效果、属性和可学精灵都能直接看；点精灵名可以反查它还会哪些招式。</p>
             </div>
@@ -428,7 +428,7 @@
                 <div class="modal-info">
                     <div class="info-box"><div class="k">威力</div><div class="v">{{ formatPower(detail.power) }}</div></div>
                     <div class="info-box"><div class="k">命中</div><div class="v">{{ detail.acc || '—' }}</div></div>
-                    <div class="info-box"><div class="k">PP / 能耗</div><div class="v">{{ detail.pp !== '' && detail.pp != null ? detail.pp : '—' }}</div></div>
+                    <div class="info-box"><div class="k">能耗</div><div class="v">{{ detail.pp !== '' && detail.pp != null ? detail.pp : '—' }}</div></div>
                     <div class="info-box"><div class="k">数据源</div><div class="v">{{ detail.srcLabel }}</div></div>
                 </div>
 
@@ -443,7 +443,7 @@
                 </div>
                 <div v-if="detail.learners.length" class="learner-grid">
                     <button class="learner-chip" v-for="(l, i) in detail.learners" :key="l.name + '-' + i" @click="searchLearner(l.name)">
-                        {{ l.name }}<span v-if="l.lv != null" class="lv">Lv.{{ l.lv }}</span>
+                        {{ l.name }}<span v-if="l.lv != null" class="lv">{{ l.lv }} 级</span>
                     </button>
                 </div>
                 <div v-else class="no-learners">这条技能在源站没有登记可学精灵。</div>

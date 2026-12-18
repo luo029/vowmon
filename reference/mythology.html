@@ -25,9 +25,9 @@
 
 <main id="app" class="myth-wrap" v-cloak>
     <section class="myth-hero">
-        <div class="myth-eyebrow"><i class="fa-solid fa-star"></i> MYTHOS ARCHIVE · 万神档案</div>
+        <div class="myth-eyebrow"><i class="fa-solid fa-star"></i> 万神档案</div>
         <h1>神话原型库</h1>
-        <p class="hero-sub">World Mythology · Spirit Archetypes</p>
+        <p class="hero-sub">世界神话 · 精灵原型</p>
         <p class="hero-desc">
             把世界神话拆成能直接用的精灵原型：<b>神职、象征、神话内核、属性方向</b>。
             从《山海经》分卷异兽到《聊斋》《子不语》的狐鬼，从两河、希腊到藏羌彝创世，全部压成一句索引。
@@ -97,7 +97,7 @@
 
     <section v-if="currentPantheon" class="pantheon-banner" :style="{ '--accent': regionAccent(currentPantheon.region) }">
         <div>
-            <span class="pb-eyebrow">{{ currentPantheon.en }} · {{ currentPantheon.era }}</span>
+            <span class="pb-eyebrow">{{ currentPantheon.era }}</span>
             <h2>{{ currentPantheon.name }}</h2>
             <p>{{ currentPantheon.blurb }}</p>
         </div>
@@ -170,7 +170,7 @@
                 <img v-if="activePhoto" :src="activePhoto" :alt="active.name" referrerpolicy="no-referrer" @error="activePhoto = ''; photoError = true">
                 <div v-else class="photo-loading"><i class="fa-solid fa-spinner"></i> 正在找同一套图源…</div>
             </div>
-            <div class="photo-cap" v-if="activePhoto">图源：Wikipedia / Wikimedia Commons · 统一 480px 纸本框</div>
+            <div class="photo-cap" v-if="activePhoto">图源：维基百科 / 维基共享资源 · 统一 480px 纸本框</div>
             <div class="photo-cap" v-else-if="photoError">这条暂时没有合适的公共图片，先用神徽。</div>
 
             <div class="sheet-meta">

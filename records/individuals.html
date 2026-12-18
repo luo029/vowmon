@@ -249,7 +249,7 @@
 
                 <div class="showcase" :style="showcaseStyle">
                     <div class="level-band" :style="{ background: stageColor(ind) }">
-                        {{ stageName(ind) }} · Lv.{{ ind.level }}
+                        {{ stageName(ind) }} · 等级 {{ ind.level }}
                     </div>
                     <div class="stage">
                         <img :class="{ float: isAnimOn }" v-if="speciesImage" :src="speciesImage" :alt="speciesName">
@@ -257,7 +257,7 @@
                     </div>
                     <div class="vow-shadow"></div>
                     <div class="owner-band" v-if="owner" @click="gotoCharacter(owner.id)" title="查看主人档案">
-                        <span class="ob-label">主人<br>OWNER</span>
+                        <span class="ob-label">主人</span>
                         <span class="ob-name">{{ owner.name }}<small style="font-size:11px; color:var(--text-faint); font-weight:700;"> {{ owner.title ? '· ' + owner.title : '' }}</small></span>
                         <i class="fa-solid fa-chevron-right ob-arrow"></i>
                     </div>
@@ -274,7 +274,7 @@
                             </template>
                             <template v-else>{{ ind.speciesId }}（图鉴未收录）</template>
                         </div></div>
-                        <div class="info-box"><div class="lbl">等级</div><div class="val font-num">Lv.{{ ind.level }} <small>· {{ stageName(ind) }}</small></div></div>
+                        <div class="info-box"><div class="lbl">等级</div><div class="val font-num">等级 {{ ind.level }} <small>· {{ stageName(ind) }}</small></div></div>
                         <div class="info-box"><div class="lbl">肉身</div><div class="val font-num">{{ ind.body == null ? '未填' : ind.body }}</div></div>
                         <div class="info-box"><div class="lbl">精神</div><div class="val font-num">{{ ind.spirit == null ? '未填' : ind.spirit }}</div></div>
                         <div class="info-box"><div class="lbl">能量</div><div class="val font-num">{{ ind.energy == null ? '未填' : ind.energy }}</div></div>
@@ -285,7 +285,7 @@
                         <div class="lv-track-wrap">
                             <div class="lv-track-head">
                                 <span class="lt-lbl">阶段进度</span>
-                                <span class="lt-cur" :style="{ background: stageColor(ind) }">{{ stageName(ind) }} · Lv.{{ ind.level }}</span>
+                                <span class="lt-cur" :style="{ background: stageColor(ind) }">{{ stageName(ind) }} · 等级 {{ ind.level }}</span>
                             </div>
                             <div class="lv-track">
                                 <div class="seg" v-for="b in RANK_BANDS" :key="b.name"
@@ -293,7 +293,7 @@
                                      :style="{ width: segWidth(b) + '%', background: stageColor({ level: b.min }) }"></div>
                                 <div class="lv-marker" :style="{ left: 'calc(' + levelPercent(ind) + '% - 2px)' }"></div>
                             </div>
-                            <div class="lv-track-foot"><span>Lv.1 初灵</span><span>Lv.100 元</span></div>
+                            <div class="lv-track-foot"><span>1 级 初灵</span><span>100 级 元</span></div>
                         </div>
                     </div>
                 </div>
@@ -353,7 +353,7 @@
                             <a class="sk-name" v-if="s.name" :href="skillHref(s.name)" :title="'查看招式「' + s.name + '」的介绍'">{{ s.name }}</a>
                             <span class="sk-name" v-else></span>
                             <span class="lv-chip" :style="{ background: lvColor(s.level) }">{{ s.level }}</span>
-                            <span class="unlock-chip" v-if="s.unlockLevel != null">Lv.{{ s.unlockLevel }} 领悟</span>
+                            <span class="unlock-chip" v-if="s.unlockLevel != null">{{ s.unlockLevel }} 级 领悟</span>
                             <span class="unlock-chip muted" v-if="s.learned === false">未领悟</span>
                             <span class="core-mark" v-if="s.core && s.learned !== false"><i class="fa-solid fa-circle-check"></i> 核心</span>
                             <span class="sk-desc">种族招式</span>
@@ -469,7 +469,7 @@
                      @click="gotoIndividual(p)">
                     <div class="ic-img">
                         <span class="ic-stage" :style="{ background: stageColor(p) }">{{ stageName(p) }}</span>
-                        <span class="ic-level font-num">Lv.{{ p.level }}</span>
+                        <span class="ic-level font-num">等级 {{ p.level }}</span>
                         <img v-if="speciesImageOf(p)" :src="speciesImageOf(p)" :alt="indName(p)">
                         <i v-else class="fa-solid fa-paw" style="font-size: 50px; color: var(--text-faint);"></i>
                     </div>
@@ -860,8 +860,8 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
                 window.VowmonCard.open({
                     label: '',
                     name: indName(p),
-                    badgeLabel: 'Lv',
-                    badgeValue: 'Lv.' + (p.level || '—'),
+                    badgeLabel: '等级',
+                    badgeValue: '等级 ' + (p.level || '—'),
                     types: (speciesTypes.value || []).map(t => ({ name: t, color: getTypeColor(t) })),
                     image: speciesImage.value,
                     ability,

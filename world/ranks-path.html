@@ -68,7 +68,7 @@
         <h2><i class="fa-solid fa-ruler"></i> 等级定位</h2>
         <div class="slider-row">
             <input type="range" min="1" max="100" v-model.number="level">
-            <div class="lvl-box"><b>{{ level }}</b><span>LV · {{ stageOf(level) }}</span></div>
+            <div class="lvl-box"><b>{{ level }}</b><span>等级 · {{ stageOf(level) }}</span></div>
         </div>
         <div class="path">
             <div class="node" v-for="(b,i) in bands" :key="b.name" :class="{on:i===index}" :style="{'--c':b.color}" @click="level=b.min">

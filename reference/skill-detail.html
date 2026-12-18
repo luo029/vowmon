@@ -284,7 +284,7 @@
                      :title="'点击查看 ' + entry.vow.name + ' 的图鉴详情'"
                      @click="gotoVow(entry.vow)">
                     <div class="lc-top">
-                        <span class="lc-no font-num">NO.{{ entry.vow.id }}</span>
+                        <span class="lc-no font-num">编号 {{ entry.vow.id }}</span>
                         <span class="lc-mode" :title="entry.mode === 'stone' ? '学习招式' : '种族招式'">
                             <i :class="entry.mode === 'stone' ? 'fa-solid fa-gem' : 'fa-solid fa-wand-sparkles'"></i>
                         </span>

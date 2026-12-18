@@ -733,7 +733,7 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                     accent: (p.types && p.types.length) ? getTypeColor(p.types[0]) : 'var(--info)',
                     variant: 'vow',
                     shiny: !!isShiny.value,
-                    dexNo: 'No.' + (p.id || '—'),
+                    dexNo: '编号 ' + (p.id || '—'),
                     footLeft: '',
                     footRight: 'VOWMON WIKI'
                 });

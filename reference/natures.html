@@ -190,8 +190,7 @@
                 <div class="nature-card" v-for="n in filteredNatures" :key="n.id" :class="{highlight: highlightId === n.id}">
                     <div class="card-head">
                         <span class="card-name">{{ n.name }}</span>
-                        <span class="card-en">{{ n.en }}</span>
-                    </div>
+                        </div>
                     <div class="card-ja">{{ n.ja }}</div>
                     <div class="mod-row">
                         <div class="mod" :class="n.up ? 'up' : 'neutral'">{{ n.up ? n.up + ' +10%' : '无加成' }}</div>

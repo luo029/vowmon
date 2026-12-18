@@ -87,7 +87,7 @@
 
             <div class="preview-band">
                 <span class="pv-label">示例等级推导</span>
-                <span class="pv-lv" v-for="p in previewLv" :key="p.lv" :style="{ '--pv-c': p.color }">Lv.{{ p.lv }}<b>{{ p.name }}</b></span>
+                <span class="pv-lv" v-for="p in previewLv" :key="p.lv" :style="{ '--pv-c': p.color }">等级 {{ p.lv }}<b>{{ p.name }}</b></span>
             </div>
 
             <div class="issues-box" v-if="issues.length">
@@ -118,7 +118,7 @@
                     <input class="sr-color" type="color" v-model="s.color">
                     <input class="sr-color-hex" v-model="s.color" spellcheck="false">
                 </div>
-                <span class="sr-chip" :style="{ background: s.color }">{{ s.name || '（未命名）' }} · Lv.{{ s.min }}</span>
+                <span class="sr-chip" :style="{ background: s.color }">{{ s.name || '（未命名）' }} · 等级 {{ s.min }}</span>
                 <div class="sr-btns">
                     <button type="button" class="sr-btn sr-up" title="上移" @click="moveStage(i, -1)"><i class="fa-solid fa-arrow-up"></i></button>
                     <button type="button" class="sr-btn sr-down" title="下移" @click="moveStage(i, 1)"><i class="fa-solid fa-arrow-down"></i></button>

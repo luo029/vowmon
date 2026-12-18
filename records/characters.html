@@ -63,10 +63,12 @@
         .detail-wrap { max-width: 1200px; margin: 16px auto 40px; padding: 0 20px; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 20px; align-items: start; }
 
         .profile-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 22px; overflow: hidden; box-shadow: 0 12px 32px color-mix(in srgb, var(--shadow-color) 12%, transparent); }
-        .pf-portrait { background: linear-gradient(180deg, var(--info-weak), var(--info-weak)); border-bottom: 1px solid var(--border-soft); }
-        /* 有圆头像时直接显示裁好的头；老数据只有整图时按 center 18% 兜底，竖图也能看到脸 */
-        .pf-portrait img { display: block; width: 100%; max-height: 420px; object-fit: cover; object-position: center 18%; }
-        .pf-portrait.is-face img { object-position: center top; }
+        /* 详情顶部：圆形头像（优先脸图），不再铺全身大立绘 */
+        .pf-avatar { display: flex; justify-content: center; align-items: center; padding: 24px 0 20px; background: linear-gradient(180deg, var(--info-weak), var(--bg-card)); border-bottom: 1px solid var(--border-soft); }
+        .pf-avatar-ring { width: 132px; height: 132px; border-radius: 50%; overflow: hidden; background: var(--bg-soft); border: 3px solid var(--bg-card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 30%, transparent), 0 10px 22px color-mix(in srgb, var(--shadow-color) 16%, transparent); display: flex; align-items: center; justify-content: center; }
+        .pf-avatar-ring img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+        .pf-avatar-ring.is-face img { object-position: center top; }
+        .pf-avatar-fb { font-size: 46px; font-weight: 900; color: var(--info-strong); line-height: 1; }
         .pf-hist { border-top: 1px solid var(--border-soft); background: var(--bg-hover); padding: 12px 16px 14px; }
         .pf-hist-head { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 900; color: var(--text-muted); letter-spacing: .04em; margin-bottom: 8px; }
         .pf-hist-head i { color: var(--info-strong); }
@@ -211,21 +213,24 @@
         <div class="detail-wrap">
             <div>
                 <div class="profile-card">
-                    <div class="pf-portrait" v-if="portraitOf(cha)" :class="{ 'is-face': !cha.avatar && !!faceOf(cha) }">
-                        <img :src="portraitOf(cha)" :alt="cha.name">
+                    <div class="pf-avatar">
+                        <div class="pf-avatar-ring" :class="{ 'is-face': !!faceOf(cha) }">
+                            <img v-if="photoOf(cha)" :src="photoOf(cha)" :alt="cha.name">
+                            <span v-else class="pf-avatar-fb">{{ (cha.name || '？').slice(0, 1) }}</span>
+                        </div>
                     </div>
                     <div class="profile-top">
-                        <div class="pf-id font-num">CHARACTER · {{ cha.id }}</div>
+                        <div class="pf-id font-num">人物编号 {{ cha.id }}</div>
                         <h1>{{ cha.name }}</h1>
                         <span class="pf-title" v-if="cha.title"><i class="fa-solid fa-medal"></i> {{ cha.title }}</span>
                         <span class="pf-position" v-if="cha.position"><i class="fa-solid fa-id-badge"></i> {{ cha.position }}</span>
                         <div style="display:flex; flex-wrap:wrap; gap:8px;">
                             <span class="pf-no" v-if="cha.leagueNo" :style="{ background: leagueColor(cha.faction) }">
-                                <i class="fa-solid fa-flag"></i> 联盟编号 <b class="font-num">No.{{ cha.leagueNo }}</b>
+                                <i class="fa-solid fa-flag"></i> 联盟编号 <b class="font-num">{{ cha.leagueNo }}</b>
                                 <small v-if="cha.faction">{{ cha.faction }}</small>
                             </span>
                             <span class="pf-no gray" v-if="cha.intlNo">
-                                <i class="fa-solid fa-globe"></i> 国际编号 <b class="font-num">No.{{ cha.intlNo }}</b>
+                                <i class="fa-solid fa-globe"></i> 国际编号 <b class="font-num">{{ cha.intlNo }}</b>
                             </span>
                             <button type="button" class="pf-hist-btn" v-if="leagueHistoryView.length" @click="showLeagueHistory = !showLeagueHistory">
                                 <i class="fa-solid fa-clock-rotate-left"></i> 编号历程 <b class="font-num">{{ leagueHistoryView.length }}</b>
@@ -234,7 +239,7 @@
                     </div>
                     <div class="profile-body">
                         <div class="pf-money">
-                            <span class="lbl">存款 · SAVINGS</span>
+                            <span class="lbl">存款</span>
                             <span class="val font-num"><i class="fa-solid fa-coins"></i>{{ fmtMoney(cha.money) }}<span class="unit">联盟币</span></span>
                         </div>
                 <div class="pf-faction" v-if="cha.faction">
@@ -255,7 +260,7 @@
                         <div class="pf-hist-row" v-for="h in leagueHistoryView" :key="h._i">
                             <span class="pf-hist-date font-num">{{ h.date || '—' }}</span>
                             <span class="pf-hist-rank">{{ h.rank || '—' }}<template v-if="h.rank && h.segment != null"> · {{ h.segment }} 段</template></span>
-                            <span class="pf-hist-no font-num">No.{{ h.no }}</span>
+                            <span class="pf-hist-no font-num">编号 {{ h.no }}</span>
                             <span class="pf-hist-note">{{ h.reason || '' }}</span>
                         </div>
                     </div>
@@ -278,7 +283,7 @@
                             <i v-else class="fa-solid fa-paw" style="font-size: 40px; color: var(--text-faint); line-height: 72px;"></i>
                             <div class="p-name">{{ indName(p) }}</div>
                             <div class="p-stage" :style="{ background: stageColor(p) }">{{ stageName(p) }}</div>
-                            <div class="p-lv font-num">Lv.{{ p.level }}</div>
+                            <div class="p-lv font-num">等级 {{ p.level }}</div>
                         </div>
                     </div>
                     <div class="inv-empty" v-else>暂未契约精灵，或档案尚未录入。</div>
@@ -393,7 +398,7 @@
                      :title="'点击查看 ' + c.name + ' 的详细档案'"
                      @click="gotoCharacter(c)">
                     <div class="cc-top">
-                        <span class="cc-no font-num" v-if="c.leagueNo" :style="{ background: leagueColor(c.faction) }" :title="c.faction ? c.faction + ' 联盟编号' : '联盟编号'">No.{{ c.leagueNo }}</span>
+                        <span class="cc-no font-num" v-if="c.leagueNo" :style="{ background: leagueColor(c.faction) }" :title="c.faction ? c.faction + ' 联盟编号' : '联盟编号'">{{ c.leagueNo }}</span>
                         <div class="cc-head">
                             <div class="cc-face" v-if="photoOf(c)" :class="{ 'is-face': !!faceOf(c) }">
                                 <img :src="photoOf(c)" :alt="c.name">
@@ -742,7 +747,7 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                     accent: c.faction ? leagueColor(c.faction) : 'var(--info-strong)',
                     variant: 'trainer',
                     /* 编号：默认只显示联盟编号（随联盟配色）；国际编号走独立开关，默认不勾选 */
-                    dexNo: c.leagueNo ? 'No.' + c.leagueNo : '',
+                    dexNo: c.leagueNo ? '编号 ' + c.leagueNo : '',
                     dexNo2: c.intlNo ? 'Intl.' + c.intlNo : '',
                     footLeft: '',
                     footRight: 'VOWMON WIKI'

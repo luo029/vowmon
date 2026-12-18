@@ -87,8 +87,8 @@
             <div class="field"><label>B · 右侧</label><vow-select v-model="idB" :options="vowOptions" searchable placeholder="选择右侧精灵"></vow-select></div>
         </div>
         <div class="cards" v-if="a && b">
-            <div class="card"><img v-if="a.image" :src="imgUrl(a.image)" :alt="a.name"><div><h3>{{ a.name }}</h3><div class="meta">No.{{ a.id }} · {{ (a.types||[]).join(' / ') }}</div><div class="meta">{{ a.stage || '—' }} · {{ a.form || '—' }}</div><div class="total">总和 {{ sum(a) }}</div></div></div>
-            <div class="card b"><img v-if="b.image" :src="imgUrl(b.image)" :alt="b.name"><div><h3>{{ b.name }}</h3><div class="meta">No.{{ b.id }} · {{ (b.types||[]).join(' / ') }}</div><div class="meta">{{ b.stage || '—' }} · {{ b.form || '—' }}</div><div class="total">总和 {{ sum(b) }}</div></div></div>
+            <div class="card"><img v-if="a.image" :src="imgUrl(a.image)" :alt="a.name"><div><h3>{{ a.name }}</h3><div class="meta">编号 {{ a.id }} · {{ (a.types||[]).join(' / ') }}</div><div class="meta">{{ a.stage || '—' }} · {{ a.form || '—' }}</div><div class="total">总和 {{ sum(a) }}</div></div></div>
+            <div class="card b"><img v-if="b.image" :src="imgUrl(b.image)" :alt="b.name"><div><h3>{{ b.name }}</h3><div class="meta">编号 {{ b.id }} · {{ (b.types||[]).join(' / ') }}</div><div class="meta">{{ b.stage || '—' }} · {{ b.form || '—' }}</div><div class="total">总和 {{ sum(b) }}</div></div></div>
         </div>
         <div class="core" v-if="a && b">
             <svg class="radar" viewBox="0 0 400 340" aria-label="六维雷达图">

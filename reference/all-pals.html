@@ -163,7 +163,7 @@
     <main class="page">
         <header class="hero">
             <div>
-                <div class="eyebrow">REFERENCE · PAL ARCHIVE</div>
+                <div class="eyebrow">参考资料 · 精灵档案</div>
                 <h1><span class="head-icon"><i class="fa-solid fa-paw"></i></span>五源精灵库</h1>
                 <p>宝可梦、洛克王国、奥奇传说、赛尔号、幻兽帕鲁的精灵收在一处。按来源、属性筛选，按名称、编号或种族值查找；点卡片可直接打开源站条目。</p>
             </div>
@@ -338,8 +338,8 @@
         const s = String(raw || '').trim();
         if (!s) return '';
         const m = s.match(/^(NO|ID)[ .]?(\d+)$/i);
-        if (m) return (m[1].toUpperCase() === 'NO' ? 'NO.' : 'ID.') + m[2];
-        return (srcKey === 'aq' ? 'ID.' : 'NO.') + s;
+        if (m) return '编号 ' + m[2];
+        return '编号 ' + s;
     }
 
     function normalizePal(item, srcKey) {

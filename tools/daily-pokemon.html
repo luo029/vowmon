@@ -222,7 +222,7 @@
                         <img v-if="showRef && mon.img" :src="mon.img" :alt="mon.name" loading="lazy" @error="artFallback">
                         <span v-else class="mystery">?</span>
                     </div>
-                    <div class="no-tag">{{ mon.no ? 'No.' + mon.no : '编号 ' + mon.id }}</div>
+                    <div class="no-tag">{{ mon.no ? '编号 ' + mon.no : '编号 ' + mon.id }}</div>
                     <div class="src-line">出自 · {{ srcMeta[mon.src].label }}</div>
                 </div>
                 <div class="info-side">
@@ -371,14 +371,14 @@
                             <span v-if="skill.cat">分类 · {{ skill.cat }}</span>
                             <span>威力 · {{ formatPower(skill.power) }}</span>
                             <span v-if="skill.acc">命中 · {{ skill.acc }}</span>
-                            <span v-if="skill.pp">PP · {{ skill.pp }}</span>
+                            <span v-if="skill.pp">能耗 · {{ skill.pp }}</span>
                         </div>
                         <div class="ex-desc" v-if="skill.desc">{{ skill.desc }}</div>
                         <div class="ex-desc ex-empty" v-else>这个技能暂无文字描述。</div>
                         <div class="learners" v-if="skill.learners && skill.learners.length">
                             <h3>哪些精灵能学会（{{ skill.learners.length }}）<span style="font-weight:600;margin-left:6px">点击名字查看精灵卡</span></h3>
                             <div class="learner-list">
-                                <span class="learner" v-for="(l,li) in skill.learners.slice(0,80)" :key="'sl'+li" @click="jumpLearner(l)">{{ l.name }}<i v-if="l.lv" style="font-style:normal;color:var(--ink-3)"> Lv.{{ l.lv }}</i></span>
+                                <span class="learner" v-for="(l,li) in skill.learners.slice(0,80)" :key="'sl'+li" @click="jumpLearner(l)">{{ l.name }}<i v-if="l.lv" style="font-style:normal;color:var(--ink-3)"> {{ l.lv }} 级</i></span>
                             </div>
                             <div class="ex-note" v-if="skill.learners.length > 80">仅显示前 80 只</div>
                         </div>
@@ -487,7 +487,7 @@ const SRC_META = {
 };
 /* 各源种族值标签 */
 const STAT_LABELS = {
-    pk: { hp: 'HP', atk: '攻击', def: '防御', spa: '特攻', spd: '特防', spe: '速度' },
+    pk: { hp: '生命', atk: '攻击', def: '防御', spa: '特攻', spd: '特防', spe: '速度' },
     rk: { hp: '生命', atk: '物攻', mag: '魔攻', def: '物防', res: '魔防', spe: '速度' },
     se: { hp: '体力', atk: '攻击', def: '防御', sa: '特攻', sd: '特防', spe: '速度' }
 };
@@ -913,7 +913,7 @@ createApp({
                     '<circle cx="110" cy="96" r="58" fill="none" stroke="' + color + '" stroke-width="1.5" opacity=".45"/>' +
                     '<text x="110" y="112" text-anchor="middle" font-family="serif" font-size="58" font-weight="700" fill="' + color + '">' + glyph + '</text>' +
                     '<text x="110" y="176" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="var(--rank-orange-deep)">' + sub + '</text>' +
-                    '<text x="110" y="198" text-anchor="middle" font-family="sans-serif" font-size="10" fill="var(--text-muted)">MYTH ARCHIVE</text></svg>';
+                    '<text x="110" y="198" text-anchor="middle" font-family="sans-serif" font-size="10" fill="var(--text-muted)">万神档案</text></svg>';
                 return {
                     src: 'my', id: d.id, no: String((d.idx || 0) + 1), name: d.name, en: d.en, genus: d.pantheon + ' · 神话原型',
                     types: d.types || [], typeColors: null,

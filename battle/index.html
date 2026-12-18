@@ -249,7 +249,7 @@
                         <span v-if="cfg[side].picked.mode === 'individual'" style="color:var(--text-muted);">（来自书内档案，可临时改）</span>
                     </div>
                     <div class="stat-grid">
-                        <div class="stat-cell"><span>HP</span><b>{{ previewStats(side).hp }}</b></div>
+                        <div class="stat-cell"><span>生命</span><b>{{ previewStats(side).hp }}</b></div>
                         <div class="stat-cell"><span>攻击</span><b>{{ previewStats(side).atk }}</b></div>
                         <div class="stat-cell"><span>防御</span><b>{{ previewStats(side).def }}</b></div>
                         <div class="stat-cell"><span>特攻</span><b>{{ previewStats(side).spa }}</b></div>
@@ -427,7 +427,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                     ind: ind,
                     species: species,
                     label: name,
-                    sub: species.name + ' · Lv.' + (ind.level || 50)
+                    sub: species.name + ' · ' + (ind.level || 50) + ' 级'
                 };
             }).filter(Boolean);
 
@@ -579,7 +579,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                 field.weather = null; field.terrain = null;
                 field.weatherTurns = Infinity; field.terrainTurns = Infinity;
                 anim.a = ''; anim.b = '';
-                pushLog('⚔️ 对战开始：<b>' + esc(fa.name) + '</b>（Lv.' + fa.level + '） vs <b>' + esc(fb.name) + '</b>（Lv.' + fb.level + '）');
+                pushLog('⚔️ 对战开始：<b>' + esc(fa.name) + '</b>（' + fa.level + ' 级） vs <b>' + esc(fb.name) + '</b>（' + fb.level + ' 级）');
             };
 
             const resetAll = () => {

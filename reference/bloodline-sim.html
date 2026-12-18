@@ -136,7 +136,7 @@ VowmonData.ready(['vows','individuals','bloodlineSkills']).then(function () {
             const speciesOf = i => vows.value.find(v => v.id === (i && i.speciesId)) || {};
             const indName = i => !i ? '' : (i.nickname || speciesOf(i).name || i.speciesId || i.id);
             const indOptions = computed(() => [{ label: '— 请选择 —', value: '' }].concat(individuals.value.map(i => ({
-                label: indName(i) + ' · LV' + (i.level || 1) + (i.bloodline ? ' · ' + i.bloodline + '血脉' : ''),
+                label: indName(i) + ' · 等级 ' + (i.level || 1) + (i.bloodline ? ' · ' + i.bloodline + '血脉' : ''),
                 value: i.id
             }))));
             // 个体档案已记录的血脉 → 血脉之石（初始值也生效，不只是切换时）
