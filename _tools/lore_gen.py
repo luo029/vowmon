@@ -29,6 +29,11 @@ PAGES = [
     {"id": "trainers",   "title": "御兽师图鉴", "file": "world/trainers.html"},
     {"id": "factions",   "title": "势力版图",   "file": "world/factions.html"},
     {"id": "lore",       "title": "元域演化史", "file": "world/lore.html"},
+    {"id": "evolution",   "title": "进化与晋位", "file": "world/evolution.html"},
+    {"id": "compendium",  "title": "设定总览",   "file": "world/compendium.html"},
+    {"id": "ranks-path",  "title": "阶元路径",   "file": "world/ranks-path.html"},
+    {"id": "authority",   "title": "权柄看板",   "file": "world/authority.html"},
+    {"id": "certification", "title": "认证换算", "file": "world/certification.html"},
 ]
 
 BASE_TAGS = {"h1", "h2", "h3", "h4", "p", "li", "td", "th"}
@@ -44,6 +49,12 @@ CLASS_ALLOW = {
                  "talent-txt", "method-name", "num", "method-tier"},
     "lore": {"hero-tag", "hero-sub", "hero-desc", "quote", "finale-sign", "hidden-hint",
              "seeds"},
+    "compendium": {"tier-name", "tier-lv", "tier-layer"},
+    "evolution": {"banner-sub", "banner-tag", "quote", "duo-line", "step-line", "seat-verb",
+                  "glance-v", "pos-line"},
+    "ranks-path": {"banner-sub", "box"},
+    "authority": {"banner-sub"},
+    "certification": {"banner-sub"},
 }
 CLASS_DENY = {"sec-no", "sec-en", "sec-rule", "rule-ico", "law-icon",
               "blood-icon", "method-icon", "talent-icon", "dim-icon", "tier-badge",
@@ -159,6 +170,14 @@ def build():
             if in_excluded(el) or len(el.get_text(" ", strip=True)) < 2:
                 continue
             if el.find(list(BASE_TAGS)):
+                continue
+            # 阶元路径 / 权柄看板 / 认证换算 是 Vue 页：插值块与 v-for / v-if 内部的文本由 Vue 渲染，
+            # 不交给 CMS 覆盖 innerHTML（否则会打断绑定）
+            inner_src = el.decode_contents()
+            if "{{" in inner_src or "v-for" in inner_src or "v-if" in inner_src:
+                continue
+            if any(getattr(p, "attrs", None) and ("v-for" in p.attrs or "v-if" in p.attrs)
+                   for p in el.parents if getattr(p, "name", None)):
                 continue
             seq.append(el)
             cand_ids.add(id(el))

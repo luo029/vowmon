@@ -77,6 +77,16 @@
         @keyframes shadowPulse { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.72); opacity: .55; } }
 
         .showcase .stage-actions { position: relative; z-index: 3; display: flex; justify-content: center; gap: 8px; padding: 0 0 16px; }
+        /* 形态切换行（仅当精灵有「其他形态」时出现）：与普通 / 异色同一套胶囊 */
+        .showcase .stage-forms { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 0 12px 16px; }
+        .showcase .stage-actions + .stage-forms { margin-top: -8px; }
+        .stage-forms-lbl { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; color: var(--text-muted); margin-right: 2px; }
+        .stage-forms .stage-btn { padding: 6px 14px; font-size: 12px; }
+        /* 形态切换行（仅当精灵有「其他形态」时出现）：与普通 / 异色同一套胶囊 */
+        .showcase .stage-forms { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 0 12px 16px; }
+        .showcase .stage-actions + .stage-forms { margin-top: -8px; }
+        .stage-forms-lbl { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; color: var(--text-muted); margin-right: 2px; }
+        .stage-forms .stage-btn { padding: 6px 14px; font-size: 12px; }
         .stage-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 18px; border-radius: 999px; background: var(--bg-soft); color: var(--text-sub); border: 1px solid var(--border-soft); box-shadow: var(--shadow-sm); transition: transform .15s, box-shadow .15s, background .15s, color .15s; }
         .stage-btn:hover { background: var(--bg-hover); color: var(--text-main); transform: translateY(-1px); box-shadow: var(--shadow-md); }
         .stage-btn.active { background: #c7dcf5; color: #1f3a56; border-color: #7ea9d6; box-shadow: inset 0 0 0 1px #7ea9d6, var(--shadow-sm); font-weight: 800; }
@@ -209,7 +219,7 @@
         }
     </style>
     <link rel="stylesheet" href="../css/navbar.css?v=20261216a">
-    <script src="../js/navbar.js?v=20261216a" defer></script>
+    <script src="../js/navbar.js?v=20261219a" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
 <body>
@@ -268,9 +278,15 @@
                             <div class="vow-shadow"></div>
                         </div>
                     </div>
-                    <div class="stage-actions" v-if="vow.shiny && vow.shiny.length">
+                    <div class="stage-actions" v-if="activeShiny.length">
                         <button class="stage-btn" :class="{ active: !isShiny }" @click="isShiny = false"><i class="fa-solid fa-paw"></i> 普通</button>
                         <button class="stage-btn" :class="{ active: isShiny }" @click="isShiny = true"><i class="fa-solid fa-star"></i> 异色</button>
+                    </div>
+                    <div class="stage-forms" v-if="hasForms">
+                        <span class="stage-forms-lbl">形态</span>
+                        <button class="stage-btn" :class="{ active: formIndex === 0 }" @click="formIndex = 0">默认</button>
+                        <button class="stage-btn" v-for="(f, i) in formList" :key="(f && f.id) || i"
+                                :class="{ active: formIndex === i + 1 }" @click="formIndex = i + 1">{{ (f && f.name) || ('形态 ' + (i + 1)) }}</button>
                     </div>
                 </div>
 
@@ -450,6 +466,22 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
 
             /* ---------------- 展示台：属性色背景 + 异色切换 ---------------- */
             const isShiny = ref(false);
+            /* 其他形态（VOW-158）：条目可选 forms 数组，0 = 默认形态；数组为空时本页与以前完全一致。
+               forms 项只认 id / name / image / shiny 四个字段。 */
+            const formIndex = ref(0);
+            const formList = computed(() => {
+                const list = vow.value && vow.value.forms;
+                if (!Array.isArray(list)) return [];
+                return list.filter(f => f && typeof f === 'object' && (f.image || f.name));
+            });
+            const hasForms = computed(() => formList.value.length > 0);
+            const activeForm = computed(() => (formIndex.value > 0 ? formList.value[formIndex.value - 1] : null) || null);
+            // 当前形态可用的异色图：默认形态用条目的 shiny，其他形态用该形态自己的 shiny
+            const activeShiny = computed(() => {
+                const f = activeForm.value;
+                if (f) return Array.isArray(f.shiny) ? f.shiny.filter(Boolean) : [];
+                return Array.isArray(vow.value && vow.value.shiny) ? vow.value.shiny.filter(Boolean) : [];
+            });
             /* 空闲预载当前精灵的异色图：等主图落地、浏览器空闲后才下载，
                避免抢首屏带宽；这样点「异色」时大概率已缓存、秒切。
                每只精灵约 216KB，只预载当前这一只，不做全图鉴批量预载。 */
@@ -458,7 +490,7 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                 const token = ++shinyPreloadToken;
                 const run = () => {
                     if (token !== shinyPreloadToken || !vow.value) return;
-                    const list = vow.value.shiny;
+                    const list = activeShiny.value;
                     if (!Array.isArray(list) || !list.length) return;
                     const img = new Image();
                     img.decoding = 'async';
@@ -480,13 +512,17 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                     setTimeout(afterMain, mainImg ? 0 : 400);
                 }
             };
-            watch(vow, () => { isShiny.value = false; preloadShinyWhenIdle(); });   // 切换精灵时回到普通形态，并预载新的异色图
+            // 切换精灵条目：形态回到「默认」，异色回到普通，并预载新异色图
+            watch(vow, () => { formIndex.value = 0; isShiny.value = false; preloadShinyWhenIdle(); });
+            // 切换形态：异色一律重置为普通（不同形态的异色图不通用），并预载该形态的异色图
+            watch(formIndex, () => { isShiny.value = false; preloadShinyWhenIdle(); });
+            // 形态本身没有异色图时，避免停在「异色」空白态
+            watch(activeShiny, (list) => { if (!list || !list.length) isShiny.value = false; });
             const displayImg = computed(() => {
                 if (!vow.value) return '';
-                if (isShiny.value && vow.value.shiny && vow.value.shiny.length) {
-                    return getImgUrl(vow.value.shiny[0]);
-                }
-                return getImgUrl(vow.value.image);
+                const f = activeForm.value;
+                if (isShiny.value && activeShiny.value.length) return getImgUrl(activeShiny.value[0]);
+                return getImgUrl(f ? f.image : vow.value.image);
             });
             // 背景渐变取第一个属性的颜色（浅色端由 CSS 固定）
             const showcaseStyle = computed(() => {
@@ -750,6 +786,8 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                 vow, notFound, prevVow, nextVow, gotoId,
                 getImgUrl, getTypeColor, getTypeIcon,
                 isShiny, displayImg, showcaseStyle, bubbleStyle,
+                formIndex, formList, hasForms, activeShiny,
+                formIndex, formList, hasForms, activeShiny,
                 statLines, hasStats, statsTotal,
                 heightText, weightText, stageRank, realmLabels,
                 abilityRows, evoNodes, evoMethodSegs, bloodlineSkillRows, taxonomyRows, regionText,

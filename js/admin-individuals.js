@@ -41,27 +41,37 @@ const TAX_FIELDS = [
     { key: 'order', label: '目' }, { key: 'family', label: '科' },
     { key: 'genus', label: '属' }, { key: 'species', label: '种' }
 ];
-/* VOW-127：个体进化的三把钥匙（顺序固定 材料 → 环境 → 方法） */
+/* VOW-127：个体进化的三把钥匙（顺序固定 材料 → 环境 → 仪式）
+   VOW-155：族尊级以下叫进化，三格按需填，只需一种就只填一格 */
 const EVO_KEYS = [
     { key: 'material', label: '材料' },
     { key: 'environment', label: '环境' },
-    { key: 'ritual', label: '方法' }
+    { key: 'ritual', label: '仪式' }
 ];
-/* 阶位 → 可掌的阶元：初灵掌种、升灵掌属、族尊掌科、基座掌目、
-   灵相掌纲、律冠掌门、元灵掌界、元掌域（八阶对八级阶元） */
+/* VOW-155：晋位 · 掌权（族尊级起）。权引 0–5 枚，集齐五枚才有挑战资格 */
+const AUTH_ROOT_MAX = 5;
+/* 0 枚不显示垂青档；1–5 枚依次是一引～五引垂青 */
+const AUTH_ROOT_FAVOR = ['', '一引垂青', '二引垂青', '三引垂青', '四引垂青', '五引垂青'];
+const AUTH_ROOT_FEEL = ['', '生态界移来一缕目光', '被持续注视', '感应越来越强', '关系越来越紧密', '五枚在手，可挑战本级现任掌权者'];
+const AUTH_TYPES = ['正位', '亚位', '借位'];
+const SUB_RANKS = ['亚门', '亚纲', '亚目', '亚科'];
+/* 阶位 → 谱系层（八阶对八级阶元）。VOW-155：果位 / 权柄从族尊级（科）起——
+   族尊掌科、基座掌目、灵相掌纲、律冠掌门、元灵掌界、元掌域；
+   初灵（种）/ 升灵（属）只是谱系归属，默认不设座、无掌权权限，
+   极少数统御很多的特例允许人工勾【权】，显示为「掌权（特例）」。 */
 const RANK_SCOPE = {
-    '初灵': { key: 'species', label: '种' },
-    '升灵': { key: 'genus',   label: '属' },
-    '族尊': { key: 'family',  label: '科' },
-    '基座': { key: 'order',   label: '目' },
-    '灵相': { key: 'class',   label: '纲' },
-    '律冠': { key: 'phylum',  label: '门' },
-    '元灵': { key: 'kingdom', label: '界' },
-    '元':   { key: 'domain',  label: '域' }
+    '初灵': { key: 'species', label: '种', canHold: false },
+    '升灵': { key: 'genus',   label: '属', canHold: false },
+    '族尊': { key: 'family',  label: '科', canHold: true },
+    '基座': { key: 'order',   label: '目', canHold: true },
+    '灵相': { key: 'class',   label: '纲', canHold: true },
+    '律冠': { key: 'phylum',  label: '门', canHold: true },
+    '元灵': { key: 'kingdom', label: '界', canHold: true },
+    '元':   { key: 'domain',  label: '域', canHold: true }
 };
 /* 权 / 位 / 力 三律标记：权柄（阶元）、生态位（阶位）、战力（等级） */
 const RANK_FLAGS = [
-    { key: 'quan', label: '权', name: '权柄', color: '#c2410c', tip: '权柄：掌辖某一层阶元的掌权者（族尊掌科、基座掌目、灵相掌纲…），掌权后同族借力，也背负整层的托举' },
+    { key: 'quan', label: '权', name: '权柄', color: '#c2410c', tip: '权柄：果位从族尊级（科）起——族尊掌科、基座掌目、灵相掌纲、律冠掌门、元灵掌界；初灵 / 升灵大多不设座、无掌权权限，极少数特例才勾。掌权后同族借力，也背负整层的托举' },
     { key: 'wei',  label: '位', name: '生态位', color: '#7048e8', tip: '生态位：精灵在生态界中占据的位置，对应八阶阶位' },
     { key: 'li',   label: '力', name: '战力', color: '#1971c2', tip: '战力：自身的数值面板与招式，对应等级，修炼就能增长' }
 ];
@@ -150,6 +160,22 @@ function normalizeIndividual(v) {
     };
     /* 权柄自定义：法则 / 规则 / 抽象概念 / 外在表现 等，非阶元也能写 */
     p.scopeNote = String(p.scopeNote == null ? '' : p.scopeNote);
+    /* VOW-155：晋位 · 掌权（可选对象）
+       { roots: 权引 0–5 枚, rootNames: [权引名…], type: 正位/亚位/借位, node: 节点或位名, subRank: 亚门/亚纲/亚目/亚科 }
+       没掌权不存类型 / 节点 / 亚级；亚级只在「亚位」时存；权引名最多跟枚数一致 */
+    const authRaw = (p.authority && typeof p.authority === 'object' && !Array.isArray(p.authority)) ? p.authority : {};
+    const authRoots = Math.max(0, Math.min(AUTH_ROOT_MAX, Math.round(Number(authRaw.roots) || 0)));
+    const authNames = (Array.isArray(authRaw.rootNames) ? authRaw.rootNames : [])
+        .map(x => String(x == null ? '' : x).trim()).filter(Boolean).slice(0, authRoots);
+    const authType = AUTH_TYPES.indexOf(String(authRaw.type || '')) > -1 ? String(authRaw.type) : '';
+    const authSub = SUB_RANKS.indexOf(String(authRaw.subRank || '')) > -1 ? String(authRaw.subRank) : '';
+    p.authority = {
+        roots: authRoots,
+        rootNames: authNames,
+        type: p.rankFlags.quan ? authType : '',
+        node: p.rankFlags.quan ? String(authRaw.node == null ? '' : authRaw.node).trim() : '',
+        subRank: (p.rankFlags.quan && authType === '亚位') ? authSub : ''
+    };
     const TAX_KEYS = ['domain', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species'];
     const tax = (p.taxonomy && typeof p.taxonomy === 'object') ? p.taxonomy : {};
     p.taxonomy = {};
@@ -237,6 +263,7 @@ const app = createApp({
             body: null, spirit: null, energy: null,
             rankFlags: { quan: false, wei: true, li: true },
             scopeNote: '',
+            authority: { roots: 0, rootNames: [], type: '', node: '', subRank: '' },
             taxonomy: { domain: '', kingdom: '', phylum: '', class: '', order: '', family: '', genus: '', species: '' },
             contractDate: '', contractChapter: '', milestones: [],
             experience: '', customFields: [],
@@ -1081,17 +1108,72 @@ const app = createApp({
             return String(t[formScope.value.key] || '') || speciesTaxOf(formScope.value.key);
         });
         const scopeOfItem = (item) => RANK_SCOPE[stageNameOf(item && item.level)] || null;
+        /* VOW-155：果位从族尊级（科）起；初灵 / 升灵默认无座，人工勾了权按「特例」显示 */
         const scopeTextOf = (item) => {
             const custom = String((item && item.scopeNote) || '').trim();
             if (custom) return custom;
             const sc = scopeOfItem(item);
             if (!sc) return '掌权';
+            if (sc.canHold === false) return '掌权（特例）';
             const t = (item && item.taxonomy) || {};
             const s = speciesOf(item && item.speciesId);
             const v = String(t[sc.key] || '') || String((s && s.taxonomy && s.taxonomy[sc.key]) || '');
             return '掌' + sc.label + (v ? '·' + v : '');
         };
-        const toggleFlag = (key) => { form.value.rankFlags[key] = !form.value.rankFlags[key]; };
+        const toggleFlag = (key) => {
+            form.value.rankFlags[key] = !form.value.rankFlags[key];
+            /* 取消【权】就不是掌权者了：掌权类型 / 节点 / 亚级一起清掉 */
+            if (key === 'quan' && !form.value.rankFlags.quan) clearAuthType();
+        };
+
+        /* ------------------------------------------------ 晋位 · 掌权（VOW-155） */
+        const AUTH_ROOT_OPTIONS = [0, 1, 2, 3, 4, 5];
+        const ensureAuth = () => {
+            if (!form.value.authority || typeof form.value.authority !== 'object') {
+                form.value.authority = { roots: 0, rootNames: [], type: '', node: '', subRank: '' };
+            }
+            if (!Array.isArray(form.value.authority.rootNames)) form.value.authority.rootNames = [];
+            return form.value.authority;
+        };
+        const clearAuthType = () => {
+            const a = ensureAuth();
+            a.type = '';
+            a.node = '';
+            a.subRank = '';
+        };
+        /* 当前境界能不能掌权：初灵 / 升灵默认不能，只提示不拦保存 */
+        const formCanHold = computed(() => {
+            const sc = RANK_SCOPE[stageNameOf(form.value.level)];
+            return !sc || sc.canHold !== false;
+        });
+        const rootFavorOf = (n) => AUTH_ROOT_FAVOR[Math.max(0, Math.min(AUTH_ROOT_MAX, Number(n) || 0))] || '';
+        const rootFeelOf = (n) => AUTH_ROOT_FEEL[Math.max(0, Math.min(AUTH_ROOT_MAX, Number(n) || 0))] || '';
+        const formRootFavor = computed(() => rootFavorOf((form.value.authority && form.value.authority.roots) || 0));
+        const formRootFeel = computed(() => rootFeelOf((form.value.authority && form.value.authority.roots) || 0));
+        const setRoots = (n) => {
+            const a = ensureAuth();
+            const v = Math.max(0, Math.min(AUTH_ROOT_MAX, Number(n) || 0));
+            a.roots = v;
+            if (!v) a.rootNames = [];
+            else if (a.rootNames.length > v) a.rootNames = a.rootNames.slice(0, v);
+        };
+        const setRootName = (i, v) => {
+            const a = ensureAuth();
+            const arr = a.rootNames.slice();
+            while (arr.length < a.roots) arr.push('');
+            arr[i] = String(v == null ? '' : v);
+            a.rootNames = arr.slice(0, a.roots);
+        };
+        /* 只有选「亚位」才留亚级；切走类型或取消掌权就清掉不适用字段 */
+        watch(() => form.value.authority && form.value.authority.type, (t) => {
+            const a = ensureAuth();
+            if (!t) {
+                a.node = '';
+                a.subRank = '';
+            } else if (t !== '亚位') {
+                a.subRank = '';
+            }
+        });
 
         const closeModal = (target) => {
             if (target === 'edit') showModal.value = false;
@@ -1283,6 +1365,8 @@ const app = createApp({
             showSpeciesModal, speciesSearchInput, filteredSpecies, pickSpecies,
             openSpeciesModal, formSpeciesLabel, formSpeciesImage, formStageColor,
             RANK_FLAGS, RANK_SCOPE, formScope, formScopeValue, scopeTextOf, scopeOfItem, toggleFlag,
+            AUTH_TYPES, SUB_RANKS, AUTH_ROOT_OPTIONS, AUTH_ROOT_MAX,
+            rootFavorOf, rootFeelOf, formRootFavor, formRootFeel, formCanHold, setRoots, setRootName, clearAuthType,
             syncToGitHub, pullFromRepo
         };
     }

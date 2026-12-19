@@ -55,10 +55,8 @@
                 {
                     title: '剧情索引',
                     links: [
-                        { label: '故事时间线', href: 'records/timeline.html', icon: 'fa-solid fa-timeline' },
                         { label: '每日备忘录', href: 'records/memo.html', icon: 'fa-solid fa-satellite-dish' },
-                        { label: '世界大事年表', href: 'records/memo-archive.html', icon: 'fa-solid fa-clock-rotate-left' },
-                        { label: '权柄纪事', href: 'world/authority.html', icon: 'fa-solid fa-crown' }
+                        { label: '世界大事年表', href: 'records/memo-archive.html', icon: 'fa-solid fa-clock-rotate-left' }
                     ]
                 }
             ]
@@ -86,10 +84,12 @@
                 {
                     title: '世界观',
                     links: [
+                        { label: '设定总览', href: 'world/compendium.html', icon: 'fa-solid fa-table-list' },
                         { label: '等级体系', href: 'world/ranks.html', subs: [
                             { label: '阶元路径', href: 'world/ranks-path.html', icon: 'fa-solid fa-route' },
                             { label: '权柄看板', href: 'world/authority.html', icon: 'fa-solid fa-crown' }
                         ] },
+                        { label: '进化与晋位', href: 'world/evolution.html', icon: 'fa-solid fa-arrow-trend-up' },
                         { label: '血脉图鉴', href: 'reference/bloodlines.html', subs: [
                             { label: '血脉共鸣', href: 'reference/bloodline-sim.html' }
                         ] },
@@ -107,17 +107,9 @@
             key: 'tools', label: '工具', href: 'reference/calculator.html',
             columns: [
                 {
-                    title: '认证与境界',
-                    links: [
-                        { label: '认证换算', href: 'world/certification.html', icon: 'fa-solid fa-id-card' },
-                        { label: '等级体系', href: 'world/ranks.html', icon: 'fa-solid fa-layer-group' },
-                        { label: '阶元路径', href: 'world/ranks-path.html', icon: 'fa-solid fa-route' },
-                        { label: '权柄看板', href: 'world/authority.html', icon: 'fa-solid fa-crown' }
-                    ]
-                },
-                {
                     title: '计算与对战',
                     links: [
+                        { label: '认证换算', href: 'world/certification.html', icon: 'fa-solid fa-id-card' },
                         { label: '小工具集', href: 'toy/', icon: 'fa-solid fa-toolbox' },
                         { label: '精灵对战', href: 'battle/', icon: 'fa-solid fa-khanda' },
                         { label: '属性克制', href: 'reference/calculator.html', icon: 'fa-solid fa-scale-balanced' },
@@ -130,7 +122,8 @@
                         { label: '五源技能库', href: 'reference/all-skills.html', icon: 'fa-solid fa-wand-magic-sparkles' },
                         { label: '五源特性库', href: 'reference/all-traits.html', icon: 'fa-solid fa-gem' },
                         { label: '五源精灵库', href: 'reference/all-pals.html', icon: 'fa-solid fa-paw' },
-                        { label: '神话原型库', href: 'reference/mythology.html', icon: 'fa-solid fa-dragon' }
+                        { label: '神话原型库', href: 'reference/mythology.html', icon: 'fa-solid fa-dragon' },
+                        { label: '每日精灵灵感', href: 'tools/daily-pokemon.html', icon: 'fa-solid fa-lightbulb' }
                     ]
                 },
                 {
@@ -138,8 +131,7 @@
                     links: [
                         { label: '设定检查', href: 'tools/consistency.html', icon: 'fa-solid fa-clipboard-check' },
                         { label: '数据源诊断', href: 'tools/diagnostics.html', icon: 'fa-solid fa-heart-pulse' },
-                        { label: '管理者后台', href: 'admin/', icon: 'fa-solid fa-screwdriver-wrench' },
-                        { label: '每日精灵灵感', href: 'tools/daily-pokemon.html', icon: 'fa-solid fa-lightbulb' }
+                        { label: '管理者后台', href: 'admin/', icon: 'fa-solid fa-screwdriver-wrench' }
                     ]
                 }
             ]
@@ -166,6 +158,8 @@
         'natures.html': 'dex',
         'lore.html': 'dex',
         'ranks.html': 'dex',
+        'evolution.html': 'dex',
+        'compendium.html': 'dex',
         'certification.html': 'tools',
         'bloodlines.html': 'dex',
         'trainers.html': 'dex',

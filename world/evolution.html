@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>进化与晋位 · Vowmon Wiki</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css?v=20261202d">
+    <style>
+        :root {
+            --accent: var(--info);
+            --accent-soft: var(--info-weak);
+            --accent-deep: var(--info-strong);
+            --ink: var(--text-main);
+            --ink-2: var(--text-sub);
+            --ink-3: var(--text-muted);
+            --line: var(--border);
+            --fs-body: 15.5px;
+            --lh-body: 1.85;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+            background: var(--bg-subtle);
+            color: var(--ink-2);
+            font-size: var(--fs-body);
+            line-height: var(--lh-body);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        .page { max-width: 860px; margin: 0 auto; padding: 22px 20px 56px; }
+
+        /* ================= 页首 ================= */
+        .banner {
+            position: relative; overflow: hidden;
+            background: linear-gradient(130deg, #1d7b58 0%, #2f6bcd 54%, #5b45c2 100%);
+            border-radius: 18px; padding: 26px 28px 22px; color: var(--on-strong);
+            box-shadow: 0 12px 32px color-mix(in srgb, var(--rank-green) 20%, transparent);
+        }
+        .banner::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background:
+                radial-gradient(380px 200px at 88% -10%, color-mix(in srgb, var(--on-strong) 16%, transparent), transparent 70%),
+                radial-gradient(300px 200px at 100% 110%, color-mix(in srgb, var(--on-strong) 10%, transparent), transparent 70%);
+        }
+        .banner-tag {
+            position: relative;
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12px; font-weight: 800; letter-spacing: .2em; text-indent: .2em;
+            background: color-mix(in srgb, var(--on-strong) 15%, transparent);
+            border: 1px solid color-mix(in srgb, var(--on-strong) 30%, transparent);
+            padding: 5px 12px; border-radius: 999px;
+        }
+        .banner h1 {
+            position: relative; margin-top: 12px;
+            font-size: clamp(30px, 4.2vw, 40px); font-weight: 900; letter-spacing: .06em; line-height: 1.25;
+        }
+        .banner .banner-sub {
+            position: relative; margin-top: 8px; font-size: 17px; font-weight: 700;
+            line-height: 1.7; color: color-mix(in srgb, var(--on-strong) 90%, transparent);
+        }
+        .banner .banner-sub em { font-style: normal; color: var(--rank-gold); }
+
+        /* 速览三块：并排胶囊，不再占大盒子 */
+        .glance {
+            position: relative; margin-top: 18px;
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+        }
+        .glance-item {
+            background: color-mix(in srgb, var(--on-strong) 12%, transparent);
+            border: 1px solid color-mix(in srgb, var(--on-strong) 22%, transparent);
+            border-radius: 10px; padding: 9px 12px;
+            display: flex; align-items: baseline; gap: 8px;
+        }
+        .glance-k {
+            flex: none; font-size: 12px; font-weight: 800; letter-spacing: .1em;
+            color: color-mix(in srgb, var(--on-strong) 82%, transparent);
+        }
+        .glance-v { font-size: 14.5px; font-weight: 900; line-height: 1.5; }
+
+        /* ================= 分区 ================= */
+        .sec { margin-top: 28px; }
+        .sec-head { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+        .sec-no {
+            width: 30px; height: 30px; flex: none; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; font-weight: 900; color: var(--on-strong);
+            background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+            box-shadow: 0 4px 10px color-mix(in srgb, var(--rank-blue) 26%, transparent);
+        }
+        .sec-head h2 { font-size: 22px; font-weight: 900; color: var(--ink); letter-spacing: .03em; white-space: nowrap; }
+        .sec-head .sec-rule { flex: 1; height: 1px; background: var(--line); }
+        .sec-lead { margin: 0 0 12px; font-size: 15.5px; line-height: 1.8; color: var(--ink-3); }
+        .sec-lead b { color: var(--accent-deep); font-weight: 800; }
+
+        .card {
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 10px color-mix(in srgb, var(--shadow-color) 5%, transparent);
+        }
+        .card h3 { font-size: 20px; font-weight: 900; color: var(--ink); display: flex; align-items: center; gap: 9px; }
+        .card h3 i { color: var(--accent); font-size: 16px; }
+
+        /* 两张对照卡 */
+        .duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+        .duo-card { position: relative; overflow: hidden; padding-top: 22px; }
+        .duo-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--duo-c, var(--accent)); }
+        .duo-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 800; color: var(--duo-c, var(--accent-deep));
+            background: color-mix(in srgb, var(--duo-c, var(--accent)) 11%, transparent);
+            border: 1px solid color-mix(in srgb, var(--duo-c, var(--accent)) 26%, transparent);
+            padding: 3px 10px; border-radius: 999px;
+        }
+        .duo-card h3 { margin-top: 9px; font-size: 21px; }
+        .duo-line { margin-top: 6px; font-size: 16px; font-weight: 800; line-height: 1.6; color: var(--ink); }
+        .duo-line span { color: var(--duo-c, var(--accent-deep)); }
+        .duo-list { margin-top: 12px; display: grid; gap: 7px; }
+        .duo-list li { list-style: none; display: flex; gap: 8px; font-size: 15px; line-height: 1.75; }
+        .duo-list li i { flex: none; margin-top: .6em; font-size: 6px; color: var(--duo-c, var(--accent)); }
+        .duo-list b { color: var(--ink); font-weight: 800; }
+
+        /* 阶梯条 */
+        .ladder {
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+            padding: 12px 14px; margin-bottom: 10px;
+        }
+        .ladder-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .ladder-arrow { font-size: 9px; color: var(--text-faint); }
+        .ladder-legend { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-3); }
+        .ladder-legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .ladder-dot { width: 8px; height: 8px; border-radius: 3px; }
+
+        /* 表格 */
+        .table-scroll {
+            overflow-x: auto; -webkit-overflow-scrolling: touch;
+            border-radius: 14px; border: 1px solid var(--line); background: var(--bg-card);
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 520px; }
+        thead th {
+            font-size: 12.5px; font-weight: 800; color: var(--ink-3); text-align: left;
+            padding: 9px 14px; background: var(--bg-subtle); border-bottom: 1px solid var(--line); white-space: nowrap;
+        }
+        tbody td { font-size: 14.5px; line-height: 1.7; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        td.center, th.center { text-align: center; }
+        .tier {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 3px 11px; border-radius: 999px; white-space: nowrap;
+            font-size: 13.5px; font-weight: 900; color: var(--on-strong);
+            text-shadow: 0 1px 2px color-mix(in srgb, var(--shadow-color) 26%, transparent);
+        }
+        /* 深色主题下阶级色本身偏亮，白字发糊，改深字 */
+        [data-theme="dark"] .tier { color: var(--text-inverse); text-shadow: none; }
+        .tier-gold { color: var(--warning-strong); }
+        [data-theme="dark"] .tier-gold { color: var(--text-inverse); }
+        .tier-sm { padding: 2px 9px; font-size: 12.5px; }
+
+        .taxon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px; border-radius: 8px;
+            font-size: 14px; font-weight: 900;
+            color: var(--accent-deep); background: var(--accent-soft);
+            border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+        }
+        .cap { font-size: 13px; font-weight: 800; color: var(--ink-3); }
+        .perm-yes { font-size: 14px; font-weight: 800; color: var(--success-strong, var(--success)); }
+        .perm-no { font-size: 14px; font-weight: 700; color: var(--text-faint); }
+        .note {
+            margin-top: 9px; padding: 10px 13px; border-radius: 10px;
+            font-size: 14.5px; line-height: 1.75; color: var(--ink-2);
+            background: var(--bg-subtle); border-left: 3px solid var(--accent);
+        }
+        .note b { color: var(--accent-deep); font-weight: 900; }
+
+        /* 三律：一张卡三列 */
+        .law-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 10px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+        .law-card { background: var(--bg-card); padding: 13px 15px; }
+        .law-head { display: flex; align-items: center; gap: 9px; }
+        .law-icon {
+            width: 30px; height: 30px; border-radius: 8px; flex: none;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: var(--on-strong); background: var(--law-c, var(--accent));
+        }
+        .law-card h4 { font-size: 16.5px; font-weight: 900; color: var(--ink); }
+        .law-card p { margin-top: 7px; font-size: 14px; line-height: 1.7; }
+
+        /* 循环小条 */
+        .cycle {
+            margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+            padding: 10px 13px; border-radius: 10px;
+            background: var(--warning-weak); border: 1px solid var(--warning-border);
+        }
+        .cycle-lbl { font-size: 13px; font-weight: 900; color: var(--warning-strong); margin-right: 4px; }
+        .cycle-step {
+            font-size: 13.5px; font-weight: 800; color: var(--warning-strong);
+            background: var(--bg-card); border-radius: 999px; padding: 3px 11px;
+            border: 1px solid var(--warning-border);
+        }
+        .cycle-arrow { font-size: 10px; color: var(--rank-gold-deep); }
+
+        /* 正位 / 亚位 / 借位 */
+        .pos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+        .pos-card { position: relative; overflow: hidden; padding-top: 20px; }
+        .pos-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--pos-c, var(--accent)); }
+        .pos-head { display: flex; align-items: center; gap: 9px; }
+        .pos-icon {
+            width: 32px; height: 32px; border-radius: 9px; flex: none;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; color: var(--on-strong); background: var(--pos-c, var(--accent));
+        }
+        .pos-head h4 { font-size: 18px; font-weight: 900; color: var(--ink); }
+        .pos-card .pos-line { margin-top: 8px; font-size: 15.5px; font-weight: 800; color: var(--ink); line-height: 1.6; }
+        .pos-card .pos-line span { color: var(--pos-c, var(--accent-deep)); }
+        .pos-card ul { margin-top: 9px; display: grid; gap: 6px; }
+        .pos-card li { list-style: none; display: flex; gap: 8px; font-size: 14px; line-height: 1.7; }
+        .pos-card li i { flex: none; margin-top: .6em; font-size: 6px; color: var(--pos-c, var(--accent)); }
+        .pos-tag {
+            display: inline-flex; align-items: center; gap: 5px; margin-top: 10px;
+            font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px;
+        }
+        .pos-tag.ok { color: var(--success-strong, var(--success)); background: var(--success-weak); }
+        .pos-tag.no { color: var(--warning-strong); background: var(--warning-weak); }
+
+        /* 六步 */
+        .step-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+        .step-card { background: var(--bg-card); padding: 14px 15px 15px; }
+        .step-head { display: flex; align-items: center; gap: 8px; }
+        .step-no {
+            width: 24px; height: 24px; flex: none; border-radius: 7px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12.5px; font-weight: 900; color: var(--on-strong);
+            background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+        }
+        .step-card h4 { font-size: 17px; font-weight: 900; color: var(--ink); }
+        .step-card .step-line { margin-top: 8px; font-size: 15.5px; font-weight: 700; line-height: 1.6; color: var(--ink); }
+        .step-card .step-line b { color: var(--accent-deep); font-weight: 900; }
+        .step-card p { margin-top: 6px; font-size: 14px; line-height: 1.75; }
+
+        /* 座位动词：一张卡，两行三列 */
+        .seat-wrap {
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1px; background: var(--line);
+            border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+        }
+        .seat {
+            background: var(--bg-card);
+            display: flex; align-items: center; gap: 8px;
+            padding: 11px 14px;
+        }
+        .seat-taxon {
+            flex: none; width: 26px; height: 26px; border-radius: 7px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13.5px; font-weight: 900; color: var(--ink-3); background: var(--bg-subtle);
+            border: 1px solid var(--line);
+        }
+        .seat-tier { font-size: 13px; font-weight: 800; color: var(--ink-3); white-space: nowrap; }
+        .seat-verb { margin-left: auto; font-size: 17px; font-weight: 900; color: var(--ink); letter-spacing: .06em; }
+
+        .quote {
+            margin-top: 10px; padding: 12px 16px; border-radius: 10px;
+            background: linear-gradient(120deg, var(--warning-weak), var(--bg-card));
+            border: 1px solid var(--warning-border); border-left: 3px solid var(--rank-gold-deep);
+            font-size: 15px; font-weight: 800; line-height: 1.75; color: var(--warning-strong);
+        }
+
+        /* 相关入口 */
+        .related { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .related a {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 14px; font-weight: 800; color: var(--accent-deep); text-decoration: none;
+            background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 13px;
+            transition: border-color .18s, transform .18s, box-shadow .18s;
+        }
+        .related a:hover {
+            border-color: var(--accent); transform: translateY(-1px);
+            box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 16%, transparent);
+        }
+        .page-footer { margin-top: 18px; font-size: 13px; line-height: 1.8; color: var(--text-faint); text-align: center; }
+
+        .reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+        .reveal.in, .no-anim .reveal { opacity: 1; transform: none; }
+
+        /* ================= 响应式 ================= */
+        @media (max-width: 860px) {
+            .pos-grid { grid-template-columns: 1fr; }
+            .law-grid, .step-grid, .seat-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 720px) {
+            .duo-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 700px) {
+            :root { --fs-body: 16px; }
+            .page { padding: 16px 14px 48px; }
+            .banner { padding: 22px 18px 18px; border-radius: 16px; }
+            .banner h1 { font-size: 30px; }
+            .banner .banner-sub { font-size: 16px; }
+            .glance { grid-template-columns: 1fr; gap: 6px; }
+            .glance-item { justify-content: space-between; padding: 8px 11px; }
+            .glance-v { text-align: right; }
+            .card { padding: 16px 15px; }
+            .sec { margin-top: 24px; }
+            .sec-head h2 { font-size: 20px; }
+            .sec-no { width: 28px; height: 28px; font-size: 14px; }
+            .duo-card h3, .pos-head h4 { font-size: 19px; }
+            .duo-card .duo-line, .pos-card .pos-line { font-size: 16px; }
+            .duo-list li { font-size: 15px; }
+            .pos-card li { font-size: 14.5px; line-height: 1.8; }
+            .law-grid, .step-grid, .seat-wrap { grid-template-columns: 1fr; }
+            .law-card, .step-card { padding: 13px 14px; }
+            .step-card .step-line { font-size: 16px; }
+            .step-card p, .law-card p { font-size: 14.5px; }
+            .note { font-size: 14.5px; }
+            .quote { font-size: 15px; }
+            .seat { padding: 10px 12px; }
+            .related a { flex: 1 1 calc(50% - 4px); justify-content: center; }
+        }
+    </style>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261216a">
+    <script src="../js/navbar.js?v=20261219a" defer></script>
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
+</head>
+<body>
+<div id="site-navbar"></div>
+
+<div class="page">
+
+    <header class="banner reveal in">
+        <span class="banner-tag" data-lore="evolution.c1"><i class="fa-solid fa-arrow-trend-up"></i> 世界观 · 进化与晋位</span>
+        <h1 data-lore="evolution.c2">进化与晋位</h1>
+        <div class="banner-sub" data-lore="evolution.c3">进化改形态，晋位提地位。<br>族尊级以下叫<em>进化</em>，族尊级起叫<em>晋位</em>。</div>
+
+        <div class="glance">
+            <div class="glance-item">
+                <span class="glance-k"><i class="fa-solid fa-arrows-turn-to-dots"></i> 进化</span>
+                <span class="glance-v" data-lore="evolution.c4">初灵 → 升灵 → 族尊</span>
+            </div>
+            <div class="glance-item">
+                <span class="glance-k"><i class="fa-solid fa-crown"></i> 晋位</span>
+                <span class="glance-v" data-lore="evolution.c5">族尊起，外形不再变</span>
+            </div>
+            <div class="glance-item">
+                <span class="glance-k"><i class="fa-solid fa-key"></i> 掌权</span>
+                <span class="glance-v" data-lore="evolution.c6">五枚权引，争一个位</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 壹 -->
+    <section class="sec reveal">
+        <div class="sec-head">
+            <span class="sec-no">壹</span>
+            <h2 data-lore="evolution.c7">两个词，各管一段</h2>
+            <span class="sec-rule"></span>
+        </div>
+        <p class="sec-lead" data-lore="evolution.c8">看一个精灵往上走，先分清它是在<b>改形态</b>，还是在<b>提地位</b>。</p>
+
+        <div class="duo-grid">
+            <article class="card duo-card" style="--duo-c: var(--rank-blue)">
+                <span class="duo-badge"><i class="fa-solid fa-egg"></i> 初灵 → 升灵 → 族尊</span>
+                <h3 data-lore="evolution.c9">进化</h3>
+                <p class="duo-line" data-lore="evolution.c10">改形态，也提境界。</p>
+                <ul class="duo-list">
+                    <li data-lore="evolution.c11"><i class="fa-solid fa-circle"></i><span><b>三段路</b>：初灵 → 升灵 → 族尊，每一段到顶就要进化。</span></li>
+                    <li data-lore="evolution.c12"><i class="fa-solid fa-circle"></i><span><b>三格条件</b>：进化材料 / 进化环境 / 进化仪式，凑齐一种就能进化，不必三格全填。</span></li>
+                    <li data-lore="evolution.c13"><i class="fa-solid fa-circle"></i><span><b>普通与天赋</b>：普通精灵按各自条件进化；有天赋的精灵，才需要凑三把钥匙。</span></li>
+                    <li data-lore="evolution.c14"><i class="fa-solid fa-circle"></i><span><b>两段形态</b>的种族，升到族尊级就不再改外形。</span></li>
+                </ul>
+            </article>
+
+            <article class="card duo-card" style="--duo-c: var(--rank-orange)">
+                <span class="duo-badge"><i class="fa-solid fa-crown"></i> 族尊级起</span>
+                <h3 data-lore="evolution.c15">晋位</h3>
+                <p class="duo-line" data-lore="evolution.c16">只提地位，<span>外形不变</span>。</p>
+                <ul class="duo-list">
+                    <li data-lore="evolution.c17"><i class="fa-solid fa-circle"></i><span><b>从哪开始</b>：族尊级起，一级一级往上，直到元灵级。</span></li>
+                    <li data-lore="evolution.c18"><i class="fa-solid fa-circle"></i><span><b>怎么走</b>：先集权引，再等生态界垂青，然后挑战现任或等继位。</span></li>
+                    <li data-lore="evolution.c19"><i class="fa-solid fa-circle"></i><span><b>掌权之后</b>：可以留在本级当顶点，也可以继续晋位下一段。</span></li>
+                    <li data-lore="evolution.c20"><i class="fa-solid fa-circle"></i><span><b>前提</b>：先有位可争。位一直在，只是可能暂时没人掌。</span></li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <!-- 贰 -->
+    <section class="sec reveal">
+        <div class="sec-head">
+            <span class="sec-no">贰</span>
+            <h2 data-lore="evolution.c21">八阶与等级上限</h2>
+            <span class="sec-rule"></span>
+        </div>
+        <p class="sec-lead" data-lore="evolution.c22">等级不是无限的。每一段都有天花板，<b>到顶就必须进化或晋位</b>。</p>
+
+        <div class="ladder">
+            <div class="ladder-row">
+                <span class="tier tier-sm" style="background:linear-gradient(135deg,var(--text-faint),var(--text-sub))">初灵</span>
+                <i class="fa-solid fa-arrow-right ladder-arrow"></i>
+                <span class="tier tier-sm" style="background:linear-gradient(135deg,var(--rank-blue),var(--rank-blue-deep))">升灵</span>
+                <i class="fa-solid fa-arrow-right ladder-arrow"></i>
+                <span class="tier tier-sm" style="background:linear-gradient(135deg,var(--rank-green),var(--rank-green-deep))">族尊</span>
+                <i class="fa-solid fa-arrow-right ladder-arrow"></i>
+                <span class="tier tier-sm" style="background:linear-gradient(135deg,var(--rank-yellow),var(--rank-yellow-deep))">基座</span>
+                <i class="fa-solid fa-arrow-right ladder-arrow"></i>
+                <span class="tier tier-sm" style="background:linear-gradient(135deg,var(--rank-orange),var(--rank-orange-deep))">灵相</span>
+                <i class="fa-solid fa-arrow-right ladder-arrow"></i>
+                <span class="tier tier-sm" style="background:linear-gradient(135deg,var(--rank-pink),var(--rank-pink-deep))">律冠</span>
+                <i class="fa-solid fa-arrow-right ladder-arrow"></i>
+                <span class="tier tier-sm" style="background:linear-gradient(135deg,var(--rank-purple),var(--rank-purple-deep))">元灵</span>
+                <i class="fa-solid fa-arrow-right ladder-arrow"></i>
+                <span class="tier tier-sm tier-gold" style="background:linear-gradient(135deg,var(--rank-gold),var(--rank-gold-deep))">元</span>
+            </div>
+            <div class="ladder-legend">
+                <span><i class="ladder-dot" style="background:var(--rank-blue)"></i>前三阶：进化，改形态</span>
+                <span><i class="ladder-dot" style="background:var(--rank-green)"></i>族尊起：晋位，提地位</span>
+            </div>
+        </div>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-lore="evolution.c23">境界</th>
+                        <th class="center" data-lore="evolution.c24">等级区间</th>
+                        <th class="center" data-lore="evolution.c25">段内上限</th>
+                        <th data-lore="evolution.c26">到顶之后</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-lore="evolution.c27"><span class="tier" style="background:linear-gradient(135deg,var(--text-faint),var(--text-sub))">初灵级</span></td>
+                        <td class="center" data-lore="evolution.c28">1 – 15</td>
+                        <td class="center" data-lore="evolution.c29"><span class="cap">15</span></td>
+                        <td data-lore="evolution.c30">进化，升入升灵级</td>
+                    </tr>
+                    <tr>
+                        <td data-lore="evolution.c31"><span class="tier" style="background:linear-gradient(135deg,var(--rank-blue),var(--rank-blue-deep))">升灵级</span></td>
+                        <td class="center" data-lore="evolution.c32">16 – 35</td>
+                        <td class="center" data-lore="evolution.c33"><span class="cap">35</span></td>
+                        <td data-lore="evolution.c34">进化，升入族尊级</td>
+                    </tr>
+                    <tr>
+                        <td data-lore="evolution.c35"><span class="tier" style="background:linear-gradient(135deg,var(--rank-green),var(--rank-green-deep))">族尊级</span></td>
+                        <td class="center" data-lore="evolution.c36">36 – 50</td>
+                        <td class="center" data-lore="evolution.c37"><span class="cap">50</span></td>
+                        <td data-lore="evolution.c38">可晋位，登基座级</td>
+                    </tr>
+                    <tr>
+                        <td data-lore="evolution.c39"><span class="tier" style="background:linear-gradient(135deg,var(--rank-yellow),var(--rank-yellow-deep))">基座级</span></td>
+                        <td class="center" data-lore="evolution.c40">51 – 60</td>
+                        <td class="center" data-lore="evolution.c41"><span class="cap">60</span></td>
+                        <td data-lore="evolution.c42">可晋位，入灵相级</td>
+                    </tr>
+                    <tr>
+                        <td data-lore="evolution.c43"><span class="tier" style="background:linear-gradient(135deg,var(--rank-orange),var(--rank-orange-deep))">灵相级</span></td>
+                        <td class="center" data-lore="evolution.c44">61 – 70</td>
+                        <td class="center" data-lore="evolution.c45"><span class="cap">70</span></td>
+                        <td data-lore="evolution.c46">可晋位，入律冠级</td>
+                    </tr>
+                    <tr>
+                        <td data-lore="evolution.c47"><span class="tier" style="background:linear-gradient(135deg,var(--rank-pink),var(--rank-pink-deep))">律冠级</span></td>
+                        <td class="center" data-lore="evolution.c48">71 – 89</td>
+                        <td class="center" data-lore="evolution.c49"><span class="cap">89</span></td>
+                        <td data-lore="evolution.c50">可晋位，入元灵级</td>
+                    </tr>
+                    <tr>
+                        <td data-lore="evolution.c51"><span class="tier" style="background:linear-gradient(135deg,var(--rank-purple),var(--rank-purple-deep))">元灵级</span></td>
+                        <td class="center" data-lore="evolution.c52">90 – 99</td>
+                        <td class="center" data-lore="evolution.c53"><span class="cap">99</span></td>
+                        <td data-lore="evolution.c54">到头，不能再往上</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tier tier-gold" style="background:linear-gradient(135deg,var(--rank-gold),var(--rank-gold-deep))">元</span></td>
+                        <td class="center" data-lore="evolution.c55">100</td>
+                        <td class="center"><span class="cap">—</span></td>
+                        <td data-lore="evolution.c56">传说中的创世，不可达</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="note" data-lore="evolution.c57"><b>一句话</b>：练到段顶就卡住，想再涨，只能进化或晋位。</p>
+    </section>
+
+    <!-- 叁 -->
+    <section class="sec reveal">
+        <div class="sec-head">
+            <span class="sec-no">叁</span>
+            <h2 data-lore="evolution.c58">阶元、谱系与三律</h2>
+            <span class="sec-rule"></span>
+        </div>
+        <p class="sec-lead" data-lore="evolution.c59">每个境界都对应谱系里的一层，也决定要不要给它「座」。</p>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-lore="evolution.c60">境界</th>
+                        <th class="center" data-lore="evolution.c61">对应阶元</th>
+                        <th data-lore="evolution.c62">能否掌权</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td data-lore="evolution.c63"><span class="tier" style="background:linear-gradient(135deg,var(--text-faint),var(--text-sub))">初灵级</span></td><td class="center"><span class="taxon">种</span></td><td class="perm-no" data-lore="evolution.c64">多数不设座，无掌权权限</td></tr>
+                    <tr><td data-lore="evolution.c65"><span class="tier" style="background:linear-gradient(135deg,var(--rank-blue),var(--rank-blue-deep))">升灵级</span></td><td class="center"><span class="taxon">属</span></td><td class="perm-no" data-lore="evolution.c66">多数不设座，无掌权权限</td></tr>
+                    <tr><td data-lore="evolution.c67"><span class="tier" style="background:linear-gradient(135deg,var(--rank-green),var(--rank-green-deep))">族尊级</span></td><td class="center"><span class="taxon">科</span></td><td class="perm-yes" data-lore="evolution.c68">从这一阶起可掌权</td></tr>
+                    <tr><td data-lore="evolution.c69"><span class="tier" style="background:linear-gradient(135deg,var(--rank-yellow),var(--rank-yellow-deep))">基座级</span></td><td class="center"><span class="taxon">目</span></td><td class="perm-yes" data-lore="evolution.c70">可掌权</td></tr>
+                    <tr><td data-lore="evolution.c71"><span class="tier" style="background:linear-gradient(135deg,var(--rank-orange),var(--rank-orange-deep))">灵相级</span></td><td class="center"><span class="taxon">纲</span></td><td class="perm-yes" data-lore="evolution.c72">可掌权</td></tr>
+                    <tr><td data-lore="evolution.c73"><span class="tier" style="background:linear-gradient(135deg,var(--rank-pink),var(--rank-pink-deep))">律冠级</span></td><td class="center"><span class="taxon">门</span></td><td class="perm-yes" data-lore="evolution.c74">可掌权</td></tr>
+                    <tr><td data-lore="evolution.c75"><span class="tier" style="background:linear-gradient(135deg,var(--rank-purple),var(--rank-purple-deep))">元灵级</span></td><td class="center"><span class="taxon">界</span></td><td class="perm-yes" data-lore="evolution.c76">可掌权</td></tr>
+                    <tr><td><span class="tier tier-gold" style="background:linear-gradient(135deg,var(--rank-gold),var(--rank-gold-deep))">元</span></td><td class="center"><span class="taxon">域</span></td><td class="perm-no" data-lore="evolution.c77">不可达</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="note" data-lore="evolution.c78"><b>为什么从族尊起</b>：族尊掌一科、统御的下灵多，才有座可分。初灵、升灵极少数统御很多的，也能得权，但特别少，不写死。</p>
+
+        <div class="law-grid">
+            <article class="law-card" style="--law-c: var(--rank-blue)">
+                <div class="law-head"><span class="law-icon"><i class="fa-solid fa-hand-fist"></i></span><h4 data-lore="evolution.c79">力｜战力</h4></div>
+                <p data-lore="evolution.c80">等级与数值面板。修炼就涨，不用争。</p>
+            </article>
+            <article class="law-card" style="--law-c: var(--rank-purple)">
+                <div class="law-head"><span class="law-icon"><i class="fa-solid fa-layer-group"></i></span><h4 data-lore="evolution.c81">位｜生态位</h4></div>
+                <p data-lore="evolution.c82">在八阶与谱系里占的位置。先有位，才谈得上争。</p>
+            </article>
+            <article class="law-card" style="--law-c: var(--rank-orange)">
+                <div class="law-head"><span class="law-icon"><i class="fa-solid fa-crown"></i></span><h4 data-lore="evolution.c83">权｜权柄</h4></div>
+                <p data-lore="evolution.c84">生态界的管理员账号。只能争，不能练。</p>
+            </article>
+        </div>
+
+        <div class="cycle">
+            <span class="cycle-lbl">契约精灵的权柄循环</span>
+            <span class="cycle-step">解契</span>
+            <i class="fa-solid fa-arrow-right cycle-arrow"></i>
+            <span class="cycle-step">争夺权柄</span>
+            <i class="fa-solid fa-arrow-right cycle-arrow"></i>
+            <span class="cycle-step">晋位进化</span>
+            <i class="fa-solid fa-arrow-right cycle-arrow"></i>
+            <span class="cycle-step">主动放权</span>
+            <i class="fa-solid fa-arrow-right cycle-arrow"></i>
+            <span class="cycle-step">重新契约</span>
+        </div>
+    </section>
+
+    <!-- 肆 -->
+    <section class="sec reveal">
+        <div class="sec-head">
+            <span class="sec-no">肆</span>
+            <h2 data-lore="evolution.c85">正位 · 亚位 · 借位</h2>
+            <span class="sec-rule"></span>
+        </div>
+        <p class="sec-lead" data-lore="evolution.c86">位分三种。看名字就知道它能不能往上晋。</p>
+
+        <div class="pos-grid">
+            <article class="card pos-card" style="--pos-c: var(--rank-blue)">
+                <div class="pos-head">
+                    <span class="pos-icon"><i class="fa-solid fa-bullseye"></i></span>
+                    <h4 data-lore="evolution.c87">正位</h4>
+                </div>
+                <p class="pos-line" data-lore="evolution.c88">主节点，<span>一个节点只有一个位</span>。</p>
+                <ul>
+                    <li data-lore="evolution.c89"><i class="fa-solid fa-circle"></i><span>界 / 门 / 纲 / 目 / 科 / 属 / 种的主位。</span></li>
+                    <li data-lore="evolution.c90"><i class="fa-solid fa-circle"></i><span>可以被分封，也可以自己去争。</span></li>
+                </ul>
+                <span class="pos-tag ok"><i class="fa-solid fa-arrow-up"></i> 可以晋位</span>
+            </article>
+
+            <article class="card pos-card" style="--pos-c: var(--rank-yellow-deep)">
+                <div class="pos-head">
+                    <span class="pos-icon"><i class="fa-solid fa-code-branch"></i></span>
+                    <h4 data-lore="evolution.c91">亚位</h4>
+                </div>
+                <p class="pos-line" data-lore="evolution.c92">本谱系的<span>副位</span>，只掌一小部分。</p>
+                <ul>
+                    <li data-lore="evolution.c93"><i class="fa-solid fa-circle"></i><span>亚门 / 亚纲 / 亚目 / 亚科，止于亚科。</span></li>
+                    <li data-lore="evolution.c94"><i class="fa-solid fa-circle"></i><span>不设亚属及以下，也不加群 / 类 / 族。</span></li>
+                    <li data-lore="evolution.c95"><i class="fa-solid fa-circle"></i><span>比同阶段强，但要晋位得换路：先弃亚位、清空权引，改争一个正位。</span></li>
+                </ul>
+                <span class="pos-tag no"><i class="fa-solid fa-ban"></i> 不能直接晋位</span>
+            </article>
+
+            <article class="card pos-card" style="--pos-c: var(--rank-pink-deep)">
+                <div class="pos-head">
+                    <span class="pos-icon"><i class="fa-solid fa-shuffle"></i></span>
+                    <h4 data-lore="evolution.c96">借位</h4>
+                </div>
+                <p class="pos-line" data-lore="evolution.c97">跨生态界<span>借</span>第二属性的位。</p>
+                <ul>
+                    <li data-lore="evolution.c98"><i class="fa-solid fa-circle"></i><span>一般只有双属性精灵做得到。</span></li>
+                    <li data-lore="evolution.c99"><i class="fa-solid fa-circle"></i><span>登位掌权后主属性跟着换：火 / 钢 借钢界猫科 → 钢 / 火。</span></li>
+                    <li data-lore="evolution.c100"><i class="fa-solid fa-circle"></i><span>属性变了就是换界，同种整条进化链都改写。</span></li>
+                </ul>
+                <span class="pos-tag ok"><i class="fa-solid fa-arrow-up"></i> 可以晋位</span>
+            </article>
+        </div>
+
+        <p class="note" data-lore="evolution.c101"><b>两条底线</b>：位永远在，不存在「空出来的位」，只是暂时没人掌；同种、同境界，只能有一只掌权。正位精灵不会去弄借位。</p>
+    </section>
+
+    <!-- 伍 -->
+    <section class="sec reveal">
+        <div class="sec-head">
+            <span class="sec-no">伍</span>
+            <h2 data-lore="evolution.c102">晋位的六步</h2>
+            <span class="sec-rule"></span>
+        </div>
+        <p class="sec-lead" data-lore="evolution.c103">从族尊级往上，每一步都是这六件事的循环。</p>
+
+        <div class="step-grid">
+            <article class="step-card">
+                <div class="step-head"><span class="step-no">一</span><h4 data-lore="evolution.c104">权引</h4></div>
+                <p class="step-line" data-lore="evolution.c105">先集<b>五枚权引</b>。</p>
+                <p data-lore="evolution.c106">每个界 / 门 / 纲 / 目 / 科各有一套，同一科不同界也不一样。每套五件不同的天材地宝，各有名字。一只精灵最多持一套，换路先清旧套。</p>
+            </article>
+
+            <article class="step-card">
+                <div class="step-head"><span class="step-no">二</span><h4 data-lore="evolution.c107">垂青</h4></div>
+                <p class="step-line" data-lore="evolution.c108">集齐五枚，才入<b>生态界</b>的眼。</p>
+                <p data-lore="evolution.c109">按枚数显档：一引垂青 → 二引 → 三引 → 四引 → 五引垂青。感应越来越强，关系越来越紧。满五枚，才有资格挑战该层现任。</p>
+            </article>
+
+            <article class="step-card">
+                <div class="step-head"><span class="step-no">三</span><h4 data-lore="evolution.c110">挑战</h4></div>
+                <p class="step-line" data-lore="evolution.c111">无法拒绝，也<b>可以再来</b>。</p>
+                <p data-lore="evolution.c112">失败只扣一枚权引，散回生态界还能再寻回；垂青随枚数回落。所以输了不等于出局。</p>
+            </article>
+
+            <article class="step-card">
+                <div class="step-head"><span class="step-no">四</span><h4 data-lore="evolution.c113">掌权</h4></div>
+                <p class="step-line" data-lore="evolution.c114">赢了，<b>力、位、权三合一</b>。</p>
+                <p data-lore="evolution.c115">可以留在本级当顶点，也可以选择晋位下一段。</p>
+            </article>
+
+            <article class="step-card">
+                <div class="step-head"><span class="step-no">五</span><h4 data-lore="evolution.c116">继位</h4></div>
+                <p class="step-line" data-lore="evolution.c117">现任走了，<b>生态界自己选人</b>。</p>
+                <p data-lore="evolution.c118">先选集齐五枚的人；没有，就按当前层级 4 → 3 → 2 → 1 枚随机；都没人持权引，允许空位。空位时，持权引者自动掌权。</p>
+            </article>
+
+            <article class="step-card">
+                <div class="step-head"><span class="step-no">六</span><h4 data-lore="evolution.c119">再晋位</h4></div>
+                <p class="step-line" data-lore="evolution.c120">正位、借位能晋，<b>亚位不能</b>。</p>
+                <p data-lore="evolution.c121">旧权交回生态界。到下一层从最弱的存在开始，重新走一遍新阶段的五枚权引。</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- 陆 -->
+    <section class="sec reveal">
+        <div class="sec-head">
+            <span class="sec-no">陆</span>
+            <h2 data-lore="evolution.c122">掌了位，怎么称呼</h2>
+            <span class="sec-rule"></span>
+        </div>
+        <p class="sec-lead" data-lore="evolution.c123">同一个动作，在不同境界有不同叫法。写文时用得上。</p>
+
+        <div class="seat-wrap">
+            <div class="seat"><span class="seat-taxon">科</span><span class="seat-tier">族尊级</span><span class="seat-verb" data-lore="evolution.c124">成尊</span></div>
+            <div class="seat"><span class="seat-taxon">目</span><span class="seat-tier">基座级</span><span class="seat-verb" data-lore="evolution.c125">登座</span></div>
+            <div class="seat"><span class="seat-taxon">纲</span><span class="seat-tier">灵相级</span><span class="seat-verb" data-lore="evolution.c126">拜相</span></div>
+            <div class="seat"><span class="seat-taxon">门</span><span class="seat-tier">律冠级</span><span class="seat-verb" data-lore="evolution.c127">称冠</span></div>
+            <div class="seat"><span class="seat-taxon">界</span><span class="seat-tier">元灵级</span><span class="seat-verb" data-lore="evolution.c128">君灵</span></div>
+            <div class="seat"><span class="seat-taxon">域</span><span class="seat-tier">元</span><span class="seat-verb" data-lore="evolution.c129">开元</span></div>
+        </div>
+
+        <div class="quote" data-lore="evolution.c130">从族尊级晋位，成尊、登座，往上拜相、称冠、君灵，直到传说中的开元。</div>
+    </section>
+
+    <nav class="related reveal">
+        <a href="compendium.html"><i class="fa-solid fa-table-list"></i> 设定总览</a>
+        <a href="ranks.html"><i class="fa-solid fa-layer-group"></i> 等级体系</a>
+        <a href="ranks-path.html"><i class="fa-solid fa-route"></i> 阶元路径</a>
+        <a href="authority.html"><i class="fa-solid fa-crown"></i> 权柄看板</a>
+        <a href="certification.html"><i class="fa-solid fa-id-card"></i> 认证换算</a>
+    </nav>
+
+    <footer class="page-footer">
+        本篇讲的是书内个体的成长路径；图鉴里的进化方式，只作同族的示例与基线。
+    </footer>
+
+</div>
+
+<script src="../js/site-config.js"></script>
+<script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/lore-apply.js?v=20261219a"></script>
+<script>
+(function () {
+    'use strict';
+    var revealed = document.querySelectorAll('.reveal:not(.in)');
+    var noAnim = false;
+    try { noAnim = localStorage.getItem('vowmon_anim_on') === 'false'; } catch (e) { noAnim = false; }
+    if (noAnim || !('IntersectionObserver' in window)) {
+        revealed.forEach(function (el) { el.classList.add('in'); });
+    } else {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.06 });
+        revealed.forEach(function (el) { io.observe(el); });
+    }
+})();
+</script>
+
+</body>
+</html>

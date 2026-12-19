@@ -125,6 +125,7 @@ createApp({
             region: [],                                 // 出现地区（多选数组，如 ['九牧地区']；空数组 = 不限地区 / 全域）
             origin: '',                                 // 原型 / 取材自（自由填写，默认空）
             image: '', shiny: [], description: '',
+            forms: [],                                  // 其他形态（VOW-158）：[{ id:'f1', name, image, shiny:[] }]，空数组 = 没有其他形态
             stats: { hp: 0, atk: 0, def: 0, spAtk: 0, spDef: 0, spd: 0 }
         });
 
@@ -856,6 +857,22 @@ createApp({
             abilityMenuOpen.value = false;
             // 兼容早期没有 shiny 字段的旧数据
             if (!Array.isArray(form.shiny)) form.shiny = [];
+            // 其他形态（VOW-158）：只认 id / name / image / shiny 四个字段；uid 仅供列表 key，保存时剥掉
+            const rawForms = Array.isArray(form.forms) ? form.forms.filter(f => f && typeof f === 'object') : [];
+            const usedFids = new Set();
+            form.forms = rawForms.map(f => {
+                let fid = String(f.id || '').trim();
+                if (!fid || usedFids.has(fid)) fid = nextFormIdFrom(usedFids);
+                usedFids.add(fid);
+                return {
+                    uid: nextFormUid(),
+                    id: fid,
+                    name: String(f.name || ''),
+                    image: String(f.image || ''),
+                    shiny: Array.isArray(f.shiny) ? f.shiny.filter(Boolean).map(String) : []
+                };
+            });
+            formFileTarget.value = null;
             // 天地图鉴类别：缺省为空数组（旧数据没有此字段）
             if (!Array.isArray(form.realmTags)) form.realmTags = [];
             // 兼容进化链字段：旧数据可能是单个 id 字符串或缺失
@@ -932,7 +949,8 @@ createApp({
         const isRepoPath = (p) => !!p && !/^(https?:)?\/\//i.test(String(p)) && !String(p).startsWith('data:');
 
         // 统一上传入口：压缩 → 按编号命名 → 写入 GitHub
-        const uploadCompressedImage = async (file, seq) => {
+        // 按指定文件名上传一张 PNG（+同名 WebP 副产物）；默认图、异色图、形态图共用
+        const uploadPngWithName = async (file, fileName) => {
             if (!window.ImageUtils) throw new Error('图片处理模块未加载，请强制刷新页面（Ctrl + F5）后重试');
             const firstImgRepo = String(config.value.imgRepos || '').split(',')[0].trim();
             if (!firstImgRepo) throw new Error('请先在【同步配置】中填写图片仓库名');
@@ -940,7 +958,6 @@ createApp({
             const img = await ImageUtils.compressToPng(file, config.value.imgSize || 512);
             if (!img.base64) throw new Error('图片压缩失败，请换一张图试试');
 
-            const fileName = spriteFileName(form.id, seq);
             const path = IMG_DIR + fileName;
 
             await GitHubSync.uploadFile(
@@ -959,6 +976,102 @@ createApp({
                 } catch (e) { /* WebP 上传失败不影响 PNG 主图 */ }
             }
             return { path, img };
+        };
+
+        // 默认图 / 异色图：文件名一律 <编号>.png / <编号>_s(n).png
+        const uploadCompressedImage = (file, seq) => uploadPngWithName(file, spriteFileName(form.id, seq));
+
+        /* ---------------- 其他形态（VOW-158） ---------------- */
+        let formUidSeq = 0;
+        const nextFormUid = () => 'fu' + (++formUidSeq);
+        const nextFormIdFrom = (usedSet) => {
+            let n = 1;
+            while (usedSet.has('f' + n)) n++;
+            return 'f' + n;
+        };
+        const nextFormId = () => nextFormIdFrom(new Set((form.forms || []).map(f => String(f.id || ''))));
+        const formFileName = (id, fid, shiny) => (String(id || '').trim() || 'temp') + '_' + (String(fid || '').trim() || 'f1') + (shiny ? '_s' : '') + '.png';
+        const formImageUploading = ref('');   // 正在上传的那张：'<uid>:image' / '<uid>:shiny'
+        const formFileTarget = ref(null);     // { uid, kind }
+        const formFileInput = ref(null);
+        const formPreview = (path) => (path ? getThumbUrl(path) : '');
+        const findFormByUid = (uid) => (Array.isArray(form.forms) ? form.forms : []).find(f => f && f.uid === uid) || null;
+
+        let addVowFormAt = 0;
+        const addVowForm = (e) => {
+            // 一次点击只加一条：同一事件被重复派发时按事件对象去重，短时间内的重复触发再兜一层
+            if (e && e.__vowFormAdded) return;
+            if (e) e.__vowFormAdded = true;
+            const now = (window.performance && performance.now()) || Date.now();
+            if (now - addVowFormAt < 250) return;
+            addVowFormAt = now;
+            if (!Array.isArray(form.forms)) form.forms = [];
+            if (form.forms.length >= 12) {
+                VowmonDialog.toast('其他形态最多 12 条，够用就好', 'warning');
+                return;
+            }
+            form.forms.push({ uid: nextFormUid(), id: nextFormId(), name: '', image: '', shiny: [] });
+        };
+        const removeVowForm = (idx) => {
+            if (!Array.isArray(form.forms)) return;
+            form.forms.splice(idx, 1);   // 删一条不重编号，剩下形态的图路径保持不动
+        };
+        const moveVowForm = (idx, dir) => {
+            const list = (Array.isArray(form.forms) ? form.forms : []).slice();
+            const j = idx + dir;
+            if (j < 0 || j >= list.length) return;
+            const tmp = list[idx];
+            list[idx] = list[j];
+            list[j] = tmp;   // 只换顺序，不改 id / 图路径
+            form.forms = list;   // 整体换数组，界面立刻跟着换序
+        };
+        const clearFormImage = (f, kind) => {
+            if (!f) return;
+            if (kind === 'shiny') f.shiny = [];
+            else f.image = '';
+        };
+
+        const triggerFormImageUpload = (f, kind) => {
+            if (!config.value.token || !config.value.owner || !config.value.imgRepos) {
+                VowmonDialog.alert('请先在【同步配置】中完整填写 Token、用户名和图片仓库名，才能上传图片。', {
+                    type: 'warning',
+                    title: '还没配置好',
+                    okText: '去配置'
+                }).then(() => switchTab('settings'));
+                return;
+            }
+            if (!String(form.id || '').trim()) {
+                VowmonDialog.toast('请先填写编号，形态图会按编号命名', 'warning');
+                return;
+            }
+            if (!f) return;
+            const k = kind === 'shiny' ? 'shiny' : 'image';
+            formFileTarget.value = { uid: f.uid, kind: k };
+            if (formFileInput.value) formFileInput.value.click();
+        };
+
+        const handleFormImageUpload = async (event) => {
+            const input = event.target;
+            const file = input.files && input.files[0];
+            const target = formFileTarget.value;
+            input.value = '';
+            formFileTarget.value = null;
+            if (!file || !target) return;
+            const f = findFormByUid(target.uid);
+            if (!f) return;
+            const key = target.uid + ':' + target.kind;
+            formImageUploading.value = key;
+            try {
+                const fileName = formFileName(form.id, f.id, target.kind === 'shiny');
+                const { path } = await uploadPngWithName(file, fileName);
+                if (target.kind === 'shiny') f.shiny = [path];
+                else f.image = path;
+                VowmonDialog.toast('已上传：' + fileName, 'success');
+            } catch (e) {
+                VowmonDialog.alert('上传失败：' + ((e && e.message) || e), { type: 'error', title: '上传没成功' });
+            } finally {
+                formImageUploading.value = '';
+            }
         };
 
         const triggerFileUpload = () => {
@@ -1116,6 +1229,17 @@ createApp({
             if (isRepoPath(form.image)) {
                 tasks.push({ path: form.image, seq: 0, apply: (p) => { form.image = p; } });
             }
+            // 其他形态的普通色 / 异色图：文件名是 <编号>_<形态id>.png(_s)，编号变了要跟着改名
+            (Array.isArray(form.forms) ? form.forms : []).forEach((f) => {
+                if (!f || !String(f.id || '').trim()) return;
+                if (isRepoPath(f.image)) {
+                    tasks.push({ path: f.image, seq: 0, want: IMG_DIR + formFileName(form.id, f.id, false), apply: (np) => { f.image = np; } });
+                }
+                const s = Array.isArray(f.shiny) ? f.shiny[0] : '';
+                if (isRepoPath(s)) {
+                    tasks.push({ path: s, seq: 0, want: IMG_DIR + formFileName(form.id, f.id, true), apply: (np) => { f.shiny = [np]; } });
+                }
+            });
             (Array.isArray(form.shiny) ? form.shiny : []).forEach((p, i) => {
                 if (isRepoPath(p)) tasks.push({ path: p, seq: i + 1, apply: (np) => { form.shiny[i] = np; } });
             });
@@ -1126,7 +1250,7 @@ createApp({
 
             let renamed = 0;
             for (const task of tasks) {
-                const want = IMG_DIR + spriteFileName(form.id, task.seq);
+                const want = task.want || (IMG_DIR + spriteFileName(form.id, task.seq));
                 if (task.path === want) continue;
 
                 const b64 = uploadedImageCache.get(task.path);
@@ -1184,6 +1308,20 @@ createApp({
                 return;
             }
 
+            /* 其他形态（VOW-158）：空行直接丢弃；填了名称或图的行必须两者齐全，避免存进半条脏数据 */
+            const formRows = (Array.isArray(form.forms) ? form.forms : []).map(f => ({
+                id: String((f && f.id) || '').trim(),
+                name: String((f && f.name) || '').trim(),
+                image: String((f && f.image) || '').trim(),
+                shiny: (Array.isArray(f && f.shiny) ? f.shiny : []).filter(Boolean).map(String).slice(0, 1)
+            })).filter(f => f.name || f.image || f.shiny.length);
+            const blankIdx = formRows.findIndex(f => !f.name || !f.image);
+            if (blankIdx !== -1) {
+                const miss = formRows[blankIdx].name ? '普通色图片' : '形态名称';
+                VowmonDialog.toast('第 ' + (blankIdx + 1) + ' 条其他形态还缺「' + miss + '」', 'warning');
+                return;
+            }
+
             form.id = id;
             form.name = name;
 
@@ -1206,6 +1344,22 @@ createApp({
                 ritual: String((m && m.ritual) || '').trim()
             })).filter(m => m.to);
             if (!Array.isArray(vowData.shiny)) vowData.shiny = [];
+            // 其他形态：只写 id / name / image / shiny 四个字段；没有形态就整字段删掉，数据跟以前一模一样
+            if (formRows.length) {
+                const usedIds = new Set();
+                vowData.forms = formRows.map(f => {
+                    let fid = f.id;
+                    if (!fid || usedIds.has(fid)) {
+                        let n = 1;
+                        while (usedIds.has('f' + n)) n++;
+                        fid = 'f' + n;
+                    }
+                    usedIds.add(fid);
+                    return { id: fid, name: f.name, image: f.image, shiny: f.shiny };
+                });
+            } else {
+                delete vowData.forms;
+            }
             vowData.origin = String(vowData.origin || '').trim();   // 原型 / 取材自，默认留空
             // 出现地区：统一存成去空、去重的字符串数组（兼容旧的字符串形态）
             if (!Array.isArray(vowData.region)) {
@@ -1593,6 +1747,10 @@ createApp({
             toggleBulkShowDiff,
             bulkStatusText, hasFailedBulk, bulkLabel, pullAllData, cancelBulkConfirm, confirmBulkPull, retryFailedBulk,
             activeDropdown, fileInput, previewImageUrl,
+            // 其他形态（VOW-158）
+            addVowForm, removeVowForm, moveVowForm, clearFormImage,
+            triggerFormImageUpload, handleFormImageUpload, formPreview,
+            formImageUploading, formFileInput,
             shinyFileInput, shinyInput, isShinyUploading, shinyProgress,
             shinyPreview, addShinyByInput, removeShiny, triggerShinyUpload, handleShinyUpload,
             showColSettings, allColumns, visibleCols,

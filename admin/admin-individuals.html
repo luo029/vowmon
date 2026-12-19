@@ -11,7 +11,7 @@
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202d">
-    <link rel="stylesheet" href="../css/admin.css?v=20261202d">
+    <link rel="stylesheet" href="../css/admin.css?v=20261219a">
     <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
     <link rel="stylesheet" href="../css/vow-date.css?v=20261217a">
     <link rel="stylesheet" href="../css/dialog.css?v=20261202d">
@@ -363,6 +363,27 @@
         .org-ok { background: var(--success-weak); color: var(--success); }
         .org-empty { font-size: 12.5px; color: var(--info-border); font-weight: 700; }
 
+        /* ---------------- 晋位 · 掌权（VOW-155） ---------------- */
+        .auth-block { display: grid; gap: 12px; }
+        .auth-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .auth-lbl { flex: none; font-size: 12.5px; font-weight: 900; color: var(--text-sub); }
+        .auth-note { margin-left: 6px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+        .auth-roots { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+        .auth-roots .seg-opt { height: 36px; padding: 0 4px; font-size: 12.5px; }
+        .auth-favor { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .af-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; color: var(--warning-strong); background: var(--warning-weak); border: 1px solid var(--warning-border); }
+        .af-feel { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+        .auth-names { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+        .an-item { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .an-no { flex: none; font-size: 11.5px; font-weight: 800; color: var(--text-muted); }
+        .an-item input { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-hover); font-size: 13px; font-weight: 700; color: var(--text-main); }
+        .auth-hold { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .auth-hold-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg-hover); font-size: 13px; font-weight: 800; color: var(--text-sub); cursor: pointer; }
+        .auth-hold-btn:hover { border-color: var(--border-strong); }
+        .auth-hold-btn.on { background: var(--rank-orange-deep, var(--info)); border-color: var(--rank-orange-deep, var(--info)); color: var(--on-strong); }
+        .auth-hold-hint { font-size: 11.5px; font-weight: 700; color: var(--text-muted); line-height: 1.6; }
+        .auth-grid { margin-top: 2px; }
+
     </style>
 </head>
 <body>
@@ -523,7 +544,7 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="form-group"><label>等级 <i class="tip" data-tip="填 1-100；阶段自动推导">?</i></label>
+                        <div class="form-group"><label>等级 <i class="tip" data-tip="填 1-100；阶段自动推导。每段境界有等级上限（初灵 15 / 升灵 35 / 族尊 50 / 基座 60 / 灵相 70 / 律冠 89 / 元灵 99），到顶必须进化或晋位才能继续提升">?</i></label>
                             <div class="level-row">
                                 <input type="text" inputmode="numeric" v-model.number="form.level" placeholder="1-100">
                                 <span class="lv-tag" :style="{ background: formStageColor }">{{ stageName(form.level) }}</span>
@@ -565,7 +586,7 @@
                             </div>
                         </div>
                         <div class="form-group rank-group">
-                            <label>三律标记 <i class="tip" data-tip="默认勾【位】【力】，【权】需明确是掌权者才勾。【权】权柄——可自行填写：阶元掌辖（初灵掌种…元掌域）、法则、规则、抽象概念、外在表现等，界门纲目科属种只是方便理解的参照，并非唯一定义；【位】生态位——在八阶体系中占据的阶位；【力】战力——等级与数值面板。">?</i></label>
+                            <label>三律标记 <i class="tip" data-tip="默认勾【位】【力】，【权】需明确是掌权者才勾。【权】权柄——果位从族尊级（科）起：族尊掌科、基座掌目、灵相掌纲、律冠掌门、元灵掌界；初灵 / 升灵大多不设座、无掌权权限，极少数统御很多的特例才勾，会按「掌权（特例）」标注。也可自行填写法则 / 规则 / 抽象概念 / 外在表现，界门纲目科属种只是参照；【位】生态位——在八阶体系中占据的阶位；【力】战力——等级与数值面板。">?</i></label>
                             <div class="rank-bar">
                                 <button type="button" class="rank-item" v-for="f in RANK_FLAGS" :key="f.key"
                                         :class="{ on: form.rankFlags[f.key] }"
@@ -574,7 +595,7 @@
                                         @click="toggleFlag(f.key)">
                                     <span class="ri-dot">{{ f.label }}</span>
                                     <span class="ri-name">{{ f.name }}</span>
-                                    <span class="ri-val" v-if="f.key === 'quan'">{{ form.scopeNote || (formScope.label + ' · ' + (formScopeValue || '未填')) }}</span>
+                                    <span class="ri-val" v-if="f.key === 'quan'">{{ form.scopeNote || (formCanHold ? (formScope.label + ' · ' + (formScopeValue || '未填')) : '特例 · 无座') }}</span>
                                     <span class="ri-val" v-else-if="f.key === 'wei'">{{ stageName(form.level) }}</span>
                                     <span class="ri-val" v-else>等级 {{ form.level }}</span>
                                     <i class="fa-solid fa-check ri-tick" v-if="form.rankFlags[f.key]"></i>
@@ -583,7 +604,7 @@
                             <div class="scope-note" v-if="form.rankFlags.quan">
                                 <i class="fa-solid fa-pen-nib sn-icon"></i>
                                 <input v-model="form.scopeNote" maxlength="40"
-                                       :placeholder="'自定义权柄：法则 / 规则 / 抽象概念 / 外在表现…（留空则自动用 ' + formScope.label + ' · ' + (formScopeValue || '未填') + '）'">
+                                       placeholder="自定义权柄：法则 / 规则 / 抽象概念 / 外在表现…（留空则按境界自动：族尊起填 科 / 目 / 纲 / 门 / 界）">
                                 <button type="button" class="sn-clear" v-if="form.scopeNote" @click="form.scopeNote = ''" title="清空自定义"><i class="fa-solid fa-xmark"></i></button>
                             </div>
                         </div>
@@ -724,7 +745,7 @@
 
                 <!-- 个体进化（VOW-127） -->
                 <div class="sect">
-                    <div class="sect-title"><i class="fa-solid fa-arrows-turn-to-dots"></i> 个体进化 <i class="tip" data-tip="只填这只精灵身上实际生效的进化条件；勾哪项才显示哪项输入框，留空则沿用图鉴同目标字段">?</i></div>
+                    <div class="sect-title"><i class="fa-solid fa-arrows-turn-to-dots"></i> 个体进化 <i class="tip" data-tip="族尊级以下叫进化。只填这只精灵身上实际生效的进化条件（材料 / 环境 / 仪式），勾哪项才显示哪项输入框，只需一种就只填一格；留空则沿用图鉴同目标字段。到当前境界的等级上限必须进化才能继续提升。">?</i></div>
                     <div class="evo-plan-grid">
                         <div class="form-group"><label>进化目标</label>
                             <vow-select v-model="form.evoPlan.to" :options="evoToOptions" placeholder="不设置"></vow-select>
@@ -745,6 +766,52 @@
                                 <input v-model="form.evoPlan[k.key]" :placeholder="evoPlanPlaceholder(k.label, k.key)">
                             </div>
                         </template>
+                    </div>
+                </div>
+
+                <!-- 晋位 · 掌权（VOW-155：族尊级起，形态不再变） -->
+                <div class="sect">
+                    <div class="sect-title"><i class="fa-solid fa-sitemap"></i> 晋位 · 掌权 <i class="tip" data-tip="族尊级以下叫进化，族尊级起叫晋位：形态不再变，只提升境界与生态界地位。权引 0–5 枚（一套最多五枚），集齐五枚才有资格挑战本级现任掌权者；掌权类型分正位 / 亚位 / 借位，选「亚位」才需要再点亚级。这里是草稿录入，不做「同种只能一只掌权」「失败扣一枚」之类的强制校验。">?</i></div>
+                    <div class="auth-block">
+                        <div class="auth-row">
+                            <span class="auth-lbl">权引 <span class="auth-note">0–5 枚，同一套最多五枚；换路先清旧套</span></span>
+                            <div class="seg-group auth-roots">
+                                <button type="button" class="seg-opt" v-for="n in AUTH_ROOT_OPTIONS" :key="'root-' + n"
+                                        :class="{ on: form.authority.roots === n }"
+                                        @click="setRoots(n)">{{ n }} 枚</button>
+                            </div>
+                        </div>
+                        <div class="auth-favor" v-if="form.authority.roots">
+                            <span class="af-chip"><i class="fa-solid fa-star"></i>{{ formRootFavor }}</span>
+                            <span class="af-feel">{{ formRootFeel }}</span>
+                        </div>
+                        <div class="auth-names" v-if="form.authority.roots">
+                            <div class="an-item" v-for="i in form.authority.roots" :key="'rn-' + i">
+                                <span class="an-no font-num">第 {{ i }} 枚</span>
+                                <input :value="form.authority.rootNames[i - 1] || ''" maxlength="24"
+                                       @input="setRootName(i - 1, $event.target.value)"
+                                       placeholder="权引名（可选）：如 火界·猫科">
+                            </div>
+                        </div>
+                        <div class="auth-hold">
+                            <button type="button" class="auth-hold-btn" :class="{ on: form.rankFlags.quan }" @click="toggleFlag('quan')">
+                                <i class="fa-solid" :class="form.rankFlags.quan ? 'fa-circle-check' : 'fa-circle'"></i>
+                                这只精灵是掌权者
+                            </button>
+                            <span class="auth-hold-hint" v-if="!formCanHold">当前是{{ stageName(form.level) }}：默认不设座、无掌权权限，勾选即按「特例」标注</span>
+                            <span class="auth-hold-hint" v-else-if="!form.rankFlags.quan">未掌权：下面的掌权类型 / 节点先不填</span>
+                        </div>
+                        <div class="form-grid auth-grid" v-if="form.rankFlags.quan">
+                            <div class="form-group"><label>掌权类型</label>
+                                <vow-select v-model="form.authority.type" :options="AUTH_TYPES" placeholder="选择类型"></vow-select>
+                            </div>
+                            <div class="form-group"><label>对应节点 / 位名</label>
+                                <input v-model="form.authority.node" maxlength="30" placeholder="如 火界·猫科 / 炎羽纲">
+                            </div>
+                            <div class="form-group" v-if="form.authority.type === '亚位'"><label>亚级 <span class="auth-note">止于亚科，不设亚属及以下</span></label>
+                                <vow-select v-model="form.authority.subRank" :options="SUB_RANKS" placeholder="可不选"></vow-select>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

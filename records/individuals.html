@@ -97,6 +97,20 @@
         .evo-plan-row .epr-val { flex: 1; min-width: 0; color: var(--text-main); word-break: break-word; }
         .evo-plan-empty { font-size: 12px; color: var(--text-faint); }
 
+        /* 晋位 · 掌权（VOW-155） */
+        .auth-band { display: grid; gap: 10px; }
+        .ab-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+        .ab-lbl { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--text-muted); background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 999px; padding: 1px 9px; }
+        .ab-val { font-weight: 900; color: var(--text-main); }
+        .ab-val b { color: var(--warning-strong); font-size: 15px; }
+        .ab-favor { font-size: 12px; font-weight: 900; color: var(--warning-strong); background: var(--warning-weak); border: 1px solid var(--warning-border); border-radius: 999px; padding: 2px 11px; }
+        .ab-names { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ab-name { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; color: var(--info-strong); background: var(--info-weak); border: 1px solid var(--info-border); border-radius: 999px; padding: 3px 11px; word-break: break-all; }
+        .ab-hold { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: var(--text-inverse); background: var(--rank-orange-deep); border-radius: 999px; padding: 3px 12px; }
+        .ab-type { font-size: 12px; font-weight: 900; color: var(--rank-orange-deep); background: var(--warning-weak); border: 1px solid var(--warning-border); border-radius: 999px; padding: 2px 11px; }
+        .ab-node { font-size: 12.5px; font-weight: 800; color: var(--text-main); word-break: break-all; }
+        .ab-tip { font-size: 11.5px; font-weight: 700; color: var(--text-muted); line-height: 1.7; }
+
         .personality { font-size: 14px; line-height: 2; color: var(--info-strong); }
         .nature-band { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
         .nature-chip { font-size: 12.5px; font-weight: 900; color: var(--text-inverse); background: var(--rank-pink); padding: 4px 14px; border-radius: 999px; box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-color) 16%, transparent); }
@@ -217,7 +231,7 @@
         }
     </style>
     <link rel="stylesheet" href="../css/navbar.css?v=20261216a">
-    <script src="../js/navbar.js?v=20261216a" defer></script>
+    <script src="../js/navbar.js?v=20261219a" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
 <body>
@@ -416,6 +430,30 @@
                     <div class="evo-plan-empty" v-if="!evoPlanView.rows.length">所需项目暂未记录。</div>
                 </div>
 
+                <!-- 晋位 · 掌权（VOW-155） -->
+                <div class="info-card" v-if="authView">
+                    <h2><i class="fa-solid fa-sitemap"></i> 晋位 · 掌权</h2>
+                    <div class="auth-band">
+                        <div class="ab-row" v-if="authView.roots">
+                            <span class="ab-lbl">权引</span>
+                            <span class="ab-val"><b class="font-num">{{ authView.roots }}</b> 枚</span>
+                            <span class="ab-favor" v-if="authView.favor">{{ authView.favor }}</span>
+                        </div>
+                        <div class="ab-names" v-if="authView.names.length">
+                            <span class="ab-name" v-for="n in authView.names" :key="n"><i class="fa-solid fa-gem"></i>{{ n }}</span>
+                        </div>
+                        <div class="ab-row" v-if="authView.holding">
+                            <span class="ab-lbl">掌权</span>
+                            <span class="ab-hold"><i class="fa-solid fa-crown"></i> 掌权者</span>
+                            <span class="ab-type" v-if="authView.type">{{ authView.type }}<template v-if="authView.sub"> · {{ authView.sub }}</template></span>
+                            <span class="ab-node" v-if="authView.node">{{ authView.node }}</span>
+                            <span class="ab-node" v-else-if="!authView.type">{{ authView.scope }}</span>
+                        </div>
+                        <div class="ab-tip" v-if="authView.holding && authView.special">当前境界（{{ authView.stage }}）默认不设座，这里按「特例」记录。</div>
+                        <div class="ab-tip" v-else-if="authView.holding && !authView.type">掌权类型还没填（正位 / 亚位 / 借位），可回后台补。</div>
+                    </div>
+                </div>
+
                 <div class="info-card" v-if="ind.items && ind.items.length">
                     <h2><i class="fa-solid fa-suitcase"></i> 携带道具</h2>
                     <div class="item-row" v-for="it in ind.items" :key="it">
@@ -586,6 +624,20 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
                     li: rf.li === undefined ? true : !!rf.li
                 };
                 p.scopeNote = String(p.scopeNote == null ? '' : p.scopeNote);
+                /* VOW-155：晋位 · 掌权（可选）：权引 0–5 枚 / 权引名 / 掌权类型 / 节点 / 亚级 */
+                const authRaw = (p.authority && typeof p.authority === 'object' && !Array.isArray(p.authority)) ? p.authority : {};
+                const authRoots = Math.max(0, Math.min(5, Math.round(Number(authRaw.roots) || 0)));
+                const authNames = (Array.isArray(authRaw.rootNames) ? authRaw.rootNames : [])
+                    .map(x => String(x == null ? '' : x).trim()).filter(Boolean).slice(0, authRoots);
+                const authType = ['正位', '亚位', '借位'].indexOf(String(authRaw.type || '')) > -1 ? String(authRaw.type) : '';
+                const authSub = ['亚门', '亚纲', '亚目', '亚科'].indexOf(String(authRaw.subRank || '')) > -1 ? String(authRaw.subRank) : '';
+                p.authority = {
+                    roots: authRoots,
+                    rootNames: authNames,
+                    type: p.rankFlags.quan ? authType : '',
+                    node: p.rankFlags.quan ? String(authRaw.node == null ? '' : authRaw.node).trim() : '',
+                    subRank: (p.rankFlags.quan && authType === '亚位') ? authSub : ''
+                };
                 return p;
             };
             individuals.value = (allIndividualsData || []).map(normalize);
@@ -644,7 +696,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
             const EVO_KEY_META = [
                 { key: 'material', label: '材料' },
                 { key: 'environment', label: '环境' },
-                { key: 'ritual', label: '方法' }
+                { key: 'ritual', label: '仪式' }
             ];
             const evoPlanView = computed(() => {
                 if (!ind.value) return null;
@@ -747,12 +799,12 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
             /* ---------------- 阶段推导（StageConfig 统一来源） ---------------- */
             const stageName = (p) => StageConfig.stageName(p && p.level);
             const stageColor = (p) => StageConfig.stageColor(stageName(p));
-            /* 阶位 → 可掌阶元（初灵掌种…元掌域）；权/位/力 三标记 */
+            /* 阶位 → 谱系层。VOW-155：果位从族尊级（科）起，初灵（种）/ 升灵（属）默认不设座、无掌权权限 */
             const RANK_SCOPE = {
-                '初灵': { key: 'species', label: '种' }, '升灵': { key: 'genus', label: '属' },
-                '族尊': { key: 'family', label: '科' }, '基座': { key: 'order', label: '目' },
-                '灵相': { key: 'class', label: '纲' }, '律冠': { key: 'phylum', label: '门' },
-                '元灵': { key: 'kingdom', label: '界' }, '元': { key: 'domain', label: '域' }
+                '初灵': { key: 'species', label: '种', canHold: false }, '升灵': { key: 'genus', label: '属', canHold: false },
+                '族尊': { key: 'family', label: '科', canHold: true }, '基座': { key: 'order', label: '目', canHold: true },
+                '灵相': { key: 'class', label: '纲', canHold: true }, '律冠': { key: 'phylum', label: '门', canHold: true },
+                '元灵': { key: 'kingdom', label: '界', canHold: true }, '元': { key: 'domain', label: '域', canHold: true }
             };
             const flagOn = (p, k) => !!(p && p.rankFlags && p.rankFlags[k]);
             const scopeText = (p) => {
@@ -761,11 +813,37 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
                 if (custom) return custom;
                 const sc = RANK_SCOPE[stageName(p)] || null;
                 if (!sc) return '掌权';
+                /* VOW-155：初灵 / 升灵默认无座，勾了权按「特例」显示 */
+                if (sc.canHold === false) return '掌权（特例）';
                 const t = (p && p.taxonomy) || {};
                 const s = speciesOf(p);
                 const v = String(t[sc.key] || '') || String((s && s.taxonomy && s.taxonomy[sc.key]) || '');
                 return '掌' + sc.label + (v ? '·' + v : '');
             };
+
+            /* ---------------- 晋位 · 掌权（VOW-155）：有数据才出卡 ---------------- */
+            const AUTH_ROOT_FAVOR = ['', '一引垂青', '二引垂青', '三引垂青', '四引垂青', '五引垂青'];
+            const authView = computed(() => {
+                if (!ind.value) return null;
+                const a = ind.value.authority || {};
+                const roots = Math.max(0, Math.min(5, Number(a.roots) || 0));
+                const holding = flagOn(ind.value, 'quan');
+                if (!roots && !holding) return null;
+                const type = String(a.type || '');
+                const sc = RANK_SCOPE[stageName(ind.value)] || {};
+                return {
+                    roots: roots,
+                    favor: roots ? AUTH_ROOT_FAVOR[roots] : '',
+                    names: Array.isArray(a.rootNames) ? a.rootNames.filter(Boolean) : [],
+                    holding: holding,
+                    type: type,
+                    node: String(a.node || ''),
+                    sub: type === '亚位' ? String(a.subRank || '') : '',
+                    scope: scopeText(ind.value),
+                    stage: stageName(ind.value),
+                    special: sc.canHold === false
+                };
+            });
             const levelPercent = (p) => Math.min(100, Math.max(0, Number(p.level) || 0));
             const segWidth = (b) => (b.max == null ? 1 : b.max - b.min + 1);
             const segStart = (b) => b.min;
@@ -915,7 +993,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
                 levelPercent, segWidth, segStart,
                 owner, ownerNameOf, gotoCharacter, gotoIndividual,
                 lvColor, lvDesc, bloodColor, indName, natureHint,
-                RANK_SCOPE, flagOn, scopeText, exportCard
+                RANK_SCOPE, flagOn, scopeText, exportCard, authView
             };
         }
     });

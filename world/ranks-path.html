@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/style.css?v=20261202d">
     <link rel="stylesheet" href="../css/navbar.css?v=20261216a">
-    <script src="../js/navbar.js?v=20261216a" defer></script>
+    <script src="../js/navbar.js?v=20261219a" defer></script>
     <style>
         :root{--accent:var(--info);--accent-soft:var(--info-weak);--ink:var(--text-main);--ink-2:var(--text-sub);--ink-3:var(--text-muted);--line:var(--border)}
         *{box-sizing:border-box;margin:0;padding:0}
@@ -59,13 +59,13 @@
 <div id="app" v-cloak>
 <div class="page">
     <div class="hero">
-        <h1><i class="fa-solid fa-route"></i> 阶元晋升路径</h1>
-        <p>一条等级轴，两套阶梯：精灵的八阶（初灵 → 元）与御兽师的八阶（初生 → 掌元）一一对应，形态不变，变的是权限、法则与技
+        <h1 data-lore="ranks-path.c1"><i class="fa-solid fa-route"></i> 阶元晋升路径</h1>
+        <p data-lore="ranks-path.c2">一条等级轴，两套阶梯：精灵的八阶（初灵 → 元）与御兽师的八阶（初生 → 掌元）一一对应，形态不变，变的是权限、法则与技
 能特效。拖动等级或点击任一阶元，查看该阶段的权限、表现与联盟名号。</p>
     </div>
 
     <section class="sec">
-        <h2><i class="fa-solid fa-ruler"></i> 等级定位</h2>
+        <h2 data-lore="ranks-path.c3"><i class="fa-solid fa-ruler"></i> 等级定位</h2>
         <div class="slider-row">
             <input type="range" min="1" max="100" v-model.number="level">
             <div class="lvl-box"><b>{{ level }}</b><span>等级 · {{ stageOf(level) }}</span></div>
@@ -95,7 +95,7 @@
     </section>
 
     <section class="sec">
-        <h2><i class="fa-solid fa-shield-halved"></i> 两条铁律</h2>
+        <h2 data-lore="ranks-path.c4"><i class="fa-solid fa-shield-halved"></i> 两条铁律</h2>
         <div class="iron">
             <div class="b"><b>数值碾压</b>跨阶战斗以数值面板为绝对前提；克制关系只在同级别对抗中才成为胜负手。</div>
             <div class="b"><b>形态不变</b>晋位改的是权限与法则，不是物种外形；所以图鉴形态与阶元可以解耦维护。</div>
@@ -106,6 +106,7 @@
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <script src="../js/site-config.js"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/lore-apply.js?v=20261219a"></script>
 <script src="../js/stage-config.js?v=20261127"></script>
 <script src="../js/authority-config.js?v=20261128"></script>
 <link rel="stylesheet" href="../css/responsive.css?v=20261202d">

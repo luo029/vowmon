@@ -11,7 +11,7 @@
     <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202d">
-    <link rel="stylesheet" href="../css/admin.css?v=20261202d">
+    <link rel="stylesheet" href="../css/admin.css?v=20261219a">
     <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
     <link rel="stylesheet" href="../css/dialog.css?v=20261202d">
     <link rel="stylesheet" href="../css/diff-modal.css?v=20261202d">
@@ -551,6 +551,79 @@
                                     上传自动压缩为 PNG，按编号命名：第 1 张 <b>sprites/{{ form.id || '编号' }}_s.png</b>，之后 <b>_s2</b>、<b>_s3</b>…；多张时图鉴悬停依次轮播，不占编号。
                                 </p>
                             </div>
+                        </div>
+
+                            <!-- 其他形态（VOW-158）：不点「添加形态」就不产生 forms 数据 -->
+                        <div class="form-group full vow-forms-group">
+                            <div class="vow-forms-head">
+                                <label>其他形态 <span class="opt">可选 · 同一编号下的备用样子</span></label>
+                                <button type="button" class="btn btn-outline vow-forms-add" @click="addVowForm($event)">
+                                    <i class="fa-solid fa-plus"></i> 添加形态
+                                </button>
+                            </div>
+
+                            <p class="vow-forms-empty" v-if="!form.forms || !form.forms.length">
+                                <i class="fa-regular fa-clone"></i>
+                                <span>不点「添加形态」就不会写入形态数据，保存结果和以前完全一样；加了形态，图鉴详情页才会出现「默认 / 形态名」切换。</span>
+                            </p>
+
+                            <div class="vow-forms-list" v-else>
+                                <div class="vow-form-card" v-for="(f, fi) in form.forms" :key="f.uid">
+                                    <div class="vow-form-bar">
+                                        <span class="vow-form-no">形态 {{ fi + 1 }}</span>
+                                        <input class="vow-form-name" v-model="f.name" maxlength="20"
+                                               placeholder="形态名称，如：霜庭形态 / 旧貌">
+                                        <div class="vow-form-ops">
+                                            <button type="button" title="上移" :disabled="fi === 0" @click="moveVowForm(fi, -1)"><i class="fa-solid fa-arrow-up"></i></button>
+                                            <button type="button" title="下移" :disabled="fi === form.forms.length - 1" @click="moveVowForm(fi, 1)"><i class="fa-solid fa-arrow-down"></i></button>
+                                            <button type="button" class="is-danger" title="删除这个形态" @click="removeVowForm(fi)"><i class="fa-solid fa-trash-can"></i></button>
+                                        </div>
+                                    </div>
+
+                                    <div class="vow-form-pics">
+                                        <div class="vow-form-pic">
+                                            <div class="vow-form-thumb">
+                                                <img v-if="f.image" :src="formPreview(f.image)" :alt="f.name || ('形态 ' + (fi + 1))">
+                                                <span v-else>待上传</span>
+                                            </div>
+                                            <div class="vow-form-meta">
+                                                <b>普通色 <em class="must">必填</em></b>
+                                                <code class="vow-form-path">sprites/{{ form.id || '编号' }}_{{ f.id }}.png</code>
+                                                <div class="vow-form-btns">
+                                                    <button type="button" class="btn btn-sm btn-outline" @click="triggerFormImageUpload(f, 'image')" :disabled="formImageUploading === f.uid + ':image'">
+                                                        <i class="fa-solid fa-cloud-arrow-up"></i> {{ formImageUploading === f.uid + ':image' ? '上传中…' : '上传' }}
+                                                    </button>
+                                                    <button type="button" class="vow-form-clear" v-if="f.image" @click="clearFormImage(f, 'image')">清除</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="vow-form-pic">
+                                            <div class="vow-form-thumb is-shiny">
+                                                <img v-if="f.shiny && f.shiny.length" :src="formPreview(f.shiny[0])" alt="形态异色">
+                                                <span v-else>可空</span>
+                                            </div>
+                                            <div class="vow-form-meta">
+                                                <b>异色 <i class="opt">可选</i></b>
+                                                <code class="vow-form-path">sprites/{{ form.id || '编号' }}_{{ f.id }}_s.png</code>
+                                                <div class="vow-form-btns">
+                                                    <button type="button" class="btn btn-sm btn-outline" @click="triggerFormImageUpload(f, 'shiny')" :disabled="formImageUploading === f.uid + ':shiny'">
+                                                        <i class="fa-solid fa-cloud-arrow-up"></i> {{ formImageUploading === f.uid + ':shiny' ? '上传中…' : '上传' }}
+                                                    </button>
+                                                    <button type="button" class="vow-form-clear" v-if="f.shiny && f.shiny.length" @click="clearFormImage(f, 'shiny')">清除</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p class="hint">
+                                    形态按编号顺序展示；上移 / 下移只改顺序，<b>不改文件名</b>；删除不重编号。
+                                    保存时没有图或没有名称的形态会拦下来。
+                                </p>
+                            </div>
+
+                            <input type="file" ref="formFileInput" accept="image/*" style="display: none;" @change="handleFormImageUpload">
                         </div>
                     </div>
                 </div>

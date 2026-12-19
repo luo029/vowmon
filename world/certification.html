@@ -423,8 +423,8 @@
     <header class="page-head">
         <div>
             <div class="page-eyebrow">世界观 · 认证</div>
-            <h1>认证换算</h1>
-            <p>填肉身、精神、能量，直接看能认证到哪一阶哪一段；不选人物也能算。</p>
+            <h1 data-lore="certification.c1">认证换算</h1>
+            <p data-lore="certification.c2">填肉身、精神、能量，直接看能认证到哪一阶哪一段；不选人物也能算。</p>
         </div>
         <div class="head-pills">
             <span>枢座以上无段</span>
@@ -438,8 +438,8 @@
                 <div class="card-head">
                     <span class="card-icon blue"><i class="fa-solid fa-id-card" aria-hidden="true"></i></span>
                     <div class="card-head-text">
-                        <h2>境界认证</h2>
-                        <p class="card-sub">填入任意三维即可换算，不必是已登记的御兽师</p>
+                        <h2 data-lore="certification.c3">境界认证</h2>
+                        <p class="card-sub" data-lore="certification.c4">填入任意三维即可换算，不必是已登记的御兽师</p>
                     </div>
                 </div>
                 <div class="cert-body">
@@ -501,10 +501,10 @@
                     <span class="card-icon teal"><i class="fa-solid fa-paw" aria-hidden="true"></i></span>
                     <div class="card-head-text">
                         <div class="card-title-line">
-                            <h2>精灵档案</h2>
+                            <h2 data-lore="certification.c5">精灵档案</h2>
                             <span class="optional-badge">可选</span>
                         </div>
-                        <p class="card-sub">不选也不影响左边的换算。</p>
+                        <p class="card-sub" data-lore="certification.c6">不选也不影响左边的换算。</p>
                     </div>
                 </div>
 
@@ -547,8 +547,8 @@
 
         <section class="card move-card">
             <div class="section-head">
-                <h2>招式</h2>
-                <p>一招一核；每招熟练度各算各的，维持和战斗耗能都按行独立。</p>
+                <h2 data-lore="certification.c7">招式</h2>
+                <p data-lore="certification.c8">一招一核；每招熟练度各算各的，维持和战斗耗能都按行独立。</p>
             </div>
 
             <div class="move-toolbar">
@@ -624,7 +624,7 @@
                 </div>
             </div>
             <div class="move-formula">{{ moveSummary.formula }}</div>
-            <p class="move-battle-note">战斗时每招按阶位基 × 熟练度倍率扣能：入门 2×、熟练 1.5×、专精 1×、完美 0.5×。</p>
+            <p class="move-battle-note" data-lore="certification.c9">战斗时每招按阶位基 × 熟练度倍率扣能：入门 2×、熟练 1.5×、专精 1×、完美 0.5×。</p>
             <div class="reverse-line">
                 <span>想撑</span>
                 <input class="reverse-input" type="text" inputmode="decimal" v-model="reverseHours" aria-label="目标小时" autocomplete="off">
@@ -661,8 +661,9 @@
 
 <script src="../js/site-config.js?v=20261202d"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/lore-apply.js?v=20261219a"></script>
 <script src="../js/vow-select.js?v=20261212a"></script>
-<script src="../js/navbar.js?v=20261216a" defer></script>
+<script src="../js/navbar.js?v=20261219a" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script>
 (function () {

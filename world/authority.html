@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../css/style.css?v=20261202d">
     <link rel="stylesheet" href="../css/navbar.css?v=20261216a">
     <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
-    <script src="../js/navbar.js?v=20261216a" defer></script>
+    <script src="../js/navbar.js?v=20261219a" defer></script>
     <style>
         :root{--accent:var(--rank-orange-deep);--accent-soft:var(--warning-weak);--accent-deep:var(--danger);--ink:var(--text-main);--ink-2:var(--text-sub);--ink-3:var(--text-muted);--line:var(--border)}
         *{box-sizing:border-box;margin:0;padding:0}
@@ -90,13 +90,13 @@
 <div id="app" v-cloak>
 <div class="page">
     <div class="hero">
-        <h1><i class="fa-solid fa-crown"></i> 权柄看板</h1>
-        <p>精灵与御兽师的等级，本质上是「在生态界中占据的地位」。三律之下，万物有序——下面的沙盘把正典里的静态规则变成可交互推演：选一只精灵、给一个等级，看它在当前阶元能做什么；开启掌权，再看看代价。</p>
+        <h1 data-lore="authority.c1"><i class="fa-solid fa-crown"></i> 权柄看板</h1>
+        <p data-lore="authority.c2">精灵与御兽师的等级，本质上是「在生态界中占据的地位」。三律之下，万物有序——下面的沙盘把正典里的静态规则变成可交互推演：选一只精灵、给一个等级，看它在当前阶元能做什么；开启掌权，再看看代价。</p>
         <div class="quote">「契约的只是【力】与【位】。只要不碰【权】，精灵可以一直待在御兽空间里，保持原本的样子。」</div>
     </div>
 
     <section class="sec">
-        <h2><i class="fa-solid fa-triangle-exclamation"></i> 核心三律</h2>
+        <h2 data-lore="authority.c3"><i class="fa-solid fa-triangle-exclamation"></i> 核心三律</h2>
         <div class="sub">力可修炼，位需占据，权只能争夺。三者叠加，才是完整的精灵。</div>
         <div class="law-grid">
             <div class="law" v-for="l in laws" :key="l.key" :style="{'--c':l.color}">
@@ -108,7 +108,7 @@
     </section>
 
     <section class="sec">
-        <h2><i class="fa-solid fa-sliders"></i> 权柄沙盘</h2>
+        <h2 data-lore="authority.c4"><i class="fa-solid fa-sliders"></i> 权柄沙盘</h2>
         <div class="sub">数据取自书内档案与精灵图鉴；等级→阶元统一走全站 StageConfig。</div>
         <div class="sim">
             <div class="ctl">
@@ -156,7 +156,7 @@
     </section>
 
     <section class="sec">
-        <h2><i class="fa-solid fa-rotate"></i> 权柄循环五步</h2>
+        <h2 data-lore="authority.c5"><i class="fa-solid fa-rotate"></i> 权柄循环五步</h2>
         <div class="sub">精灵要夺权，御兽师必须放生；夺权完成后主动放权，才能重新契约。</div>
         <div class="cycle">
             <div class="step" v-for="s in cycle" :key="s.n">
@@ -168,7 +168,7 @@
     </section>
 
     <section class="sec">
-        <h2><i class="fa-solid fa-gears"></i> 三大机制</h2>
+        <h2 data-lore="authority.c6"><i class="fa-solid fa-gears"></i> 三大机制</h2>
         <div class="mech-grid">
             <div class="mech" v-for="m in mechanisms" :key="m.name" :style="{'--c':m.color}">
                 <div class="ico" :style="{color:m.color}"><i :class="m.icon"></i></div>
@@ -179,7 +179,7 @@
     </section>
 
     <section class="sec">
-        <h2><i class="fa-solid fa-book"></i> 书内权柄纪事</h2>
+        <h2 data-lore="authority.c7"><i class="fa-solid fa-book"></i> 书内权柄纪事</h2>
         <div class="sub">从「御兽精灵 / 御兽人物」档案的里程碑中自动提取契约、晋位、夺权与放权事件。</div>
         <div class="events" v-if="events.length">
             <div class="ev" v-for="(e,i) in events" :key="i">
@@ -192,7 +192,7 @@
     </section>
 
     <section class="sec">
-        <h2><i class="fa-solid fa-list"></i> 在册御兽精灵</h2>
+        <h2 data-lore="authority.c8"><i class="fa-solid fa-list"></i> 在册御兽精灵</h2>
         <div class="sub">书内正式精灵（个体）。点击卡片带入沙盘；图鉴只提供种族外形与基础资料，不承载权柄。</div>
         <div class="dex-grid">
             <div class="vcard" v-for="i in individuals" :key="i.id" :class="{on:selectedId===i.id}" @click="selectedId=i.id">
@@ -211,6 +211,7 @@
 <script src="../js/site-config.js?v=20261127a"></script>
 <script src="../js/vowmon-utils.js?v=20261126s"></script>
 <script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/lore-apply.js?v=20261219a"></script>
 <script src="../js/stage-config.js?v=20261127"></script>
 <script src="../js/authority-config.js?v=20261128"></script>
 <script src="../js/vow-select.js?v=20261212a"></script>

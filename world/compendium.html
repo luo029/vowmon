@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>设定总览 · Vowmon Wiki</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css?v=20261202d">
+    <style>
+        :root {
+            --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+            --gold: #a9884e;
+            --gold-soft: rgba(169, 136, 78, 0.22);
+            --cover-ink: #0d241f;
+            --cover-ink-2: #16443a;
+            --cover-text: #f2ece0;
+            --cover-dim: rgba(238, 232, 219, 0.72);
+            --ink: var(--text-main);
+            --ink-2: var(--text-sub);
+            --ink-3: var(--text-muted);
+            --hair: var(--border);
+        }
+        [data-theme="dark"] {
+            --gold: #e0bf85;
+            --gold-soft: rgba(224, 191, 133, 0.22);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-sub);
+            font-size: 16px;
+            line-height: 1.9;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: var(--link); }
+        .page { max-width: 1000px; margin: 0 auto; padding: 26px 20px 60px; }
+
+        /* ================= 封面 ================= */
+        .cover {
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            padding: clamp(38px, 6.4vw, 70px) clamp(26px, 5.4vw, 62px) clamp(42px, 6.6vw, 68px);
+            color: var(--cover-text);
+            background:
+                radial-gradient(120% 96% at 10% -6%, #1d5142 0%, rgba(29, 81, 66, 0) 58%),
+                radial-gradient(92% 84% at 92% 106%, #0f3a30 0%, rgba(15, 58, 48, 0) 56%),
+                linear-gradient(154deg, var(--cover-ink) 0%, #112e26 48%, var(--cover-ink-2) 100%);
+            box-shadow: 0 30px 64px -34px rgba(9, 28, 24, 0.6);
+        }
+        .cover::before {
+            content: "";
+            position: absolute;
+            inset: 11px;
+            border: 1px solid rgba(206, 172, 112, 0.26);
+            border-radius: 17px;
+            pointer-events: none;
+        }
+        .cover::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.6;
+            background-image:
+                radial-gradient(1.6px 1.6px at 12% 22%, rgba(235, 214, 172, 0.85) 50%, rgba(0, 0, 0, 0) 51%),
+                radial-gradient(1.2px 1.2px at 28% 68%, rgba(235, 214, 172, 0.6) 50%, rgba(0, 0, 0, 0) 51%),
+                radial-gradient(1.8px 1.8px at 46% 34%, rgba(235, 214, 172, 0.7) 50%, rgba(0, 0, 0, 0) 51%),
+                radial-gradient(1.1px 1.1px at 63% 78%, rgba(235, 214, 172, 0.55) 50%, rgba(0, 0, 0, 0) 51%),
+                radial-gradient(1.5px 1.5px at 78% 26%, rgba(235, 214, 172, 0.8) 50%, rgba(0, 0, 0, 0) 51%),
+                radial-gradient(1.2px 1.2px at 88% 58%, rgba(235, 214, 172, 0.5) 50%, rgba(0, 0, 0, 0) 51%),
+                radial-gradient(1px 1px at 36% 14%, rgba(235, 214, 172, 0.45) 50%, rgba(0, 0, 0, 0) 51%),
+                radial-gradient(1.3px 1.3px at 54% 88%, rgba(235, 214, 172, 0.5) 50%, rgba(0, 0, 0, 0) 51%);
+        }
+        .cover-orb {
+            position: absolute;
+            right: -70px;
+            bottom: -130px;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            border: 1px solid rgba(206, 172, 112, 0.18);
+            box-shadow:
+                inset 0 0 0 42px rgba(206, 172, 112, 0.04),
+                0 0 0 46px rgba(206, 172, 112, 0.05),
+                0 0 0 104px rgba(206, 172, 112, 0.03);
+            pointer-events: none;
+        }
+        .cover-inner { position: relative; z-index: 2; max-width: 660px; }
+        .cover-kicker {
+            font-size: 12px;
+            letter-spacing: 0.26em;
+            color: rgba(228, 198, 138, 0.94);
+            margin-bottom: 22px;
+        }
+        .cover-title {
+            font-family: var(--serif);
+            font-size: clamp(46px, 8vw, 76px);
+            font-weight: 700;
+            line-height: 1.14;
+            letter-spacing: 0.16em;
+            color: #fbf6ea;
+            text-indent: 0.16em;
+        }
+        .cover-rule {
+            width: 66px;
+            height: 1px;
+            margin: 26px 0 24px;
+            background: linear-gradient(90deg, rgba(228, 198, 138, 0.95), rgba(228, 198, 138, 0));
+        }
+        .cover-sub {
+            font-family: var(--serif);
+            font-size: clamp(17px, 2.4vw, 21px);
+            line-height: 1.9;
+            color: #efe7d7;
+            letter-spacing: 0.02em;
+        }
+        .cover-lead {
+            margin-top: 18px;
+            font-size: 15px;
+            line-height: 2;
+            color: var(--cover-dim);
+            max-width: 34em;
+        }
+
+        /* ================= 正文骨架 ================= */
+        .book-body {
+            display: grid;
+            grid-template-columns: 190px minmax(0, 1fr);
+            column-gap: 46px;
+            margin-top: clamp(40px, 6vw, 64px);
+        }
+        .book-main { grid-column: 2; grid-row: 1; min-width: 0; max-width: 700px; }
+        .chapters {
+            grid-column: 1;
+            grid-row: 1;
+            position: sticky;
+            top: 96px;
+            align-self: start;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            border-left: 1px solid var(--hair);
+        }
+        .ch-link {
+            position: relative;
+            display: block;
+            padding: 9px 0 9px 16px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--ink-3);
+            text-decoration: none;
+            transition: color 0.18s;
+        }
+        .ch-link:hover { color: var(--ink-2); }
+        .ch-link::before {
+            content: "";
+            position: absolute;
+            left: -1px;
+            top: 9px;
+            bottom: 9px;
+            width: 2px;
+            background: transparent;
+            transition: background 0.18s;
+        }
+        .ch-link.is-active { color: var(--ink); font-weight: 700; }
+        .ch-link.is-active::before { background: var(--gold); }
+
+        /* ================= 章节 ================= */
+        .chapter {
+            scroll-margin-top: 96px;
+            margin-bottom: clamp(48px, 7vw, 82px);
+        }
+        .chapter:last-of-type { margin-bottom: 34px; }
+        .ch-kicker {
+            font-size: 11.5px;
+            letter-spacing: 0.26em;
+            color: var(--gold);
+        }
+        .ch-title {
+            font-family: var(--serif);
+            font-size: clamp(25px, 3.4vw, 33px);
+            font-weight: 700;
+            line-height: 1.4;
+            letter-spacing: 0.03em;
+            color: var(--ink);
+            margin-top: 8px;
+        }
+        .ch-hair {
+            width: 54px;
+            height: 1px;
+            margin: 16px 0 24px;
+            background: linear-gradient(90deg, var(--gold), transparent);
+        }
+        .ch-lead {
+            font-family: var(--serif);
+            font-size: 16.5px;
+            line-height: 2;
+            color: var(--ink-2);
+            margin-bottom: 20px;
+        }
+        .body-text {
+            font-size: 16px;
+            line-height: 2.1;
+            color: var(--ink-2);
+            margin-bottom: 18px;
+            text-align: justify;
+        }
+        .body-text strong { color: var(--ink); font-weight: 700; }
+
+        /* 三律 */
+        .laws {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin: 8px 0 30px;
+        }
+        .law {
+            position: relative;
+            overflow: hidden;
+            padding: 24px 20px 22px;
+            border-radius: 16px;
+            border: 1px solid var(--hair);
+            background: var(--bg-card);
+        }
+        .law-mark {
+            position: absolute;
+            right: -10px;
+            bottom: -26px;
+            font-family: var(--serif);
+            font-size: 92px;
+            line-height: 1;
+            color: var(--ink);
+            opacity: 0.05;
+            pointer-events: none;
+            user-select: none;
+        }
+        .law-name {
+            font-family: var(--serif);
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.3;
+        }
+        .law-tag {
+            margin-top: 7px;
+            font-size: 12.5px;
+            letter-spacing: 0.04em;
+            color: var(--gold);
+        }
+        .law-desc {
+            position: relative;
+            margin-top: 12px;
+            font-size: 13.5px;
+            line-height: 1.95;
+            color: var(--ink-3);
+        }
+
+        /* 八阶阶梯 */
+        .ladder {
+            list-style: none;
+            margin: 6px 0 26px;
+            padding: 0;
+        }
+        .tier {
+            position: relative;
+            display: grid;
+            grid-template-columns: 22px minmax(0, 1fr);
+            column-gap: 16px;
+            padding-bottom: 22px;
+        }
+        .tier:last-child { padding-bottom: 0; }
+        .tier::before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 20px;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(180deg, var(--hair), transparent);
+        }
+        .tier:last-child::before { display: none; }
+        .tier-node {
+            width: 11px;
+            height: 11px;
+            margin-top: 8px;
+            border-radius: 50%;
+            background: var(--tier-c, var(--gold));
+            box-shadow: 0 0 0 4px var(--bg-page), 0 0 0 5px var(--gold-soft);
+        }
+        .tier-head {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+        }
+        .tier-name {
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.5;
+        }
+        .tier-lv {
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--gold);
+            font-variant-numeric: tabular-nums;
+        }
+        .tier-layer {
+            font-size: 11.5px;
+            line-height: 1.7;
+            padding: 0 9px;
+            border-radius: 20px;
+            border: 1px solid var(--hair);
+            color: var(--ink-3);
+            background: var(--bg-soft);
+        }
+        .tier-desc {
+            margin-top: 5px;
+            font-size: 13.5px;
+            line-height: 1.95;
+            color: var(--ink-3);
+        }
+        .t1 { --tier-c: #7fb69b; }
+        .t2 { --tier-c: #6aa9b4; }
+        .t3 { --tier-c: #6b93c4; }
+        .t4 { --tier-c: #7a83c0; }
+        .t5 { --tier-c: #8f7cbb; }
+        .t6 { --tier-c: #ab74a4; }
+        .t7 { --tier-c: #c08a76; }
+        .t8 { --tier-c: var(--gold); }
+
+        /* 进化 / 晋位 */
+        .duo {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin: 6px 0 28px;
+        }
+        .duo-item {
+            padding: 24px 22px 22px;
+            border-radius: 16px;
+            border: 1px solid var(--hair);
+            background: var(--bg-soft);
+        }
+        .duo-name {
+            font-family: var(--serif);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.35;
+        }
+        .duo-range {
+            margin-top: 8px;
+            font-size: 12.5px;
+            letter-spacing: 0.03em;
+            color: var(--gold);
+        }
+        .duo-desc {
+            margin-top: 12px;
+            font-size: 14px;
+            line-height: 2;
+            color: var(--ink-3);
+            text-align: justify;
+        }
+
+        /* 正位 / 亚位 / 借位 */
+        .positions {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin: 6px 0 22px;
+        }
+        .pos {
+            padding: 22px 20px 20px;
+            border-radius: 15px;
+            border: 1px solid var(--hair);
+            background: var(--bg-card);
+        }
+        .pos.is-key { border-color: var(--gold-soft); box-shadow: inset 3px 0 0 var(--gold); }
+        .pos-name {
+            font-family: var(--serif);
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.4;
+        }
+        .pos-desc {
+            margin-top: 9px;
+            font-size: 13.5px;
+            line-height: 1.95;
+            color: var(--ink-3);
+        }
+        .pos-desc strong { color: var(--ink-2); font-weight: 700; }
+        .closing-line {
+            font-family: var(--serif);
+            font-size: 16px;
+            line-height: 1.9;
+            color: var(--ink-2);
+            padding-left: 14px;
+            border-left: 2px solid var(--gold-soft);
+            margin-top: 4px;
+        }
+
+        /* 延伸阅读 */
+        .reads-title {
+            font-family: var(--serif);
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+        .reads-hair { width: 40px; height: 1px; background: var(--gold-soft); margin: 12px 0 18px; }
+        .reads {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 26px;
+        }
+        .reads a {
+            font-size: 14px;
+            line-height: 2.1;
+            color: var(--ink-2);
+            text-decoration: none;
+            border-bottom: 1px solid var(--hair);
+            padding-bottom: 1px;
+            transition: color 0.16s, border-color 0.16s;
+        }
+        .reads a:hover { color: var(--link); border-bottom-color: var(--link); }
+
+        .page-footer {
+            margin-top: 52px;
+            padding-top: 20px;
+            border-top: 1px solid var(--hair);
+            font-size: 12.5px;
+            line-height: 1.9;
+            color: var(--text-faint);
+            text-align: center;
+        }
+
+        /* 动效 */
+        .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.7s ease, transform 0.7s ease; }
+        .reveal.in { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; transition: none; }
+        }
+
+        /* ================= 响应式 ================= */
+        @media (max-width: 900px) {
+            .book-body { display: flex; flex-direction: column; }
+            .book-main { max-width: none; }
+            .chapters {
+                order: -1;
+                position: static;
+                align-self: stretch;
+                max-width: 100%;
+                flex-direction: row;
+                gap: 6px;
+                overflow-x: auto;
+                border-left: 0;
+                border-bottom: 1px solid var(--hair);
+                padding: 0 0 10px;
+                margin-bottom: 26px;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+            .chapters::-webkit-scrollbar { display: none; }
+            .ch-link {
+                flex: 0 0 auto;
+                padding: 5px 12px;
+                border-radius: 20px;
+                border: 1px solid var(--hair);
+                white-space: nowrap;
+                font-size: 13px;
+            }
+            .ch-link::before { display: none; }
+            .ch-link.is-active {
+                color: var(--ink);
+                border-color: var(--gold-soft);
+                background: var(--bg-soft);
+            }
+            .laws, .positions, .duo { grid-template-columns: minmax(0, 1fr); }
+            .law-mark { font-size: 76px; bottom: -20px; }
+        }
+        @media (max-width: 640px) {
+            .page { padding: 14px 14px 44px; }
+            .cover { border-radius: 18px; }
+            .cover::before { inset: 8px; }
+            .body-text { font-size: 15.5px; line-height: 2.05; }
+            .ch-lead { font-size: 15.5px; }
+            .tier { grid-template-columns: 18px minmax(0, 1fr); column-gap: 12px; }
+            .tier::before { left: 4px; }
+            .tier-name { font-size: 18.5px; }
+        }
+    </style>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261216a">
+    <script src="../js/navbar.js?v=20261219a" defer></script>
+</head>
+<body>
+<div id="site-navbar"></div>
+
+<div class="page">
+
+    <header class="cover">
+        <div class="cover-orb" aria-hidden="true"></div>
+        <div class="cover-inner">
+            <p class="cover-kicker" data-lore="compendium.c1">世界观 · 设定总览</p>
+            <h1 class="cover-title" data-lore="compendium.c2">元域</h1>
+            <div class="cover-rule" aria-hidden="true"></div>
+            <p class="cover-sub" data-lore="compendium.c3">最初只有一位神、三颗种子，和后来数不清的生灵。</p>
+            <p class="cover-lead" data-lore="compendium.c4">火、草、水三颗种子，长成十八片生态界。力、位、权三条法则，托起精灵与人共同生活的世界。</p>
+        </div>
+    </header>
+
+    <div class="book-body">
+
+        <main class="book-main">
+
+            <section class="chapter reveal" id="ch1">
+                <p class="ch-kicker" data-lore="compendium.c5">第一章</p>
+                <h2 class="ch-title" data-lore="compendium.c6">世界之初</h2>
+                <div class="ch-hair" aria-hidden="true"></div>
+                <p class="body-text" data-lore="compendium.c7">很久以前，宇宙还没有名字。最初的精灵【元】不耐永恒的寂静，便造出精灵，造出世界，取名【元域】。祂把存续之基留给万物，是为【力】；把森严的天地序列划给众生，是为【位】；又留下统御万灵的法则，是为【权】。做完这一切，祂丢下三颗种子——火、草、水，留下一句「去繁衍吧」，从此消失不见。</p>
+                <p class="body-text" data-lore="compendium.c8">种子落地生根。草长得太盛，便有了啃食一切的虫，腐朽深处生出毒；火烧过山野，灰烬化为岩与地，升腾的烟尘化作飞行；水在极寒里结成冰，又在水面招来电。后来，当生灵有了智慧与执念，超能力与幽灵随之出现；凡俗生灵在生存中学会了格斗与恶，泥土深处的蛇则借水火百炼成龙。再往上，还有月光般带着戏谑的妖精。十八个生态界，就这样在漫长岁月里逐一成形。</p>
+                <p class="body-text" data-lore="compendium.c9">如今，大多数人的一生只发生在其中一角——九牧地区。而界壁之外，仍有许多不曾被写进图鉴的存在。</p>
+            </section>
+
+            <section class="chapter reveal" id="ch2">
+                <p class="ch-kicker" data-lore="compendium.c10">第二章</p>
+                <h2 class="ch-title" data-lore="compendium.c11">力、位、权</h2>
+                <div class="ch-hair" aria-hidden="true"></div>
+                <p class="ch-lead" data-lore="compendium.c12">元域的一切生灵，都活在力、位、权三条法则之下。</p>
+                <div class="laws">
+                    <div class="law">
+                        <span class="law-mark" aria-hidden="true">力</span>
+                        <p class="law-name" data-lore="compendium.c13">力</p>
+                        <p class="law-tag" data-lore="compendium.c14">修出来的本事</p>
+                        <p class="law-desc" data-lore="compendium.c15">等级、面板、招式，都是精灵自己的战力。只要肯下功夫，力就会增长；不必与谁争。</p>
+                    </div>
+                    <div class="law">
+                        <span class="law-mark" aria-hidden="true">位</span>
+                        <p class="law-name" data-lore="compendium.c16">位</p>
+                        <p class="law-tag" data-lore="compendium.c17">站住的那一格</p>
+                        <p class="law-desc" data-lore="compendium.c18">精灵在谱系与生态界中的位置。从种到域，层层分明；位永远都在，与哪只精灵执掌它无关。</p>
+                    </div>
+                    <div class="law">
+                        <span class="law-mark" aria-hidden="true">权</span>
+                        <p class="law-name" data-lore="compendium.c19">权</p>
+                        <p class="law-tag" data-lore="compendium.c20">一界只容一位执掌者</p>
+                        <p class="law-desc" data-lore="compendium.c21">生态界的权柄只有一份，只能靠战斗争夺。掌了权，便能借一界之力，也能改写一界的规则。</p>
+                    </div>
+                </div>
+                <p class="body-text" data-lore="compendium.c22">契约只牵【力】与【位】，不碰【权】。所以被人类带在身边的精灵，可以一直安稳地留在御兽空间里，保持原本的样子。</p>
+                <p class="body-text" data-lore="compendium.c23">若一只契约精灵想要掌权，它得先与御兽师解契，以自由之身去挑战现任；赢下位子、借权完成晋位之后，再主动把权交还，才能重新回到御兽师身边。</p>
+            </section>
+
+            <section class="chapter reveal" id="ch3">
+                <p class="ch-kicker" data-lore="compendium.c24">第三章</p>
+                <h2 class="ch-title" data-lore="compendium.c25">八阶与生态位</h2>
+                <div class="ch-hair" aria-hidden="true"></div>
+                <p class="ch-lead" data-lore="compendium.c26">精灵从初灵一路走到元，共分八阶。每一阶都有锁死的等级上限，也对应着谱系中的一层。</p>
+                <ol class="ladder">
+                    <li class="tier t1">
+                        <span class="tier-node" aria-hidden="true"></span>
+                        <div>
+                            <div class="tier-head">
+                                <span class="tier-name" data-lore="compendium.c27">初灵</span>
+                                <span class="tier-lv" data-lore="compendium.c28">1–15</span>
+                                <span class="tier-layer" data-lore="compendium.c29">种</span>
+                            </div>
+                            <p class="tier-desc" data-lore="compendium.c30">刚刚觉醒的幼灵，只会凭本能出招。</p>
+                        </div>
+                    </li>
+                    <li class="tier t2">
+                        <span class="tier-node" aria-hidden="true"></span>
+                        <div>
+                            <div class="tier-head">
+                                <span class="tier-name" data-lore="compendium.c31">升灵</span>
+                                <span class="tier-lv" data-lore="compendium.c32">16–35</span>
+                                <span class="tier-layer" data-lore="compendium.c33">属</span>
+                            </div>
+                            <p class="tier-desc" data-lore="compendium.c34">完成第一次形态跃迁，招式路数渐渐成形。</p>
+                        </div>
+                    </li>
+                    <li class="tier t3">
+                        <span class="tier-node" aria-hidden="true"></span>
+                        <div>
+                            <div class="tier-head">
+                                <span class="tier-name" data-lore="compendium.c35">族尊</span>
+                                <span class="tier-lv" data-lore="compendium.c36">36–50</span>
+                                <span class="tier-layer" data-lore="compendium.c37">科</span>
+                            </div>
+                            <p class="tier-desc" data-lore="compendium.c38">一科之主，统御同科同族；从这一阶起，才有资格掌权。</p>
+                        </div>
+                    </li>
+                    <li class="tier t4">
+                        <span class="tier-node" aria-hidden="true"></span>
+                        <div>
+                            <div class="tier-head">
+                                <span class="tier-name" data-lore="compendium.c39">基座</span>
+                                <span class="tier-lv" data-lore="compendium.c40">51–60</span>
+                                <span class="tier-layer" data-lore="compendium.c41">目</span>
+                            </div>
+                            <p class="tier-desc" data-lore="compendium.c42">统合多科的生命支点，掌权后可改写招式特效。</p>
+                        </div>
+                    </li>
+                    <li class="tier t5">
+                        <span class="tier-node" aria-hidden="true"></span>
+                        <div>
+                            <div class="tier-head">
+                                <span class="tier-name" data-lore="compendium.c43">灵相</span>
+                                <span class="tier-lv" data-lore="compendium.c44">61–70</span>
+                                <span class="tier-layer" data-lore="compendium.c45">纲</span>
+                            </div>
+                            <p class="tier-desc" data-lore="compendium.c46">执掌一种自然现象或行为，掌权后可改写一方环境。</p>
+                        </div>
+                    </li>
+                    <li class="tier t6">
+                        <span class="tier-node" aria-hidden="true"></span>
+                        <div>
+                            <div class="tier-head">
+                                <span class="tier-name" data-lore="compendium.c47">律冠</span>
+                                <span class="tier-lv" data-lore="compendium.c48">71–89</span>
+                                <span class="tier-layer" data-lore="compendium.c49">门</span>
+                            </div>
+                            <p class="tier-desc" data-lore="compendium.c50">代生态界行使法则，掌权后可扭转全图克制。</p>
+                        </div>
+                    </li>
+                    <li class="tier t7">
+                        <span class="tier-node" aria-hidden="true"></span>
+                        <div>
+                            <div class="tier-head">
+                                <span class="tier-name" data-lore="compendium.c51">元灵</span>
+                                <span class="tier-lv" data-lore="compendium.c52">90–99</span>
+                                <span class="tier-layer" data-lore="compendium.c53">界</span>
+                            </div>
+                            <p class="tier-desc" data-lore="compendium.c54">即一界之主，掌权后可重写底层法则。</p>
+                        </div>
+                    </li>
+                    <li class="tier t8">
+                        <span class="tier-node" aria-hidden="true"></span>
+                        <div>
+                            <div class="tier-head">
+                                <span class="tier-name" data-lore="compendium.c55">元</span>
+                                <span class="tier-lv" data-lore="compendium.c56">100</span>
+                                <span class="tier-layer" data-lore="compendium.c57">域</span>
+                            </div>
+                            <p class="tier-desc" data-lore="compendium.c58">最初的创世者，只存在于传说。</p>
+                        </div>
+                    </li>
+                </ol>
+                <p class="body-text" data-lore="compendium.c59">从族尊级开始，等级上限不再是唯一的门槛：练到段顶就必须进化或晋位，否则级别无法再涨。而无论走到多高的阶位，精灵都保留自己的生物形态——火鸟到了律冠，依然是一只火鸟，只是振翅之间，足以焚山煮海。</p>
+            </section>
+
+            <section class="chapter reveal" id="ch4">
+                <p class="ch-kicker" data-lore="compendium.c60">第四章</p>
+                <h2 class="ch-title" data-lore="compendium.c61">进化与晋位</h2>
+                <div class="ch-hair" aria-hidden="true"></div>
+                <p class="ch-lead" data-lore="compendium.c62">族尊级以下，精灵走的是进化；族尊级起，走的是晋位。前者改变形态，后者改变地位。</p>
+                <div class="duo">
+                    <div class="duo-item">
+                        <p class="duo-name" data-lore="compendium.c63">进化</p>
+                        <p class="duo-range" data-lore="compendium.c64">初灵 → 升灵 → 族尊</p>
+                        <p class="duo-desc" data-lore="compendium.c65">每次进化都会把精灵推向新的境界。不同精灵需要不同的条件，常见的三样是进化材料、进化环境、进化仪式；按各自所需填满即可，并不一定要三样齐备。普通精灵按自己的条件进化，只有身负天赋的精灵，才需要凑齐三样。两段形态的种族升到族尊级后，外形就不再改变。</p>
+                    </div>
+                    <div class="duo-item">
+                        <p class="duo-name" data-lore="compendium.c66">晋位</p>
+                        <p class="duo-range" data-lore="compendium.c67">族尊级起，一直向上</p>
+                        <p class="duo-desc" data-lore="compendium.c68">到了族尊级，形态已经定格，剩下的路拼的是位次。先集齐本阶段的一套五枚权引，等待生态界垂青；再向该层现任掌权者发起挑战。胜利者登上位子，可以选择留在本阶当顶点，也可以交还旧权，去更高一层从最弱处重新开始。若现任退位或离去，生态界会从持有权引的精灵中择人继位；无人可继时，位可以暂时空着。晋位并非十拿九稳：冲阶失败不会失去权位，也不会散掉权引，但会伤及本源、实力下降，只能靠时间慢慢修复。</p>
+                    </div>
+                </div>
+                <div class="positions">
+                    <div class="pos">
+                        <p class="pos-name" data-lore="compendium.c69">正位</p>
+                        <p class="pos-desc" data-lore="compendium.c70">主位。界、门、纲、目、科、属、种各有一个正位，可由上封下，也可自己争夺。正位者可以继续晋位。</p>
+                    </div>
+                    <div class="pos is-key">
+                        <p class="pos-name" data-lore="compendium.c71">亚位</p>
+                        <p class="pos-desc" data-lore="compendium.c72">副位。对应<strong>亚门、亚纲、亚目、亚科</strong>，止于亚科；掌的是本谱系里的一小支，比同阶多数精灵更强，但不能直接晋位。若想继续向上，必须先舍去亚位、清空身上的权引，改争一个正位。</p>
+                    </div>
+                    <div class="pos">
+                        <p class="pos-name" data-lore="compendium.c73">借位</p>
+                        <p class="pos-desc" data-lore="compendium.c74">跨界的位。一般只有双属性精灵走这条路：以第一属性为本界，去第二属性的界中争夺一个位子。登位掌权之后，主属性随之迁徙，同种精灵的属性和样貌也会被改写。借位者同样可以晋位。</p>
+                    </div>
+                </div>
+                <p class="closing-line" data-lore="compendium.c75">同一种精灵、同一个境界，只能有一位掌权者。</p>
+            </section>
+
+            <section class="chapter reveal" id="ch5">
+                <p class="ch-kicker" data-lore="compendium.c76">第五章</p>
+                <h2 class="ch-title" data-lore="compendium.c77">精灵百态</h2>
+                <div class="ch-hair" aria-hidden="true"></div>
+                <p class="body-text" data-lore="compendium.c78">同一种精灵，并不一定只有一副模样。最常见的是普通形态与异色形态；分布在不同生态界的同种，会因风土不同长出地区形态；极少数精灵在掌权、借位或生态界眷顾加深之后，还会出现新的形态。无论哪一种，都记在同一个图鉴编号下，仍是同一种精灵。</p>
+                <p class="body-text" data-lore="compendium.c79">精灵只有走到最终形态才会交配繁育；未完成进化的个体不会进入繁育期。</p>
+            </section>
+
+            <section class="chapter reveal" id="ch6">
+                <p class="ch-kicker" data-lore="compendium.c80">第六章</p>
+                <h2 class="ch-title" data-lore="compendium.c81">人与九牧</h2>
+                <div class="ch-hair" aria-hidden="true"></div>
+                <p class="body-text" data-lore="compendium.c82">御兽师凭肉身、精神、能量三样立身。肉身决定身体能承受多少战斗与冲击，精神决定能契约多强的精灵，能量则支撑契约与御兽空间的消耗。三维达到门槛，御兽师才能与相应阶位的精灵并肩同行。</p>
+                <p class="body-text" data-lore="compendium.c83">精灵掌权时，会抽取下位同属性精灵的力量来托举自己，这份重量也会压在御兽师身上；所以许多御兽师会在精灵晋位之后主动放权，卸下负担，再重新契约。</p>
+                <p class="body-text" data-lore="compendium.c84">精灵生来有先天血脉，由自身属性决定；后天还可以借血脉之石唤醒异变、黑暗、光明、属性四条血脉。血脉带来新的形态与招式，却不改变属性克制。</p>
+                <p class="body-text" data-lore="compendium.c85">人类文明按地区划分，每个地区有自己的联盟。故事的主舞台九牧地区由九牧联盟治理，盟主掌政务，戎枢掌军事；御兽师从初生、精英、职业一路向上，参加联盟大赛，争取名号。联盟地图之外是荒野，那里没有法律，也没有人能保证平安。</p>
+            </section>
+
+            <section class="chapter reveal" id="reads">
+                <h2 class="reads-title" data-lore="compendium.c86">延伸阅读</h2>
+                <div class="reads-hair" aria-hidden="true"></div>
+                <div class="reads">
+                    <a href="lore.html" data-lore="compendium.c87">元域演化史</a>
+                    <a href="evolution.html" data-lore="compendium.c88">进化与晋位</a>
+                    <a href="ranks.html" data-lore="compendium.c89">等级体系</a>
+                    <a href="authority.html" data-lore="compendium.c90">权柄看板</a>
+                    <a href="../reference/bloodlines.html" data-lore="compendium.c91">血脉图鉴</a>
+                    <a href="trainers.html" data-lore="compendium.c92">御兽师图鉴</a>
+                    <a href="factions.html" data-lore="compendium.c93">势力版图</a>
+                    <a href="certification.html" data-lore="compendium.c94">认证换算</a>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                <p data-lore="compendium.c95">以上是元域设定的入门总览。更细的内容，都在各处专题页里。</p>
+            </footer>
+
+        </main>
+
+        <nav class="chapters" aria-label="章节">
+            <a class="ch-link" href="#ch1" data-lore="compendium.c96">世界之初</a>
+            <a class="ch-link" href="#ch2" data-lore="compendium.c97">力、位、权</a>
+            <a class="ch-link" href="#ch3" data-lore="compendium.c98">八阶与生态位</a>
+            <a class="ch-link" href="#ch4" data-lore="compendium.c99">进化与晋位</a>
+            <a class="ch-link" href="#ch5" data-lore="compendium.c100">精灵百态</a>
+            <a class="ch-link" href="#ch6" data-lore="compendium.c101">人与九牧</a>
+        </nav>
+
+    </div>
+</div>
+
+<script src="../js/site-config.js"></script>
+<script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/lore-apply.js?v=20261218a"></script>
+<script>
+(function () {
+    'use strict';
+
+    /* 章节滚动高亮 */
+    var links = [].slice.call(document.querySelectorAll('.ch-link'));
+    var targets = links.map(function (a) {
+        return document.querySelector(a.getAttribute('href'));
+    });
+    function syncActive() {
+        var probe = window.scrollY + 140;
+        var idx = 0;
+        for (var i = 0; i < targets.length; i++) {
+            if (targets[i] && targets[i].offsetTop <= probe) idx = i;
+        }
+        for (var j = 0; j < links.length; j++) {
+            links[j].classList.toggle('is-active', j === idx);
+        }
+    }
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function () { syncActive(); ticking = false; });
+    }, { passive: true });
+    syncActive();
+
+    /* 入场动效 */
+    var revealed = document.querySelectorAll('.reveal:not(.in)');
+    var noAnim = false;
+    try { noAnim = localStorage.getItem('vowmon_anim_on') === 'false'; } catch (e) { noAnim = false; }
+    if (noAnim || !('IntersectionObserver' in window)) {
+        revealed.forEach(function (el) { el.classList.add('in'); });
+    } else {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.06 });
+        revealed.forEach(function (el) { io.observe(el); });
+    }
+})();
+</script>
+
+</body>
+</html>

@@ -39,14 +39,24 @@ const FALLBACK_FILES = {
     bloodlines: 'reference/bloodlines.html',
     trainers: 'world/trainers.html',
     factions: 'world/factions.html',
-    lore: 'world/lore.html'
+    lore: 'world/lore.html',
+    evolution: 'world/evolution.html',
+    compendium: 'world/compendium.html',
+    'ranks-path': 'world/ranks-path.html',
+    authority: 'world/authority.html',
+    certification: 'world/certification.html'
 };
 const PAGE_TITLES = {
     ranks: '等级体系',
     bloodlines: '血脉图鉴',
     trainers: '御兽师图鉴',
     factions: '势力版图',
-    lore: '元域演化史'
+    lore: '元域演化史',
+    evolution: '进化与晋位',
+    compendium: '设定总览',
+    'ranks-path': '阶元路径',
+    authority: '权柄看板',
+    certification: '认证换算'
 };
 
 VowmonData.softReady(['lore']).then(function () {
@@ -77,21 +87,43 @@ const app = createApp({
         const iframeSrc = ref('');
         const frameRef = ref(null);
 
-        /* 旧本地草稿可能没有「势力版图」，用仓库数据补齐该页与全部文本块 */
+        /* 页面注册顺序：新纳入管理的页面（进化与晋位 / 设定总览 / 阶元路径 / 权柄看板 / 认证换算）
+           排在原有五页之后 */
+        var PAGE_ORDER = ['ranks', 'bloodlines', 'trainers', 'factions', 'lore',
+            'evolution', 'compendium', 'ranks-path', 'authority', 'certification'];
+
+        /* 补齐页面清单：旧本地草稿可能只有前几页，数据仓库也可能还没同步到新页。
+           缺失的页面按注册表占位（区块由前台内置文本兜底），保证每页都能切到。 */
         function withFactions(bag) {
             const pages = Array.isArray(bag.pages) ? bag.pages.map(p => Object.assign({}, p)) : [];
             const blocks = Object.assign({}, bag.blocks || {});
             const remotePages = Array.isArray(window.allLorePages) ? window.allLorePages : [];
             const remoteBlocks = (window.allLoreBlocks && typeof window.allLoreBlocks === 'object') ? window.allLoreBlocks : {};
-            if (!pages.some(p => p.id === 'factions')) {
-                const rp = remotePages.find(p => p.id === 'factions');
-                pages.push(rp ? Object.assign({}, rp) : { id: 'factions', title: '势力版图', file: 'factions.html', count: 0 });
-            }
-            Object.keys(remoteBlocks).forEach(k => {
-                if (k.indexOf('factions.') === 0 && !blocks[k]) blocks[k] = remoteBlocks[k];
+            PAGE_ORDER.forEach(id => {
+                if (pages.some(p => p.id === id)) return;
+                const rp = remotePages.find(p => p.id === id);
+                pages.push(rp ? Object.assign({}, rp) : {
+                    id: id,
+                    title: PAGE_TITLES[id] || id,
+                    file: (FALLBACK_FILES[id] || (id + '.html')).split('/').pop(),
+                    count: 0
+                });
             });
-            const f = pages.find(p => p.id === 'factions');
-            if (f) f.count = Object.keys(blocks).filter(k => k.indexOf('factions.') === 0).length;
+            // 远端已有、本机还没有的区块：势力版图老草稿要补，新页（云端先更新过）也并入
+            Object.keys(remoteBlocks).forEach(k => {
+                if (blocks[k]) return;
+                const pid = k.split('.')[0];
+                if (pid === 'factions' || PAGE_ORDER.indexOf(pid) > 4) blocks[k] = remoteBlocks[k];
+            });
+            // 计数一律按实际区块重算，避免显示 0
+            pages.forEach(pg => {
+                pg.count = Object.keys(blocks).filter(k => k.indexOf(pg.id + '.') === 0).length;
+            });
+            pages.sort((a, b) => {
+                const ia = PAGE_ORDER.indexOf(a.id);
+                const ib = PAGE_ORDER.indexOf(b.id);
+                return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+            });
             return { pages: pages, blocks: blocks };
         }
 
@@ -138,7 +170,8 @@ const app = createApp({
             activePage.value = id;
             const keys = Object.keys(data.value.blocks).filter(k => k.indexOf(id + '.') === 0);
             if (!keys.some(k => k === activeKey.value)) activeKey.value = keys.length ? keys[0] : '';
-            // 数据里 page.file 只写文件名：world/ 四页补全 world/，bloodlines 已由 pageFile() 指到 reference/。
+            // 数据里 page.file 只写文件名：world/ 各页补全 world/，bloodlines 已由 pageFile() 指到 reference/。
+            // pageFile() 对带 "world/xxx.html" 的写法直接返回，新纳入的页面（设定总览 / 进化与晋位等）都走这条。
             // 不靠 _redirects 301 兜底——多一跳，子路径部署还会 404
             const file = pageFile(id);
             iframeSrc.value = '../' + (file.indexOf('/') === -1 ? 'world/' + file : file);
@@ -205,6 +238,34 @@ const app = createApp({
                     saveEdit();
                 }
             }, true);
+
+            /* 新纳入管理的页面（设定总览 / 进化与晋位 / 阶元路径 / 权柄看板 / 认证换算）
+               在本机还没有区块记录时（云端 book/lore-data.json 尚未推上去），
+               直接从页面里读出 [data-lore] 的键与内置文本补进本机草稿，
+               这样后台当场就能编辑、保存，不必先等一次同步。 */
+            (function () {
+                const pid = activePage.value;
+                if (!pid) return;
+                const prefix = pid + '.';
+                if (Object.keys(data.value.blocks).some(k => k.indexOf(prefix) === 0)) return;
+                const els = doc.querySelectorAll('[data-lore]');
+                let added = 0;
+                for (let i = 0; i < els.length; i++) {
+                    const key = els[i].getAttribute('data-lore');
+                    if (!key || key.indexOf(prefix) !== 0 || data.value.blocks[key]) continue;
+                    const txt = (els[i].textContent || '').replace(/\s+/g, ' ').trim();
+                    data.value.blocks[key] = {
+                        label: els[i].tagName.toLowerCase() + ' · ' + (txt.slice(0, 14) || key),
+                        html: els[i].innerHTML
+                    };
+                    added++;
+                }
+                if (added) {
+                    const pg = data.value.pages.find(x => x.id === pid);
+                    if (pg) pg.count = added;
+                    if (!activeKey.value) activeKey.value = prefix + 'c1';
+                }
+            })();
         }
 
         function blockLabel(key) {
