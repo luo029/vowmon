@@ -22,6 +22,8 @@
         { href: 'admin-individuals.html', icon: 'fa-solid fa-paw', label: '御兽精灵' },
         { href: 'admin-characters.html', icon: 'fa-solid fa-users', label: '御兽人物' },
         { href: 'admin-stages.html', icon: 'fa-solid fa-layer-group', label: '阶段境界' },
+        // VOW-170：按故事日自动扣减的物资库存与批次到期
+        { href: 'admin-inventory.html', icon: 'fa-solid fa-boxes-stacked', label: '物资库存' },
         { group: '内容与系统' },
         { href: 'admin-intel.html', icon: 'fa-solid fa-satellite-dish', label: '情报台' },
         { href: 'admin-images.html', icon: 'fa-solid fa-images', label: '图片管理' },
@@ -79,4 +81,17 @@
     }
 
     window.AdminSidebar = { setActive: setActive };
+
+    /* VOW-171：后台公共物资提醒。所有后台页都引了这个 sidebar.js，只在这一处注入，
+       页面不用一个个改；注入了库存页自己会跳过（那一页本来就有完整提醒区）。 */
+    try {
+        if (!document.getElementById('vow-admin-reminder')) {
+            var s = document.createElement('script');
+            s.id = 'vow-admin-reminder';
+            s.src = '../js/admin-reminder.js?v=20261221d';
+            s.async = true;
+            document.body.appendChild(s);
+        }
+    } catch (e) { /* 提醒脚本没挂上也不影响后台操作 */ }
 })();
+

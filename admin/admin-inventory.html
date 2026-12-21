@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>Vowmon Wiki - 物资库存</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="../js/theme-init.js?v=20261202d"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202d">
+    <link rel="stylesheet" href="../css/admin.css?v=20261219a">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202d">
+    <link rel="stylesheet" href="../css/vow-date.css?v=20261217a">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
+    <style>
+        /* ============ 物资库存（VOW-170 / VOW-171 改版） ============ */
+
+        /* 故事日条 */
+        .inv-today {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+            background: var(--bg-subtle); border: 1px solid var(--border-soft);
+            border-radius: 13px; padding: 11px 16px; margin-bottom: 14px;
+        }
+        .inv-today .it-main { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 800; color: var(--text-main); }
+        .inv-today .it-main i { color: var(--text-muted); font-size: 12px; }
+        .inv-today .it-main b { font-size: 15.5px; color: var(--info); font-family: var(--font-num, inherit); }
+        .inv-today .it-hint { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+        .inv-today .it-file { margin-left: auto; font-size: 11px; color: var(--text-muted); font-family: Consolas, monospace; background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 999px; padding: 3px 9px; }
+
+        /* 提醒区 */
+        .inv-alerts { border-radius: 13px; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--border-soft); background: var(--bg-card); }
+        .inv-alerts .ia-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; margin-bottom: 6px; }
+        .inv-alerts .ia-line { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.85; }
+        .inv-alerts .ia-line i { margin-top: 6px; font-size: 9px; }
+        .inv-alerts.lv-ok { background: var(--success-weak, var(--info-weak)); border-color: var(--border-soft); }
+        .inv-alerts.lv-ok .ia-title { color: var(--success, var(--info)); }
+        .inv-alerts.lv-warn { background: var(--warning-weak); border-color: var(--warning-border); }
+        .inv-alerts.lv-warn .ia-title { color: var(--rank-orange-deep); }
+        .inv-alerts.lv-danger { background: var(--danger-weak); border-color: color-mix(in srgb, var(--danger) 26%, transparent); }
+        .inv-alerts.lv-danger .ia-title { color: var(--danger); }
+        .inv-alerts .lv-warn-t { color: var(--rank-orange-deep); }
+        .inv-alerts .lv-danger-t { color: var(--danger); }
+        .inv-alerts .lv-info-t { color: var(--text-sub); }
+
+        /* 清单头 */
+        .inv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 12px; flex-wrap: wrap; }
+        .inv-head h2 { font-size: 17px; }
+        .inv-head h2 small { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-left: 8px; }
+
+        /* 卡片 */
+        .inv-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; padding: 15px 17px 13px; margin-bottom: 12px; }
+        .inv-card.is-focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--info) 40%, transparent); }
+        .inv-card .ic-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 11px; }
+        .inv-card .ic-title { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0; }
+        .inv-card .ic-title h3 { font-size: 16.5px; font-weight: 900; color: var(--text-main); }
+        .inv-card .ic-spec { font-size: 11.5px; color: var(--info); background: var(--info-weak); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+        .inv-card .ic-ops { display: flex; gap: 7px; flex-wrap: wrap; }
+        .inv-card .ic-ops .btn { font-size: 12px; padding: 5px 11px; }
+        .inv-card .ic-ops .btn.icon-only { padding: 5px 9px; }
+        .inv-card .ic-ops .btn.is-danger { color: var(--danger); }
+
+        /* 指标条：一条横排、竖线分隔，主数字单独放大 */
+        .ic-stats { display: grid; grid-template-columns: 1.25fr repeat(4, 1fr); gap: 0; background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 9px 2px; margin-bottom: 11px; }
+        .ic-stats .st { padding: 2px 13px; border-left: 1px solid var(--border-soft); min-width: 0; }
+        .ic-stats .st:first-child { border-left: 0; }
+        .ic-stats .st span { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 2px; letter-spacing: .3px; }
+        .ic-stats .st b { display: block; font-size: 15px; font-weight: 900; color: var(--text-main); line-height: 1.35; }
+        .ic-stats .st small { display: block; font-size: 11px; color: var(--text-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ic-stats .st.st-main b { font-size: 23px; }
+        .ic-stats .st.st-ok b { color: var(--info); }
+        .ic-stats .st.st-warn b { color: var(--rank-orange-deep); }
+        .ic-stats .st.st-danger b { color: var(--danger); }
+
+        .ic-note { font-size: 12px; color: var(--text-muted); line-height: 1.75; margin-bottom: 9px; }
+
+        /* 归属 / 提醒 chips */
+        .ic-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .ic-meta .im-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-sub); background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 999px; padding: 2px 9px; }
+        .ic-meta .im-chip i { font-size: 10px; color: var(--text-muted); }
+        .ic-meta .im-chip.is-warn { background: var(--warning-weak); border-color: var(--warning-border); color: var(--rank-orange-deep); }
+        .ic-meta .im-chip.is-warn i { color: var(--rank-orange-deep); }
+        .ic-meta .im-chip.is-danger { background: var(--danger-weak); border-color: color-mix(in srgb, var(--danger) 26%, transparent); color: var(--danger); }
+        .ic-meta .im-chip.is-danger i { color: var(--danger); }
+        .ic-meta .im-chip.is-off { opacity: .7; }
+
+        /* 批次表 */
+        .ic-batch-head { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 800; color: var(--text-muted); margin: 4px 0 4px; }
+        .ic-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .ic-table th { text-align: left; font-weight: 800; color: var(--text-muted); font-size: 11px; padding: 6px 7px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        .ic-table td { padding: 7px; border-bottom: 1px solid var(--border-soft); color: var(--text-sub); vertical-align: middle; }
+        .ic-table tr:last-child td { border-bottom: 0; }
+        .ic-table td.strong { color: var(--text-main); font-weight: 800; }
+        .ic-table .bt-ops { display: flex; gap: 5px; justify-content: flex-end; }
+        .ic-table .bt-ops button { border: 0; background: transparent; color: var(--text-muted); border-radius: 6px; padding: 2px 7px; font-size: 11.5px; cursor: pointer; white-space: nowrap; }
+        .ic-table .bt-ops button:hover { background: var(--bg-subtle); color: var(--text-main); }
+        .ic-table .bt-ops button.x:hover { background: var(--danger-weak); color: var(--danger); }
+
+        .badge { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+        .badge.normal { background: var(--info-weak); color: var(--info); }
+        .badge.near { background: var(--warning-weak); color: var(--rank-orange-deep); }
+        .badge.expired { background: var(--danger-weak); color: var(--danger); }
+        .badge.empty { background: var(--border-soft); color: var(--text-muted); }
+        .badge.wait { background: var(--bg-subtle); color: var(--text-muted); border: 1px dashed var(--border-strong); }
+
+        .inv-empty { background: var(--bg-card); border: 1px dashed var(--border-strong); border-radius: 15px; padding: 40px 20px; text-align: center; color: var(--text-muted); font-size: 13px; line-height: 1.95; }
+
+        .inv-file-note { margin-top: 14px; background: var(--info-weak); border: 1px solid var(--info-weak); color: var(--info); border-radius: 11px; padding: 10px 14px; font-size: 12.5px; line-height: 1.75; }
+
+        /* 弹窗 */
+        /* z-index 1150：比自绘下拉(1300)、日期面板(2200)、对话框(3000)低，否则弹到表单里的日期/下拉会被这层蒙层盖住 */
+        .inv-modal { position: fixed; inset: 0; z-index: 1150; background: color-mix(in srgb, var(--shadow-color) 42%, transparent); display: flex; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; overscroll-behavior: contain; }
+        .im-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; width: min(500px, 100%); margin: auto; padding: 18px 20px; box-shadow: 0 18px 48px color-mix(in srgb, var(--shadow-color) 30%, transparent); }
+        .im-box h3 { font-size: 16px; font-weight: 900; margin-bottom: 12px; }
+        .im-box h3 i { color: var(--text-muted); font-size: 14px; margin-right: 4px; }
+        .im-box label { display: block; margin-bottom: 10px; }
+        .im-box label > span { display: block; font-size: 11.5px; font-weight: 800; color: var(--text-sub); margin-bottom: 4px; }
+        .im-box input.inp { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--info-weak); border-radius: 9px; background: var(--bg-card); color: var(--text-main); font: inherit; font-size: 13px; outline: none; box-sizing: border-box; }
+        .im-box input.inp:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 14%, transparent); }
+        .im-box .im-row { display: flex; gap: 10px; }
+        .im-box .im-row > label { flex: 1; min-width: 0; }
+        .im-box .im-tip { font-size: 11px; color: var(--text-muted); line-height: 1.65; margin: -4px 0 10px; }
+        .im-box .im-err { background: var(--danger-weak); color: var(--danger); border-radius: 9px; padding: 7px 11px; font-size: 12px; margin-bottom: 10px; }
+        .im-box .im-field { display: block; margin-bottom: 10px; }
+        .im-box .im-field > span { display: block; font-size: 11.5px; font-weight: 800; color: var(--text-sub); margin-bottom: 4px; }
+        .im-box .im-field .vsel { width: 100%; }
+        .im-box .im-field .vsel-item, .im-box .im-field .vsel-menu { font-size: 13px; }
+        .im-box label.im-switch-row { display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 8px; }
+        .im-box label.im-switch-row input { width: 15px; height: 15px; margin: 0; accent-color: var(--info); }
+        .im-box label.im-switch-row > span { display: inline; margin: 0; font-size: 12.5px; font-weight: 700; color: var(--text-main); }
+        .im-box footer { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
+
+        @media (max-width: 760px) {
+            .inv-today .it-file { display: none; }
+            .inv-card { padding: 13px 12px; }
+            .ic-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; padding: 9px 2px; }
+            .ic-stats .st { border-left: 0; padding: 0 10px; }
+            .ic-stats .st:nth-child(odd) { border-left: 1px solid var(--border-soft); }
+            .ic-table { display: block; overflow-x: auto; white-space: nowrap; }
+            .im-box { padding: 16px; }
+            .im-box .im-row { flex-direction: column; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+<div id="app" v-cloak>
+    <header class="topbar">
+        <h1><i class="fa-solid fa-boxes-stacked"></i> 物资库存
+            <span class="dirty-badge" v-if="dirty"><i class="fa-solid fa-circle" style="font-size:7px"></i> 有未保存修改</span>
+        </h1>
+        <div class="topbar-actions">
+            <button class="btn btn-outline" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> 返回精灵后台</button>
+            <button class="btn btn-primary" @click="saveLocal" :disabled="saving">
+                <i class="fa-solid fa-floppy-disk"></i> 保存到本机
+            </button>
+            <button class="btn btn-success" @click="syncToGitHub" :disabled="isSyncing">
+                <i class="fa-brands fa-github" v-if="!isSyncing"></i>
+                <i class="fa-solid fa-spinner fa-spin" v-if="isSyncing"></i>
+                {{ isSyncing ? '正在同步...' : '同步到仓库' }}
+            </button>
+            <button class="btn btn-outline" @click="pullFromRepo" :disabled="isSyncing" title="从数据仓库读取 inventory-data.json 覆盖本机草稿">
+                <i class="fa-solid fa-cloud-arrow-down"></i> 从仓库拉取
+            </button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="side-nav"></div>
+        </aside>
+
+        <main class="main-content">
+            <div class="inv-today">
+                <div class="it-main"><i class="fa-regular fa-calendar-days"></i> 故事日 <b>{{ storyLabel }}</b></div>
+                <div class="it-hint">由「情报台」维护，+1 天即过一天；本页和后台弹窗都按这个日子重算，不随现实时间走。</div>
+                <span class="it-file">book/inventory-data.json</span>
+            </div>
+
+            <div class="inv-alerts" :class="'lv-' + alertLevel">
+                <div class="ia-title">
+                    <i class="fa-solid" :class="alertLevel === 'ok' ? 'fa-circle-check' : (alertLevel === 'danger' ? 'fa-triangle-exclamation' : 'fa-bell')"></i>
+                    {{ alertLevel === 'ok' ? '库存正常' : ('需要注意 ' + alerts.length + ' 条') }}
+                </div>
+                <div class="ia-line" v-for="(a, i) in alerts" :key="i">
+                    <i class="fa-solid fa-circle" :class="'lv-' + a.level + '-t'"></i>
+                    <span :class="'lv-' + a.level + '-t'">{{ a.text }}</span>
+                </div>
+                <div class="ia-line" v-if="alertLevel === 'ok' && !rows.length">
+                    <i class="fa-solid fa-circle lv-info-t"></i>
+                    <span class="lv-info-t">还没有登记物资。点右上方「新增物资」开始，第一条可以先填「精灵饮食」、每天 1。</span>
+                </div>
+            </div>
+
+            <div class="inv-head">
+                <h2>库存清单 <small>{{ rows.length }} 项 / {{ batchTotal }} 个批次</small></h2>
+                <button class="btn btn-primary" @click="openItem()"><i class="fa-solid fa-plus"></i> 新增物资</button>
+            </div>
+
+            <div class="inv-empty" v-if="!rows.length">
+                还没有库存记录。<br>
+                先登记物资（名字 + 每天用多少）→ 再「入库」记一次数量 → 保存到本机，最后同步到仓库。
+            </div>
+
+            <div class="inv-card" v-for="row in rows" :key="row.id" :data-id="row.id" :class="{ 'is-focus': focusId === row.id }">
+                <div class="ic-head">
+                    <div class="ic-title">
+                        <h3>{{ row.name || '（未命名物资）' }}</h3>
+                        <span class="ic-spec">{{ row.rateLabel }}</span>
+                        <span class="badge" :class="row.headBadge.cls">{{ row.headBadge.text }}</span>
+                    </div>
+                    <div class="ic-ops">
+                        <button class="btn btn-outline" @click="openBatch(row.id)"><i class="fa-solid fa-plus"></i> 入库</button>
+                        <button class="btn btn-outline" @click="openItem(row.id)" title="编辑物资"><i class="fa-solid fa-pen"></i> 编辑</button>
+                        <button class="btn btn-outline is-danger" @click="removeItem(row.id)" title="删除物资"><i class="fa-solid fa-trash"></i> 删除</button>
+                    </div>
+                </div>
+
+                <div class="ic-stats">
+                    <div class="st st-main" :class="row.remainQ > 0 ? 'st-ok' : 'st-danger'">
+                        <span>余量</span><b>{{ row.remainText }}</b><small>{{ row.remainSub }}</small>
+                    </div>
+                    <div class="st"><span>已用</span><b>{{ row.consumedText }}</b><small>自 {{ row.startLabel }} 起</small></div>
+                    <div class="st" :class="row.expiredQ > 0 ? 'st-warn' : ''"><span>损耗</span><b>{{ row.expiredText }}</b><small>{{ row.expiredQ > 0 ? '过期作废' : '无' }}</small></div>
+                    <div class="st" :class="row.daysLeft != null && row.daysLeft <= 7 ? 'st-warn' : ''"><span>可撑</span><b>{{ row.supportText }}</b><small>{{ row.supportSub }}</small></div>
+                    <div class="st"><span>用完</span><b>{{ row.exhaustText }}</b><small>{{ row.exhaustSub }}</small></div>
+                </div>
+
+                <div class="ic-meta">
+                    <span class="im-chip" v-if="row.catalogLabel"><i class="fa-solid fa-link"></i> 图鉴 · {{ row.catalogLabel }}</span>
+                    <span class="im-chip"><i class="fa-solid fa-user"></i> {{ row.ownerLabel }}</span>
+                    <span class="im-chip" :class="row.remind.enabled ? '' : 'is-off'">
+                        <i class="fa-solid" :class="row.remind.enabled ? 'fa-bell' : 'fa-bell-slash'"></i>
+                        {{ row.remindLabel }}
+                    </span>
+                    <span class="im-chip" v-if="row.remind.hit" :class="row.remind.level === 'danger' ? 'is-danger' : 'is-warn'">
+                        <i class="fa-solid fa-circle-exclamation"></i> 会弹提醒 · {{ row.remind.state }}
+                    </span>
+                    <span class="im-chip" v-else-if="row.remind.enabled && row.batches.length"><i class="fa-solid fa-circle-check"></i> 还没到提醒线</span>
+                    <span class="im-chip" v-if="row.shortDays > 0"><i class="fa-solid fa-triangle-exclamation"></i> 缺货 {{ row.shortDays }} 次</span>
+                </div>
+
+                <div class="ic-note" v-if="row.note">备注：{{ row.note }}</div>
+
+                <template v-if="row.batches.length">
+                    <div class="ic-batch-head"><i class="fa-solid fa-layer-group"></i> 批次明细 · {{ row.batches.length }}</div>
+                    <table class="ic-table">
+                        <thead>
+                        <tr>
+                            <th>批次</th><th>入库日</th><th>到期日</th><th>原始</th><th>已用</th><th>过期</th><th>剩余</th><th>状态</th><th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr v-for="b in row.batches" :key="b.id">
+                            <td class="strong">{{ b.label }}</td>
+                            <td>{{ b.acquiredLabel }}</td>
+                            <td>{{ b.expiryLabel }}</td>
+                            <td>{{ b.qtyText }}</td>
+                            <td>{{ b.consumedText }}</td>
+                            <td>{{ b.expiredText }}</td>
+                            <td class="strong">{{ b.remainText }}</td>
+                            <td><span class="badge" :class="b.statusCls">{{ b.statusText }}</span></td>
+                            <td>
+                                <div class="bt-ops">
+                                    <button type="button" title="编辑批次" @click="openBatch(row.id, b.id)">编辑</button>
+                                    <button type="button" class="x" title="删除批次" @click="removeBatch(row.id, b.id)">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </template>
+                <div class="ic-note" v-else>还没有入库记录。点「入库」登记一次数量。</div>
+            </div>
+
+            <div class="inv-file-note" v-if="loadNote">
+                <b><i class="fa-solid fa-circle-info"></i> {{ loadNote }}</b>
+            </div>
+        </main>
+    </div>
+
+    <!-- 物资表单 -->
+    <div class="inv-modal" v-if="itemForm.open" @click.self="closeItem">
+        <div class="im-box">
+            <h3><i class="fa-solid fa-box"></i>{{ itemForm.id ? '编辑物资' : '新增物资' }}</h3>
+            <div class="im-field">
+                <span>物资（可从「物品管理」里的物品图鉴选，也能直接手写）</span>
+                <vow-select v-model="itemForm.name" :options="itemOptions" creatable placeholder="输入或从图鉴里选，如：槐安叶"></vow-select>
+                <div class="im-tip" v-if="itemForm.name && formCatalog">
+                    <i class="fa-solid fa-link"></i> 已对上物品图鉴：{{ formCatalog.name }}（{{ formCatalog.kind }}<template v-if="formCatalog.group"> · {{ formCatalog.group }}</template><template v-if="formCatalog.category"> · {{ formCatalog.category }}</template>）
+                </div>
+                <div class="im-tip" v-else-if="itemForm.name && itemForm.itemId && itemCatalog.length"><i class="fa-solid fa-link-slash"></i> 图鉴里已经没有这件物品了，仍按手写物资存（保存时自动清掉这个引用）。</div>
+                <div class="im-tip" v-else-if="itemForm.name && itemCatalog.length">图鉴里没有这一项，按手写物资存（名字就是它自己）。</div>
+            </div>
+            <div class="im-row">
+                <label><span>每次用多少</span><input class="inp" type="number" min="0.001" step="0.5" v-model="itemForm.rateQty"></label>
+                <label><span>每几天用一次</span><input class="inp" type="number" min="1" step="1" v-model="itemForm.rateDays"></label>
+            </div>
+            <div class="im-tip">默认每天 1 个。首次使用日当天就算第 1 次。</div>
+            <div class="im-field"><span>首次使用日</span><vow-date v-model="itemForm.startDate" :clearable="false"></vow-date></div>
+            <div class="im-field">
+                <span>归属人（谁的物资）</span>
+                <vow-select v-model="itemForm.ownerId" :options="ownerOptions" placeholder="未归属 / 公共物资"></vow-select>
+            </div>
+            <div class="im-tip">归属只做分类展示；数量在御兽人物页是只读的。</div>
+            <label class="im-switch-row">
+                <input type="checkbox" v-model="itemForm.remindEnabled">
+                <span>打开后台时弹窗提醒</span>
+            </label>
+            <label v-if="itemForm.remindEnabled"><span>提前几天提醒</span>
+                <input class="inp" type="number" min="0" max="365" step="1" v-model="itemForm.remindDays">
+            </label>
+            <div class="im-tip" v-if="itemForm.remindEnabled">0 = 只在用完之后提醒；1（默认）= 最后一天提醒；3 = 提前 3 天。用完 / 过期会一直提醒，补货或点「今天不再提示」才停。</div>
+            <label><span>备注（可选）</span><input class="inp" v-model="itemForm.note" placeholder="给精灵的口粮，一天一个"></label>
+            <div class="im-err" v-if="itemForm.err">{{ itemForm.err }}</div>
+            <footer>
+                <button class="btn btn-outline" @click="closeItem">取消</button>
+                <button class="btn btn-primary" @click="submitItem"><i class="fa-solid fa-check"></i> 确定</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- 批次表单 -->
+    <div class="inv-modal" v-if="batchForm.open" @click.self="closeBatch">
+        <div class="im-box">
+            <h3><i class="fa-solid fa-cart-plus"></i>{{ batchForm.id ? '编辑批次' : '入库' }}</h3>
+            <div class="im-tip" style="margin:0 0 10px;font-size:12px;">物资：<b>{{ batchForm.itemName }}</b></div>
+            <div class="im-row">
+                <label><span>数量</span><input class="inp" type="number" min="0.001" step="1" v-model="batchForm.qty"></label>
+                <label><span>入库日</span><vow-date v-model="batchForm.acquiredDate" :clearable="false"></vow-date></label>
+            </div>
+            <label><span>到期日（留空＝不过期）</span><vow-date v-model="batchForm.expiryDate" placeholder="不过期"></vow-date></label>
+            <div class="im-tip">到期日当天起算过期，最后能用的是前一天。</div>
+            <label><span>备注（可选）</span><input class="inp" v-model="batchForm.note" placeholder="如：镇上杂货铺买的"></label>
+            <div class="im-err" v-if="batchForm.err">{{ batchForm.err }}</div>
+            <footer>
+                <button class="btn btn-outline" @click="closeBatch">取消</button>
+                <button class="btn btn-primary" @click="submitBatch"><i class="fa-solid fa-check"></i> 确定</button>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<script src="../js/site-config.js?v=20261127a"></script>
+<script src="../js/data-loader.js?v=20261221a"></script>
+<script src="../js/audit-log.js?v=20261128"></script>
+<script src="../js/github-api.js?v=20261127b"></script>
+<script src="../js/common-ui.js?v=20261126s"></script>
+<script src="../js/dialog.js?v=20261126s"></script>
+<script src="../js/vow-select.js?v=20261221c"></script>
+<script src="../js/vow-date.js?v=20261217a"></script>
+<script src="../js/inventory-core.js?v=20261221c"></script>
+<script src="../js/admin-inventory.js?v=20261221d"></script>
+<script src="sidebar.js?v=20261221a"></script>
+</body>
+</html>

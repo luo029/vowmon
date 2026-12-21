@@ -660,9 +660,9 @@
 </div>
 
 <script src="../js/site-config.js?v=20261202d"></script>
-<script src="../js/data-loader.js?v=20261201a"></script>
+<script src="../js/data-loader.js?v=20261221a"></script>
 <script src="../js/lore-apply.js?v=20261219a"></script>
-<script src="../js/vow-select.js?v=20261212a"></script>
+<script src="../js/vow-select.js?v=20261221c"></script>
 <script src="../js/navbar.js?v=20261219a" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script>
@@ -742,15 +742,12 @@
     }
 
     async function loadCertData() {
-        var localUrl = '../../datas/game/certification-data.json';
-        try {
-            var local = await fetchJson(localUrl, 4000);
-            if (isCertBag(local)) return { bag: local, source: '本地证书数据' };
-        } catch (e) { /* file:// 或线上无此相对路径，继续 */ }
-
         var bases = (window.VowmonData && VowmonData.bases) ? VowmonData.bases() : [];
         var urls = ['/data/game/certification-data.json'];
         bases.forEach(function (b) { urls.push(String(b).replace(/\/+$/, '') + '/game/certification-data.json'); });
+        // 只有直接双击 html（file://）时才试同级的 ../../datas 目录；
+        // 线上站点根就是部署根，../../datas 必然 404，先试只会白搭一次请求
+        if (location.protocol === 'file:') urls.unshift('../../datas/game/certification-data.json');
         urls = urls.filter(function (u, i) { return urls.indexOf(u) === i; });
 
         for (var i = 0; i < urls.length; i++) {

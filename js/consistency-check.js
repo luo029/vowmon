@@ -133,7 +133,8 @@
             (v.shiny || []).forEach(function (s, idx) { if (!s) add('warn', '图片', v.id, '第 ' + (idx + 1) + ' 张异色图路径为空'); });
         });
 
-        /* 5. region 形态冲突：相同 species 的精灵 region 重叠且形态同名 */
+        /* 5. region 形态冲突：相同 species、同一阶、同形态在同地区出现两次才算冲突
+              （同一物种的一阶/二阶/三阶本来就在同地区同为主形态，之前没带 stage 会连报 6 条假冲突） */
         var bySpecies = {};
         vows.forEach(function (v) {
             var sp = (v.taxonomy && v.taxonomy.species) || v.name;
@@ -146,10 +147,11 @@
             list.forEach(function (v) {
                 var forms = Array.isArray(v.form) ? v.form : [v.form || '主形态'];
                 var regs = Array.isArray(v.region) ? v.region : (v.region ? [v.region] : []);
+                var stage = normName(v.stage) || '未标阶';
                 forms.forEach(function (f) {
                     regs.forEach(function (r) {
-                        var k = f + '@' + r;
-                        if (seen[k]) add('error', 'region 冲突', sp, '形态「' + f + '」在地区「' + r + '」重复出现（' + seen[k] + ' / ' + v.id + '）');
+                        var k = normName(f) + '@' + normName(r) + '@' + stage;
+                        if (seen[k]) add('error', 'region 冲突', sp, '「' + stage + '」形态「' + f + '」在地区「' + r + '」重复出现（' + seen[k] + ' / ' + v.id + '）');
                         seen[k] = v.id;
                     });
                 });

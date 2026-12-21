@@ -215,6 +215,78 @@ const app = createApp({
         });
         const form = ref(defaultForm());
 
+        /* ---------------- VOW-171：联动物资（只读；数量唯一来源 book/inventory-data.json） ---------------- */
+        const invItems = ref([]);
+        const invDay = ref((window.VowDateUtil && window.VowDateUtil.today) ? window.VowDateUtil.today() : '2333-03-01');
+        const invReady = ref(false);
+
+        const invCore = () => window.VowInventoryCore || null;
+
+        const loadInventory = () => {
+            let list = null;
+            try { list = window.VowmonData ? VowmonData.get('inventory') : null; } catch (e) { list = null; }
+            if (!Array.isArray(list)) {
+                try {
+                    const m = window.VowmonStore && VowmonStore.getMirror ? VowmonStore.getMirror('inventory') : null;
+                    if (m && Array.isArray(m.items)) list = m.items;
+                } catch (e) { list = null; }
+            }
+            if (Array.isArray(list)) { invItems.value = list; invReady.value = true; }
+            try {
+                if (window.VowDateUtil && VowDateUtil.today) invDay.value = VowDateUtil.today();
+            } catch (e) { /* 用回退故事日 */ }
+            return invReady.value;
+        };
+
+        const invDayLabel = computed(() => {
+            const C = invCore();
+            if (!C) return '';
+            const p = C.parseKey(invDay.value);
+            return p ? (p.y + ' 年 ' + p.m + ' 月 ' + p.d + ' 日') : '';
+        });
+
+        /* 当前编辑人物的联动物资：按故事日算出来的余量 / 状态（只读） */
+        const linkedInventory = computed(() => {
+            const C = invCore();
+            const id = String((form.value && form.value.id) || '');
+            if (!C || !id || !invItems.value.length) return [];
+            const today = C.idxOf(invDay.value);
+            if (today == null) return [];
+            return invItems.value
+                .filter(it => String((it && it.ownerId) || '') === id)
+                .map(it => {
+                    const item = C.normItem(it);
+                    const row = C.computeItem(item, today);
+                    let daysText;
+                    if (row.remainQ <= 0) {
+                        daysText = row.zeroVia === 'exp'
+                            ? (row.exhaustText && row.exhaustText !== '—' ? ('已于 ' + row.exhaustText + ' 过期') : '已经过期')
+                            : (row.exhaustText && row.exhaustText !== '—' ? ('已于 ' + row.exhaustText + ' 吃完') : '还没登记批次');
+                    } else if (row.daysLeft != null) daysText = /天/.test(row.headBadge.text)
+                        ? ('耗尽日 ' + row.exhaustText)                       /* 状态标已经写了「N 天后吃完」，这里只补日期 */
+                        : (row.daysLeft + ' 天后耗尽（' + row.exhaustText + '）');
+                    else daysText = '余量够用';
+                    return {
+                        id: item.id, name: item.name || '未命名物资',
+                        remainText: row.remainText,
+                        statusCls: row.headBadge.cls, statusText: row.headBadge.text,
+                        daysText: daysText
+                    };
+                });
+        });
+
+        /* 列表上的「联动物资 N 件」小标：按角色 id 提前算好，避免模板里重复计算 */
+        const invCounts = computed(() => {
+            const out = {};
+            invItems.value.forEach(it => {
+                const k = String((it && it.ownerId) || '');
+                if (!k) return;
+                out[k] = (out[k] || 0) + 1;
+            });
+            return out;
+        });
+        const invCountOf = (id) => invCounts.value[String(id || '')] || 0;
+
         /* ------------------------------------------------------- 图片工具 */
         let imgBase = '';
         try {
@@ -1080,6 +1152,16 @@ const app = createApp({
             } catch (err) {
                 console.error('御兽人物档案初始化失败', err);
             }
+
+            /* VOW-171：联动物资。本页 ready 里没含 inventory，这里补一次静默加载；
+               失败（文件还没有）就保持空列表，不影响人物编辑。 */
+            if (!loadInventory() && window.VowmonData && VowmonData.softReady) {
+                VowmonData.softReady(['inventory', 'intelStory']).then(loadInventory).catch(() => { /* 没物资就空着 */ });
+            }
+            document.addEventListener('vowmon:data-changed', (e) => {
+                const k = e && e.detail && e.detail.key;
+                if (k === 'inventory' || k === 'intelStory') loadInventory();
+            });
         });
 
         return {
@@ -1101,6 +1183,8 @@ const app = createApp({
             openEditor, addInventory, addMilestone, saveItem, openDeleteConfirm, closeModal,
             /* 立绘 */
             avatarUploading, avatarInput, triggerAvatarUpload, handleAvatarUpload, clearAvatar, getImgUrl,
+            /* 联动物资（VOW-171） */
+            invItems, invDayLabel, linkedInventory, invCountOf,
             /* 联盟编号历程 */
             leagueHistoryView, lhDraft, addLeagueHistory, removeLeagueHistory, todayStr,
             LEAGUE_RANKS, LEAGUE_TIERED_RANKS, LEAGUE_RANK_OPTIONS, LEAGUE_SEGMENT_OPTIONS,

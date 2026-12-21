@@ -33,7 +33,7 @@
             searchable: { type: Boolean, default: false }
         },
         emits: ['update:modelValue'],
-        data: function () { return { open: false, keyword: '' }; },
+        data: function () { return { open: false, keyword: '', typing: false }; },
         computed: {
             list: function () {
                 return (this.options || []).map(function (o) {
@@ -54,6 +54,9 @@
                     });
                 }
                 if (!this.creatable) return src;
+                /* 只有「正在往输入框里打字」时才把输入内容当过滤词；
+                   选完一项只是点开看列表，要列全部选项，不能只剩选中的那一项 */
+                if (!this.typing) return src;
                 var q = String(this.modelValue || '').trim().toLowerCase();
                 if (!q) return src;
                 return src.filter(function (o) { return o.label.toLowerCase().includes(q); }).slice(0, 8);
@@ -69,10 +72,20 @@
             }
         },
         methods: {
-            toggle: function () { if (!this.disabled) { this.open = !this.open; if (this.open) this.keyword = ''; } },
-            pick: function (o) { this.$emit('update:modelValue', o.value); this.open = false; this.keyword = ''; },
+            closeMenu: function () { this.open = false; this.keyword = ''; this.typing = false; },
+            toggle: function () {
+                if (this.disabled) return;
+                if (this.open) { this.closeMenu(); return; }
+                this.keyword = ''; this.typing = false; this.open = true;
+            },
+            onFocus: function () {
+                if (this.disabled || this.open) return;
+                this.typing = false; this.open = true;
+            },
+            pick: function (o) { this.$emit('update:modelValue', o.value); this.closeMenu(); },
             onType: function (e) {
                 this.$emit('update:modelValue', e.target.value);
+                this.typing = true;
                 this.open = true;
             },
             clearSearch: function () {
@@ -83,10 +96,10 @@
                 });
             },
             onDoc: function (e) {
-                if (this.open && this.$el && !this.$el.contains(e.target)) { this.open = false; this.keyword = ''; }
+                if (this.open && this.$el && !this.$el.contains(e.target)) this.closeMenu();
             },
             onKey: function (e) {
-                if (e.key === 'Escape' && this.open) { e.stopPropagation(); this.open = false; }
+                if (e.key === 'Escape' && this.open) { e.stopPropagation(); this.closeMenu(); }
             }
         },
         mounted: function () {
@@ -102,7 +115,7 @@
         },
         template:
             '<div class="vsel" :class="{ open: open, disabled: disabled }" @keydown="onKey">' +
-            '  <input v-if="creatable" type="text" class="vsel-trigger vsel-input" :value="modelValue" :placeholder="placeholder" :disabled="disabled" @input="onType" @focus="open = true">' +
+            '  <input v-if="creatable" type="text" class="vsel-trigger vsel-input" :value="modelValue" :placeholder="placeholder" :disabled="disabled" @input="onType" @focus="onFocus" @click="onFocus">' +
             '  <button v-else type="button" class="vsel-trigger" :disabled="disabled" @click.stop="toggle">' +
             '    <span class="vsel-label" v-if="current">{{ current.label }}<small class="vsel-hint" v-if="current.hint">{{ current.hint }}</small></span>' +
             '    <span class="vsel-placeholder" v-else>{{ placeholder }}</span>' +

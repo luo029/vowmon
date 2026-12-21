@@ -122,6 +122,26 @@
         .inv-row .row-x, .ms-row .row-x { border: none; background: var(--danger-weak); color: var(--danger); border-radius: 9px; cursor: pointer; font-size: 12px; height: 38px; width: 38px; }
         .inv-row .row-x:hover, .ms-row .row-x:hover { background: var(--danger-weak); }
 
+        /* ===== 联动物资（VOW-171）：只读，数量来自 book/inventory-data.json ===== */
+        .inv-linked { background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 13px; padding: 11px 12px; margin-bottom: 14px; }
+        .inv-linked-title { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 900; color: var(--text-sub); margin-bottom: 9px; }
+        .inv-linked-title i { color: var(--info); }
+        .inv-linked-day { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 999px; padding: 2px 9px; }
+        .inv-linked-go { font-size: 11.5px; font-weight: 800; color: var(--info); text-decoration: none; margin-left: auto; }
+        .inv-linked-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 10px; padding: 8px 10px; margin-bottom: 7px; font-size: 12.5px; }
+        .inv-linked-row:last-of-type { margin-bottom: 0; }
+        .il-name { font-weight: 800; color: var(--text-main); }
+        .il-qty { font-weight: 900; color: var(--info); font-size: 13.5px; }
+        .il-badge { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
+        .il-badge.il-normal { background: var(--info-weak); color: var(--info); }
+        .il-badge.il-near { background: var(--warning-weak); color: var(--rank-orange-deep); }
+        .il-badge.il-expired { background: var(--danger-weak); color: var(--danger); }
+        .il-badge.il-empty { background: var(--border-soft); color: var(--text-muted); }
+        .il-sub { color: var(--text-muted); font-size: 11.5px; }
+        .il-go { margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--info); text-decoration: none; white-space: nowrap; }
+        .inv-linked-empty { font-size: 12px; color: var(--text-muted); line-height: 1.8; padding: 3px 2px; }
+        .inv-linked-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.7; margin-top: 8px; }
+
         /* ============ 成就经历 ============ */
         .ms-cols { display: grid; grid-template-columns: 28px 96px minmax(110px, 1fr) 156px 38px; gap: 8px; padding: 0 2px 6px; font-size: 10.5px; font-weight: 900; color: var(--text-muted); letter-spacing: .05em; }
         .ms-item { background: var(--info-weak); border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 11px; margin-bottom: 10px; }
@@ -363,7 +383,8 @@
                         <span class="mini-chip" v-if="item.intlNo" style="background: var(--info);"><i class="fa-solid fa-globe"></i>国际编号 {{ item.intlNo }}</span>
                         <span class="mini-chip" v-if="(item.vowIds || []).length" style="background: var(--success);"><i class="fa-solid fa-paw"></i>{{ (item.vowIds || []).length }} 只精灵</span>
                         <span class="mini-chip" v-if="(item.inventory || []).length" style="background: var(--info);"><i class="fa-solid fa-suitcase"></i>{{ (item.inventory || []).length }} 件物品</span>
-                        <span class="mini-chip plain" v-if="!(item.vowIds || []).length && !(item.inventory || []).length">暂无精灵与物品</span>
+                        <span class="mini-chip" v-if="invCountOf(item.id)" style="background: var(--rank-gold-deep, #b8860b);"><i class="fa-solid fa-boxes-stacked"></i>{{ invCountOf(item.id) }} 件物资</span>
+                        <span class="mini-chip plain" v-if="!(item.vowIds || []).length && !(item.inventory || []).length && !invCountOf(item.id)">暂无精灵与物品</span>
                     </div>
                     <div class="vow-row">
                         <template v-if="vowsOf(item).length">
@@ -552,6 +573,25 @@
                 <!-- 物品栏 -->
                 <div class="sect">
                     <div class="sect-title"><i class="fa-solid fa-suitcase"></i> 物品栏 <i class="tip" data-tip="道具名可引用物品图鉴里的名称">?</i> </div>
+
+                    <!-- VOW-171：联动物资（数量唯一来源是 book/inventory-data.json，这里只读） -->
+                    <div class="inv-linked">
+                        <div class="inv-linked-title">
+                            <i class="fa-solid fa-boxes-stacked"></i> 联动物资
+                            <span class="inv-linked-day" v-if="invDayLabel">故事日 {{ invDayLabel }}</span>
+                        </div>
+                        <div class="inv-linked-row" v-for="li in linkedInventory" :key="li.id">
+                            <span class="il-name">{{ li.name }}</span>
+                            <span class="il-qty">{{ li.remainText }}</span>
+                            <span class="il-badge" :class="'il-' + li.statusCls">{{ li.statusText }}</span>
+                            <span class="il-sub">{{ li.daysText }}</span>
+                            <a class="il-go" :href="'admin-inventory.html?focus=' + li.id" title="去物资库存改数量">改数量</a>
+                        </div>
+                        <div class="inv-linked-empty" v-if="form.id && !linkedInventory.length">这个人名下还没有物资。物资的归属在「物资库存」页的物资编辑里选。</div>
+                        <div class="inv-linked-empty" v-if="!form.id">先保存这个人物，再回来给他挂物资。</div>
+                        <div class="inv-linked-note">数量、批次、消耗都从「物资库存」按故事日算出来，这里只读；要改就去物资库存。</div>
+                    </div>
+
                     <div class="inv-head" v-if="form.inventory.length"><span>道具名</span><span>备注</span><span></span></div>
                     <div class="inv-row" v-for="(it, i) in form.inventory" :key="i">
                         <input v-model="it.name" placeholder="道具名">
@@ -559,6 +599,7 @@
                         <button type="button" class="row-x" @click="form.inventory.splice(i, 1)"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <button type="button" class="btn btn-outline btn-sm" @click="addInventory"><i class="fa-solid fa-plus"></i> 添加物品</button>
+                    <div class="inv-linked-note" v-if="form.inventory.length">上面这些是手工记的随身道具（不参与数量计算）；要记会吃完的物资，请到「物资库存」登记并选好归属人。</div>
                 </div>
 
                 <!-- 持有精灵 -->
@@ -738,7 +779,7 @@
 </div>
 
 <script src="../js/site-config.js?v=20261127a"></script>
-<script src="../js/data-loader.js?v=20261217a"></script>
+<script src="../js/data-loader.js?v=20261221a"></script>
 <script src="../js/audit-log.js?v=20261128"></script>
 <script src="../js/github-api.js?v=20261127b"></script>
 <script src="../js/common-ui.js?v=20261126s"></script>
@@ -747,9 +788,13 @@
 <script src="../js/dialog.js?v=20261126s"></script>
 <script src="../js/diff-modal.js?v=20261128"></script>
 <script src="../js/image-utils.js?v=20261128"></script>
-<script src="../js/vow-select.js?v=20261212a"></script>
+<script src="../js/vow-select.js?v=20261221c"></script>
 <script src="../js/vow-date.js?v=20261217a"></script>
-<script src="../js/admin-characters.js?v=20261217d"></script>
-<script src="sidebar.js?v=20261128b"></script>
+<script src="../js/inventory-core.js?v=20261221c"></script>
+<script src="../js/admin-characters.js?v=20261221d"></script>
+<script src="sidebar.js?v=20261221a"></script>
 </body>
 </html>
+
+
+

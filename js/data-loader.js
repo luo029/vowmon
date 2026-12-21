@@ -12,6 +12,7 @@
  *   game/stages-data.json   阶段境界（等级 → 境界名/颜色）
  *   book/individuals-data.json  书内御兽精灵个体
  *   book/characters-data.json   书内御兽人物
+ *   book/inventory-data.json    物资库存（VOW-170，只有后台读写）
  *   intel/story.json            情报故事日
  *   reference/myth-data.json    神话原型（单独 loader 读取）
  *
@@ -97,6 +98,11 @@
             keys: { pages: 'allLorePages', blocks: 'allLoreBlocks' }
         },
         // 天地图鉴：四个类别（legendary/mythical/starter/late）的中文名与说明，后台可自定义
+        // 物资库存（VOW-170）：书里按故事日消耗的物资与批次，只有后台读写，前台不读
+        inventory: {
+            file: 'book/inventory-data.json', label: '物资库存',
+            keys: { items: 'allInventoryItems' }
+        },
         realm: {
             file: 'game/realm-data.json', label: '天地图鉴',
             keys: { labels: 'allRealmLabels', descs: 'allRealmDescs' }
@@ -485,16 +491,6 @@
             const first = Object.keys(meta.keys)[0];
             return window[meta.keys[first]];
         },
-        /**
-         * 强制回源拉取单类数据并返回（带 ?_=时间戳，绕开数据代理 60 秒边缘缓存）。
-         * 只取数，不写镜像、不改全局；后台批量拉取由调用方决定写镜像 / 清脏。
-         */
-        fetchFresh: function (key) { return fetchRemote(key, true); },
-        /**
-         * 把一份数据写进全局变量并通知页面（与内部 applyData 同源）。
-         * 供后台从云端拉取后刷新已打开的页面，避免另写一套赋值逻辑。
-         */
-        apply: function (key, data) { applyData(key, data); },
         /**
          * 强制回源拉取单类数据并返回（带 ?_=时间戳，绕开数据代理 60 秒边缘缓存）。
          * 只取数，不写镜像、不改全局；后台批量拉取由调用方决定写镜像 / 清脏。

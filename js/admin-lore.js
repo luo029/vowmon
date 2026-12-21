@@ -59,7 +59,8 @@ const PAGE_TITLES = {
     certification: '认证换算'
 };
 
-VowmonData.softReady(['lore']).then(function () {
+/* 数据取不到（离线/仓库缺文件）也要往下走：onMounted 里会落到 loadError 提示条，不能整页空白不挂载 */
+VowmonData.softReady(['lore']).catch(function () { /* 失败不拦截 */ }).then(function () {
 
 const app = createApp({
     setup() {
