@@ -18,7 +18,10 @@
        · 优先度     先制招式优先行动（知名先制技名单 + 效果文本含「先制」）
        · 追加效果   异常状态 / 能力升降 / 畏缩 / 混乱 / 吸取回复 / 反作用力伤害
                     —— 全部由招式「效果」文案关键词解析，改文案即可生效
-       · 天气/场地  大晴天/下雨/沙暴/冰雹/下雪/大雾/大日照/大雨 + 四场地，持续 5 回合
+       · 天气/场地  大晴天/下雨/沙暴/冰雹/下雪/大雾/大日照/大雨/大风 + 五场地（电气/青草/精神/迷雾/静音），持续 5 回合
+       · 天禀       听风 / 顺风 / 引风（听风犬线）+ 静音（入场钩子 onEntry），其余天禀暂按白板处理
+       · 声音招式   静音场地下场上所有精灵（含释放者）无法发声：鸣响/绕梁/合声/初簧/眠歌
+                   合声（s016）两段式：第一段发声造成伤害留回响；紧接的下一次行动再使合声 → 特攻 +2
    ========================================================================== */
 
 const BattleEngine = (function () {
@@ -34,14 +37,16 @@ const BattleEngine = (function () {
         snow:     { key: 'snow',     name: '下雪',   icon: '🌨️', color: '#93c5fd', desc: '冰系防御 ×1.5（无回合末伤害）' },
         fog:      { key: 'fog',      name: '大雾',   icon: '🌫️', color: '#6b7280', desc: '招式命中率 ×0.6' },
         desolate: { key: 'desolate', name: '大日照', icon: '🔥', color: '#c2410c', desc: '火系 ×1.5，水系招式完全失效' },
-        deluge:   { key: 'deluge',   name: '大雨',   icon: '🌊', color: '#1d4ed8', desc: '水系 ×1.5，火系招式完全失效' }
+        deluge:   { key: 'deluge',   name: '大雨',   icon: '🌊', color: '#1d4ed8', desc: '水系 ×1.5，火系招式完全失效' },
+        gale:     { key: 'gale',     name: '大风',   icon: '🌬️', color: '#0d9488', desc: '只作「有风」判定（听风 / 顺风 / 引风 生效）；本身不增伤、不改命中' }
     };
 
     const TERRAINS = {
         electric: { key: 'electric', name: '电气场地', icon: '⚡', color: '#eab308', boostType: '电',     desc: '电系伤害 ×1.3；地面上的精灵不会入睡' },
         grassy:   { key: 'grassy',   name: '青草场地', icon: '🌿', color: '#22c55e', boostType: '草',     desc: '草系伤害 ×1.3；回合末双方回复 1/16 最大体力' },
         psychic:  { key: 'psychic',  name: '精神场地', icon: '🔮', color: '#ec4899', boostType: '超能力', desc: '超能力系伤害 ×1.3' },
-        misty:    { key: 'misty',    name: '迷雾场地', icon: '💨', color: '#c084fc', vsType: '龙',        desc: '龙系伤害 ×0.5；不会陷入异常状态' }
+        misty:    { key: 'misty',    name: '迷雾场地', icon: '💨', color: '#c084fc', vsType: '龙',        desc: '龙系伤害 ×0.5；不会陷入异常状态' },
+        silence:  { key: 'silence',  name: '静音',     icon: '🔇', color: '#475569',                       desc: '场上所有精灵无法发声（敌我双方，包括释放者自己），声音招式不可用' }
     };
 
     /* 招式触发天气/场地的持续回合（宝可梦标准：5 回合） */
@@ -51,6 +56,7 @@ const BattleEngine = (function () {
     const WEATHER_KEYWORDS = [
         { key: 'desolate', re: /大日照|烈日当空|炽烈日照/ },
         { key: 'deluge',   re: /始源之海|无尽暴雨|滂沱大雨/ },
+        { key: 'gale',     re: /大风|刮起大风/ },
         { key: 'sun',      re: /烈阳|大晴天|日照|阳光|放晴|烈日/ },
         { key: 'rain',     re: /下雨|降雨|大雨|雨天|求雨/ },
         { key: 'sand',     re: /沙暴|沙尘/ },
@@ -63,7 +69,9 @@ const BattleEngine = (function () {
         { key: 'electric', re: /电气场地|电场/ },
         { key: 'grassy',   re: /青草场地|草场/ },
         { key: 'psychic',  re: /精神场地/ },
-        { key: 'misty',    re: /迷雾场地|迷雾/ }
+        { key: 'misty',    re: /迷雾场地|迷雾/ },
+        /* 「对静音天禀的精灵无效」这类效果文案不能误判成静音场地招式，故排除「静音天禀」 */
+        { key: 'silence',  re: /静音场地|静音(?!天禀)/ }
     ];
 
     /**
@@ -80,11 +88,58 @@ const BattleEngine = (function () {
         return null;
     }
 
-    /* 极端天气下设置其他天气的招式会失败（大日照挡雨、大雨挡晴） */
+    /* 极端天气下设置其他天气的招式会失败（大日照挡雨、大雨挡晴）；
+       大风 gale 也按此口径：大日照 / 大雨之下刮不起大风（weatherChangeBlocked(cur, 'gale') === true） */
     function weatherChangeBlocked(cur, next) {
         if (cur === 'desolate') return next !== 'sun' && next !== null;
         if (cur === 'deluge') return next !== 'rain' && next !== null;
         return false;
+    }
+
+    /* ------------------------------------------------------------ 声音招式 / 天禀 */
+
+    /* 声音招式名单（任务卡 VOW-180 确认的 5 条；数据暂无 sound 字段，按 id / 名称判定，不改 datas） */
+    const SOUND_SKILLS = [
+        { id: 's008', name: '鸣响' },
+        { id: 's015', name: '绕梁' },
+        { id: 's016', name: '合声' },
+        { id: 's019', name: '初簧' },
+        { id: 's024', name: '眠歌' }
+    ];
+
+    /* 合声（两段式）专用：第一段发声造成伤害并留下回响，紧接的下一次行动再用合声 → 与回响交叠，特攻 +2 */
+    const ECHO_SKILL = { id: 's016', name: '合声' };
+
+    function isSoundSkill(skill) {
+        if (!skill) return false;
+        if (skill.sound === true) return true;
+        const id = String(skill.id == null ? '' : skill.id);
+        const name = String(skill.name || '');
+        return SOUND_SKILLS.some(x => (id && id === x.id) || (name && name === x.name));
+    }
+
+    function isEchoSkill(skill) {
+        if (!skill) return false;
+        const id = String(skill.id == null ? '' : skill.id);
+        return (id && id === ECHO_SKILL.id) || String(skill.name || '') === ECHO_SKILL.name;
+    }
+
+    /** 招式当前能不能使出来：静音场地之下，声音招式对场上所有精灵（敌我双方、包括释放者自己）均不可用 */
+    function canUseSkill(fighter, skill, field) {
+        if (field && field.terrain === 'silence' && isSoundSkill(skill)) {
+            return {
+                ok: false,
+                reason: '静音场地之下，' + ((fighter && fighter.name) || '精灵') + '无法发声，声音招式「' + (skill && skill.name || '') + '」不可用'
+            };
+        }
+        return { ok: true, reason: '' };
+    }
+
+    /* 已接入引擎的天禀名 */
+    const ABILITY_NAMES = { tingfeng: '听风', shunfeng: '顺风', yinfeng: '引风', jingyin: '静音' };
+
+    function hasAbility(f, name) {
+        return !!(f && name && String(f.ability || '').trim() === name);
     }
 
     /* ------------------------------------------------------------ 异常状态定义 */
@@ -156,17 +211,38 @@ const BattleEngine = (function () {
         return out;
     }
 
-    /* 麻痹 ×0.5 + 速度阶级（行动顺序用） */
-    function effSpeed(f) {
-        let v = f.stats.spe * stageMult(f.stages ? f.stages.spe : 0);
+    /**
+     * 有效能力阶级（不改写 stages）：
+     *   顺风（t017）—— 天气为大风 gale 时速度临时 +1（与已有升降叠加，之后夹在 ±6 内）；风停即失效，不留永久改动
+     * 其他能力原样返回 stages 里的值。
+     */
+    function effStages(f, field) {
+        const st = (f && f.stages) || {};
+        const out = {
+            atk: st.atk || 0,
+            def: st.def || 0,
+            spa: st.spa || 0,
+            spd: st.spd || 0,
+            spe: st.spe || 0
+        };
+        if (field && field.weather === 'gale' && hasAbility(f, ABILITY_NAMES.shunfeng)) {
+            out.spe = Math.max(-6, Math.min(6, out.spe + 1));
+        }
+        return out;
+    }
+
+    /* 麻痹 ×0.5 + 有效速度阶级（行动顺序用；field 可选，传入时计入顺风） */
+    function effSpeed(f, field) {
+        let v = f.stats.spe * stageMult(effStages(f, field).spe);
         if (f.status && f.status.key === 'para') v *= 0.5;
         return v;
     }
 
     /**
      * 组装一名参战精灵。
-     * vow      种族数据（types / stats / image / name）
-     * opts     { level, nature, skills: [{name,type,category,power}], displayName, image }
+     * vow      种族数据（types / stats / image / name / ability）
+     * opts     { side, level, nature, skills: [{name,type,category,power}], displayName, image, ability }
+     *          ability 不传时取 vow.ability；传空串 '' 表示这只精灵不带天禀
      */
     function buildFighter(vow, opts) {
         const o = opts || {};
@@ -181,11 +257,13 @@ const BattleEngine = (function () {
             image: o.image !== undefined ? o.image : (vow.image || ''),
             stats: computeStats(base, level, o.nature),
             skills: (o.skills || []).slice(),
+            ability: String((o.ability !== undefined ? o.ability : (vow.ability || '')) || '').trim(),   // 天禀名，可空
             stages: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
             status: null,        // 异常状态 { key, turns }（灼伤/中毒等 turns 无意义）
             confusion: 0,        // 状态变化：混乱剩余行动次数
             flinch: false,       // 状态变化：畏缩（本回合未行动则跳过）
             toxicCounter: 1,     // 剧毒伤害计数
+            echo: false,         // 合声（s016）第一段已发出、留下的回响（留到紧接着的下一次行动）
             maxHp: 0,
             hp: 0
         };
@@ -244,6 +322,9 @@ const BattleEngine = (function () {
             const stat = STAT_NAME_TO_KEY[m[1]];
             if (!stat) continue;
             if (/无视|无法/.test(seg)) continue;
+            /* 条件触发的二段效果（如合声「再次使用本招式…自身特攻提高 2 级」）不是当回合立即结算，
+               交给招式专用逻辑处理，这里跳过避免重复结算 */
+            if (/再次使用本招式|第二回合/.test(seg)) continue;
             const up = /提高|提升|上升|增强/.test(m[2]);
             const delta = (m[3] ? parseInt(m[3]) : (/大幅|巨幅|极大幅/.test(seg) ? 2 : 1)) * (up ? 1 : -1);
             let target;
@@ -530,6 +611,49 @@ const BattleEngine = (function () {
     }
 
     /**
+     * 入场钩子：一名精灵上场（开战首发 / 重新入场）时调用一次，可重复调用（重复入场 = 再调一次）。
+     *   · 引风（t018）：天气没被 weatherChangeBlocked 挡住 → 天气变 gale 并刷新 5 回合，自身速度 +1；
+     *                   被大日照 / 大雨挡住 → 天气与速度都不生效（只推一条说明事件）；已是 gale 也刷新 5 回合。
+     *   · 静音（t015）：把场地变为「静音」并刷新 5 回合（顶掉原场地 / 刷新已有静音）。
+     * 会修改 field 与 fighter.stages，返回事件数组；events 参数可传入现成数组以便收集。
+     */
+    function onEntry(fighter, field, events) {
+        const out = events || [];
+        if (!fighter || !field) return out;
+        if (fighter.hp !== undefined && fighter.hp <= 0) return out;
+
+        if (hasAbility(fighter, ABILITY_NAMES.yinfeng)) {
+            const cur = field.weather;
+            if (weatherChangeBlocked(cur, 'gale')) {
+                out.push({
+                    kind: 'ability', ability: '引风',
+                    text: (WEATHERS[cur] || {}).name + '之下，' + fighter.name + '的「引风」被压住了，刮不起大风！'
+                });
+            } else {
+                field.weather = 'gale';
+                field.weatherTurns = FIELD_TURNS;
+                out.push({
+                    kind: 'weather', ability: '引风', key: 'gale', prev: cur,
+                    text: fighter.name + '的「引风」发动，刮起了大风！（' + WEATHERS.gale.desc + '，持续 ' + FIELD_TURNS + ' 回合）'
+                });
+                if (!fighter.stages) fighter.stages = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+                out.push(applyStatChange(fighter, 'spe', 1));
+            }
+        }
+
+        if (hasAbility(fighter, ABILITY_NAMES.jingyin)) {
+            const prev = field.terrain;
+            field.terrain = 'silence';
+            field.terrainTurns = FIELD_TURNS;
+            out.push({
+                kind: 'terrain', ability: '静音', key: 'silence', prev: prev,
+                text: fighter.name + '的「静音」发动，场地变成了静音！（' + TERRAINS.silence.desc + '，持续 ' + FIELD_TURNS + ' 回合）'
+            });
+        }
+        return out;
+    }
+
+    /**
      * 执行一个回合。
      * a / b     两名参战精灵（buildFighter 产物，已 initHp）
      * skillA/B  双方本回合选的招式对象
@@ -606,6 +730,22 @@ const BattleEngine = (function () {
                 return;
             }
 
+            // 静音场地：场上所有精灵（敌我双方、包括释放者自己）无法发声，声音招式使不出来
+            if (field.terrain === 'silence' && isSoundSkill(skill)) {
+                attacker.echo = false;   // 合声第二段被静音截断：回响散掉，拿不到特攻 +2
+                events.push({ kind: 'note', text: '静音场地之下，' + attacker.name + '无法发声，' + skill.name + '使不出来！' });
+                return;
+            }
+
+            // 合声（s016）两段式：第一段发声造成伤害并留下回响；紧接着的下一次行动再次使合声
+            // → 与回响交叠，自身特攻 +2（第二段只结算强化，不再造成伤害）；改用别的招式则回响散掉
+            if (isEchoSkill(skill) && attacker.echo) {
+                attacker.echo = false;
+                events.push({ kind: 'ability', ability: '合声', text: attacker.name + '的合声与回响交叠，音层更厚了！' });
+                events.push(applyStatChange(attacker, 'spa', 2));
+                return;
+            }
+
             // 天气 / 场地招式
             const fieldChange = detectFieldSkill(skill);
             if (fieldChange) {
@@ -629,6 +769,7 @@ const BattleEngine = (function () {
                         prev: cur
                     });
                 } else {
+                    const prevTerrain = field.terrain;   // 先记旧场地再赋值，prev 才不是新场地（VOW-180 顺手修）
                     field.terrain = fieldChange.key;
                     field.terrainTurns = fieldChange.key === null ? Infinity : FIELD_TURNS;
                     const t = TERRAINS[fieldChange.key];
@@ -636,7 +777,7 @@ const BattleEngine = (function () {
                         kind: 'terrain',
                         text: attacker.name + '使用了' + skill.name + '，' + (t ? '场地变成了' + t.name + '！（' + t.desc + '，持续 ' + FIELD_TURNS + ' 回合）' : '场地恢复了正常。'),
                         key: fieldChange.key,
-                        prev: field.terrain
+                        prev: prevTerrain
                     });
                 }
                 return;
@@ -644,6 +785,8 @@ const BattleEngine = (function () {
 
             const ev = calcAttack(attacker, defender, skill, field, random);
             events.push(ev);
+            // 合声（s016）第一段已发出：留下回响到紧接着的下一次行动（没命中也是发声过了）
+            if (isEchoSkill(skill)) attacker.echo = true;
             if (ev.missed || ev.failed) return;
 
             if (ev.damage > 0) {
@@ -672,7 +815,13 @@ const BattleEngine = (function () {
                     events.push({ kind: 'note', text: defender.name + '被吓得畏缩了！' });
                 } else if (fx.type === 'stat') {
                     const target = fx.target === 'self' ? attacker : defender;
-                    events.push(applyStatChange(target, fx.stat, fx.delta));
+                    // 听风（t016）：大风时自身能力等级不会被对手降低（对手招式造成的降阶一律无效）；
+                    // 自身招式自带的「自降」副作用（target === attacker）照旧；风起前已降的不回升；风停即失效
+                    if (fx.delta < 0 && target === defender && field.weather === 'gale' && hasAbility(defender, ABILITY_NAMES.tingfeng)) {
+                        events.push({ kind: 'ability', ability: '听风', text: '听风：大风之中，' + defender.name + '的' + STAT_KEY_TO_NAME[fx.stat] + '不会被对手降低！' });
+                    } else {
+                        events.push(applyStatChange(target, fx.stat, fx.delta));
+                    }
                 } else if (fx.type === 'drain' && ev.damage > 0) {
                     const heal = Math.max(1, Math.floor(ev.damage * fx.frac));
                     attacker.hp = Math.min(attacker.maxHp, attacker.hp + heal);
@@ -686,12 +835,15 @@ const BattleEngine = (function () {
             }
         };
 
-        // 行动顺序：先比优先度（先制招式必先动），同优先度比速度，同速随机（宝可梦规则）
+        // 合声回响只留到紧接着的这一回合：回合开始时已经带着回响、这回合又没用上 → 回合末散掉
+        const echoAtStart = { a: !!a.echo, b: !!b.echo };
+
+        // 行动顺序：先比优先度（先制招式必先动），同优先度比速度（计入顺风），同速随机（宝可梦规则）
         const priA = getPriority(skillA), priB = getPriority(skillB);
         let aFirst;
         if (priA !== priB) aFirst = priA > priB;
         else {
-            const speA = effSpeed(a), speB = effSpeed(b);
+            const speA = effSpeed(a, field), speB = effSpeed(b, field);
             aFirst = speA > speB || (speA === speB && random() < 0.5);
         }
         const order = aFirst
@@ -708,6 +860,10 @@ const BattleEngine = (function () {
             acted.add(att);
         }
 
+        // 上一回合留下的合声回响，这一回合没接上（改用别的招式 / 被静音 / 没能行动）就散掉
+        if (a.echo && echoAtStart.a) a.echo = false;
+        if (b.echo && echoAtStart.b) b.echo = false;
+
         // 回合末：异常状态磨血 → 天气磨血/青草回复 → 天气/场地消退
         endOfTurn(a, b, field, events);
 
@@ -719,12 +875,13 @@ const BattleEngine = (function () {
         };
     }
 
-    /** 清除双方全部状态（异常状态/混乱/能力阶级/畏缩），供页面重置按钮调用 */
+    /** 清除双方全部状态（异常状态/混乱/能力阶级/畏缩/合声回响），供页面重置按钮调用 */
     function clearStates(f) {
         f.status = null;
         f.confusion = 0;
         f.flinch = false;
         f.toxicCounter = 1;
+        f.echo = false;
         f.stages = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
     }
 
@@ -734,6 +891,8 @@ const BattleEngine = (function () {
         STATUS_META: STATUS_META,
         CONFUSION_META: CONFUSION_META,
         FIELD_TURNS: FIELD_TURNS,
+        SOUND_SKILLS: SOUND_SKILLS,
+        ABILITY_NAMES: ABILITY_NAMES,
         detectFieldSkill: detectFieldSkill,
         parseEffects: parseEffects,
         getPriority: getPriority,
@@ -743,7 +902,13 @@ const BattleEngine = (function () {
         initHp: initHp,
         calcAttack: calcAttack,
         executeTurn: executeTurn,
-        clearStates: clearStates
+        clearStates: clearStates,
+        isSoundSkill: isSoundSkill,
+        canUseSkill: canUseSkill,
+        hasAbility: hasAbility,
+        effStages: effStages,
+        effSpeed: effSpeed,
+        onEntry: onEntry
     };
 })();
 

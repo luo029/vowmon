@@ -11,14 +11,16 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/navbar.css?v=20261216a">
     <link rel="stylesheet" href="../css/style.css?v=20261202d">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
     <script src="../js/navbar.js?v=20261219a" defer></script>
     <script src="../js/type-config.js?v=20261202d"></script>
     <script src="../js/type-chart.js?v=20261202d"></script>
     <script src="../js/learner-resolver.js?v=20261203a"></script>
     <script src="../js/power-format.js?v=20261212a"></script>
     <script src="../js/site-config.js?v=20261202d"></script>
+    <script src="../js/vow-select.js?v=20261221c"></script>
     <script src="../js/data-loader.js?v=20261221a"></script>
-    <script src="../js/battle-engine.js?v=20261202d"></script>
+    <script src="../js/battle-engine.js?v=20261221e"></script>
     <style>
         * { box-sizing: border-box; }
         body { font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--info-weak); color: var(--text-main); margin: 0; }
@@ -109,8 +111,15 @@
             background: linear-gradient(180deg, color-mix(in srgb, var(--on-strong) 60%, transparent), color-mix(in srgb, var(--on-strong) 80%, transparent));
             animation: wx-fog-pulse 5s ease-in-out infinite alternate; }
         @keyframes wx-fog-pulse { from { opacity: .45; } to { opacity: .85; } }
+        /* 大风 */
+        .wx-gale { position: absolute; inset: 0;
+            background-image: repeating-linear-gradient(166deg, transparent 0 22px, color-mix(in srgb, var(--info) 26%, transparent) 22px 24px, transparent 24px 48px),
+                              repeating-linear-gradient(171deg, transparent 0 34px, color-mix(in srgb, var(--info) 16%, transparent) 34px 35.5px, transparent 35.5px 72px);
+            animation: wx-gale-sweep .9s linear infinite; }
+        @keyframes wx-gale-sweep { from { background-position: 0 0, 0 0; } to { background-position: 190px 0, 130px 0; } }
         /* 天气底色 */
         .wx-tint { position: absolute; inset: 0; pointer-events: none; z-index: 1; transition: background 1s; }
+        .wx-tint.t-gale { background: color-mix(in srgb, var(--info) 7%, transparent); }
         .wx-tint.t-desolate { background: color-mix(in srgb, var(--rank-orange-deep) 18%, transparent); }
         .wx-tint.t-deluge { background: color-mix(in srgb, var(--info) 22%, transparent); }
         .wx-tint.t-sand { background: color-mix(in srgb, var(--rank-orange-deep) 14%, transparent); }
@@ -138,6 +147,14 @@
         .stage-chip.down { background: var(--info-weak); color: var(--info); }
         .btn-clear { padding: 7px 18px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg-card); font-weight: 700; font-size: 12.5px; color: var(--text-sub); cursor: pointer; margin-left: 10px; }
         .btn-clear:hover { border-color: var(--info); color: var(--info); }
+        .btn-clear:disabled { opacity: .45; cursor: not-allowed; }
+        .ability-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+        .ability-row > span { color: var(--text-sub); font-weight: 700; flex-shrink: 0; }
+        .ability-row .vsel { flex: 1; max-width: 230px; }
+        .ability-row .vsel-trigger { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+        .fp-ability { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+        .move-btn.muted { text-decoration: line-through; text-decoration-color: var(--text-muted); }
+        .move-lock { font-size: 10px; font-weight: 700; color: var(--text-muted); }
         .fp-img { width: 120px; height: 120px; object-fit: contain; animation: idle-bob 2.4s ease-in-out infinite; filter: drop-shadow(0 8px 8px color-mix(in srgb, var(--shadow-color) 12%, transparent)); }
         @keyframes idle-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
         .fighter-panel.side-a.attacking .fp-img { animation: lunge-a .5s ease-in-out; }
@@ -158,7 +175,7 @@
         body.no-anim .fighter-panel.attacking .fp-img { animation: none; }
         body.no-anim .hp-bar { transition: none; }
         body.no-anim .wx-rain, body.no-anim .wx-hail, body.no-anim .wx-snow,
-        body.no-anim .wx-sand, body.no-anim .wx-fog, body.no-anim .wx-sun::before { animation: none; }
+        body.no-anim .wx-sand, body.no-anim .wx-fog, body.no-anim .wx-gale, body.no-anim .wx-sun::before { animation: none; }
 
         /* 天气 / 场地 */
         .field-panel { text-align: center; min-width: 150px; }
@@ -211,7 +228,7 @@
 
     <main class="battle-page">
         <div class="page-title">⚔️ 精灵对战模拟</div>
-        <div class="page-sub">选好双方精灵，逐回合出招。天气规则照抄宝可梦（大晴天 / 下雨 / 沙暴 / 冰雹 / 下雪 / 大雾 / 大日照 / 大雨，持续 5 回合），伤害逐项结算——写文时可以直接照抄战报。</div>
+        <div class="page-sub">选好双方精灵，逐回合出招。天气规则照抄宝可梦（大晴天 / 下雨 / 沙暴 / 冰雹 / 下雪 / 大雾 / 大日照 / 大雨 / 大风，持续 5 回合），场地有电气 / 青草 / 精神 / 迷雾 / 静音（静音期间双方声音招式不可用）；伤害逐项结算——写文时可以直接照抄战报。</div>
 
         <!-- 编队 -->
         <div class="setup-grid">
@@ -248,6 +265,10 @@
                         等级 <input class="lvl-input" type="number" min="1" max="100" v-model.number="cfg[side].level"> 级
                         <span v-if="cfg[side].picked.mode === 'individual'" style="color:var(--text-muted);">（来自书内档案，可临时改）</span>
                     </div>
+                    <div class="ability-row">
+                        <span>天禀</span>
+                        <vow-select v-model="cfg[side].ability" :options="abilityOptions(cfg[side].picked)" placeholder="（无天禀）"></vow-select>
+                    </div>
                     <div class="stat-grid">
                         <div class="stat-cell"><span>生命</span><b>{{ previewStats(side).hp }}</b></div>
                         <div class="stat-cell"><span>攻击</span><b>{{ previewStats(side).atk }}</b></div>
@@ -283,6 +304,7 @@
                     <div v-if="field.weather === 'hail'" class="wx-hail"></div>
                     <div v-if="field.weather === 'snow'" class="wx-snow"></div>
                     <div v-if="field.weather === 'fog'" class="wx-fog"></div>
+                    <div v-if="field.weather === 'gale'" class="wx-gale"></div>
                 </div>
 
                 <div class="arena-row">
@@ -291,11 +313,12 @@
                         <div class="fp-types">
                             <span class="type-chip" v-for="t in (fA ? fA.types : [])" :key="t" :style="{background: typeColor(t)}">{{ t }}</span>
                         </div>
+                        <div class="fp-ability" v-if="fA && fA.ability">✨ 天禀：{{ fA.ability }}</div>
                         <div class="hp-bar-wrap"><div class="hp-bar" :style="{width: hpPct('a') + '%', background: hpColor('a')}"></div></div>
                         <div class="cond-row">
                             <span class="cond-chip" v-if="fA && fA.status" :style="{background: statusMeta(fA.status.key).color}">{{ statusMeta(fA.status.key).icon }} {{ statusMeta(fA.status.key).name }}</span>
                             <span class="cond-chip" v-if="fA && fA.confusion > 0" :style="{background: confusionMeta.color}">💫 混乱</span>
-                            <span class="stage-chip" v-for="sc in stageChips(fA)" :key="sc.k" :class="sc.delta > 0 ? 'up' : 'down'">{{ sc.name }}{{ sc.delta > 0 ? '+' : '' }}{{ sc.delta }}</span>
+                            <span class="stage-chip" v-for="sc in stageChips(fA)" :key="sc.k" :class="sc.delta > 0 ? 'up' : 'down'" :title="sc.tip">{{ sc.name }}{{ sc.delta > 0 ? '+' : '' }}{{ sc.delta }}</span>
                         </div>
                         <div class="hp-num">{{ dispHp.a }} / {{ fA ? fA.maxHp : 0 }}　速度 {{ fA ? fA.stats.spe : 0 }}</div>
                         <img class="fp-img" :src="fA ? fA.imgUrl : ''" @error="$event.target.style.visibility='hidden'" alt="">
@@ -314,7 +337,7 @@
                         </div>
                         <div class="field-btns">
                             <button class="field-btn" @click="setTerrain(null)">无场地</button>
-                            <button class="field-btn" v-for="(t, k) in BattleEngine.TERRAINS" :key="k" @click="setTerrain(k)">{{ t.name }}</button>
+                            <button class="field-btn" v-for="(t, k) in BattleEngine.TERRAINS" :key="k" @click="setTerrain(k)">{{ t.icon }}{{ t.name }}</button>
                         </div>
                     </div>
 
@@ -323,11 +346,12 @@
                         <div class="fp-types">
                             <span class="type-chip" v-for="t in (fB ? fB.types : [])" :key="t" :style="{background: typeColor(t)}">{{ t }}</span>
                         </div>
+                        <div class="fp-ability" v-if="fB && fB.ability">✨ 天禀：{{ fB.ability }}</div>
                         <div class="hp-bar-wrap"><div class="hp-bar" :style="{width: hpPct('b') + '%', background: hpColor('b')}"></div></div>
                         <div class="cond-row">
                             <span class="cond-chip" v-if="fB && fB.status" :style="{background: statusMeta(fB.status.key).color}">{{ statusMeta(fB.status.key).icon }} {{ statusMeta(fB.status.key).name }}</span>
                             <span class="cond-chip" v-if="fB && fB.confusion > 0" :style="{background: confusionMeta.color}">💫 混乱</span>
-                            <span class="stage-chip" v-for="sc in stageChips(fB)" :key="sc.k" :class="sc.delta > 0 ? 'up' : 'down'">{{ sc.name }}{{ sc.delta > 0 ? '+' : '' }}{{ sc.delta }}</span>
+                            <span class="stage-chip" v-for="sc in stageChips(fB)" :key="sc.k" :class="sc.delta > 0 ? 'up' : 'down'" :title="sc.tip">{{ sc.name }}{{ sc.delta > 0 ? '+' : '' }}{{ sc.delta }}</span>
                         </div>
                         <div class="hp-num">{{ dispHp.b }} / {{ fB ? fB.maxHp : 0 }}　速度 {{ fB ? fB.stats.spe : 0 }}</div>
                         <img class="fp-img" :src="fB ? fB.imgUrl : ''" @error="$event.target.style.visibility='hidden'" alt="">
@@ -341,11 +365,12 @@
                     <h4>🔴 红方出招</h4>
                     <div class="move-btns">
                         <button type="button" class="move-btn" v-for="s in (fA ? fA.skills : [])" :key="s.name"
-                                :class="{selected: chosen.a === s}" :disabled="over || busy"
-                                @click="chosen.a = s">
+                                :class="{selected: chosen.a === s, muted: !moveUsable(fA, s)}" :disabled="over || busy || !moveUsable(fA, s)"
+                                :title="moveTip(fA, s)" @click="chosen.a = s">
                             <span class="move-cat" :style="{background: typeColor(s.type)}">{{ s.category === '变化' ? '变' : s.category === '物理' ? '物' : '特' }}</span>
                             {{ s.name }}
                             <span class="move-power" v-if="hasPower(s.power)">{{ s.type }} · 威力 {{ s.power }}</span>
+                            <span class="move-lock" v-if="!moveUsable(fA, s)">🔇 静音</span>
                         </button>
                     </div>
                 </div>
@@ -353,11 +378,12 @@
                     <h4>🔵 蓝方出招</h4>
                     <div class="move-btns">
                         <button type="button" class="move-btn" v-for="s in (fB ? fB.skills : [])" :key="s.name"
-                                :class="{selected: chosen.b === s}" :disabled="over || busy"
-                                @click="chosen.b = s">
+                                :class="{selected: chosen.b === s, muted: !moveUsable(fB, s)}" :disabled="over || busy || !moveUsable(fB, s)"
+                                :title="moveTip(fB, s)" @click="chosen.b = s">
                             <span class="move-cat" :style="{background: typeColor(s.type)}">{{ s.category === '变化' ? '变' : s.category === '物理' ? '物' : '特' }}</span>
                             {{ s.name }}
                             <span class="move-power" v-if="hasPower(s.power)">{{ s.type }} · 威力 {{ s.power }}</span>
+                            <span class="move-lock" v-if="!moveUsable(fB, s)">🔇 静音</span>
                         </button>
                     </div>
                     <label class="ai-row"><input type="checkbox" v-model="aiB"> 蓝方随机出招（AI 代打）</label>
@@ -367,6 +393,7 @@
             <div class="exec-row">
                 <button class="btn-exec" :disabled="!canExecute" @click="executeTurn">{{ over ? '对战已结束' : (busy ? '演出中…' : '▶ 执行回合') }}</button>
                 <button class="btn-clear" @click="clearStates">清除双方状态</button>
+                <button class="btn-clear" @click="reenter" :disabled="!started || over || busy" title="模拟双方重新入场，再次触发引风 / 静音等入场天禀">↻ 重新入场</button>
                 <a class="btn-clear" href="rules.html" target="_blank" style="text-decoration:none;">📜 对战规则</a>
             </div>
 
@@ -413,8 +440,8 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
 
             /* ---------------- 编队 ---------------- */
             const cfg = reactive({
-                a: { mode: 'individual', query: '', open: false, picked: null, level: 50 },
-                b: { mode: 'species', query: '', open: false, picked: null, level: 50 }
+                a: { mode: 'individual', query: '', open: false, picked: null, level: 50, ability: '' },
+                b: { mode: 'species', query: '', open: false, picked: null, level: 50, ability: '' }
             });
 
             const individualEntries = allIndividuals.map(ind => {
@@ -473,6 +500,28 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
 
             const natureByName = (name) => allNatures.find(n => n.name === name) || null;
 
+            /* 天禀：引擎目前接入 听风 / 顺风 / 引风 / 静音；其余天禀可以选但按白板处理 */
+            const ABILITY_OPTIONS = [
+                { value: '', label: '无天禀', hint: '' },
+                { value: '听风', label: '听风', hint: '大风时能力不被对手降低' },
+                { value: '顺风', label: '顺风', hint: '大风时速度 +1' },
+                { value: '引风', label: '引风', hint: '入场刮起大风，速度 +1' },
+                { value: '静音', label: '静音', hint: '入场把场地变静音' }
+            ];
+            const abilityOf = (entry) => {
+                if (entry.kind === 'individual') {
+                    const own = (entry.ind.traits || []).find(x => x && String(x).trim());
+                    if (own) return String(own).trim();
+                }
+                return String(entry.species.ability || '').trim() || String(entry.species.hiddenAbility || '').trim();
+            };
+            const abilityOptions = (p) => {
+                if (!p) return ABILITY_OPTIONS;
+                const cur = String(p.ability || '').trim();
+                if (!cur || ABILITY_OPTIONS.some(o => o.value === cur)) return ABILITY_OPTIONS;
+                return ABILITY_OPTIONS.concat([{ value: cur, label: cur, hint: '（未接入引擎，按白板）' }]);
+            };
+
             const buildPicked = (side, entry) => {
                 const c = cfg[side];
                 const species = entry.species;
@@ -486,6 +535,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                     displayName: entry.kind === 'individual' ? entry.label : species.name,
                     natureName: entry.kind === 'individual' && entry.ind.nature ? entry.ind.nature : '',
                     nature: entry.kind === 'individual' ? natureByName(entry.ind.nature) : null,
+                    ability: abilityOf(entry),
                     types: species.types || [],
                     imgUrl: imgUrl(species.image),
                     imgFail: false,
@@ -496,6 +546,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
 
             const pick = (side, entry) => {
                 cfg[side].picked = buildPicked(side, entry);
+                cfg[side].ability = cfg[side].picked.ability;
                 cfg[side].open = false;
                 cfg[side].query = entry.label;
             };
@@ -503,6 +554,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
             const setMode = (side, mode) => {
                 cfg[side].mode = mode;
                 cfg[side].picked = null;
+                cfg[side].ability = '';
                 cfg[side].query = '';
             };
 
@@ -560,12 +612,12 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                 const fa = BE.buildFighter(cfg.a.picked.vow, {
                     side: 'A', level: cfg.a.level, nature: cfg.a.picked.nature,
                     skills: cfg.a.picked.skillList, displayName: cfg.a.picked.displayName,
-                    image: undefined
+                    ability: cfg.a.ability, image: undefined
                 });
                 const fb = BE.buildFighter(cfg.b.picked.vow, {
                     side: 'B', level: cfg.b.level, nature: cfg.b.picked.nature,
                     skills: cfg.b.picked.skillList, displayName: cfg.b.picked.displayName,
-                    image: undefined
+                    ability: cfg.b.ability, image: undefined
                 });
                 BE.initHp(fa); BE.initHp(fb);
                 fA.value = fa; fB.value = fb;
@@ -580,6 +632,21 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                 field.weatherTurns = Infinity; field.terrainTurns = Infinity;
                 anim.a = ''; anim.b = '';
                 pushLog('⚔️ 对战开始：<b>' + esc(fa.name) + '</b>（' + fa.level + ' 级） vs <b>' + esc(fb.name) + '</b>（' + fb.level + ' 级）');
+                // 入场钩子：引风 刮风 + 速度 +1 / 静音 把场地变静音（开战首发各入场一次）
+                const entryEvs = [];
+                BE.onEntry(fa, field, entryEvs);
+                BE.onEntry(fb, field, entryEvs);
+                entryEvs.forEach(applyEvent);
+            };
+
+            // 重新入场：模拟换人再上场，再次触发引风 / 静音等入场天禀
+            const reenter = () => {
+                if (!started.value || !fA.value || !fB.value || over.value || busy.value) return;
+                const evs = [];
+                pushLog('<span class="em-field">↻ 双方重新入场</span>');
+                BE.onEntry(fA.value, field, evs);
+                BE.onEntry(fB.value, field, evs);
+                evs.forEach(applyEvent);
             };
 
             const resetAll = () => {
@@ -587,6 +654,7 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                 fA.value = null; fB.value = null;
                 cfg.a.picked = null; cfg.b.picked = null;
                 cfg.a.query = ''; cfg.b.query = '';
+                cfg.a.ability = ''; cfg.b.ability = '';
                 log.value = []; over.value = false; winner.value = null;
             };
 
@@ -613,12 +681,21 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
             const STAGE_ABBR = { atk: '攻', def: '防', spa: '特攻', spd: '特防', spe: '速' };
             const stageChips = (f) => {
                 if (!f || !f.stages) return [];
+                // 用有效阶级：顺风在 大风 时临时 速度 +1（不改写 stages，风停即消失）
+                const eff = BE.effStages ? BE.effStages(f, field) : f.stages;
                 const out = [];
                 for (const k of ['atk', 'def', 'spa', 'spd', 'spe']) {
-                    if (f.stages[k] !== 0) out.push({ k: k, name: STAGE_ABBR[k], delta: f.stages[k] });
+                    if (eff[k] !== 0) {
+                        const tip = (k === 'spe' && eff.spe !== (f.stages.spe || 0)) ? '大风中顺风：速度 +1（风停即复原）' : '';
+                        out.push({ k: k, name: STAGE_ABBR[k], delta: eff[k], tip: tip });
+                    }
                 }
                 return out;
             };
+
+            // 招式在当下的场地里能不能使出来（静音场地 → 声音招式不可用）
+            const moveUsable = (f, s) => BE.canUseSkill(f, s, field).ok;
+            const moveTip = (f, s) => { const r = BE.canUseSkill(f, s, field); return r.ok ? '' : r.reason; };
 
             const showFloat = (side, text, heal) => {
                 if (!text) return;
@@ -680,6 +757,8 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                     if (ev.hpAfter !== undefined) dispHp[ev.side.toLowerCase()] = ev.hpAfter;
                     const n = numIn(/(\d+) 点体力/, ev.text);
                     showFloat(ev.side.toLowerCase(), n ? '+' + n : '回复', true);
+                } else if (ev.kind === 'ability') {
+                    pushLog('<span class="em-field">✨ ' + esc(ev.text) + '</span>');
                 } else if (ev.kind === 'note') {
                     pushLog('<span class="em-bad">' + esc(ev.text) + '</span>');
                 }
@@ -717,7 +796,9 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                 if (!canExecute.value) return;
                 // 蓝方 AI：随机挑一个招式
                 if (aiB.value && !chosen.b) {
-                    const pool = fB.value.skills;
+                    // 静音场地：AI 也不挑声音招式
+                    const pool = fB.value.skills.filter(s => BE.canUseSkill(fB.value, s, field).ok);
+                    if (!pool.length) { pushLog('<span class="em-bad">蓝方在静音场地下没有可用的招式。</span>'); return; }
                     chosen.b = pool[Math.floor(Math.random() * pool.length)];
                 }
                 if (!chosen.a) { pushLog('<span class="em-bad">红方还没选招式。</span>'); return; }
@@ -755,14 +836,17 @@ VowmonData.ready(['vows', 'skills', 'individuals', 'natures']).then(function () 
                 cfg, pickerResults, pick, setMode, previewStats, readyToStart,
                 started, fA, fB, chosen, aiB, busy, over, winner, log, logEl,
                 field, curWeather, curTerrain, weatherTurnsText, terrainTurnsText,
-                setWeather, setTerrain,
+                setWeather, setTerrain, reenter,
                 dispHp, hpPct, hpColor, typeColor, startBattle, resetAll, clearStates, executeTurn, canExecute,
+                moveUsable, moveTip, abilityOptions,
                 hitFlash, float, anim,
                 statusMeta, confusionMeta, stageChips,
                 hasPower: VowPower.hasPower
             };
         }
-    }).mount('#app');
+    });
+    app.component('vow-select', window.VowSelect);
+    app.mount('#app');
 }).catch(function (err) {
     document.body.innerHTML = '<div style="padding:40px;text-align:center;color:var(--danger);font-weight:700;">数据加载失败：' + (err && err.message || err) + '<br><button onclick="location.reload()" style="margin-top:10px;padding:8px 18px;border:0;border-radius:999px;background:var(--danger);color:var(--on-strong);font-weight:700;cursor:pointer;">重新加载</button></div>';
 });
