@@ -177,30 +177,48 @@ createApp({
 
         onMounted(() => {
             initBulkRows();
-            const storedData = localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data');
-            if (storedData) {
-                vows.value = JSON.parse(storedData);
+            // VOW-187：数据来源顺序 —— 本机镜像 → 刚回源的全局数据 → 旧 localStorage key；选定后回写旧 key
+            const readMirrorList = (key, field) => {
+                try {
+                    if (window.VowmonStore && typeof VowmonStore.getMirror === 'function') {
+                        const m = VowmonStore.getMirror(key);
+                        if (m && Array.isArray(m[field])) return m[field];
+                    }
+                } catch (e) { /* ignore */ }
+                return null;
+            };
+            const mirrorVows = readMirrorList('vows', 'vows');
+            if (mirrorVows) {
+                vows.value = JSON.parse(JSON.stringify(mirrorVows));
             } else if (typeof allVowsData !== 'undefined') {
                 vows.value = JSON.parse(JSON.stringify(allVowsData));
+            } else {
+                try {
+                    const storedData = localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data');
+                    if (storedData) vows.value = JSON.parse(storedData);
+                } catch (e) { /* ignore */ }
             }
+            localStorage.setItem('vowmon_vows_data', JSON.stringify(vows.value));
             traitVowIndex = VowLearner.createIndex(vows.value);
             const normalizeTraits = (list) => (Array.isArray(list) ? list : []).map((t, i) => {
                 const res = VowLearner.resolveTrait(t, traitVowIndex, i + 1);
                 return { ...t, pokemons: res.self, hiddenPokemons: res.stone };
             });
-            const storedTraits = localStorage.getItem('vowmon_traits_data');
-            if (storedTraits) {
-                try {
-                    const raw = JSON.parse(storedTraits);
-                    traits.value = normalizeTraits(raw);
-                    // 旧名字 / 对象写法归一后立即回写，避免本机残留旧格式
-                    if (JSON.stringify(raw) !== JSON.stringify(traits.value)) {
-                        localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
-                    }
-                } catch (e) { traits.value = []; }
+            const mirrorTraits = readMirrorList('traits', 'traits');
+            if (mirrorTraits) {
+                traits.value = normalizeTraits(JSON.parse(JSON.stringify(mirrorTraits)));
             } else if (typeof allTraitsData !== 'undefined') {
                 traits.value = normalizeTraits(JSON.parse(JSON.stringify(allTraitsData)));
+            } else {
+                const storedTraits = localStorage.getItem('vowmon_traits_data');
+                if (storedTraits) {
+                    try {
+                        const raw = JSON.parse(storedTraits);
+                        traits.value = normalizeTraits(raw);
+                    } catch (e) { traits.value = []; }
+                }
             }
+            localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
             const storedConfig = localStorage.getItem('vowmon_sync_config');
             if (storedConfig) {
                 try {
@@ -597,6 +615,17 @@ createApp({
                     traits.value = JSON.parse(JSON.stringify(data.traits));
                 }
                 localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
+            }
+            // VOW-187：全局拉取后把旧 localStorage key 也换成云端数据，别让物品 / 招式管理页再读旧草稿
+            if (key === 'items') {
+                if (Array.isArray(data.items)) localStorage.setItem('vowmon_items_data', JSON.stringify(data.items));
+                if (Array.isArray(data.kinds)) localStorage.setItem('vowmon_item_kinds', JSON.stringify(data.kinds));
+                if (Array.isArray(data.groups)) localStorage.setItem('vowmon_item_groups', JSON.stringify(data.groups));
+                if (Array.isArray(data.categories)) localStorage.setItem('vowmon_item_categories', JSON.stringify(data.categories));
+                if (Array.isArray(data.currencies)) localStorage.setItem('vowmon_item_currencies', JSON.stringify(data.currencies));
+            }
+            if (key === 'skills' && Array.isArray(data.skills)) {
+                localStorage.setItem('vowmon_skills_data', JSON.stringify(data.skills));
             }
         };
 

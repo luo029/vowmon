@@ -96,12 +96,15 @@ createApp({
             if (storedConfig) {
                 try { Object.assign(config.value, JSON.parse(storedConfig)); } catch (e) { /* ignore */ }
             }
-            const storedVows = localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data');
-            if (storedVows) {
-                try { vows.value = JSON.parse(storedVows); } catch (e) { vows.value = []; }
-            } else if (typeof allVowsData !== 'undefined') {
-                vows.value = JSON.parse(JSON.stringify(allVowsData));
+            // VOW-187：数据来源顺序 —— 本机镜像 → 刚回源的全局数据 → 旧 localStorage key；选定后回写旧 key
+            vows.value = readDataList('vows', 'allVowsData', 'vows');
+            if (!vows.value.length) {
+                try {
+                    const storedVows = localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data');
+                    if (storedVows) vows.value = JSON.parse(storedVows);
+                } catch (e) { /* ignore */ }
             }
+            localStorage.setItem('vowmon_vows_data', JSON.stringify(vows.value));
             characters.value = readDataList('characters', 'allCharactersData', 'characters');
             items.value = readDataList('items', 'allItemsData', 'items');
         };

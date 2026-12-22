@@ -98,8 +98,26 @@ createApp({
             }
         };
 
-        // 写盘 + 同步给 item-config 的 helper（图标 / 配色 / 归一都依赖它）
-        const persistPickers = () => {
+        // VOW-187：本机镜像（拉取 / 保存后的最新本机数据）；没有 VowmonStore 或没存过就返回 null
+        const readMirrorBag = () => {
+            try {
+                if (window.VowmonStore && typeof VowmonStore.getMirror === 'function') {
+                    const m = VowmonStore.getMirror('items');
+                    if (m && typeof m === 'object' && !Array.isArray(m)) return m;
+                }
+            } catch (e) { /* ignore */ }
+            return null;
+        };
+        // 从一组候选里挑第一个非空数组（来源顺序：刚拉取的合并结果 → 本机镜像 → 刚回源的全局数据 → 旧 localStorage key）
+        const pickList = (...cands) => {
+            for (const c of cands) {
+                if (Array.isArray(c) && c.length) return c;
+            }
+            return [];
+        };
+
+        // 只写旧 localStorage key + 同步给 item-config（图标 / 配色 / 归一都依赖它）；不碰镜像 / 脏标记
+        const persistPickersLocal = () => {
             localStorage.setItem(KINDS_KEY, JSON.stringify(kinds.value));
             localStorage.setItem(GROUPS_KEY, JSON.stringify(groups.value));
             localStorage.setItem(CATS_KEY, JSON.stringify(categories.value));
@@ -108,16 +126,26 @@ createApp({
             setItemGroups(groups.value);
             setItemCategories(categories.value);
             setItemCurrencies(currencies.value);
+        };
+
+        // 写盘 + 写本机镜像（会标「有未同步修改」）—— 真正编辑类型 / 分组 / 细分类 / 货币时用
+        const persistPickers = () => {
+            persistPickersLocal();
             saveMirror();
         };
 
-        const initPickers = () => {
-            const storedKinds = readStoredList(KINDS_KEY);
-            kinds.value = (storedKinds && storedKinds.length ? storedKinds : itemKinds)
+        // 初始化四个可选列表：
+        //   来源顺序（VOW-187）：opts.fromSource（刚拉取的合并结果）→ 本机镜像 → 刚回源的全局列表（item-config）→ 旧 localStorage key → 兜底
+        //   opts.markDirty === false 时只回写旧 key，不写镜像（页面打开 / 拉取清脏由调用方决定）
+        const initPickers = (opts) => {
+            const o = opts || {};
+            const fromSource = o.fromSource || {};
+            const mirror = readMirrorBag();
+
+            kinds.value = pickList(fromSource.kinds, mirror && mirror.kinds, itemKinds, readStoredList(KINDS_KEY))
                 .map(k => String(k == null ? '' : k).trim()).filter(Boolean);
 
-            const storedGroups = readStoredList(GROUPS_KEY);
-            const srcGroups = storedGroups && storedGroups.length ? storedGroups : itemGroups;
+            const srcGroups = pickList(fromSource.groups, mirror && mirror.groups, itemGroups, readStoredList(GROUPS_KEY));
             groups.value = srcGroups.map(g => {
                 if (typeof g === 'string') return makeItemGroup(g);
                 const name = String((g && g.name) || '').trim();
@@ -129,15 +157,16 @@ createApp({
                 };
             }).filter(Boolean);
 
-            // 细分类没有内置值：首次从现有物品里收集一遍，之后以列表为准
+            // 细分类：优先内置 10 类（itemCategories，data-loader 已用云端列表回写）；都没有时从现有物品里收集
             const storedCats = readStoredList(CATS_KEY);
-            categories.value = storedCats
-                ? storedCats.map(c => String(c).trim()).filter(Boolean)
+            const catSrc = pickList(fromSource.categories, mirror && mirror.categories, typeof itemCategories !== 'undefined' ? itemCategories : null, storedCats);
+            categories.value = catSrc.length
+                ? catSrc.map(c => String(c == null ? '' : c).trim()).filter(Boolean)
                 : Array.from(new Set(items.value.map(it => it.category).filter(Boolean)));
 
-            // 货币：首次以 item-config 的内置表为准（默认联盟币）
+            // 货币：镜像 / 全局内置表（默认联盟币）→ 旧 key
             const storedCurr = readStoredList(CURR_KEY);
-            const currSrc = storedCurr && storedCurr.length ? storedCurr : itemCurrencies;
+            const currSrc = pickList(fromSource.currencies, mirror && mirror.currencies, itemCurrencies, storedCurr);
             const currList = Array.from(new Set(currSrc.map(c => String(c == null ? '' : c).trim()).filter(Boolean)));
             // 物品里用过但列表里没有的货币（例如从仓库拉下来的新货币）先补回来，别把数据洗掉
             items.value.forEach(it => {
@@ -151,7 +180,8 @@ createApp({
             if (!groups.value.length) groups.value = ITEM_BUILTIN_GROUPS.map(g => Object.assign({}, g));
             if (!currencies.value.length) currencies.value = [ITEM_DEFAULT_CURRENCY];
 
-            persistPickers();
+            persistPickersLocal();
+            if (o.markDirty !== false) saveMirror();
         };
 
         /* ------------------------------- 选择器交互 */
@@ -603,6 +633,10 @@ createApp({
         };
 
         /* ---------------------------------------------------------------- 同步 */
+        // VOW-187：分组是对象数组 { name, icon, color }，diff 的 key / 显示名都要取 name；直接把对象当 key 会全变成 "[object Object]"，8 组被并成 1 条
+        const groupKey = x => (x && typeof x === 'object') ? String(x.name || '') : String(x);
+        const groupName = x => (x && typeof x === 'object') ? String(x.name || '') : String(x);
+
         const syncToGitHub = async () => {
             const cfg = config.value;
             if (!cfg.token || !cfg.owner) {
@@ -632,7 +666,7 @@ createApp({
                     sections: [
                         { label: '物品', local: items.value, remote: remoteBag && Array.isArray(remoteBag.items) ? remoteBag.items : [], key: x => x.id, name: x => x.name || x.id },
                         { label: '类型', local: kinds.value, remote: remoteBag && Array.isArray(remoteBag.kinds) ? remoteBag.kinds : [], key: x => x, name: x => x },
-                        { label: '分组', local: groups.value, remote: remoteBag && Array.isArray(remoteBag.groups) ? remoteBag.groups : [], key: x => x, name: x => x },
+                        { label: '分组', local: groups.value, remote: remoteBag && Array.isArray(remoteBag.groups) ? remoteBag.groups : [], key: groupKey, name: groupName },
                         { label: '细分类', local: categories.value, remote: remoteBag && Array.isArray(remoteBag.categories) ? remoteBag.categories : [], key: x => x, name: x => x },
                         { label: '货币', local: currencies.value, remote: remoteBag && Array.isArray(remoteBag.currencies) ? remoteBag.currencies : [], key: x => x, name: x => x }
                     ]
@@ -657,6 +691,8 @@ createApp({
                         content, 'update items data'
                     );
                 }
+                // VOW-187：全选同步成功才清「未同步」标记；部分同步保留脏标记（与其它管理页口径一致）
+                if (res.all && window.VowmonStore) VowmonStore.markSynced('items');
                 VowmonDialog.toast('已上传 ' + res.count + ' 处修改到 ' + repos.length + ' 个仓库', 'success');
             } catch (err) {
                 VowmonDialog.alert('物品数据同步失败，请检查 Token 权限和仓库名。', {
@@ -681,20 +717,32 @@ createApp({
             }
             if (!config.value.imgSize) config.value.imgSize = 512;
 
-            const savedData = localStorage.getItem('vowmon_items_data');
-            if (savedData) {
-                try {
-                    items.value = normalizeItems(JSON.parse(savedData));
-                } catch (err) {
-                    console.warn('本地物品数据解析失败，改用默认数据', err);
-                    items.value = normalizeItems(allItemsData);
-                }
+            // VOW-187：数据来源顺序 —— ① 本机镜像（拉取 / 保存后的最新本机数据）→ ② 刚回源的全局数据 → ③ 旧 localStorage key（仅 ①② 都没有时）。
+            // 旧逻辑是旧 key 优先：只要里面躺着旧草稿（哪怕是空数组 []），刚拉回的云端数据就被盖掉，页面一片空白。
+            const mirror = readMirrorBag();
+            let pickedItems = null;
+            if (mirror && Array.isArray(mirror.items)) {
+                pickedItems = mirror.items;
+            } else if (typeof allItemsData !== 'undefined' && Array.isArray(allItemsData)) {
+                pickedItems = allItemsData;
             } else {
-                items.value = normalizeItems(typeof allItemsData !== 'undefined' ? allItemsData : []);
+                const savedData = localStorage.getItem('vowmon_items_data');
+                if (savedData) {
+                    try {
+                        const arr = JSON.parse(savedData);
+                        if (Array.isArray(arr) && arr.length) pickedItems = arr;   // 空数组不算有效草稿
+                    } catch (err) {
+                        console.warn('本地物品数据解析失败，改用默认数据', err);
+                    }
+                }
             }
+            items.value = normalizeItems(pickedItems || []);
+            // 回写旧 key（兼容还在读 vowmon_items_data 的老代码）
+            localStorage.setItem('vowmon_items_data', JSON.stringify(items.value));
 
-            // 物品载入之后再初始化自定义列表：细分类首次要从现有物品里收集
-            initPickers();
+            // 物品载入之后再初始化自定义列表（细分类没有列表时从现有物品里收集）
+            // markDirty:false —— 只是打开页面，回写旧 key 就行，不写镜像、不标「有未同步修改」
+            initPickers({ markDirty: false });
 
             // 点击「显示列」面板以外的地方时收起面板。
             // 必须自己判断是否点在面板内，否则复选框的勾选会被当成外部点击打断（详见 README）。
@@ -726,7 +774,7 @@ createApp({
                     sections: [
                         { label: '物品', local: items.value, remote: bag.items, key: x => x.id, name: x => x.name || x.id },
                         { label: '类型', local: kinds.value, remote: bag.kinds || [], key: x => x, name: x => x },
-                        { label: '分组', local: groups.value, remote: bag.groups || [], key: x => x, name: x => x },
+                        { label: '分组', local: groups.value, remote: bag.groups || [], key: groupKey, name: groupName },
                         { label: '细分类', local: categories.value, remote: bag.categories || [], key: x => x, name: x => x },
                         { label: '货币', local: currencies.value, remote: bag.currencies || [], key: x => x, name: x => x }
                     ]
@@ -737,12 +785,42 @@ createApp({
                 }
 
                 items.value = normalizeItems(res.sections[0].merged);
+                const mergedKinds = (res.sections[1].merged || []).map(x => String(x == null ? '' : x)).filter(Boolean);
+                const mergedGroups = (res.sections[2].merged || []).map(g => {
+                    if (typeof g === 'string') return makeItemGroup(g);
+                    const name = String((g && g.name) || '').trim();
+                    if (!name) return null;
+                    return {
+                        name,
+                        icon: (g && g.icon) || ITEM_DEFAULT_GROUP_ICON,
+                        color: (g && g.color) || makeItemGroup(name).color
+                    };
+                }).filter(Boolean);
+                const mergedCats = (res.sections[3].merged || []).map(x => String(x == null ? '' : x)).filter(Boolean);
+                const mergedCurr = (res.sections[4].merged || []).map(x => String(x == null ? '' : x)).filter(Boolean);
+
                 localStorage.setItem('vowmon_items_data', JSON.stringify(items.value));
-                localStorage.setItem(KINDS_KEY, JSON.stringify(res.sections[1].merged));
-                localStorage.setItem(GROUPS_KEY, JSON.stringify(res.sections[2].merged));
-                localStorage.setItem(CATS_KEY, JSON.stringify(res.sections[3].merged));
-                localStorage.setItem(CURR_KEY, JSON.stringify(res.sections[4].merged));
-                initPickers();
+                localStorage.setItem(KINDS_KEY, JSON.stringify(mergedKinds));
+                localStorage.setItem(GROUPS_KEY, JSON.stringify(mergedGroups));
+                localStorage.setItem(CATS_KEY, JSON.stringify(mergedCats));
+                localStorage.setItem(CURR_KEY, JSON.stringify(mergedCurr));
+                // VOW-187：initPickers 不顺手写镜像（那会把 items 误标脏）；落镜像由下面按是否全选决定：
+                //   全选 → replace 覆盖镜像并清脏；部分 → save 写镜像但保留脏标记
+                initPickers({
+                    fromSource: { kinds: mergedKinds, groups: mergedGroups, categories: mergedCats, currencies: mergedCurr },
+                    markDirty: false
+                });
+                if (window.VowmonStore) {
+                    const bagOut = {
+                        kinds: kinds.value,
+                        groups: groups.value,
+                        categories: categories.value,
+                        currencies: currencies.value,
+                        items: items.value
+                    };
+                    if (res.all) VowmonStore.replace('items', bagOut);
+                    else VowmonStore.save('items', bagOut);
+                }
                 VowmonDialog.toast('已拉取 ' + res.count + ' 处修改（共 ' + items.value.length + ' 件物品）', 'success', { duration: 3200 });
             } catch (err) {
                 VowmonDialog.alert('拉取失败，请检查 Token 权限和仓库名。', {

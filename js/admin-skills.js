@@ -467,25 +467,44 @@ createApp({
                 }
             }
 
-            const savedData = localStorage.getItem('vowmon_skills_data');
-            if (savedData) {
+            // VOW-187：数据来源顺序 —— 本机镜像 → 刚回源的全局数据 → 旧 localStorage key；选定后回写旧 key
+            const readMirrorList = (key, field) => {
                 try {
-                    skills.value = normalizeSkills(JSON.parse(savedData));
+                    if (window.VowmonStore && typeof VowmonStore.getMirror === 'function') {
+                        const m = VowmonStore.getMirror(key);
+                        if (m && Array.isArray(m[field])) return m[field];
+                    }
+                } catch (e) { /* ignore */ }
+                return null;
+            };
+            const mirrorSkills = readMirrorList('skills', 'skills');
+            if (mirrorSkills) {
+                skills.value = normalizeSkills(mirrorSkills);
+            } else if (typeof allSkillsData !== 'undefined') {
+                skills.value = normalizeSkills(allSkillsData);
+            } else {
+                try {
+                    const savedData = localStorage.getItem('vowmon_skills_data');
+                    skills.value = normalizeSkills(savedData ? JSON.parse(savedData) : []);
                 } catch (err) {
                     console.warn('本地招式数据解析失败，改用默认数据', err);
-                    skills.value = normalizeSkills(allSkillsData);
+                    skills.value = normalizeSkills([]);
                 }
-            } else {
-                skills.value = normalizeSkills(allSkillsData);
             }
+            localStorage.setItem('vowmon_skills_data', JSON.stringify(skills.value));
 
             // 精灵池：给「可学精灵」选择器用（ready(['skills','vows']) 已保证 allVowsData 就绪）
-            try {
-                vows.value = JSON.parse(localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data') || 'null')
-                    || JSON.parse(JSON.stringify(allVowsData));
-            } catch (err) {
+            const mirrorVows = readMirrorList('vows', 'vows');
+            if (mirrorVows) {
+                vows.value = JSON.parse(JSON.stringify(mirrorVows));
+            } else if (typeof allVowsData !== 'undefined') {
                 vows.value = JSON.parse(JSON.stringify(allVowsData));
+            } else {
+                try {
+                    vows.value = JSON.parse(localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data') || 'null') || [];
+                } catch (err) { vows.value = []; }
             }
+            localStorage.setItem('vowmon_vows_data', JSON.stringify(vows.value));
 
             // 点击「显示列」浮层/标签选择器以外的地方时收起对应面板。
             // 注意：这里用捕获阶段（true），是先于目标元素上的 @click.stop 执行的，

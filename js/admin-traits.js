@@ -411,35 +411,47 @@ const app = createApp({
                 }
             }
 
-            const savedVows = localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data');
-            if (savedVows) {
+            // VOW-187：数据来源顺序 —— 本机镜像 → 刚回源的全局数据 → 旧 localStorage key；选定后回写旧 key
+            const readMirrorList = (key, field) => {
                 try {
-                    vows.value = JSON.parse(savedVows);
-                } catch (err) {
-                    vows.value = JSON.parse(JSON.stringify(allVowsData));
-                }
-            } else {
+                    if (window.VowmonStore && typeof VowmonStore.getMirror === 'function') {
+                        const m = VowmonStore.getMirror(key);
+                        if (m && Array.isArray(m[field])) return m[field];
+                    }
+                } catch (e) { /* ignore */ }
+                return null;
+            };
+            const mirrorVows = readMirrorList('vows', 'vows');
+            if (mirrorVows) {
+                vows.value = JSON.parse(JSON.stringify(mirrorVows));
+            } else if (typeof allVowsData !== 'undefined') {
                 vows.value = JSON.parse(JSON.stringify(allVowsData));
+            } else {
+                try {
+                    vows.value = JSON.parse(localStorage.getItem('vowmon_vows_data') || localStorage.getItem('vowmon_pets_data') || 'null') || [];
+                } catch (err) { vows.value = []; }
             }
+            localStorage.setItem('vowmon_vows_data', JSON.stringify(vows.value));
             // 天禀持有者按编号查名 / 归一，索引要在 vows 就位后建
             vowIndex = VowLearner.createIndex(vows.value);
 
-            const savedTraits = localStorage.getItem('vowmon_traits_data');
-            if (savedTraits) {
-                try {
-                    const raw = JSON.parse(savedTraits);
-                    traits.value = normalizeTraitList(raw);
-                    // 旧名字 / 对象写法归一后立即回写，避免本机残留旧格式
-                    if (JSON.stringify(raw) !== JSON.stringify(traits.value)) {
-                        localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
-                    }
-                } catch (err) {
-                    console.warn('本地天禀数据解析失败，改用默认数据', err);
-                    traits.value = normalizeTraitList(JSON.parse(JSON.stringify(allTraitsData)));
-                }
-            } else {
+            const mirrorTraits = readMirrorList('traits', 'traits');
+            if (mirrorTraits) {
+                traits.value = normalizeTraitList(JSON.parse(JSON.stringify(mirrorTraits)));
+            } else if (typeof allTraitsData !== 'undefined') {
                 traits.value = normalizeTraitList(JSON.parse(JSON.stringify(allTraitsData)));
+            } else {
+                const savedTraits = localStorage.getItem('vowmon_traits_data');
+                if (savedTraits) {
+                    try {
+                        traits.value = normalizeTraitList(JSON.parse(savedTraits));
+                    } catch (err) {
+                        console.warn('本地天禀数据解析失败，改用默认数据', err);
+                        traits.value = [];
+                    }
+                }
             }
+            localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
 
             // 点击「显示列」浮层以外的地方时收起面板。
             // 按钮与面板本身都写了 @click.stop，这里再用 closest 兜一层，
