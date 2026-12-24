@@ -401,6 +401,32 @@
             color: var(--ink-3);
         }
         .pos-desc strong { color: var(--ink-2); font-weight: 700; }
+        /* 世界频道 四板块 */
+        .boards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin: 8px 0 26px;
+        }
+        .board {
+            padding: 18px 16px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--hair);
+            background: var(--bg-card);
+        }
+        .board-name {
+            font-family: var(--serif);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.4;
+        }
+        .board-desc {
+            margin-top: 7px;
+            font-size: 12.5px;
+            line-height: 1.9;
+            color: var(--ink-3);
+        }
         .closing-line {
             font-family: var(--serif);
             font-size: 16px;
@@ -488,6 +514,7 @@
                 background: var(--bg-soft);
             }
             .laws, .positions, .duo { grid-template-columns: minmax(0, 1fr); }
+            .boards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .law-mark { font-size: 76px; bottom: -20px; }
         }
         @media (max-width: 640px) {
@@ -712,6 +739,36 @@
                 <p class="body-text" data-lore="compendium.c85">人类文明按地区划分，每个地区有自己的联盟。故事的主舞台九牧地区由九牧联盟治理，盟主掌政务，戎枢掌军事；御兽师从初生、精英、职业一路向上，参加联盟大赛，争取名号。联盟地图之外是荒野，那里没有法律，也没有人能保证平安。</p>
             </section>
 
+            <section class="chapter reveal" id="ch7">
+                <p class="ch-kicker" data-lore="compendium.c102">第七章</p>
+                <h2 class="ch-title" data-lore="compendium.c103">世界频道</h2>
+                <div class="ch-hair" aria-hidden="true"></div>
+                <p class="ch-lead" data-lore="compendium.c104">主角李德的书内设定：一条本来就有的频道，只有他一个人看得见。</p>
+                <p class="body-text" data-lore="compendium.c105">全图生灵的言语、心声、争吵、密谈，汇成一条一直在滚的<strong>世界频道</strong>。频道本来就在，不为谁而开；看不见的人照常过自己的日子。看得见它的，只有李德。</p>
+                <p class="body-text" data-lore="compendium.c106">他的精神力撑不起整条频道：字是糊的，话是断的，时有噪声，时有延迟。他只能勉强认出一些片段——可能是半句传言，可能是别人的转述，甚至可能是假话。它从来不是全知的。</p>
+                <div class="boards">
+                    <div class="board">
+                        <p class="board-name" data-lore="compendium.c107">今日吃瓜</p>
+                        <p class="board-desc" data-lore="compendium.c108">关系、私斗、丑闻</p>
+                    </div>
+                    <div class="board">
+                        <p class="board-name" data-lore="compendium.c109">每日大赛</p>
+                        <p class="board-desc" data-lore="compendium.c110">赛制、擂主、黑马</p>
+                    </div>
+                    <div class="board">
+                        <p class="board-name" data-lore="compendium.c111">宝藏资源</p>
+                        <p class="board-desc" data-lore="compendium.c112">秘境、矿脉、悬赏</p>
+                    </div>
+                    <div class="board">
+                        <p class="board-name" data-lore="compendium.c113">调教手册</p>
+                        <p class="board-desc" data-lore="compendium.c114">培育、凝练、禁忌</p>
+                    </div>
+                </div>
+                <p class="body-text" data-lore="compendium.c115">四个板块是频道自带的栏目，默认就这四个，谁也不能增删；每板块又分三档——榜首看全图，大爆看地区，热门看身边。这是李德能抓住的少数「清晰信息」。</p>
+                <p class="body-text" data-lore="compendium.c116">只有真跟他交过手的人与精灵，频道才会持续截到对方的声音；七天不交手，线就断了。火花记的是对战次数，不是好感度。私信箱也不是信——那只是从对方的心声和自言自语里截下来的一段，按日期归在名字下，读得到，回不了，也发不出去。</p>
+                <p class="closing-line" data-lore="compendium.c117">频道不为主角服务，不指路，也不给任务；它只是把世上正在发生的事，漏一点给他。</p>
+            </section>
+
             <section class="chapter reveal" id="reads">
                 <h2 class="reads-title" data-lore="compendium.c86">延伸阅读</h2>
                 <div class="reads-hair" aria-hidden="true"></div>
@@ -740,6 +797,7 @@
             <a class="ch-link" href="#ch4" data-lore="compendium.c99">进化与晋位</a>
             <a class="ch-link" href="#ch5" data-lore="compendium.c100">精灵百态</a>
             <a class="ch-link" href="#ch6" data-lore="compendium.c101">人与九牧</a>
+            <a class="ch-link" href="#ch7" data-lore="compendium.c118">世界频道</a>
         </nav>
 
     </div>
