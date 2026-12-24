@@ -13,6 +13,7 @@
  *   book/individuals-data.json  书内御兽精灵个体
  *   book/characters-data.json   书内御兽人物
  *   book/inventory-data.json    物资库存（VOW-170，只有后台读写）
+ *   book/quotes-data.json       语录集（VOW-198，公开页 world/quotes.html + 后台 admin-quotes）
  *   intel/story.json            情报故事日
  *   reference/myth-data.json    神话原型（单独 loader 读取）
  *
@@ -96,6 +97,11 @@
         lore: {
             file: 'book/lore-data.json', label: '页面内容',
             keys: { pages: 'allLorePages', blocks: 'allLoreBlocks' }
+        },
+        // 语录集（VOW-198）：一本说者语录 + 若干条摘录，后台 admin-quotes 维护，公开页 world/quotes.html 读取
+        quotes: {
+            file: 'book/quotes-data.json', label: '语录集',
+            keys: { collections: 'allQuotesCollections' }
         },
         // 天地图鉴：四个类别（legendary/mythical/starter/late）的中文名与说明，后台可自定义
         // 物资库存（VOW-170）：书里按故事日消耗的物资与批次，只有后台读写，前台不读

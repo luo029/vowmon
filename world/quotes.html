@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>Vowmon Wiki - 语录集</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
+    <style>
+        /* ============ 语录集（VOW-198） ============ */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
+        .font-num { font-family: 'Inter Variable', 'Inter', -apple-system, 'Segoe UI', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; letter-spacing: .01em; }
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; }
+
+        .container { max-width: 980px; margin: 26px auto 44px; background: var(--bg-card); border-radius: 24px; padding: 28px 30px 34px; box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-color) 4%, transparent); }
+
+        /* ---------- 页头 ---------- */
+        .page-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+        .page-head h1 { font-size: 26px; font-weight: 900; color: var(--info-strong); display: flex; align-items: center; gap: 12px; }
+        .page-head h1 .ph-ico { width: 42px; height: 42px; border-radius: 13px; background: var(--info-weak); color: var(--info-strong); display: inline-flex; align-items: center; justify-content: center; font-size: 17px; }
+        .page-head .count { font-size: 12.5px; font-weight: 800; color: var(--rank-orange); background: var(--warning-weak); border: 1px solid var(--warning-weak); padding: 4px 12px; border-radius: 999px; }
+        .page-desc { font-size: 13px; color: var(--text-muted); line-height: 1.85; margin-bottom: 22px; }
+
+        /* ---------- 语录集卡片（选择） ---------- */
+        .coll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .coll-card { font-family: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 7px; padding: 14px 16px 13px; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 15px; color: var(--text-main); transition: border-color .15s, box-shadow .15s, transform .15s, background .15s; position: relative; overflow: hidden; }
+        .coll-card:hover { border-color: var(--info-border); transform: translateY(-1px); box-shadow: 0 6px 16px color-mix(in srgb, var(--shadow-color) 8%, transparent); }
+        .coll-card.active { border-color: var(--info); background: color-mix(in srgb, var(--info-weak) 55%, var(--bg-card)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 14%, transparent); }
+        .coll-card.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--info); }
+        .coll-card.active .cc-title { color: var(--info-strong); }
+        .cc-title { font-size: 16px; font-weight: 900; color: var(--text-main); line-height: 1.45; }
+        .cc-speaker { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--text-sub); }
+        .cc-speaker i { font-size: 10px; color: var(--text-muted); flex: none; }
+        .cc-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+        .cc-subject { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--rank-orange-deep); background: var(--warning-weak); border-radius: 999px; padding: 2px 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cc-count { margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--info); background: var(--info-weak); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+
+        /* ---------- 当前语录集标题区 ---------- */
+        .q-head { padding: 18px 20px 16px; margin-bottom: 16px; background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 18px; }
+        .q-head h2 { font-size: 21px; font-weight: 900; color: var(--info-strong); line-height: 1.45; }
+        .qh-meta { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 8px; }
+        .qh-speaker { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: var(--text-main); }
+        .qh-speaker i { font-size: 11px; color: var(--info); }
+        .qh-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; color: var(--rank-orange-deep); background: var(--warning-weak); border-radius: 999px; padding: 3px 11px; }
+        .qh-chip i { font-size: 10px; }
+        .qh-chip.is-count { color: var(--info); background: var(--info-weak); }
+        .qh-intro { margin-top: 10px; font-size: 13px; line-height: 1.9; color: var(--text-sub); white-space: pre-line; }
+        .qh-spirits { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+        .qh-spirits-label { font-size: 12px; font-weight: 800; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
+        .spirit-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--info-strong); background: var(--bg-card); border: 1px solid var(--info-weak); border-radius: 999px; padding: 4px 12px; transition: border-color .15s, box-shadow .15s; }
+        .spirit-chip:hover { border-color: var(--info); box-shadow: 0 3px 8px color-mix(in srgb, var(--info) 16%, transparent); }
+        .spirit-chip i { font-size: 11px; color: var(--info); }
+
+        /* ---------- 语录卡片 ---------- */
+        .q-list { display: flex; flex-direction: column; gap: 14px; }
+        .q-card { display: flex; gap: 14px; padding: 16px 20px 15px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; transition: border-color .15s, box-shadow .15s; scroll-margin-top: 86px; }
+        .q-card:hover { border-color: var(--info-border); box-shadow: 0 6px 18px color-mix(in srgb, var(--shadow-color) 7%, transparent); }
+        .q-mark { flex: none; width: 34px; display: flex; justify-content: center; }
+        .q-mark span { font-family: Georgia, 'Times New Roman', serif; font-size: 42px; line-height: 1; height: 30px; color: color-mix(in srgb, var(--info) 42%, transparent); user-select: none; }
+        .q-body { flex: 1; min-width: 0; }
+        .q-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+        .q-chapter { font-size: 11.5px; font-weight: 900; color: var(--rank-orange-deep); background: var(--warning-weak); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+        .q-id { font-size: 11px; color: var(--text-faint); font-family: Consolas, 'SF Mono', Menlo, monospace; letter-spacing: .02em; }
+        .q-text { font-size: 16.5px; line-height: 1.95; font-weight: 600; color: var(--text-main); letter-spacing: .01em; word-break: break-word; }
+        .q-src { margin-top: 10px; }
+        .q-toggle { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 12px; font-weight: 800; color: var(--text-sub); background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 999px; padding: 4px 12px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+        .q-toggle:hover, .q-toggle.open { background: var(--info-weak); border-color: var(--info-weak); color: var(--info-strong); }
+        .q-toggle i { font-size: 10px; transition: transform .18s; }
+        .q-toggle.open i { transform: rotate(90deg); }
+        .q-toggle .n { font-weight: 700; color: var(--text-muted); }
+        .q-toggle.open .n { color: var(--info); }
+        .q-src-body { margin-top: 10px; padding: 12px 14px; background: var(--bg-subtle); border-left: 3px solid var(--info-weak); border-radius: 0 12px 12px 0; display: flex; flex-direction: column; gap: 8px; }
+        .q-src-body p { font-size: 13px; line-height: 1.9; color: var(--text-sub); word-break: break-word; }
+
+        /* ---------- 空态 ---------- */
+        .empty-state { text-align: center; padding: 44px 20px; background: var(--bg-subtle); border: 1px dashed var(--border-strong); border-radius: 18px; color: var(--text-muted); }
+        .empty-state .es-ico { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; background: var(--info-weak); color: var(--info); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .empty-state .es-title { font-size: 15.5px; font-weight: 900; color: var(--text-sub); margin-bottom: 6px; }
+        .empty-state .es-sub { font-size: 12.5px; line-height: 1.85; }
+        .empty-state.is-mini { padding: 28px 18px; border-radius: 15px; }
+
+        @media (max-width: 760px) {
+            .container { margin: 14px 12px 30px; padding: 20px 16px 26px; border-radius: 20px; }
+            .q-card { scroll-margin-top: 74px; }
+        }
+        @media (max-width: 640px) {
+            .page-head { gap: 8px 12px; }
+            .page-head h1 { font-size: 22px; }
+            .page-head h1 .ph-ico { width: 36px; height: 36px; border-radius: 11px; font-size: 15px; }
+            .coll-grid { grid-template-columns: minmax(0, 1fr); }
+            .q-head { padding: 15px 15px 14px; }
+            .q-head h2 { font-size: 18px; }
+            .q-card { padding: 14px 14px 13px; gap: 10px; }
+            .q-mark { width: 24px; }
+            .q-mark span { font-size: 32px; height: 24px; }
+            .q-text { font-size: 15.5px; }
+        }
+        @media (max-width: 420px) {
+            .q-mark { display: none; }
+        }
+    </style>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261216a">
+    <script src="../js/navbar.js?v=20261224a" defer></script>
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
+</head>
+<body>
+
+<div id="app">
+    <div id="site-navbar"></div>
+
+    <div class="container">
+        <div class="page-head">
+            <h1><span class="ph-ico"><i class="fa-solid fa-quote-left"></i></span>语录集</h1>
+            <span class="count font-num" v-if="collections.length">{{ collections.length }} 本 · {{ totalEntries }} 条</span>
+        </div>
+        <div class="page-desc">摘录书中人物说过的话，按说者成集、逐条标注章节，并保留原文提及的出处。</div>
+
+        <!-- ============================ 语录集列表 ============================ -->
+        <template v-if="collections.length">
+            <div class="coll-grid">
+                <button type="button" class="coll-card" v-for="c in collections" :key="c.id" :class="{ active: current && c.id === current.id }" @click="selectCollection(c.id)">
+                    <span class="cc-title">{{ c.title || '（未命名语录集）' }}</span>
+                    <span class="cc-speaker" v-if="speakerLine(c)"><i class="fa-solid fa-quote-left"></i>{{ speakerLine(c) }}</span>
+                    <span class="cc-foot">
+                        <span class="cc-subject" v-if="c.subject"><i class="fa-solid fa-tag"></i>{{ c.subject }}</span>
+                        <span class="cc-count font-num">{{ c.entries.length }} 条</span>
+                    </span>
+                </button>
+            </div>
+
+            <!-- ============================ 当前语录集 ============================ -->
+            <template v-if="current">
+                <div class="q-head">
+                    <h2>{{ current.title || '（未命名语录集）' }}</h2>
+                    <div class="qh-meta">
+                        <span class="qh-speaker" v-if="speakerLine(current)"><i class="fa-solid fa-microphone-lines"></i>{{ speakerLine(current) }}</span>
+                        <span class="qh-chip" v-if="current.subject"><i class="fa-solid fa-tag"></i>{{ current.subject }}</span>
+                        <span class="qh-chip is-count"><i class="fa-solid fa-quote-right"></i>{{ current.entries.length }} 条语录</span>
+                    </div>
+                    <div class="qh-intro" v-if="current.intro">{{ current.intro }}</div>
+                    <div class="qh-spirits" v-if="spiritLinks.length">
+                        <span class="qh-spirits-label"><i class="fa-solid fa-link"></i>关联精灵</span>
+                        <a class="spirit-chip" v-for="s in spiritLinks" :key="s.id" :href="spiritHref(s.id)" :title="s.title">
+                            <i class="fa-solid fa-paw"></i>{{ s.label }}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="q-list" v-if="current.entries.length">
+                    <article class="q-card" v-for="(e, i) in current.entries" :key="e.id || ('idx-' + i)" :id="e.id ? ('q-' + e.id) : null">
+                        <div class="q-mark" aria-hidden="true"><span>&ldquo;</span></div>
+                        <div class="q-body">
+                            <div class="q-top">
+                                <span class="q-chapter" v-if="chapterText(e.chapter)">{{ chapterText(e.chapter) }}</span>
+                                <span class="q-id" v-if="e.id">{{ e.id }}</span>
+                            </div>
+                            <blockquote class="q-text">{{ e.quote || '（未填写语录）' }}</blockquote>
+                            <div class="q-src" v-if="e.source.length">
+                                <button type="button" class="q-toggle" :class="{ open: isOpen(e, i) }" :aria-expanded="isOpen(e, i) ? 'true' : 'false'" @click="toggleSrc(e, i)">
+                                    <i class="fa-solid fa-chevron-right"></i>原文提及<span class="n">{{ e.source.length }} 段</span>
+                                </button>
+                                <div class="q-src-body" v-show="isOpen(e, i)">
+                                    <p v-for="(p, j) in e.source" :key="j">{{ p }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <div class="empty-state is-mini" v-else>
+                    <div class="es-title">这本语录集还没有语录</div>
+                    <div class="es-sub">之后会慢慢补上。</div>
+                </div>
+            </template>
+        </template>
+
+        <!-- ============================ 空态 ============================ -->
+        <div class="empty-state" v-else>
+            <div class="es-ico"><i class="fa-solid" :class="loadFailed ? 'fa-cloud-arrow-down' : 'fa-quote-left'"></i></div>
+            <div class="es-title">{{ loadFailed ? '语录数据暂时没拉到' : '还没有语录集' }}</div>
+            <div class="es-sub">{{ loadFailed ? '可能是网络开小差了，刷新页面试试。' : '还没有收录语录，稍后再来看看。' }}</div>
+        </div>
+    </div>
+</div>
+
+<script src="../js/site-config.js?v=20261202d"></script>
+<script src="../js/data-loader.js?v=20261224a"></script>
+<script>
+(function () {
+    /* ---------------- 容错归一化：缺失字段一律按空值处理 ---------------- */
+    function str(v) { return v == null ? '' : String(v); }
+    function normIdList(v) {
+        var arr = Array.isArray(v) ? v : (typeof v === 'string' ? v.split(/[,，\s]+/) : []);
+        var out = [], seen = {};
+        arr.forEach(function (x) {
+            var s = str(x).trim();
+            if (!s || seen[s]) return;
+            seen[s] = 1;
+            out.push(s);
+        });
+        return out;
+    }
+    function normSource(v) {
+        var arr = Array.isArray(v) ? v : (typeof v === 'string' && v ? [v] : []);
+        return arr.map(function (x) { return str(x).trim(); }).filter(Boolean);
+    }
+    function normEntry(e) {
+        var b = (e && typeof e === 'object') ? e : {};
+        return {
+            id: str(b.id).trim(),
+            chapter: str(b.chapter).trim(),
+            quote: str(b.quote).trim(),
+            source: normSource(b.source)
+        };
+    }
+    function normCollection(c) {
+        var b = (c && typeof c === 'object') ? c : {};
+        return {
+            id: str(b.id).trim(),
+            title: str(b.title).trim(),
+            speakerTitle: str(b.speakerTitle).trim(),
+            speaker: str(b.speaker).trim(),
+            subject: str(b.subject).trim(),
+            intro: str(b.intro).trim(),
+            relatedSpirits: normIdList(b.relatedSpirits),
+            entries: (Array.isArray(b.entries) ? b.entries : []).map(normEntry)
+        };
+    }
+    function readRaw() {
+        try {
+            if (typeof allQuotesCollections !== 'undefined' && Array.isArray(allQuotesCollections)) return allQuotesCollections;
+        } catch (e) { /* ignore */ }
+        return [];
+    }
+
+    var loadFailed = false;
+
+    function mountApp() {
+        var createApp = Vue.createApp, ref = Vue.ref, computed = Vue.computed, onMounted = Vue.onMounted;
+
+        var app = createApp({
+            setup: function () {
+                var collections = ref(readRaw().map(normCollection));
+                var activeId = ref('');
+                var expanded = ref({});
+                var vows = ref([]);
+                var failed = ref(loadFailed);
+
+                var speakerLine = function (c) {
+                    if (!c) return '';
+                    return [c.speakerTitle, c.speaker].filter(Boolean).join(' · ');
+                };
+                var totalEntries = computed(function () {
+                    return collections.value.reduce(function (n, c) { return n + ((c.entries && c.entries.length) || 0); }, 0);
+                });
+                var current = computed(function () {
+                    var list = collections.value;
+                    if (!list.length) return null;
+                    return list.filter(function (c) { return c.id === activeId.value; })[0] || list[0];
+                });
+
+                var ensureActive = function () {
+                    var list = collections.value;
+                    if (!list.length) { activeId.value = ''; return; }
+                    if (list.some(function (c) { return c.id === activeId.value; })) return;
+                    activeId.value = list[0].id;
+                };
+                var syncUrl = function () {
+                    try {
+                        var url = new URL(window.location.href);
+                        if (activeId.value) url.searchParams.set('c', activeId.value);
+                        else url.searchParams.delete('c');
+                        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+                    } catch (e) { /* 地址栏改不了不影响页面 */ }
+                };
+
+                var selectCollection = function (id) {
+                    if (!id || id === activeId.value) return;
+                    activeId.value = id;
+                    syncUrl();
+                };
+
+                var chapterText = function (ch) {
+                    var s = str(ch).trim();
+                    if (!s) return '';
+                    return /^\d+$/.test(s) ? ('第' + s + '章') : s;
+                };
+
+                var entryKey = function (e, i) { return (e && e.id) ? e.id : ('idx-' + i); };
+                var isOpen = function (e, i) { return !!expanded.value[entryKey(e, i)]; };
+                var toggleSrc = function (e, i) {
+                    var k = entryKey(e, i);
+                    if (expanded.value[k]) delete expanded.value[k];
+                    else expanded.value[k] = true;
+                };
+
+                var spiritHref = function (id) { return '../dex/vow-detail.html?id=' + encodeURIComponent(id); };
+                var spiritLinks = computed(function () {
+                    var cur = current.value;
+                    if (!cur || !cur.relatedSpirits || !cur.relatedSpirits.length) return [];
+                    var map = {};
+                    (vows.value || []).forEach(function (v) { if (v && v.id != null) map[str(v.id)] = v; });
+                    return cur.relatedSpirits.map(function (id) {
+                        var v = map[id];
+                        var name = v ? str(v.name).trim() : '';
+                        return {
+                            id: id,
+                            label: name ? ('№' + id + ' ' + name) : ('№' + id),
+                            title: name ? ('去精灵图鉴看「' + name + '」') : ('去精灵图鉴看编号 ' + id)
+                        };
+                    });
+                });
+
+                onMounted(function () {
+                    /* 深链：?c=语录集id 选中有这本；#q-条目id 选中有该条目的集并展开原文提及 */
+                    var wantColl = '';
+                    try { wantColl = (new URLSearchParams(window.location.search).get('c') || '').trim(); } catch (e) { wantColl = ''; }
+                    if (wantColl && collections.value.some(function (c) { return c.id === wantColl; })) activeId.value = wantColl;
+                    ensureActive();
+
+                    var hash = '';
+                    try { hash = decodeURIComponent(String(window.location.hash || '').replace(/^#/, '')); } catch (e) { hash = ''; }
+                    if (hash && hash.indexOf('q-') === 0) {
+                        var qid = hash.slice(2);
+                        for (var ci = 0; ci < collections.value.length; ci++) {
+                            var col = collections.value[ci];
+                            var ei = (col.entries || []).findIndex(function (e) { return e.id === qid; });
+                            if (ei < 0) continue;
+                            activeId.value = col.id;
+                            expanded.value[qid] = true;
+                            (function (key) {
+                                setTimeout(function () {
+                                    var el = document.getElementById('q-' + key);
+                                    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+                                }, 120);
+                            })(qid);
+                            break;
+                        }
+                    }
+
+                    /* 关联精灵想知道名字：悄悄拉一次精灵图鉴（拿不到就只显示编号） */
+                    if (window.VowmonData && VowmonData.softReady) {
+                        VowmonData.softReady(['vows']).then(function () {
+                            try {
+                                if (typeof allVowsData !== 'undefined' && Array.isArray(allVowsData)) vows.value = allVowsData;
+                            } catch (e) { /* ignore */ }
+                        }).catch(function () { /* 没名字也能显示编号链接 */ });
+                    }
+
+                    /* 别的标签页（后台）改了语录集数据：本页跟着更新 */
+                    if (window.VowmonData && VowmonData.onChange) {
+                        VowmonData.onChange('quotes', function (bag) {
+                            var list = (bag && Array.isArray(bag.collections)) ? bag.collections : [];
+                            collections.value = list.map(normCollection);
+                            ensureActive();
+                        });
+                    }
+                });
+
+                return {
+                    collections: collections,
+                    activeId: activeId,
+                    totalEntries: totalEntries,
+                    current: current,
+                    spiritLinks: spiritLinks,
+                    loadFailed: failed,
+                    speakerLine: speakerLine,
+                    selectCollection: selectCollection,
+                    chapterText: chapterText,
+                    isOpen: isOpen,
+                    toggleSrc: toggleSrc,
+                    spiritHref: spiritHref
+                };
+            }
+        });
+        app.mount('#app');
+    }
+
+    var started = false;
+    function start(failed) {
+        if (started) return;
+        started = true;
+        loadFailed = !!failed;
+        mountApp();
+    }
+
+    if (window.VowmonData && VowmonData.ready) {
+        VowmonData.ready(['quotes']).then(function () { start(false); }).catch(function () {
+            try { VowmonData.hideBoot(); } catch (e) { /* ignore */ }
+            start(true);
+        });
+    } else {
+        start(true);
+    }
+})();
+</script>
+</body>
+</html>

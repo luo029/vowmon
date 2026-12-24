@@ -28,6 +28,8 @@
         { href: 'admin-intel.html', icon: 'fa-solid fa-satellite-dish', label: '情报台' },
         { href: 'admin-images.html', icon: 'fa-solid fa-images', label: '图片管理' },
         { href: 'admin-lore.html', icon: 'fa-solid fa-file-pen', label: '页面内容' },
+        // VOW-198：公开页 world/quotes.html 的语录集与条目管理
+        { href: 'admin-quotes.html', icon: 'fa-solid fa-quote-left', label: '语录集' },
         { href: 'index.html?tab=settings', icon: 'fa-solid fa-gear', label: '同步配置', tab: 'settings' },
         { href: 'admin-audit.html', icon: 'fa-solid fa-clock-rotate-left', label: '操作审计' }
     ];

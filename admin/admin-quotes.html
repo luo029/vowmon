@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>Vowmon Wiki - 语录集管理</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="../js/theme-init.js?v=20261202d"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/theme/tokens.css?v=20261202d">
+    <link rel="stylesheet" href="../css/admin.css?v=20261219a">
+    <link rel="stylesheet" href="../css/common-ui.css?v=20261212a">
+    <link rel="stylesheet" href="../css/dialog.css?v=20261202d">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
+    <style>
+        /* ============ 语录集管理（VOW-198） ============ */
+        .sync-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+        .sync-chip i { font-size: 10px; }
+        .sync-chip.is-clean { background: var(--success-weak); color: var(--success); }
+        .sync-chip.is-dirty { background: var(--warning-weak); color: var(--rank-orange-deep); }
+        .sync-chip.is-warn { background: var(--danger-weak); color: var(--danger); }
+
+        .intro-tip { background: var(--info-weak); border: 1px solid var(--info-weak); border-radius: 14px; padding: 13px 16px; font-size: 13px; color: var(--info); line-height: 1.9; margin-bottom: 18px; }
+        .intro-tip b { color: var(--info-strong); }
+        .intro-tip code { font-family: Consolas, 'SF Mono', Menlo, monospace; font-size: 12px; background: color-mix(in srgb, var(--bg-card) 70%, transparent); border-radius: 5px; padding: 1px 6px; color: var(--info-strong); }
+
+        /* 分区头 */
+        .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin: 4px 0 12px; }
+        .sec-head h2 { font-size: 17px; font-weight: 900; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .sec-head h2 > i { color: var(--info); font-size: 15px; }
+        .sec-head h2 small { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 2px; }
+        .sec-head.entries { margin-top: 26px; padding-top: 20px; border-top: 1px dashed var(--border); }
+        .sec-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+        .sec-actions .vsel { width: 240px; max-width: 100%; }
+
+        /* 语录集卡片 */
+        .coll-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+        .coll-card { position: relative; display: flex; flex-direction: column; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 15px; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+        .coll-card:hover { border-color: var(--info-border); }
+        .coll-card.active { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 14%, transparent); }
+        .coll-card .cc-main { flex: 1; text-align: left; background: transparent; border: 0; padding: 13px 15px 11px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font-family: inherit; color: var(--text-main); }
+        .coll-card.active .cc-main { background: color-mix(in srgb, var(--info-weak) 50%, var(--bg-card)); }
+        .cc-title-row { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
+        .cc-title { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 900; line-height: 1.45; color: var(--text-main); word-break: break-word; }
+        .coll-card.active .cc-title { color: var(--info-strong); }
+        .cc-count { flex: none; font-size: 11.5px; font-weight: 800; color: var(--info); background: var(--info-weak); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+        .cc-count b { font-family: 'Inter Variable', 'Inter', -apple-system, sans-serif; font-variant-numeric: tabular-nums; font-weight: 900; }
+        .cc-speaker { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--text-sub); }
+        .cc-speaker i { font-size: 10px; color: var(--text-muted); flex: none; }
+        .cc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cc-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cc-tag.is-subject { color: var(--rank-orange-deep); background: var(--warning-weak); }
+        .cc-tag.is-spirit { color: var(--info-strong); background: var(--info-weak); }
+        .cc-tag i { font-size: 9px; }
+        .cc-ops { display: flex; gap: 6px; padding: 8px 12px 11px; border-top: 1px solid var(--border-soft); }
+        .cc-ops .btn { font-size: 12px; padding: 5px 10px; flex: 1; justify-content: center; }
+        .cc-ops .btn.is-danger { color: var(--danger); }
+        .cc-ops .btn.is-danger:hover { background: var(--danger-weak); border-color: var(--danger-weak); color: var(--danger); }
+
+        /* 语录条目卡片 */
+        .entry-list { display: flex; flex-direction: column; gap: 10px; }
+        .entry-card { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; transition: border-color .15s, box-shadow .15s; }
+        .entry-card:hover { border-color: var(--info-border); box-shadow: 0 4px 14px color-mix(in srgb, var(--shadow-color) 7%, transparent); }
+        .ec-idx { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--info-weak); color: var(--info-strong); font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; margin-top: 1px; }
+        .ec-body { flex: 1; min-width: 0; }
+        .ec-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 5px; }
+        .ec-chapter { font-size: 11px; font-weight: 900; color: var(--rank-orange-deep); background: var(--warning-weak); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+        .ec-id { font-size: 11px; color: var(--text-muted); font-family: Consolas, 'SF Mono', Menlo, monospace; }
+        .ec-src-n { font-size: 11px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; }
+        .ec-quote { font-size: 14px; line-height: 1.8; font-weight: 600; color: var(--text-main); word-break: break-word; }
+        .ec-ops { flex: none; display: flex; gap: 4px; }
+        .ec-ops button { width: 30px; height: 30px; border: 0; border-radius: 8px; background: var(--bg-subtle); color: var(--text-sub); cursor: pointer; font-size: 12px; transition: background .12s, color .12s; }
+        .ec-ops button:hover:not(:disabled) { background: var(--info-weak); color: var(--info-strong); }
+        .ec-ops button.x:hover:not(:disabled) { background: var(--danger-weak); color: var(--danger); }
+        .ec-ops button:disabled { opacity: .35; cursor: not-allowed; }
+
+        .q-empty { background: var(--bg-subtle); border: 1px dashed var(--border-strong); border-radius: 14px; padding: 30px 18px; text-align: center; color: var(--text-muted); font-size: 13px; line-height: 1.9; }
+
+        /* 弹窗：z-index 1150（比自绘下拉 1300 低，避免下拉被蒙层盖住） */
+        .qm-modal { position: fixed; inset: 0; z-index: 1150; background: color-mix(in srgb, var(--shadow-color) 42%, transparent); display: flex; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; overscroll-behavior: contain; }
+        .qm-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; width: min(500px, 100%); margin: auto; padding: 18px 20px; box-shadow: 0 18px 48px color-mix(in srgb, var(--shadow-color) 30%, transparent); }
+        .qm-box.is-wide { width: min(640px, 100%); }
+        .qm-box h3 { font-size: 16px; font-weight: 900; margin-bottom: 12px; }
+        .qm-box h3 i { color: var(--text-muted); font-size: 14px; margin-right: 4px; }
+        .qm-box label { display: block; margin-bottom: 10px; }
+        .qm-box label > span { display: block; font-size: 11.5px; font-weight: 800; color: var(--text-sub); margin-bottom: 4px; }
+        .qm-box input.inp, .qm-box textarea.inp { width: 100%; border: 1px solid var(--info-weak); border-radius: 9px; background: var(--bg-card); color: var(--text-main); font: inherit; font-size: 13px; outline: none; box-sizing: border-box; }
+        .qm-box input.inp { height: 36px; padding: 0 10px; }
+        .qm-box textarea.inp { padding: 8px 10px; line-height: 1.7; resize: vertical; display: block; }
+        .qm-box input.inp:focus, .qm-box textarea.inp:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 14%, transparent); }
+        .qm-box .qm-row { display: flex; gap: 10px; }
+        .qm-box .qm-row > label { flex: 1; min-width: 0; }
+        .qm-box .qm-tip { font-size: 11px; color: var(--text-muted); line-height: 1.65; margin: -4px 0 10px; }
+        .qm-box .qm-err { background: var(--danger-weak); color: var(--danger); border-radius: 9px; padding: 7px 11px; font-size: 12px; margin-bottom: 10px; }
+        .qm-box footer { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
+        .qm-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--info-strong); background: var(--info-weak); border-radius: 999px; padding: 1px 8px; margin: 0 4px 2px 0; }
+        .qm-chip i { font-size: 9px; }
+
+        @media (max-width: 760px) {
+            .qm-box .qm-row { flex-direction: column; gap: 0; }
+            .entry-card { flex-wrap: wrap; }
+            .ec-ops { width: 100%; justify-content: flex-end; }
+            .sec-actions { width: 100%; }
+            .sec-actions .vsel { flex: 1; min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <header class="topbar">
+        <h1><i class="fa-solid fa-quote-left"></i> 语录集管理
+            <span class="sync-chip" :class="syncChip.cls"><i class="fa-solid" :class="syncChip.icon"></i>{{ syncChip.text }}</span>
+        </h1>
+        <div class="topbar-actions">
+            <button class="btn btn-outline" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> 返回精灵后台</button>
+            <button class="btn btn-success" @click="syncToGitHub" :disabled="isSyncing">
+                <i class="fa-brands fa-github" v-if="!isSyncing"></i>
+                <i class="fa-solid fa-spinner fa-spin" v-if="isSyncing"></i>
+                {{ isSyncing ? '正在同步...' : '同步到仓库' }}
+            </button>
+            <button class="btn btn-outline" @click="pullFromRepo" :disabled="isSyncing" title="从数据仓库读取 book/quotes-data.json 覆盖本机草稿"><i class="fa-solid fa-cloud-arrow-down"></i> 从仓库拉取</button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="side-nav"></div>
+        </aside>
+
+        <main class="main-content">
+            <div class="intro-tip">
+                <b>语录集 = 一本说者语录 + 若干条摘录</b>：先建「语录集」（集名、说者身份 / 姓名、对象主题、关联精灵编号），再给选中的这本集添加「语录条目」（章节、语录正文、原文提及）。<br>
+                每次点「确定」都会<b>立刻存到本机</b>，前台 <code>world/quotes.html</code> 马上能看到；确认无误后点右上角「同步到仓库」推到 <code>book/quotes-data.json</code>。
+            </div>
+
+            <!-- ============================ 语录集 ============================ -->
+            <div class="sec-head">
+                <h2><i class="fa-solid fa-book-open"></i> 语录集 <small>共 {{ collections.length }} 本</small></h2>
+                <button class="btn btn-primary" @click="openCollection()"><i class="fa-solid fa-plus"></i> 新增语录集</button>
+            </div>
+            <div class="coll-list" v-if="collections.length">
+                <div class="coll-card" v-for="c in collections" :key="c.id" :class="{ active: current && c.id === current.id }" :data-id="c.id">
+                    <button type="button" class="cc-main" @click="selectCollection(c.id)" title="选中这本，在下面管理它的语录条目">
+                        <span class="cc-title-row">
+                            <span class="cc-title">{{ c.title || '（未命名语录集）' }}</span>
+                            <span class="cc-count"><b>{{ c.entries.length }}</b> 条</span>
+                        </span>
+                        <span class="cc-speaker" v-if="speakerLine(c)"><i class="fa-solid fa-quote-left"></i>{{ speakerLine(c) }}</span>
+                        <span class="cc-tags" v-if="c.subject || c.relatedSpirits.length">
+                            <span class="cc-tag is-subject" v-if="c.subject"><i class="fa-solid fa-tag"></i>{{ c.subject }}</span>
+                            <span class="cc-tag is-spirit" v-if="c.relatedSpirits.length"><i class="fa-solid fa-paw"></i>{{ c.relatedSpirits.length }} 只精灵</span>
+                        </span>
+                    </button>
+                    <div class="cc-ops">
+                        <button class="btn btn-outline" @click="openCollection(c.id)"><i class="fa-solid fa-pen"></i> 编辑</button>
+                        <button class="btn btn-outline is-danger" @click="removeCollection(c.id)"><i class="fa-solid fa-trash"></i> 删除</button>
+                    </div>
+                </div>
+            </div>
+            <div class="q-empty" v-else>
+                还没有语录集。点右上角「新增语录集」开始。<br>
+                比如：集名「大音乐家语录集」、说者身份「大音乐家」、说者姓名「沃兹基硕德」。
+            </div>
+
+            <!-- ============================ 语录条目 ============================ -->
+            <template v-if="current">
+                <div class="sec-head entries">
+                    <h2><i class="fa-solid fa-list-ul"></i> 语录条目 <small>{{ current.title || '未命名语录集' }} · {{ entries.length }} 条</small></h2>
+                    <div class="sec-actions">
+                        <vow-select v-model="activeId" :options="collectionOptions" placeholder="切换语录集"></vow-select>
+                        <button class="btn btn-primary" @click="openEntry()"><i class="fa-solid fa-plus"></i> 新增语录</button>
+                    </div>
+                </div>
+                <div class="entry-list" v-if="entries.length">
+                    <div class="entry-card" v-for="(e, i) in entries" :key="e.id || ('idx-' + i)">
+                        <span class="ec-idx">{{ i + 1 }}</span>
+                        <div class="ec-body">
+                            <div class="ec-top">
+                                <span class="ec-chapter" v-if="chapterText(e.chapter)">{{ chapterText(e.chapter) }}</span>
+                                <span class="ec-id" v-if="e.id">{{ e.id }}</span>
+                                <span class="ec-src-n" v-if="e.source.length"><i class="fa-solid fa-align-left"></i>原文 {{ e.source.length }} 段</span>
+                            </div>
+                            <div class="ec-quote">{{ e.quote || '（未填写语录）' }}</div>
+                        </div>
+                        <div class="ec-ops">
+                            <button type="button" title="上移" :disabled="i === 0" @click="moveEntry(i, -1)"><i class="fa-solid fa-arrow-up"></i></button>
+                            <button type="button" title="下移" :disabled="i === entries.length - 1" @click="moveEntry(i, 1)"><i class="fa-solid fa-arrow-down"></i></button>
+                            <button type="button" title="编辑这条语录" @click="openEntry(e.id)"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" class="x" title="删除这条语录" @click="removeEntry(e.id)"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="q-empty" v-else>
+                    「{{ current.title || '未命名语录集' }}」还没有语录。点「新增语录」添加第一条——章节填 29 这种数字，前台会自动显示成「第29章」。
+                </div>
+            </template>
+        </main>
+    </div>
+
+    <!-- ============================ 语录集表单 ============================ -->
+    <div class="qm-modal" v-if="colForm.open" @click.self="closeCollection">
+        <div class="qm-box">
+            <h3><i class="fa-solid fa-book-open"></i>{{ colForm.isEdit ? '编辑语录集' : '新增语录集' }}</h3>
+            <label><span>集名 *</span><input class="inp" v-model="colForm.title" placeholder="如：大音乐家语录集" maxlength="60"></label>
+            <div class="qm-row">
+                <label><span>说者身份（可空）</span><input class="inp" v-model="colForm.speakerTitle" placeholder="如：大音乐家" maxlength="40"></label>
+                <label><span>说者姓名（可空）</span><input class="inp" v-model="colForm.speaker" placeholder="如：沃兹基硕德" maxlength="40"></label>
+            </div>
+            <label><span>对象 / 主题（可空）</span><input class="inp" v-model="colForm.subject" placeholder="如：音乐与勤勉" maxlength="60"></label>
+            <label><span>关联精灵编号（可空，多个用逗号隔开）</span><input class="inp" v-model="colForm.relatedSpiritsText" placeholder="如：101, 102" spellcheck="false"></label>
+            <div class="qm-tip" v-if="colForm.relatedSpiritsText.trim() && colFormSpirits.length">
+                前台会链接到：<span class="qm-chip" v-for="s in colFormSpirits" :key="s.id"><i class="fa-solid fa-paw"></i>{{ s.label }}</span>
+            </div>
+            <div class="qm-tip" v-else>编号就是精灵图鉴里的编号（如 101）；前台「语录集」页会把它显示成可点击的精灵链接。</div>
+            <label><span>简介（可空）</span><textarea class="inp" rows="3" v-model="colForm.intro" placeholder="一两句话介绍这本语录集"></textarea></label>
+            <div class="qm-err" v-if="colForm.err">{{ colForm.err }}</div>
+            <footer>
+                <button class="btn btn-outline" @click="closeCollection">取消</button>
+                <button class="btn btn-primary" @click="submitCollection"><i class="fa-solid fa-check"></i> 确定</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ============================ 语录条目表单 ============================ -->
+    <div class="qm-modal" v-if="entryForm.open" @click.self="closeEntry">
+        <div class="qm-box is-wide">
+            <h3><i class="fa-solid fa-quote-right"></i>{{ entryForm.isEdit ? '编辑语录' : '新增语录' }}</h3>
+            <div class="qm-tip" style="margin:-6px 0 10px;font-size:12px;">所属语录集：<b>{{ current ? (current.title || '未命名语录集') : '' }}</b></div>
+            <div class="qm-row">
+                <label><span>章节（数字自动显示「第29章」，也可填文字）</span><input class="inp" v-model="entryForm.chapter" placeholder="如：29" maxlength="30"></label>
+                <label><span>条目 id（可改，留空自动生成）</span><input class="inp" v-model="entryForm.id" placeholder="留空自动生成，如 mq-003" spellcheck="false" maxlength="40"></label>
+            </div>
+            <label><span>语录正文 *</span><textarea class="inp" rows="3" v-model="entryForm.quote" placeholder="这句话的正文"></textarea></label>
+            <label><span>原文提及（一段一行，可空）</span><textarea class="inp" rows="6" v-model="entryForm.sourceText" placeholder="原文里提到这句话的段落，一行一段"></textarea></label>
+            <div class="qm-tip">原文提及在前台默认收起，点「原文提及」展开；一行存一段。</div>
+            <div class="qm-err" v-if="entryForm.err">{{ entryForm.err }}</div>
+            <footer>
+                <button class="btn btn-outline" @click="closeEntry">取消</button>
+                <button class="btn btn-primary" @click="submitEntry"><i class="fa-solid fa-check"></i> 确定</button>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<script src="../js/site-config.js?v=20261127a"></script>
+<script src="../js/data-loader.js?v=20261224a"></script>
+<script src="../js/audit-log.js?v=20261128"></script>
+<script src="../js/github-api.js?v=20261127b"></script>
+<script src="../js/common-ui.js?v=20261126s"></script>
+<script src="../js/dialog.js?v=20261126s"></script>
+<script src="../js/vow-select.js?v=20261221c"></script>
+<script src="../js/admin-quotes.js?v=20261224a"></script>
+<script src="sidebar.js?v=20261224a"></script>
+</body>
+</html>

@@ -699,6 +699,7 @@ createApp({
             stages: { stages: '阶段境界' },
             characters: { characters: '御兽人物', factions: '阵营', groups: '人物分组' },
             lore: { pages: '页面清单', blocks: '文本块' },
+            quotes: { collections: '语录集列表' },
             realm: { labels: '类别名称', descs: '类别说明' },
             intelStory: { story: '故事日' },
             intelSources: { sources: '信源列表' }

@@ -96,6 +96,7 @@
                         { label: '御兽师图鉴', href: 'world/trainers.html' },
                         { label: '势力版图', href: 'world/factions.html' },
                         { label: '故事时间线', href: 'records/timeline.html' },
+                        { label: '语录集', href: 'world/quotes.html', icon: 'fa-solid fa-quote-left' },
                         { label: '元域演化史', href: 'world/lore.html', subs: [
                             { label: '十八生态界', soon: true }
                         ] }
@@ -178,6 +179,7 @@
         'mythology.html': 'tools',
         'mythology-tree.html': 'tools',
         'items.html': 'dex',
+        'quotes.html': 'dex',
         'calculator.html': 'tools',
         'coverage.html': 'tools',
         'battle.html': 'tools',
