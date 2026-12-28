@@ -255,7 +255,7 @@
 <!-- 数据先于配置引入：item-config 要读 items-data.js 里的自定义类型 / 分组 -->
 <script src="../js/data-loader.js?v=20261224a"></script>
 <script src="../js/item-config.js?v=20261202d"></script>
-<script src="../js/card-export.js?v=20261217a"></script>
+    <script src="../js/card-export.js?v=20261228h"></script>
 <script src="../js/vow-select.js?v=20261221c"></script>
 <script>
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
@@ -403,31 +403,27 @@ VowmonData.ready(['items']).then(function () {
                 return sameGroup.concat(sameKind).slice(0, 4);
             });
 
-            /* 导出道具卡（TCG 卡牌风格：大图 + 分类/售价 + 说明） */
+            /* 导出道具卡（VOW-222：道具专属双版式，完整字段交给卡片弹窗） */
             const exportCard = () => {
                 const it = currentItem.value;
                 if (!it || !window.VowmonCard) return;
-                const ability = {
-                    tag: '分类',
-                    name: it.category || it.group || '道具',
-                    text: [it.kind ? '大类：' + it.kind : '', it.price ? '售价：' + it.price + ' ' + (it.currency || '联盟币') : ''].filter(Boolean).join('　')
-                };
                 window.VowmonCard.open({
-                    label: '道具',
-                    name: it.name,
-                    badgeLabel: it.price ? 'PRICE' : 'ITEM',
-                    badgeValue: it.price ? String(it.price) : '—',
-                    types: [{ name: it.group || '道具', color: cssVar('--item-group'), icon: 'fa-solid fa-flask' }],
-                    image: it.icon ? iconUrl(it.icon) : '',
-                    ability: (ability.name || ability.text) ? ability : null,
-                    sections: ['ability', 'desc'],
-                    secLabels: { ability: '分类与售价', desc: '物品说明' },
-                    desc: it.desc || '',
-                    descLabel: '物品说明',
-                    accent: cssVar('--item-accent'),
                     variant: 'item',
-                    footLeft: '',
-                    footRight: 'VOWMON WIKI'
+                    id: it.id,
+                    name: it.name,
+                    kind: it.kind,
+                    group: it.group,
+                    category: it.category,
+                    icon: it.icon || '',
+                    iconClass: it.iconClass || '',
+                    color: it.color || '',
+                    price: it.price || '',
+                    currency: it.currency || '',
+                    desc: it.desc || '',
+                    obtain: Array.isArray(it.obtain) ? it.obtain.slice() : [],
+                    origin: it.origin || '',
+                    image: it.icon ? iconUrl(it.icon) : '',
+                    accent: it.color || cssVar('--item-accent') || '#b7791f'
                 });
             };
 

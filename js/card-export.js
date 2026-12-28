@@ -435,7 +435,25 @@
         opt.noPlaceholder = !!opt.noPlaceholder;
         /* 底纹风格：ray 属性光效 / gradient 纯渐变 / plain 浅色纸面 */
         opt.bg = ['ray', 'gradient', 'plain'].indexOf(opt.bg) >= 0 ? opt.bg : 'ray';
-        opt.accent = String(opt.accent || (opt.types[0] && opt.types[0].color) || '#4299e1');
+        /* 道具卡（variant === 'item'）：完整字段规整，默认边框色跟随道具主色 */
+        if (opt.variant === 'item') {
+            opt.id = String(opt.id == null ? '' : opt.id).trim();
+            opt.kind = String(opt.kind || '').trim();
+            opt.group = String(opt.group || '').trim();
+            opt.category = String(opt.category || '').trim();
+            opt.icon = String(opt.icon || '').trim();
+            opt.iconClass = String(opt.iconClass || '').trim();
+            opt.color = String(opt.color || opt.accent || '#b7791f').trim();
+            opt.price = String(opt.price == null ? '' : opt.price).trim();
+            opt.currency = String(opt.currency || '').trim();
+            opt.origin = String(opt.origin || '').trim();
+            opt.obtain = Array.isArray(opt.obtain)
+                ? opt.obtain.map(x => String(x == null ? '' : x).trim()).filter(Boolean)
+                : (opt.obtain ? [String(opt.obtain).trim()].filter(Boolean) : []);
+            opt.hideIcon = !!opt.hideIcon;
+            opt.layout = opt.layout === 'landscape' ? 'landscape' : 'portrait';
+        }
+        opt.accent = String(opt.accent || (opt.variant === 'item' ? opt.color : '') || (opt.types[0] && opt.types[0].color) || '#4299e1');
         return opt;
     }
 
@@ -1222,9 +1240,877 @@
         return cv;
     }
 
+    /* ------------------------------------------------------- 道具卡（variant === 'item'，VOW-222 v3：宝可梦道具卡风） */
+    const ITEM_X = 40;
+    const ITEM_R = W - 40;                            /* 740 */
+    const ITEM_CW = ITEM_R - ITEM_X;                  /* 700 */
+
+    function itemAccent(o) {
+        return o.accent || o.color || '#b7791f';
+    }
+
+    function itemLum(hex) {
+        const c = String(hex || '#000000').replace('#', '');
+        if (c.length < 6) return 0.5;
+        const r = parseInt(c.slice(0, 2), 16) / 255, g = parseInt(c.slice(2, 4), 16) / 255, b = parseInt(c.slice(4, 6), 16) / 255;
+        return 0.299 * r + 0.587 * g + 0.114 * b;
+    }
+    function itemOnAccent(accent) {
+        return itemLum(accent) > 0.62 ? '#2a2110' : '#ffffff';
+    }
+
+    function fitItemTitle(ctx, text, maxW, maxSize, minSize, fontFn, weight) {
+        let size = maxSize;
+        while (size > minSize) {
+            fontFn(ctx, size, weight);
+            if (ctx.measureText(text).width <= maxW) break;
+            size -= 2;
+        }
+        if (size < minSize) size = minSize;
+        fontFn(ctx, size, weight);
+        let str = text;
+        if (ctx.measureText(str).width > maxW) {
+            const chars = Array.from(str);
+            while (chars.length > 1) {
+                chars.pop();
+                while (chars.length && /[（(【「『《〈·\s]/.test(chars[chars.length - 1])) chars.pop();
+                const test = chars.join('') + '…';
+                if (ctx.measureText(test).width <= maxW) { str = test; break; }
+            }
+        }
+        return { text: str, size };
+    }
+
+    function fitItemTitleLines(ctx, text, maxW, maxSize, minSize, maxLines, fontFn, weight) {
+        let size = maxSize;
+        let lines = [];
+        while (size >= minSize) {
+            fontFn(ctx, size, weight);
+            lines = wrap(ctx, text, maxW);
+            if (lines.length <= maxLines) break;
+            size -= 2;
+        }
+        if (size < minSize) size = minSize;
+        fontFn(ctx, size, weight);
+        if (lines.length > maxLines) lines = fitLines(ctx, text, maxW, maxLines);
+        return { lines, size };
+    }
+
+    /* 道具编号（纯中文口径）：i001 → 编号 001 */
+    function itemIdText(o) {
+        if (!o.id) return '';
+        const raw = String(o.id).trim();
+        const tail = raw.replace(/^[A-Za-z_-]+/, '');
+        return '编号 ' + (tail || raw);
+    }
+
+    function itemCatList(o) {
+        return [o.kind, o.group, o.category].filter(Boolean);
+    }
+
+    /* 大类「物品」是默认项，卡面不再重复显示；仅「精灵果实 / 精灵蛋」等非默认大类出角标 */
+    function itemKindTagText(o) {
+        const k = String(o.kind || '').trim();
+        return k && k !== '物品' ? k : '';
+    }
+
+    function itemCardChips(o) {
+        return [itemKindTagText(o), o.group, o.category].filter(Boolean);
+    }
+
+    /* 价格胶囊：中文币种 + 宋体数字，不用英文、不用币种图标；全卡只出现一次 */
+    function itemCurrencyLabel(cur) {
+        const s = String(cur || '').trim();
+        /* 禁止英文：空值或带英文字母的币种一律显示「联盟币」 */
+        if (!s || /[A-Za-z]/.test(s)) return '联盟币';
+        return s;
+    }
+
+    function itemPriceBadge3(o, ctx, compact) {
+        if (!o.price) return null;
+        const text = o.price + ' ' + itemCurrencyLabel(o.currency);
+        const maxW = compact ? 220 : 300;
+        let size = compact ? 24 : 28;
+        setFont(ctx, size, 800);
+        while (ctx.measureText(text).width + (compact ? 26 : 34) > maxW && size > 16) {
+            size -= 1;
+            setFont(ctx, size, 800);
+        }
+        let str = text;
+        if (ctx.measureText(str).width + (compact ? 26 : 34) > maxW) {
+            const chars = Array.from(str);
+            while (chars.length > 1) {
+                chars.pop();
+                const test = chars.join('') + '…';
+                if (ctx.measureText(test).width + (compact ? 26 : 34) <= maxW) { str = test; break; }
+            }
+        }
+        const padX = compact ? 13 : 17;
+        const tw = ctx.measureText(str).width;
+        return { text: str, size, w: tw + padX * 2, h: compact ? 40 : 46, padX };
+    }
+
+    function drawItemPriceBadge3(ctx, b, x, y, accent) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(15,23,32,0.18)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
+        roundRect(ctx, x, y, b.w, b.h, b.h / 2);
+        const g = ctx.createLinearGradient(x, y, x, y + b.h);
+        g.addColorStop(0, shade(accent, 1.04));
+        g.addColorStop(1, shade(accent, 0.80));
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.restore();
+        roundRect(ctx, x + 1, y + 1, b.w - 2, b.h - 2, (b.h - 2) / 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        setFont(ctx, b.size, 800);
+        ctx.fillStyle = itemOnAccent(accent);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.text, x + b.w / 2, y + b.h / 2 + 1.5);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+    }
+
+    /* 类型角标（宝可梦道具卡的 Item 标）：取第一项分类填实主色胶囊 */
+    function itemTypeTag3(o, ctx, compact) {
+        const text = itemKindTagText(o);
+        if (!text) return null;
+        const size = compact ? 16 : 19;
+        setFont(ctx, size, 900);
+        const h = compact ? 32 : 38;
+        return { text, size, h, w: ctx.measureText(text).width + (compact ? 24 : 30) };
+    }
+    function drawItemTypeTag3(ctx, p, x, y, accent) {
+        roundRect(ctx, x, y, p.w, p.h, p.h / 2);
+        ctx.fillStyle = accent;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        setFont(ctx, p.size, 900);
+        ctx.fillStyle = itemOnAccent(accent);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.text, x + p.w / 2, y + p.h / 2 + 1.5);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+    }
+
+    /* 编号胶囊（白底主色描边） */
+    function itemIdPill3(o, ctx, compact) {
+        if (!o.id) return null;
+        const text = itemIdText(o);
+        const size = compact ? 16 : 20;
+        setFont(ctx, size, 800);
+        const h = compact ? 34 : 40;
+        return { text, size, h, w: ctx.measureText(text).width + (compact ? 22 : 30) };
+    }
+    function drawItemIdPill3(ctx, p, x, y, accent) {
+        roundRect(ctx, x, y, p.w, p.h, p.h / 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.fill();
+        ctx.strokeStyle = hexA(accent, 0.5);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        setFont(ctx, p.size, 800);
+        ctx.fillStyle = shade(accent, 0.72);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.text, x + p.w / 2, y + p.h / 2 + 1.5);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+    }
+
+    /* 图标：有图用图，无图用彩色 iconClass，两者都无才用轻量占位（不用大字首字） */
+    function drawItemIcon(ctx, o, img, cx, cy, boxSize, glyphSize, color, accent) {
+        if (img && img.width && img.height) {
+            const r = Math.min(boxSize / img.width, boxSize / img.height);
+            const dw = img.width * r, dh = img.height * r;
+            ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+            return;
+        }
+        if (o.iconClass) {
+            const glyph = faGlyph(o.iconClass);
+            if (glyph) {
+                setIconFont(ctx, glyphSize);
+                ctx.fillStyle = color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(glyph, cx, cy + glyphSize * 0.02);
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+                return;
+            }
+        }
+        const ph = faGlyph('fa-solid fa-box-open') || '□';
+        setIconFont(ctx, Math.round(glyphSize * 0.56));
+        ctx.fillStyle = hexA(accent, 0.5);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ph, cx, cy + 2);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+    }
+
+    /* 分类胶囊排布 */
+    function itemChipRows(ctx, chips, maxW, font, H, padX, gapX, gapY) {
+        if (!chips.length) return null;
+        setFont(ctx, font, 800);
+        const rows = [];
+        let cur = [], curW = 0;
+        chips.forEach(text => {
+            const w = ctx.measureText(text).width + padX * 2;
+            if (cur.length && curW + gapX + w > maxW) {
+                rows.push({ items: cur, w: curW });
+                cur = []; curW = 0;
+            }
+            cur.push({ text, w });
+            curW += (cur.length > 1 ? gapX : 0) + w;
+        });
+        if (cur.length) rows.push({ items: cur, w: curW });
+        return { rows, h: H, gapX, gapY, font, padX, totalH: rows.length * H + (rows.length - 1) * gapY };
+    }
+    function drawItemChips(ctx, c, cx, top, accent, align) {
+        let y = top;
+        c.rows.forEach(row => {
+            let x = align === 'left' ? cx : cx - row.w / 2;
+            row.items.forEach(ch => {
+                roundRect(ctx, x, y, ch.w, c.h, c.h / 2);
+                ctx.fillStyle = tint(accent, 0.89);
+                ctx.fill();
+                ctx.strokeStyle = hexA(accent, 0.42);
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                setFont(ctx, c.font, 800);
+                ctx.fillStyle = shade(accent, 0.70);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(ch.text, x + ch.w / 2, y + c.h / 2 + 1);
+                x += ch.w + c.gapX;
+            });
+            y += c.h + c.gapY;
+        });
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+    }
+
+    /* 整卡纸面：外圈主色卡框（扁平渐变，无斜纹角饰）+ 内芯纸面；三款背景风格 */
+    function paintItemPaper(ctx, W, H, accent, bg) {
+        roundRect(ctx, 0, 0, W, H, 30);
+        const frame = ctx.createLinearGradient(0, 0, W, H);
+        frame.addColorStop(0, shade(accent, 1.12));
+        frame.addColorStop(0.45, accent);
+        frame.addColorStop(1, shade(accent, 0.76));
+        ctx.fillStyle = frame;
+        ctx.fill();
+
+        ctx.save();
+        roundRect(ctx, 12, 12, W - 24, H - 24, 21);
+        ctx.clip();
+        const base = ctx.createLinearGradient(0, 12, 0, H - 12);
+        if (bg === 'plain') {
+            base.addColorStop(0, '#fffefb');
+            base.addColorStop(1, '#fbf5e7');
+            ctx.fillStyle = base;
+            ctx.fillRect(12, 12, W - 24, H - 24);
+            const sheen = ctx.createRadialGradient(W * 0.15, 20, 4, W * 0.15, 20, W * 0.7);
+            sheen.addColorStop(0, 'rgba(255,255,255,0.6)');
+            sheen.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(12, 12, W - 24, H - 24);
+        } else {
+            base.addColorStop(0, tint(accent, bg === 'gradient' ? 0.90 : 0.87));
+            base.addColorStop(1, tint(accent, bg === 'gradient' ? 0.975 : 0.96));
+            ctx.fillStyle = base;
+            ctx.fillRect(12, 12, W - 24, H - 24);
+            if (bg !== 'gradient') {
+                const glow = ctx.createRadialGradient(W * 0.78, H * 0.12, 10, W * 0.78, H * 0.12, W * 0.6);
+                glow.addColorStop(0, hexA(accent, 0.18));
+                glow.addColorStop(0.6, hexA(accent, 0.06));
+                glow.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(12, 12, W - 24, H - 24);
+                ctx.save();
+                ctx.rotate(-0.3);
+                ctx.fillStyle = 'rgba(255,255,255,0.12)';
+                for (let i = -H; i < W * 1.8; i += 108) ctx.fillRect(i, -H, 28, H * 3);
+                ctx.restore();
+            }
+        }
+        ctx.restore();
+        roundRect(ctx, 12, 12, W - 24, H - 24, 21);
+        ctx.strokeStyle = 'rgba(255,255,255,0.78)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+
+    /* 插画窗底纹（竖版顶部 / 横版左栏）：柔光 + 光束按背景风格，另有装饰圈 */
+    function paintItemStage(ctx, x, y, w, h, r, accent, bg, cx, cy) {
+        ctx.save();
+        roundRect(ctx, x, y, w, h, r);
+        ctx.clip();
+        const g = ctx.createLinearGradient(0, y, 0, y + h);
+        if (bg === 'plain') {
+            g.addColorStop(0, tint(accent, 0.925));
+            g.addColorStop(1, tint(accent, 0.972));
+        } else {
+            g.addColorStop(0, tint(accent, 0.80));
+            g.addColorStop(1, tint(accent, 0.92));
+        }
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, w, h);
+        if (bg !== 'plain') {
+            const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.62);
+            glow.addColorStop(0, hexA(accent, 0.24));
+            glow.addColorStop(0.6, hexA(accent, 0.08));
+            glow.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(x, y, w, h);
+        }
+        if (bg === 'ray') {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-0.3);
+            ctx.fillStyle = 'rgba(255,255,255,0.14)';
+            for (let i = -h; i < w * 1.7; i += 100) ctx.fillRect(i, -h, 32, h * 2.8);
+            ctx.restore();
+        }
+        ctx.restore();
+    }
+
+    /* 区块盒子：白底圆角 + 主色描边，左上角填实主色「标题签」，正文独立排版 */
+    const ITEM_HEAD_ICON = { '说明': 'fa-solid fa-book-open', '获取方式': 'fa-solid fa-compass', '来源': 'fa-solid fa-link' };
+
+    /* 区块盒子的胶囊标题签：实心主色 + 中文小图标，和深灰正文强区分 */
+    function itemBlockHeader(ctx, text, x, top, accent, compact) {
+        const h = compact ? 34 : 42;
+        const size = compact ? 18 : 22;
+        const padX = compact ? 13 : 18;
+        setFont(ctx, size, 900);
+        const tw = ctx.measureText(text).width;
+        const glyph = ITEM_HEAD_ICON[text] ? faGlyph(ITEM_HEAD_ICON[text]) : '';
+        const gs = compact ? 15 : 19;
+        const gw = glyph ? gs + (compact ? 7 : 8) : 0;
+        const w = tw + gw + padX * 2;
+        roundRect(ctx, x, top, w, h, h / 2);
+        ctx.fillStyle = accent;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        const fg = itemOnAccent(accent);
+        if (glyph) {
+            setIconFont(ctx, gs);
+            ctx.fillStyle = fg;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(glyph, x + padX, top + h / 2 + 1);
+        }
+        setFont(ctx, size, 900);
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x + padX + gw, top + h / 2 + 1.5);
+        ctx.textBaseline = 'alphabetic';
+        return w;
+    }
+
+    /* 页脚：主色虚线 + 右对齐「道具图鉴」 */
+    function drawItemFooter(ctx, o, H, accent) {
+        if (!o.footRight) return;
+        const fy = H - 58;
+        ctx.save();
+        ctx.strokeStyle = hexA(accent, 0.36);
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(ITEM_X + 4, fy);
+        ctx.lineTo(ITEM_R - 4, fy);
+        ctx.stroke();
+        ctx.restore();
+        setFont(ctx, 19, 800);
+        ctx.fillStyle = shade(accent, 0.72);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(String(o.footRight), ITEM_R - 4, fy + 31);
+        ctx.textAlign = 'left';
+    }
+
+    /* ---------------- 竖版图鉴卡 v5：类宝可梦道具卡（超大幅主视觉 + 单行大字标题） ----------------
+       顶部：左对齐大字名称（固定 60px 单行，长了截断加省略号，不再缩小换行） + 右上「编号 / 价格」胶囊 →
+       左对齐分类胶囊 → 大幅主视觉窗（700×520，超大图标 340）→ 白底圆角盒 + 实心主色胶囊标题签 + 大号正文。 */
+    function measureItemPortrait(o, ctx, base) {
+        const L = Object.assign(base, { layout: 'portrait' });
+        const compactTop = !!o.hideIcon;
+        const idPill = itemIdPill3(o, ctx, false);
+        const price = itemPriceBadge3(o, ctx, false);
+        const chips = itemCardChips(o);
+        let cursor = 40;
+
+        /* 右上角组：编号 + 价格右对齐 */
+        const rightItems = [];
+        let rxRight = ITEM_R;
+        if (price) { rightItems.push({ kind: 'price', b: price, x: rxRight - price.w }); rxRight -= price.w + 8; }
+        if (idPill) { rightItems.push({ kind: 'id', b: idPill, x: rxRight - idPill.w }); rxRight -= idPill.w + 8; }
+        const rightW = rightItems.length ? ITEM_R - rightItems[rightItems.length - 1].x : 0;
+        L.topRight = rightItems;
+
+        /* 名称：固定 60px 单行，字数多了只做优雅截断（…），绝不缩字或折行 */
+        const nameMaxW = Math.max(260, ITEM_CW - (rightW > 0 ? rightW + 18 : 0));
+        if (o.name) {
+            const fit = fitItemTitle(ctx, o.name, nameMaxW, 60, 60, setDisplayFont, 900);
+            L.name = { text: fit.text, size: 60, lineH: 68, top: cursor, x: ITEM_X };
+            cursor += 68 + 12;
+        } else {
+            cursor = 98;
+        }
+
+        /* 分类胶囊左对齐（默认大类「物品」不上卡） */
+        const chipRows = itemChipRows(ctx, chips, ITEM_CW, 20, 38, 16, 10, 8);
+        if (chipRows) {
+            L.chips = { data: chipRows, top: cursor, left: ITEM_X };
+            cursor += chipRows.totalH + 14;
+        } else {
+            cursor += 6;
+        }
+
+        /* 超大幅主视觉窗：700×520 */
+        if (!compactTop) {
+            L.stage = { x: ITEM_X, y: cursor, w: ITEM_CW, h: 520 };
+            cursor = L.stage.y + L.stage.h + 20;
+        } else {
+            cursor += 4;
+        }
+
+        const BX = ITEM_X, BW = ITEM_CW;
+        const inner = BW - 36;
+        const rawBlocks = [];
+        if (o.desc) {
+            setFont(ctx, 26, 700);
+            rawBlocks.push({ type: 'desc', lines: fitLinesBalanced(ctx, o.desc, inner, 6) });
+        }
+        if (o.obtain.length) {
+            setFont(ctx, 24, 700);
+            rawBlocks.push({ type: 'obtain', items: o.obtain.slice(0, 3).map(t => fitLines(ctx, t, inner - 48, 2)), more: o.obtain.length > 3 ? o.obtain.length : 0 });
+        }
+        if (o.origin) {
+            setFont(ctx, 24, 700);
+            rawBlocks.push({ type: 'origin', lines: fitLines(ctx, o.origin, inner, 3) });
+        }
+        const blocks = [];
+        rawBlocks.forEach((b, i) => {
+            if (i > 0) cursor += 18;
+            const top = cursor;
+            const blk = { type: b.type, top };
+            const bodyTop = top + 68;
+            if (b.type === 'desc') {
+                blk.lines = b.lines;
+                blk.bodyTop = bodyTop;
+                blk.h = 68 + b.lines.length * 44 + 18;
+            } else if (b.type === 'obtain') {
+                let iy = 0;
+                blk.items = b.items.map(ls => {
+                    const it = { lines: ls, top: iy };
+                    iy += ls.length * 38 + 12;
+                    return it;
+                });
+                iy -= 12;
+                blk.more = b.more;
+                if (b.more) { blk.moreTop = iy + 10; iy = blk.moreTop + 30; }
+                blk.bodyTop = bodyTop;
+                blk.h = 68 + iy + 20;
+            } else {
+                blk.lines = b.lines;
+                blk.bodyTop = bodyTop;
+                blk.h = 68 + b.lines.length * 38 + 18;
+            }
+            blocks.push(blk);
+            cursor = top + blk.h;
+        });
+        L.blocks = blocks;
+        L.boxX = BX;
+        L.boxW = BW;
+        L.H = Math.max(cursor + 34 + (L.hasFoot ? 68 : 0), 800);
+        return L;
+    }
+
+    function paintItemPortrait(ctx, o, img, L) {
+        const acc = itemAccent(o);
+        const ink = shade(acc, 0.72);
+        const color = o.color || acc;
+
+        (L.topRight || []).forEach(it => {
+            if (it.kind === 'price') drawItemPriceBadge3(ctx, it.b, it.x, 42, acc);
+            else drawItemIdPill3(ctx, it.b, it.x, 45, acc);
+        });
+
+        /* 单行大字名称 */
+        if (L.name) {
+            setDisplayFont(ctx, L.name.size, 900);
+            ctx.fillStyle = '#18202a';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(L.name.text, L.name.x, L.name.top + 54);
+        }
+        if (L.chips) drawItemChips(ctx, L.chips.data, L.chips.left, L.chips.top, acc, 'left');
+
+        /* 超大幅主视觉窗：超大图标 / 大图，白底聚光大圆 + 装饰环 */
+        if (L.stage) {
+            const st = L.stage;
+            const gx = st.x + st.w / 2, gy = st.y + st.h / 2;
+            paintItemStage(ctx, st.x, st.y, st.w, st.h, 24, acc, o.bg, gx, gy);
+            roundRect(ctx, st.x, st.y, st.w, st.h, 24);
+            ctx.strokeStyle = hexA(acc, 0.36);
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+            roundRect(ctx, st.x + 9, st.y + 9, st.w - 18, st.h - 18, 17);
+            ctx.strokeStyle = hexA(acc, 0.22);
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            if (o.bg === 'ray') {
+                ctx.beginPath();
+                ctx.arc(gx, gy, 226, 0, Math.PI * 2);
+                ctx.strokeStyle = hexA(acc, 0.24);
+                ctx.lineWidth = 2.2;
+                ctx.setLineDash([5, 11]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (o.bg === 'gradient') {
+                ctx.beginPath();
+                ctx.arc(gx, gy, 226, 0, Math.PI * 2);
+                ctx.strokeStyle = hexA(acc, 0.17);
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(gx, gy, 192, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.66)';
+            ctx.fill();
+            ctx.strokeStyle = hexA(acc, 0.20);
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            drawItemIcon(ctx, o, img, gx, gy, 400, 340, color, acc);
+            if (o.bg === 'ray') {
+                const stars = [[-1, -1, 1.15], [1, -1, 0.8], [1.09, 0.86, 0.95], [-1.12, 0.9, 0.68]];
+                ctx.fillStyle = 'rgba(255,255,255,0.72)';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                stars.forEach(([dx, dy, k]) => {
+                    ctx.font = Math.round(26 * k) + 'px system-ui, sans-serif';
+                    ctx.fillText('✦', gx + dx * 262, gy + dy * 172);
+                });
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+            }
+        }
+
+        (L.blocks || []).forEach(b => {
+            const x = L.boxX, w = L.boxW, top = b.top;
+            roundRect(ctx, x, top, w, b.h, 18);
+            ctx.fillStyle = 'rgba(255,255,255,0.72)';
+            ctx.fill();
+            ctx.strokeStyle = hexA(acc, 0.30);
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            const bx = x + 18, inner = w - 36;
+            const bodyTop = b.bodyTop;
+            if (b.type === 'desc') {
+                itemBlockHeader(ctx, '说明', bx, top + 14, acc, false);
+                setFont(ctx, 26, 700);
+                ctx.fillStyle = '#2d3742';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+                b.lines.forEach((line, i) => drawTextLine(ctx, line, bx, bodyTop + 27 + i * 44, inner, 26));
+            } else if (b.type === 'obtain') {
+                itemBlockHeader(ctx, '获取方式', bx, top + 14, acc, false);
+                const nums = ['一', '二', '三'];
+                b.items.forEach((it, idx) => {
+                    const base = bodyTop + it.top + 25;
+                    ctx.beginPath();
+                    ctx.arc(bx + 17, base - 9, 17, 0, Math.PI * 2);
+                    ctx.fillStyle = acc;
+                    ctx.fill();
+                    setFont(ctx, 19, 900);
+                    ctx.fillStyle = itemOnAccent(acc);
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(nums[idx] || '', bx + 17, base - 8);
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'alphabetic';
+                    setFont(ctx, 24, 700);
+                    ctx.fillStyle = '#2d3742';
+                    it.lines.forEach((line, k) => drawTextLine(ctx, line, bx + 46, base + k * 38, inner - 48, 24));
+                });
+                if (b.more) {
+                    setFont(ctx, 19, 800);
+                    ctx.fillStyle = ink;
+                    ctx.textAlign = 'left';
+                    ctx.fillText('等共 ' + b.more + ' 条，仅列前 3 条', bx + 46, bodyTop + b.moreTop + 20);
+                }
+            } else if (b.type === 'origin') {
+                itemBlockHeader(ctx, '来源', bx, top + 14, acc, false);
+                setFont(ctx, 24, 700);
+                ctx.fillStyle = '#3a4654';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+                b.lines.forEach((line, k) => drawTextLine(ctx, line, bx, bodyTop + 27 + k * 38, inner, 24));
+            }
+        });
+    }
+
+    /* ---------------- 横版速查卡 v5：左插画窗（大图标）+ 右内容盒 ---------------- */
+    function measureItemLandscape(o, ctx, base) {
+        const L = Object.assign(base, { layout: 'landscape' });
+        const cats = itemCardChips(o);
+        const leftX = 28, leftW = 256;
+        const rightX = 302;
+        const rightW = ITEM_R - rightX + 2;   /* 440 → 到 742 */
+
+        const hasLeft = !o.hideIcon || !!o.name || !!o.id;
+        L.hasLeft = hasLeft;
+        const rx = hasLeft ? rightX : ITEM_X;
+        const rw = hasLeft ? rightW : ITEM_CW;
+        L.rightX = rx;
+        L.rightW = rw;
+
+        const chips = itemChipRows(ctx, cats, rw - 208, 18, 34, 12, 8, 6);
+        const price = itemPriceBadge3(o, ctx, true);
+        const chipH = chips ? chips.totalH : 0;
+
+        let cursor = 28;
+        L.head = { chips, price, top: cursor, h: Math.max(chipH, price ? price.h : 0, 34) };
+        cursor += L.head.h + 12;
+        L.headLineY = cursor;
+        cursor += 16;
+
+        const rawBlocks = [];
+        const boxPad = 24;
+        const inner = rw - boxPad * 2;
+        if (o.desc) {
+            setFont(ctx, 21, 700);
+            rawBlocks.push({ type: 'desc', lines: fitLinesBalanced(ctx, o.desc, inner, 4) });
+        }
+        if (o.obtain.length) {
+            setFont(ctx, 19, 700);
+            rawBlocks.push({ type: 'obtain', items: o.obtain.slice(0, 3).map(t => fitLines(ctx, t, inner - 44, 2)), more: o.obtain.length > 3 ? o.obtain.length : 0 });
+        }
+        if (o.origin) {
+            setFont(ctx, 19, 700);
+            rawBlocks.push({ type: 'origin', lines: fitLines(ctx, o.origin, inner, 2) });
+        }
+        const blocks = [];
+        rawBlocks.forEach((b, i) => {
+            if (i > 0) cursor += 10;
+            const top = cursor;
+            const blk = { type: b.type, top };
+            const bodyTop = top + 54;
+            if (b.type === 'desc') {
+                blk.lines = b.lines;
+                blk.bodyTop = bodyTop;
+                blk.h = 54 + b.lines.length * 33 + 12;
+            } else if (b.type === 'obtain') {
+                let iy = 0;
+                blk.items = b.items.map(ls => {
+                    const it = { lines: ls, top: iy };
+                    iy += ls.length * 31 + 6;
+                    return it;
+                });
+                iy -= 6;
+                blk.more = b.more;
+                if (b.more) { blk.moreTop = iy + 6; iy = blk.moreTop + 24; }
+                blk.bodyTop = bodyTop;
+                blk.h = 54 + iy + 14;
+            } else {
+                blk.lines = b.lines;
+                blk.bodyTop = bodyTop;
+                blk.h = 54 + b.lines.length * 31 + 12;
+            }
+            blocks.push(blk);
+            cursor = top + blk.h;
+        });
+        L.blocks = blocks;
+        L.boxX = rx;
+        L.boxW = rw;
+
+        /* 左栏内容排布：大图标（r112 / 字形 196）+ 单行标题（36px，长了截断） */
+        const stack = [];
+        let sh = 0;
+        const idPill = itemIdPill3(o, ctx, true);
+        if (idPill) { stack.push({ k: 'id', top: sh, pill: idPill }); sh += idPill.h + 8; }
+        if (!o.hideIcon) { stack.push({ k: 'icon', top: sh, r: 112 }); sh += 224 + 12; }
+        if (o.name) {
+            const fit = fitItemTitle(ctx, o.name, leftW - 36, 36, 36, setDisplayFont, 900);
+            const lineH = 43;
+            stack.push({ k: 'name', top: sh, text: fit.text, size: 36, lineH });
+            sh += lineH + 4;
+        }
+        const stackH = Math.max(sh - 4, 0);
+        const HnoFoot = Math.max(cursor + 30, stackH + 84, 360);
+        L.H = HnoFoot + (L.hasFoot ? 68 : 0);
+        L.leftPanel = { x: leftX, y: 28, w: leftW, h: HnoFoot - 56 };
+        const stackTop = L.leftPanel.y + Math.max(18, (L.leftPanel.h - stackH) / 2);
+        stack.forEach(s => { s.absTop = stackTop + s.top; });
+        L.leftStack = { items: stack, cx: leftX + leftW / 2, innerW: leftW - 34 };
+        return L;
+    }
+
+    function paintItemLandscape(ctx, o, img, L) {
+        const acc = itemAccent(o);
+        const ink = shade(acc, 0.72);
+        const color = o.color || acc;
+
+        if (L.hasLeft) {
+            const lp = L.leftPanel;
+            const cx = L.leftStack.cx;
+            paintItemStage(ctx, lp.x, lp.y, lp.w, lp.h, 20, acc, o.bg, cx, lp.y + lp.h * 0.36);
+            roundRect(ctx, lp.x, lp.y, lp.w, lp.h, 20);
+            ctx.strokeStyle = hexA(acc, 0.34);
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            roundRect(ctx, lp.x + 6, lp.y + 6, lp.w - 12, lp.h - 12, 15);
+            ctx.strokeStyle = hexA(acc, 0.20);
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            if (o.bg === 'ray') {
+                ctx.beginPath();
+                ctx.arc(cx, lp.y + lp.h * 0.36, 122, 0, Math.PI * 2);
+                ctx.strokeStyle = hexA(acc, 0.22);
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 9]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+            if (!o.hideIcon) {
+                const iconItem = L.leftStack.items.find(x => x.k === 'icon');
+                if (iconItem) {
+                    const cy = iconItem.absTop + iconItem.r;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, iconItem.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255,255,255,0.74)';
+                    ctx.fill();
+                    ctx.strokeStyle = hexA(acc, 0.20);
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+                    drawItemIcon(ctx, o, img, cx, cy, 214, 196, color, acc);
+                }
+            }
+            L.leftStack.items.forEach(it => {
+                const top = it.absTop;
+                if (it.k === 'id') drawItemIdPill3(ctx, it.pill, cx - it.pill.w / 2, top, acc);
+                else if (it.k === 'name') {
+                    setDisplayFont(ctx, it.size, 900);
+                    ctx.fillStyle = '#18202a';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.fillText(it.text, cx, top + Math.round(it.size * 0.9));
+                }
+            });
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+        }
+
+        const rx = L.rightX, rw = L.rightW;
+        const h = L.head;
+        if (h) {
+            if (h.chips) drawItemChips(ctx, h.chips, rx + h.chips.rows[0].w / 2, h.top, acc);
+            if (h.price) drawItemPriceBadge3(ctx, h.price, rx + rw - h.price.w, h.top + Math.max(0, Math.round((h.h - h.price.h) / 2)), acc);
+        }
+        ctx.fillStyle = hexA(acc, 0.30);
+        ctx.fillRect(rx, L.headLineY, rw, 1.5);
+
+        (L.blocks || []).forEach(b => {
+            const x = L.boxX, w = L.boxW, top = b.top;
+            roundRect(ctx, x, top, w, b.h, 14);
+            ctx.fillStyle = 'rgba(255,255,255,0.68)';
+            ctx.fill();
+            ctx.strokeStyle = hexA(acc, 0.28);
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            const bx = x + 12, inner = w - 24;
+            const bodyTop = b.bodyTop;
+            if (b.type === 'desc') {
+                itemBlockHeader(ctx, '说明', bx, top + 10, acc, true);
+                setFont(ctx, 21, 700);
+                ctx.fillStyle = '#2d3742';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+                b.lines.forEach((line, i) => drawTextLine(ctx, line, bx, bodyTop + 22 + i * 33, inner, 21));
+            } else if (b.type === 'obtain') {
+                itemBlockHeader(ctx, '获取方式', bx, top + 10, acc, true);
+                const nums = ['一', '二', '三'];
+                b.items.forEach((it, idx) => {
+                    const base = bodyTop + it.top + 21;
+                    ctx.beginPath();
+                    ctx.arc(bx + 14, base - 7, 14, 0, Math.PI * 2);
+                    ctx.fillStyle = acc;
+                    ctx.fill();
+                    setFont(ctx, 16, 900);
+                    ctx.fillStyle = itemOnAccent(acc);
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(nums[idx] || '', bx + 14, base - 6);
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'alphabetic';
+                    setFont(ctx, 19, 700);
+                    ctx.fillStyle = '#2d3742';
+                    it.lines.forEach((line, k) => drawTextLine(ctx, line, bx + 38, base + k * 31, inner - 44, 19));
+                });
+                if (b.more) {
+                    setFont(ctx, 16, 800);
+                    ctx.fillStyle = ink;
+                    ctx.textAlign = 'left';
+                    ctx.fillText('等共 ' + b.more + ' 条，仅列前 3 条', bx + 38, bodyTop + b.moreTop + 16);
+                }
+            } else if (b.type === 'origin') {
+                itemBlockHeader(ctx, '来源', bx, top + 10, acc, true);
+                setFont(ctx, 19, 700);
+                ctx.fillStyle = '#3a4654';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+                b.lines.forEach((line, k) => drawTextLine(ctx, line, bx, bodyTop + 22 + k * 31, inner, 19));
+            }
+        });
+    }
+
+    function measureItem(o) {
+        const ctx = document.createElement('canvas').getContext('2d');
+        const base = { hasFoot: !!o.footRight };
+        return o.layout === 'landscape' ? measureItemLandscape(o, ctx, base) : measureItemPortrait(o, ctx, base);
+    }
+
+    function paintItem(o, img, L) {
+        const H = L.H;
+        const S = 2;
+        const cv = document.createElement('canvas');
+        cv.width = W * S;
+        cv.height = H * S;
+        const ctx = cv.getContext('2d');
+        ctx.scale(S, S);
+        const accent = itemAccent(o);
+
+        paintItemPaper(ctx, W, H, accent, o.bg);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        if (L.layout === 'landscape') paintItemLandscape(ctx, o, img, L);
+        else paintItemPortrait(ctx, o, img, L);
+        drawItemFooter(ctx, o, H, accent);
+        return cv;
+    }
+
     function fileName(o) {
         const safe = String(o.name || 'card').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
-        return safe + '_' + String(o.label || '契约精灵') + '卡.png';
+        const kind = o.label || (o.variant === 'item' ? '道具' : '契约精灵');
+        return safe + '_' + kind + '卡.png';
     }
 
     function toast(msg, type) {
@@ -1234,17 +2120,24 @@
 
     async function render(opts) {
         const o = normalize(opts);
+        const itemSample = o.variant === 'item'
+            ? [o.id, o.kind, o.group, o.category, o.price, o.currency, o.origin, o.obtain.join(' ')].join(' ')
+            : '';
         const sample = [o.name, o.label, o.badgeValue, o.badgeLabel, o.desc, o.descLabel,
             o.footLeft, o.footRight, o.dexNo, o.dexNo2,
             o.ability ? (o.ability.tag + o.ability.name + o.ability.text) : '',
             o.info.map(r => r.label + r.value).join(' '),
             (o.stats || []).map(r => r.label + r.value).join(' '),
             (o.rank ? '当前实力' + o.rank.value : '') + (o.quan ? '权柄' + o.quan.value : ''),
-            o.types.map(t => t.name).join('')].join(' ');
+            o.types.map(t => t.name).join(''), itemSample].join(' ');
 
         const imgP = loadImage(o.image);
-        await ensureFonts(sample, o.badgeValue);
+        await ensureFonts(sample, o.badgeValue || (o.variant === 'item' ? o.price : ''));
         const img = await imgP;
+        if (o.variant === 'item') {
+            const layout = measureItem(o);
+            return paintItem(o, img, layout);
+        }
         const layout = measure(o);
         return paint(o, img, layout);
     }
@@ -1320,7 +2213,7 @@
             '<div class="vwc-title"><i class="fa-solid fa-id-card"></i> 生成卡片</div>' +
             '<div class="vwc-sec vwc-main"><div class="vwc-sec-t">卡面内容</div><div class="vwc-sec-body"></div></div>' +
             '<div class="vwc-btns">' +
-            '<button class="vwc-btn primary"><i class="fa-solid fa-download"></i> 下载卡片 PNG</button>' +
+            '<button class="vwc-btn primary"><i class="fa-solid fa-download"></i> 下载卡片图片</button>' +
             '<button class="vwc-btn ghost"><i class="fa-solid fa-xmark"></i> 取消</button>' +
             '</div></div></div>';
         document.body.appendChild(mask);
@@ -1333,7 +2226,7 @@
             const btn = mask.querySelector('.vwc-btn.primary');
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 正在生成…';
-            try { await onDownload(); } finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-download"></i> 下载卡片 PNG'; }
+            try { await onDownload(); } finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-download"></i> 下载卡片图片'; }
         });
         mask._close = close;
         return mask;
@@ -1343,6 +2236,7 @@
     async function open(opts) {
         if (modalEl && modalEl._close) modalEl._close();
         const o = normalize(opts);
+        const isItem = o.variant === 'item';
 
         /* 内容区块：ability / ability2(招式) / stats(资料条，逐项单独开关) / rank(当前实力) / quan(权柄) / info / desc */
         const DEFT_LABEL = {
@@ -1387,13 +2281,55 @@
             { key: 'shinySparks', label: '图上金色星光', on: !!o.shinySparks }
         ] : [];
 
+        /* 道具卡专用开关（VOW-222）：内容区块 + 卡面元素，空字段置灰且默认关 */
+        const itemHas = isItem ? {
+            cats: !!(o.kind || o.group || o.category),
+            desc: !!o.desc,
+            obtain: o.obtain.length > 0,
+            origin: !!o.origin,
+            icon: !!(o.image || o.icon || o.iconClass),
+            name: !!o.name,
+            price: !!o.price,
+            id: !!o.id
+        } : { cats: false, desc: false, obtain: false, origin: false, icon: false, name: false, price: false, id: false };
+        const itemContent = isItem ? [
+            { key: 'cats', label: '分类信息', on: itemHas.cats, disabled: !itemHas.cats },
+            { key: 'desc', label: '物品说明', on: itemHas.desc, disabled: !itemHas.desc },
+            { key: 'obtain', label: '获取方式' + (o.obtain.length > 3 ? '（最多 3 条）' : ''), on: itemHas.obtain, disabled: !itemHas.obtain },
+            { key: 'origin', label: '来源', on: false, disabled: !itemHas.origin }
+        ] : [];
+        const itemElem = isItem ? [
+            { key: 'icon', label: '图标', on: itemHas.icon, disabled: !itemHas.icon },
+            { key: 'name', label: '名称', on: itemHas.name, disabled: !itemHas.name },
+            { key: 'price', label: '价格', on: itemHas.price, disabled: !itemHas.price },
+            { key: 'itemId', label: o.id ? '编号（' + itemIdText(o).replace(/^编号\s*/, '') + '）' : '编号', on: false, disabled: !itemHas.id },
+            { key: 'foot', label: '页脚（道具图鉴）', on: false }
+        ] : [];
+
         const mask = buildModal(async () => { await save(mask._current()); });
         const prev = mask.querySelector('.vwc-preview');
         const bodySec = mask.querySelector('.vwc-sec-body');
-        const styleState = { accent: o.accent, bg: o.bg || 'ray' };
+        const styleState = { accent: o.accent, bg: o.bg || 'ray', layout: o.layout || 'portrait' };
 
         const buildOpts = () => {
             const cur = normalize(opts);
+            if (isItem) {
+                const on = {};
+                itemContent.concat(itemElem).forEach(x => { on[x.key] = x.on; });
+                if (!on.cats) { cur.kind = ''; cur.group = ''; cur.category = ''; }
+                if (!on.desc) cur.desc = '';
+                if (!on.obtain) cur.obtain = [];
+                if (!on.origin) cur.origin = '';
+                if (!on.icon) { cur.icon = ''; cur.iconClass = ''; cur.image = ''; cur.hideIcon = true; }
+                if (!on.name) cur.name = '';
+                if (!on.price) { cur.price = ''; cur.currency = ''; }
+                if (!on.itemId) cur.id = '';
+                cur.footRight = on.foot ? '道具图鉴' : '';
+                cur.layout = styleState.layout;
+                cur.accent = styleState.accent;
+                cur.bg = styleState.bg;
+                return cur;
+            }
             secs.forEach(s => {
                 if (s.on) return;
                 if (s.key === 'ability') cur.ability = null;
@@ -1483,6 +2419,16 @@
             const row = document.createElement('div');
             row.className = 'vwc-opt' + (item.on ? ' on' : ' off');
             row.innerHTML = '<i class="fa-solid ' + (item.on ? 'fa-square-check' : 'fa-square') + '"></i><span>' + item.label + '</span>';
+            /* 空字段开关：置灰、默认关、不可点 */
+            if (item.disabled) {
+                row.classList.remove('on');
+                row.classList.add('off');
+                row.querySelector('i').className = 'fa-solid fa-square';
+                row.style.opacity = '.55';
+                row.style.cursor = 'default';
+                parent.appendChild(row);
+                return row;
+            }
             row.addEventListener('click', () => {
                 item.on = !item.on;
                 row.classList.toggle('on', item.on);
@@ -1508,35 +2454,79 @@
             return row;
         };
 
-        /* —— 内容区块 ——（资料条拆成逐项开关：主人 / 性格 / 身高 / 体重） */
-        const g1 = makeGroup('内容区块');
-        secs.forEach(s => {
-            if (s.key === 'stats') {
-                if (!s.empty) statItems.forEach(it => makeToggle(g1, it));
-                return;
+        if (isItem) {
+            /* —— 道具：内容区块 / 卡面元素（独立开关，实时预览） —— */
+            const g1 = makeGroup('内容区块');
+            itemContent.forEach(it => makeToggle(g1, it));
+            const g2 = makeGroup('卡面元素');
+            itemElem.forEach(it => makeToggle(g2, it));
+        } else {
+            /* —— 内容区块 ——（资料条拆成逐项开关：主人 / 性格 / 身高 / 体重） */
+            const g1 = makeGroup('内容区块');
+            secs.forEach(s => {
+                if (s.key === 'stats') {
+                    if (!s.empty) statItems.forEach(it => makeToggle(g1, it));
+                    return;
+                }
+                const row = makeToggle(g1, s);
+                if (s.empty) { row.style.opacity = '.55'; row.style.cursor = 'default'; }
+            });
+
+            /* —— 卡面元素 —— */
+            const g2 = makeGroup('卡面元素');
+            els.forEach(e => {
+                if (e.key === 'types' && !o.types.length) { const r = makeToggle(g2, e); r.style.opacity = '.55'; r.style.cursor = 'default'; return; }
+                if (e.key === 'dexNo' && !o.dexNo) { const r = makeToggle(g2, e); r.style.opacity = '.55'; r.style.cursor = 'default'; return; }
+                if (e.key === 'image' && !o.image) { const r = makeToggle(g2, e); r.style.opacity = '.55'; r.style.cursor = 'default'; return; }
+                makeToggle(g2, e);
+            });
+
+            /* —— 异色细节 —— */
+            if (shinyEls.length) {
+                const g3 = makeGroup('异色（闪光）');
+                shinyEls.forEach(e => makeToggle(g3, e));
             }
-            const row = makeToggle(g1, s);
-            if (s.empty) { row.style.opacity = '.55'; row.style.cursor = 'default'; }
-        });
-
-        /* —— 卡面元素 —— */
-        const g2 = makeGroup('卡面元素');
-        els.forEach(e => {
-            if (e.key === 'types' && !o.types.length) { const r = makeToggle(g2, e); r.style.opacity = '.55'; r.style.cursor = 'default'; return; }
-            if (e.key === 'dexNo' && !o.dexNo) { const r = makeToggle(g2, e); r.style.opacity = '.55'; r.style.cursor = 'default'; return; }
-            if (e.key === 'image' && !o.image) { const r = makeToggle(g2, e); r.style.opacity = '.55'; r.style.cursor = 'default'; return; }
-            makeToggle(g2, e);
-        });
-
-        /* —— 异色细节 —— */
-        let g3 = null;
-        if (shinyEls.length) {
-            g3 = makeGroup('异色（闪光）');
-            shinyEls.forEach(e => makeToggle(g3, e));
         }
 
-        /* —— 样式：边框颜色 / 背景（自定义下拉，不用系统菜单） —— */
+        /* —— 样式：布局（仅道具）/ 边框颜色 / 背景（自定义下拉，不用系统菜单） —— */
         const g4 = makeGroup('样式');
+        const extraDDClosers = [];
+        if (isItem) {
+            const layoutRow = makeStyleRow(g4, '布局', '');
+            const LAYOUT_OPTS = [['portrait', '竖版图鉴卡'], ['landscape', '横版速查卡']];
+            const ldd = document.createElement('div');
+            ldd.className = 'vwc-dd';
+            ldd.style.width = '132px';
+            ldd.innerHTML = '<button type="button" class="vwc-dd-btn"><span>' +
+                (LAYOUT_OPTS.find(x => x[0] === styleState.layout) || LAYOUT_OPTS[0])[1] +
+                '</span><i class="fa-solid fa-chevron-down"></i></button><div class="vwc-dd-menu"></div>';
+            layoutRow.appendChild(ldd);
+            const lbtn = ldd.querySelector('.vwc-dd-btn');
+            const lmenu = ldd.querySelector('.vwc-dd-menu');
+            lmenu.style.minWidth = '132px';
+            const closeLD = () => lmenu.classList.remove('open');
+            LAYOUT_OPTS.forEach(([val, lab]) => {
+                const optEl = document.createElement('div');
+                optEl.className = 'vwc-dd-opt' + (val === styleState.layout ? ' sel' : '');
+                optEl.textContent = lab;
+                optEl.addEventListener('click', () => {
+                    styleState.layout = val;
+                    lbtn.querySelector('span').textContent = lab;
+                    lmenu.querySelectorAll('.vwc-dd-opt').forEach(el => el.classList.remove('sel'));
+                    optEl.classList.add('sel');
+                    closeLD();
+                    refreshOpts();
+                });
+                lmenu.appendChild(optEl);
+            });
+            lbtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                lmenu.classList.toggle('open');
+                if (lmenu.classList.contains('open')) requestAnimationFrame(() => lmenu.scrollIntoView({ block: 'nearest' }));
+            });
+            document.addEventListener('click', closeLD);
+            extraDDClosers.push(closeLD);
+        }
         makeStyleRow(g4, '边框颜色', '<input type="color" class="vwc-color" value="' + (o.accent || '#4299e1') + '">');
         const bgRow = makeStyleRow(g4, '背景', '');
         const BG_OPTS = [['ray', '属性光效'], ['gradient', '纯渐变'], ['plain', '浅色纸面']];
@@ -1572,7 +2562,10 @@
             }
         });
         document.addEventListener('click', closeDD);
-        mask._cleanupDD = () => document.removeEventListener('click', closeDD);
+        mask._cleanupDD = () => {
+            document.removeEventListener('click', closeDD);
+            extraDDClosers.forEach(fn => document.removeEventListener('click', fn));
+        };
         const colorInput = g4.querySelector('.vwc-color');
         colorInput.addEventListener('input', () => { styleState.accent = colorInput.value; refreshOpts(); });
 
