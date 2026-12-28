@@ -63,6 +63,7 @@ const app = createApp({
             types: [],
             pokemons: [],        // 常规天禀持有者（图鉴编号）
             hiddenPokemons: [],  // 隐藏天禀持有者（图鉴编号）
+            desc: '',            // 天禀描述（VOW-221：风味句，和天禀效果 effect 各自独立）
             origin: '',          // 原型 / 取材自（自由填写，默认空）
             effect: ''
         });
@@ -76,6 +77,8 @@ const app = createApp({
                 types: Array.isArray(t.types) ? t.types : [],
                 pokemons: res.self,
                 hiddenPokemons: res.stone,
+                /* VOW-221：天禀描述；旧记录没有 desc / 不是字符串统一按 ''，不丢原字段 */
+                desc: (t && typeof t.desc === 'string') ? t.desc : '',
                 origin: String(t.origin || '').trim()
             };
         });
@@ -84,11 +87,13 @@ const app = createApp({
         /* ------------------------------------------------------------ 显示列 */
         const showColSettings = ref(false);
         const allColumns = {
-            name: '天禀名称', types: '属性', pokemons: '拥有精灵', effect: '效果'
+            name: '天禀名称', types: '属性', pokemons: '拥有精灵', desc: '天禀描述', effect: '效果'
         };
         // 显示列状态持久化：localStorage['vowmon_traits_visible_cols']
         // 未存过 -> null（默认全选）；存过 -> 数组（可能是空数组，代表用户全取消）
         const COLS_KEY = 'vowmon_traits_visible_cols';
+        // VOW-221：新增「天禀描述」列的一次性迁移标记（防用户手动取消后又被自动补回）
+        const COLS_DESC_MIGRATED_KEY = 'vowmon_traits_cols_desc_migrated';
         const loadVisibleCols = () => {
             try {
                 const raw = localStorage.getItem(COLS_KEY);
@@ -99,6 +104,13 @@ const app = createApp({
                 const filtered = saved.filter(k => valid.includes(k));
                 // 存过但是全是已不存在的列（改过字段名）→ 视为无效，回默认；空数组则尊重用户"全取消"
                 if (saved.length && !filtered.length) return null;
+                /* VOW-221：老配置里没有「天禀描述」这一列 → 一次性补进去（之后用户可自行取消） */
+                if (saved.length && filtered.length) {
+                    if (!saved.includes('desc') && filtered.includes('effect') && !localStorage.getItem(COLS_DESC_MIGRATED_KEY)) {
+                        filtered.push('desc');
+                    }
+                    localStorage.setItem(COLS_DESC_MIGRATED_KEY, '1');
+                }
                 return filtered;
             } catch (err) {
                 console.warn('显示列配置解析失败，改用默认', err);
@@ -195,6 +207,8 @@ const app = createApp({
                 if (!Array.isArray(copy.pokemons)) copy.pokemons = [];
                 if (!Array.isArray(copy.hiddenPokemons)) copy.hiddenPokemons = [];
                 if (copy.origin == null) copy.origin = '';
+                /* VOW-221：旧记录没有 desc 回填空串，保证表单不出现 undefined */
+                if (typeof copy.desc !== 'string') copy.desc = (copy.desc == null ? '' : String(copy.desc));
                 form.value = copy;
             } else {
                 isEdit.value = false;
@@ -221,6 +235,8 @@ const app = createApp({
                     ' 项无法解析的持有者，请先修精灵库');
             }
             item.origin = String(item.origin || '').trim();   // 原型 / 取材自，默认留空
+            /* VOW-221：天禀描述独立保存（去首尾空白；没填存 ''），与天禀效果 effect 互不影响 */
+            item.desc = (typeof item.desc === 'string') ? item.desc.trim() : '';
 
             if (isEdit.value && editIndex.value > -1) {
                 traits.value.splice(editIndex.value, 1, item);
@@ -565,6 +581,7 @@ app.component('trait-table', {
                     <th v-if="visibleCols.includes('name')">天禀名称</th>
                     <th v-if="visibleCols.includes('types')">属性</th>
                     <th v-if="visibleCols.includes('pokemons')">拥有精灵</th>
+                    <th v-if="visibleCols.includes('desc')">描述</th>
                     <th v-if="visibleCols.includes('effect')">效果</th>
                     <th style="text-align: right;">操作</th>
                 </tr>
@@ -587,6 +604,7 @@ app.component('trait-table', {
                             <span v-if="!((trait.pokemons || []).length + (trait.hiddenPokemons || []).length)" style="color:#cbd5e0; font-size:12px;">—</span>
                         </span>
                     </td>
+                    <td v-if="visibleCols.includes('desc')" :title="trait.desc || '暂无描述'" :style="{ maxWidth: '220px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: trait.desc ? 'var(--text-main)' : 'var(--text-muted)' }">{{ trait.desc || '暂无描述' }}</td>
                     <td v-if="visibleCols.includes('effect')" style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ trait.effect }}</td>
                     <td style="text-align: right; white-space: nowrap;">
                         <button class="action-btn edit-btn" @click.stop="openEdit(trait, index)"><i class="fa-solid fa-pen"></i> 编辑</button>

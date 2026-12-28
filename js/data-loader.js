@@ -133,6 +133,12 @@
     const MIRROR_PREFIX = 'vowmon_mirror_';
     const DIRTY_KEY = 'vowmon_dirty_keys';
 
+    /* 本机调试：localhost/127.0.0.1 优先读同源 /data（本地静态服务映射到 datas 工作区），
+       并绕过 localStorage 镜像、强制取最新文件，避免改了本地数据前台还是旧内容。 */
+    function isLocalDev() {
+        try { return /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname); } catch (e) { return false; }
+    }
+
     /* ------------------------------ 本地存储小工具 ------------------------------ */
 
     function lsGet(key) {
@@ -250,7 +256,8 @@
         } catch (e) {
             localBase = '';
         }
-        const raw = [localBase, cfg.dataCdnBase].concat(FALLBACK_BASES);
+        const devBase = isLocalDev() ? (location.origin + '/data') : '';
+        const raw = [devBase, localBase, cfg.dataCdnBase].concat(FALLBACK_BASES);
         const out = [];
         for (let i = 0; i < raw.length; i++) {
             const b = String(raw[i] || '').trim().replace(/\/+$/, '');
@@ -364,7 +371,8 @@
         const mirror = readMirror(key);
 
         // 本机已有镜像：先用它渲染（后台刚改完，前台立刻可见），再去云端对账
-        if (mirror && !fresh) {
+        // 本地 localhost 调试例外：直接回源 /data 取最新，不被旧镜像拖住
+        if (mirror && !fresh && !isLocalDev()) {
             applyData(key, mirror);
             reconcile(key).catch(function () { /* 对账失败不影响已渲染的内容 */ });
             return Promise.resolve(mirror);

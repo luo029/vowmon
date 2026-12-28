@@ -1555,23 +1555,28 @@
             ctx.fillStyle = sheen;
             ctx.fillRect(12, 12, W - 24, H - 24);
         } else {
-            base.addColorStop(0, tint(accent, bg === 'gradient' ? 0.90 : 0.87));
-            base.addColorStop(1, tint(accent, bg === 'gradient' ? 0.975 : 0.96));
+            base.addColorStop(0, tint(accent, bg === 'gradient' ? 0.91 : 0.88));
+            base.addColorStop(1, tint(accent, bg === 'gradient' ? 0.975 : 0.965));
             ctx.fillStyle = base;
             ctx.fillRect(12, 12, W - 24, H - 24);
             if (bg !== 'gradient') {
-                const glow = ctx.createRadialGradient(W * 0.78, H * 0.12, 10, W * 0.78, H * 0.12, W * 0.6);
-                glow.addColorStop(0, hexA(accent, 0.18));
-                glow.addColorStop(0.6, hexA(accent, 0.06));
-                glow.addColorStop(1, 'rgba(255,255,255,0)');
-                ctx.fillStyle = glow;
-                ctx.fillRect(12, 12, W - 24, H - 24);
+                /* 道具卡纸面：细腻点阵底纹，和精灵卡的放射光束/斜纹完全区分 */
                 ctx.save();
-                ctx.rotate(-0.3);
-                ctx.fillStyle = 'rgba(255,255,255,0.12)';
-                for (let i = -H; i < W * 1.8; i += 108) ctx.fillRect(i, -H, 28, H * 3);
+                ctx.fillStyle = 'rgba(255,255,255,0.30)';
+                for (let yy = 34; yy < H - 14; yy += 46) {
+                    for (let xx = 34; xx < W - 14; xx += 46) {
+                        ctx.beginPath();
+                        ctx.arc(xx, yy, 1.4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
                 ctx.restore();
             }
+            const sheen = ctx.createLinearGradient(0, 12, 0, H * 0.36);
+            sheen.addColorStop(0, 'rgba(255,255,255,0.34)');
+            sheen.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(12, 12, W - 24, H * 0.36);
         }
         ctx.restore();
         roundRect(ctx, 12, 12, W - 24, H - 24, 21);
@@ -1585,32 +1590,78 @@
         ctx.save();
         roundRect(ctx, x, y, w, h, r);
         ctx.clip();
-        const g = ctx.createLinearGradient(0, y, 0, y + h);
         if (bg === 'plain') {
-            g.addColorStop(0, tint(accent, 0.925));
-            g.addColorStop(1, tint(accent, 0.972));
-        } else {
-            g.addColorStop(0, tint(accent, 0.80));
-            g.addColorStop(1, tint(accent, 0.92));
-        }
-        ctx.fillStyle = g;
-        ctx.fillRect(x, y, w, h);
-        if (bg !== 'plain') {
-            const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.62);
-            glow.addColorStop(0, hexA(accent, 0.24));
-            glow.addColorStop(0.6, hexA(accent, 0.08));
-            glow.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.fillStyle = glow;
+            ctx.fillStyle = tint(accent, 0.94);
             ctx.fillRect(x, y, w, h);
+        } else if (bg === 'gradient') {
+            const g = ctx.createLinearGradient(0, y, 0, y + h);
+            g.addColorStop(0, tint(accent, 0.91));
+            g.addColorStop(1, tint(accent, 0.975));
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, w, h);
+        } else {
+            /* 柔和纸面：暖象牙底 + 主色水彩晕染 + 中央柔光，干净通透 */
+            const base = ctx.createLinearGradient(0, y, w * 0.28, y + h);
+            base.addColorStop(0, '#fffdf7');
+            base.addColorStop(0.55, '#fffefb');
+            base.addColorStop(1, '#fbf5e9');
+            ctx.fillStyle = base;
+            ctx.fillRect(x, y, w, h);
+
+            const wash = (wx, wy, wr, alpha) => {
+                const wg = ctx.createRadialGradient(wx, wy, 2, wx, wy, wr);
+                wg.addColorStop(0, hexA(accent, alpha));
+                wg.addColorStop(0.55, hexA(accent, alpha * 0.42));
+                wg.addColorStop(1, hexA(accent, 0));
+                ctx.fillStyle = wg;
+                ctx.beginPath();
+                ctx.arc(wx, wy, wr, 0, Math.PI * 2);
+                ctx.fill();
+            };
+            wash(x + w * 0.10, y + h * 0.08, w * 0.78, 0.30);
+            wash(x + w * 0.98, y + h * 0.86, w * 0.74, 0.24);
+            wash(x + w * 0.90, y + h * 0.06, w * 0.46, 0.10);
+
+            /* 中央柔光，把物品托出来 */
+            const spotY = y + h * 0.46;
+            const spot = ctx.createRadialGradient(cx, spotY, 8, cx, spotY, Math.max(w, h) * 0.56);
+            spot.addColorStop(0, 'rgba(255,255,255,0.82)');
+            spot.addColorStop(0.5, 'rgba(255,255,255,0.34)');
+            spot.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = spot;
+            ctx.fillRect(x, y, w, h);
+
+            /* 底部极浅的地面过渡，给物品一点落地感 */
+            const fy = y + h * 0.76;
+            const floor = ctx.createLinearGradient(0, fy, 0, y + h);
+            floor.addColorStop(0, hexA(accent, 0));
+            floor.addColorStop(1, hexA(accent, 0.09));
+            ctx.fillStyle = floor;
+            ctx.fillRect(x, fy, w, y + h - fy);
         }
-        if (bg === 'ray') {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(-0.3);
-            ctx.fillStyle = 'rgba(255,255,255,0.14)';
-            for (let i = -h; i < w * 1.7; i += 100) ctx.fillRect(i, -h, 32, h * 2.8);
-            ctx.restore();
+        if (bg !== 'plain') {
+            const sheen = ctx.createLinearGradient(0, y, 0, y + h * 0.32);
+            sheen.addColorStop(0, 'rgba(255,255,255,0.18)');
+            sheen.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(x, y, w, h * 0.32);
         }
+        ctx.restore();
+    }
+
+    /* 图片道具底部柔光落影（展示窗整幅背景不用圆盘，落影帮助物件“落地”） */
+    function drawItemGroundShadow(ctx, cx, cy, rx, ry, accent) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, ry / rx);
+        const sh = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+        sh.addColorStop(0, hexA(accent, 0.22));
+        sh.addColorStop(0.55, hexA(accent, 0.10));
+        sh.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sh;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
     }
 
@@ -1651,7 +1702,7 @@
         return w;
     }
 
-    /* 页脚：主色虚线 + 右对齐「道具图鉴」 */
+    /* 页脚：主色虚线 + 右对齐「VOWMON WIKI」，和精灵卡保持一致 */
     function drawItemFooter(ctx, o, H, accent) {
         if (!o.footRight) return;
         const fy = H - 58;
@@ -1665,7 +1716,7 @@
         ctx.stroke();
         ctx.restore();
         setFont(ctx, 19, 800);
-        ctx.fillStyle = shade(accent, 0.72);
+        ctx.fillStyle = hexA(accent, 0.95);
         ctx.textAlign = 'right';
         ctx.textBaseline = 'alphabetic';
         ctx.fillText(String(o.footRight), ITEM_R - 4, fy + 31);
@@ -1790,56 +1841,23 @@
         }
         if (L.chips) drawItemChips(ctx, L.chips.data, L.chips.left, L.chips.top, acc, 'left');
 
-        /* 超大幅主视觉窗：超大图标 / 大图，白底聚光大圆 + 装饰环 */
+        /* 超大幅主视觉窗：整幅柔光展示窗 + 放射光束 + 星点（物品卡独立风格） */
         if (L.stage) {
             const st = L.stage;
             const gx = st.x + st.w / 2, gy = st.y + st.h / 2;
             paintItemStage(ctx, st.x, st.y, st.w, st.h, 24, acc, o.bg, gx, gy);
             roundRect(ctx, st.x, st.y, st.w, st.h, 24);
-            ctx.strokeStyle = hexA(acc, 0.36);
-            ctx.lineWidth = 2.4;
-            ctx.stroke();
-            roundRect(ctx, st.x + 9, st.y + 9, st.w - 18, st.h - 18, 17);
-            ctx.strokeStyle = hexA(acc, 0.22);
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
-
-            if (o.bg === 'ray') {
-                ctx.beginPath();
-                ctx.arc(gx, gy, 242, 0, Math.PI * 2);
-                ctx.strokeStyle = hexA(acc, 0.24);
-                ctx.lineWidth = 2.2;
-                ctx.setLineDash([5, 11]);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            } else if (o.bg === 'gradient') {
-                ctx.beginPath();
-                ctx.arc(gx, gy, 242, 0, Math.PI * 2);
-                ctx.strokeStyle = hexA(acc, 0.17);
-                ctx.lineWidth = 2.2;
-                ctx.stroke();
-            }
-            ctx.beginPath();
-            ctx.arc(gx, gy, 216, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255,255,255,0.66)';
-            ctx.fill();
-            ctx.strokeStyle = hexA(acc, 0.20);
+            ctx.strokeStyle = hexA(acc, 0.28);
             ctx.lineWidth = 2;
             ctx.stroke();
+            roundRect(ctx, st.x + 10, st.y + 10, st.w - 20, st.h - 20, 18);
+            ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
 
+            if (o.icon) drawItemGroundShadow(ctx, gx, gy + 224, 190, 27, acc);
+            else drawItemGroundShadow(ctx, gx, gy + 178, 128, 19, acc);
             drawItemIcon(ctx, o, img, gx, gy, 470, 340, color, acc);
-            if (o.bg === 'ray') {
-                const stars = [[-1, -1, 1.15], [1, -1, 0.8], [1.09, 0.86, 0.95], [-1.12, 0.9, 0.68]];
-                ctx.fillStyle = 'rgba(255,255,255,0.72)';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                stars.forEach(([dx, dy, k]) => {
-                    ctx.font = Math.round(26 * k) + 'px system-ui, sans-serif';
-                    ctx.fillText('✦', gx + dx * 262, gy + dy * 172);
-                });
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'alphabetic';
-            }
         }
 
         (L.blocks || []).forEach(b => {
@@ -2005,38 +2023,23 @@
         if (L.hasLeft) {
             const lp = L.leftPanel;
             const cx = L.leftStack.cx;
-            paintItemStage(ctx, lp.x, lp.y, lp.w, lp.h, 20, acc, o.bg, cx, lp.y + lp.h * 0.36);
+            const iconItem = L.leftStack.items.find(x => x.k === 'icon');
+            const iconCy = iconItem ? iconItem.absTop + (iconItem.slotH || 224) / 2 : lp.y + lp.h * 0.38;
+            paintItemStage(ctx, lp.x, lp.y, lp.w, lp.h, 20, acc, o.bg, cx, iconCy);
             roundRect(ctx, lp.x, lp.y, lp.w, lp.h, 20);
-            ctx.strokeStyle = hexA(acc, 0.34);
+            ctx.strokeStyle = hexA(acc, 0.28);
             ctx.lineWidth = 2;
             ctx.stroke();
-            roundRect(ctx, lp.x + 6, lp.y + 6, lp.w - 12, lp.h - 12, 15);
-            ctx.strokeStyle = hexA(acc, 0.20);
-            ctx.lineWidth = 1.2;
+            roundRect(ctx, lp.x + 7, lp.y + 7, lp.w - 14, lp.h - 14, 14);
+            ctx.strokeStyle = 'rgba(255,255,255,0.70)';
+            ctx.lineWidth = 1.1;
             ctx.stroke();
 
-            if (o.bg === 'ray') {
-                ctx.beginPath();
-                ctx.arc(cx, lp.y + lp.h * 0.36, 122, 0, Math.PI * 2);
-                ctx.strokeStyle = hexA(acc, 0.22);
-                ctx.lineWidth = 2;
-                ctx.setLineDash([4, 9]);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            }
-            if (!o.hideIcon) {
-                const iconItem = L.leftStack.items.find(x => x.k === 'icon');
-                if (iconItem) {
-                    const cy = iconItem.absTop + (iconItem.slotH || 224) / 2;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, iconItem.r, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(255,255,255,0.74)';
-                    ctx.fill();
-                    ctx.strokeStyle = hexA(acc, 0.20);
-                    ctx.lineWidth = 1.8;
-                    ctx.stroke();
-                    drawItemIcon(ctx, o, img, cx, cy, iconItem.box || 214, 196, color, acc);
-                }
+            if (iconItem) {
+                const cy = iconItem.absTop + (iconItem.slotH || 224) / 2;
+                if (o.icon) drawItemGroundShadow(ctx, cx, cy + (iconItem.slotH ? 140 : 104), iconItem.slotH ? 122 : 96, iconItem.slotH ? 16 : 13, acc);
+                else drawItemGroundShadow(ctx, cx, cy + 102, 72, 11, acc);
+                drawItemIcon(ctx, o, img, cx, cy, iconItem.box || 214, 196, color, acc);
             }
             L.leftStack.items.forEach(it => {
                 const top = it.absTop;
@@ -2329,17 +2332,17 @@
             id: !!o.id
         } : { cats: false, desc: false, obtain: false, origin: false, icon: false, name: false, price: false, id: false };
         const itemContent = isItem ? [
-            { key: 'cats', label: '分类信息', on: itemHas.cats, disabled: !itemHas.cats },
+            { key: 'cats', label: '分类信息', on: false, disabled: !itemHas.cats },
             { key: 'desc', label: '物品说明', on: itemHas.desc, disabled: !itemHas.desc },
-            { key: 'obtain', label: '获取方式' + (o.obtain.length > 3 ? '（最多 3 条）' : ''), on: itemHas.obtain, disabled: !itemHas.obtain },
+            { key: 'obtain', label: '获取方式' + (o.obtain.length > 3 ? '（最多 3 条）' : ''), on: false, disabled: !itemHas.obtain },
             { key: 'origin', label: '来源', on: false, disabled: !itemHas.origin }
         ] : [];
         const itemElem = isItem ? [
             { key: 'icon', label: '图标', on: itemHas.icon, disabled: !itemHas.icon },
             { key: 'name', label: '名称', on: itemHas.name, disabled: !itemHas.name },
-            { key: 'price', label: '价格', on: itemHas.price, disabled: !itemHas.price },
+            { key: 'price', label: '价格', on: false, disabled: !itemHas.price },
             { key: 'itemId', label: o.id ? '编号（' + itemIdText(o).replace(/^编号\s*/, '') + '）' : '编号', on: false, disabled: !itemHas.id },
-            { key: 'foot', label: '页脚（道具图鉴）', on: false }
+            { key: 'foot', label: '页脚（VOWMON WIKI）', on: true }
         ] : [];
 
         const mask = buildModal(async () => { await save(mask._current()); });
@@ -2360,7 +2363,7 @@
                 if (!on.name) cur.name = '';
                 if (!on.price) { cur.price = ''; cur.currency = ''; }
                 if (!on.itemId) cur.id = '';
-                cur.footRight = on.foot ? '道具图鉴' : '';
+                cur.footRight = on.foot ? 'VOWMON WIKI' : '';
                 cur.layout = styleState.layout;
                 cur.accent = styleState.accent;
                 cur.bg = styleState.bg;
@@ -2565,7 +2568,7 @@
         }
         makeStyleRow(g4, '边框颜色', '<input type="color" class="vwc-color" value="' + (o.accent || '#4299e1') + '">');
         const bgRow = makeStyleRow(g4, '背景', '');
-        const BG_OPTS = [['ray', '属性光效'], ['gradient', '纯渐变'], ['plain', '浅色纸面']];
+        const BG_OPTS = isItem ? [['ray', '陈列展台'], ['gradient', '纯渐变'], ['plain', '浅色纸面']] : [['ray', '属性光效'], ['gradient', '纯渐变'], ['plain', '浅色纸面']];
         const dd = document.createElement('div');
         dd.className = 'vwc-dd';
         dd.innerHTML = '<button type="button" class="vwc-dd-btn"><span>' +
