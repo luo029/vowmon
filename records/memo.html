@@ -26,7 +26,7 @@
             <h1><span class="dot"></span>每日备忘录</h1>
             <div class="sub">
                 李德的世界频道。全图生灵的言语与心声被截成文字，在左栏滚动；<b>他的精神力撑不住这个流速</b>，什么都读不清。
-                右边四个板块是世界频道自带的固定栏目（不是他自己挑的），一天三条；下面是他打过的对手——只有这些人，心声每天还会被频道截下几句。
+                右边四个板块是世界频道自带的固定栏目（不是他自己挑的），一天三条；下面是他打过的对手——只有当天交过手的人，当天情报刷新后才会被频道截下固定 3 条心声。
             </div>
         </div>
         <div class="intel-tools">
@@ -116,15 +116,15 @@
                     </span>
                 </div>
                 <div class="fh-tools">
-                    <span class="fh-count" v-if="tab==='friends'">{{ onlineCount }} 在线 · 共 {{ friends.length }} 人</span>
+                    <span class="fh-count" v-if="tab==='friends'">{{ onlineCount }} 今日已交手 · 共 {{ friends.length }} 人</span>
                     <span class="fh-count" v-else>截到 {{ inbox.length }} 条 · 按日期倒序</span>
                     <span class="fswitch" :class="{on:showAvatar}" @click="toggleAvatar" style="margin-left:auto"><span class="sw"></span>头像</span>
                 </div>
             </div>
 
-            <!-- 好友列表：在线 + 热度火花 -->
+            <!-- 好友列表：今日已交手 / 今日未交手 + 热度火花 -->
             <div class="friend-list" v-if="tab==='friends'">
-                <div class="fl-sec" v-if="onlineFriends.length">在线 · 火花亮着</div>
+                <div class="fl-sec" v-if="onlineFriends.length">今日已交手</div>
                 <div class="friend" v-for="f in onlineFriends" :key="f.id" :class="{on:selectedId===f.id}" @click="selectedId=f.id">
                     <div class="av" v-if="showAvatar">
                         <i class="fa-solid fa-user ph"></i>
@@ -133,12 +133,12 @@
                     </div>
                     <div class="fi">
                         <div class="fn">{{ f.name }} <span class="mute" v-if="f.muted">免打扰</span></div>
-                        <div class="fm">{{ f.diff===0 ? '今天刚交过手' : f.diff+' 天前交过手' }} · 还能听 {{ f.remaining }} 天</div>
+                        <div class="fm">今天交过手 · 今日可听 {{ dailyLimit }} 条</div>
                     </div>
                     <span class="spark" :title="'累计对战 ' + f.spark + ' 次'"><i class="fa-solid fa-fire"></i>{{ f.spark }}</span>
                 </div>
 
-                <div class="fl-sec" v-if="offlineFriends.length">已断线 · 火苗灭了，数字还在</div>
+                <div class="fl-sec" v-if="offlineFriends.length">今日未交手</div>
                 <div class="friend off" v-for="f in offlineFriends" :key="f.id" :class="{on:selectedId===f.id}" @click="selectedId=f.id">
                     <div class="av" v-if="showAvatar">
                         <i class="fa-solid fa-user ph"></i>
@@ -147,9 +147,9 @@
                     </div>
                     <div class="fi">
                         <div class="fn">{{ f.name }} <span class="mute" v-if="f.muted">免打扰</span></div>
-                        <div class="fm">断线 {{ f.diff - 6 }} 天 · 最后一次 {{ f.last }}</div>
+                        <div class="fm">今日未交手 · {{ f.last ? '最近一次 ' + f.last : '还没交过手' }}</div>
                     </div>
-                    <span class="spark cold" :title="'累计对战 ' + f.spark + ' 次，断线不清零'">{{ f.spark }}</span>
+                    <span class="spark" :title="'累计对战 ' + f.spark + ' 次'"><i class="fa-solid fa-fire"></i>{{ f.spark }}</span>
                 </div>
 
                 <div class="friend" v-if="!friends.length" style="cursor:default;opacity:.7">
@@ -179,7 +179,7 @@
                 </div>
             </div>
 
-            <div class="friends-foot">对战一次加一格火花，永久累加；七天不交手，火苗熄灭，数字留着。</div>
+            <div class="friends-foot">对战一次加一格火花，永久累加；当天交过手，当天情报刷新后固定解锁 {{ dailyLimit }} 条心声，多打不叠加。</div>
         </div>
 
         <div class="thread">
@@ -191,15 +191,15 @@
                 <div>
                     <div class="th-name">
                         {{ sel.name }}
-                        <span class="intel-badge" :class="sel.online?'ok':'warn'">{{ sel.online ? '在线' : '已断线' }}</span>
-                        <span class="spark lg" :class="{cold:!sel.online}" :title="'累计对战 ' + sel.spark + ' 次'"><i class="fa-solid fa-fire" v-if="sel.online"></i>{{ sel.spark }}</span>
+                        <span class="intel-badge" :class="sel.online?'ok':'warn'">{{ sel.online ? '今日已交手' : '今日未交手' }}</span>
+                        <span class="spark lg" :title="'累计对战 ' + sel.spark + ' 次'"><i class="fa-solid fa-fire"></i>{{ sel.spark }}</span>
                     </div>
-                    <div class="th-sub">{{ sel.title || (sel.kind==='vow' ? '御兽精灵' : '御兽人物') }} · 最近交手 {{ sel.last }}</div>
+                    <div class="th-sub">{{ sel.title || (sel.kind==='vow' ? '御兽精灵' : '御兽人物') }} · {{ sel.last ? '最近交手 ' + sel.last : '还没交过手' }}</div>
                 </div>
                 <div class="th-right">
-                    <b v-if="sel.online">还能听 {{ sel.remaining }} 天</b>
-                    <b v-else style="color:var(--text-faint)">听不见了</b>
-                    <span>{{ sel.online ? '每天最多 '+sel.level+' 条' : '再打一场才能续上' }}</span>
+                    <b v-if="sel.online">今日可听 {{ dailyLimit }} 条</b>
+                    <b v-else style="color:var(--text-faint)">今日还没交手</b>
+                    <span>{{ sel.online ? '固定 ' + dailyLimit + ' 条，多打不叠加' : '今天打一场，情报刷新后解锁 ' + dailyLimit + ' 条' }}</span>
                 </div>
             </div>
             <div class="thread-body">
@@ -209,13 +209,14 @@
                 </div>
                 <div class="thread-empty" v-else-if="!threadGroups.length">
                     <span class="big"><i class="fa-solid fa-volume-xmark"></i></span>
-                    {{ sel.online ? '这条线还亮着，但今天他什么都没说。' : '这条线已经断了。旧消息一条也没有留下。' }}
+                    <template v-if="sel.online">今天交过手，但还没截到他的话。</template>
+                    <template v-else>今天还没交手，今天没有他的心声。</template>
                 </div>
                 <div v-else>
                     <div v-for="g in threadGroups" :key="g.date">
                         <div class="msg-day"><span>{{ g.date }} · {{ dayLabel(g.date) }}</span></div>
                         <div class="msg-line" v-for="(m,i) in g.items" :key="i">
-                            <div class="bubble">{{ m.text }}<span class="slot" v-if="m.slot">{{ m.slot }}</span></div>
+                            <div class="bubble">{{ m.text }}</div>
                         </div>
                     </div>
                 </div>
@@ -233,8 +234,8 @@
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script src="../js/site-config.js?v=20261126h"></script>
 <script src="../js/data-loader.js?v=20261224a"></script>
-<script src="../js/intel-core.js?v=20261129c"></script>
-<script src="../js/intel-data.js?v=20261201a"></script>
+<script src="../js/intel-core.js?v=20261227a"></script>
+<script src="../js/intel-data.js?v=20261227a"></script>
 <script src="../js/dialog.js?v=20261129k"></script>
 <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 <script>
@@ -327,23 +328,11 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                 saveUi();
             }
 
-            /* 按月取数：当前日所在月 + 七天前所在月（不拉故事开始前的月份） */
+            /* 按月取数：只取当前查看日期所在月（切换日期时照常加载该月） */
             function loadMonths(d) {
-                const startMonth = IntelCal.monthKey(start.value);
-                const list = [IntelCal.monthKey(d)];
-                const back = IntelCal.addDays(d, -IntelState.WEEK);
-                const backMonth = IntelCal.monthKey(back);
-                if (backMonth && backMonth !== list[0] && backMonth >= startMonth) list.push(backMonth);
-                /* 每个信源最近一次交手所在的月份也要拉，否则私信箱里看不到他们的旧话 */
-                (sources.value || []).forEach(function (s) {
-                    const last = (s.battle || []).slice().sort()[((s.battle || []).length - 1)];
-                    const mk = last ? IntelCal.monthKey(last) : '';
-                    if (mk && mk >= startMonth && list.indexOf(mk) === -1) list.push(mk);
-                });
-                return Promise.all(list.map(function (m) {
-                    if (packs.value[m]) return null;
-                    return IntelData.monthData(m).then(function (v) { packs.value[m] = v; });
-                }));
+                const mk = IntelCal.monthKey(d);
+                if (!mk || packs.value[mk]) return Promise.resolve();
+                return IntelData.monthData(mk).then(function (v) { packs.value[mk] = v; });
             }
 
             const packsArr = computed(function () {
@@ -402,6 +391,7 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
             });
 
             const tiers = IntelMeta.TIERS;
+            const dailyLimit = IntelState.DAILY_LIMIT;
             const boardCards = computed(function () {
                 return IntelMeta.BOARDS.map(function (b) {
                     return {
@@ -430,13 +420,12 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                     return {
                         id: s.id, name: s.name || s.id, kind: s.kind || 'person', title: s.title || '',
                         muted: !!s.muted, battle: s.battle || [], spark: (s.battle || []).length,
-                        last: st.last, diff: st.diff, online: st.online, remaining: st.remaining, level: st.level,
+                        last: st.last, online: st.online, ever: st.ever,
                         avatarUrl: avatarFor(s)
                     };
                 });
                 out.sort(function (a, b) {
                     if (a.online !== b.online) return a.online ? -1 : 1;
-                    if (a.level !== b.level) return b.level - a.level;
                     return (IntelCal.index(b.last) || 0) - (IntelCal.index(a.last) || 0);
                 });
                 return out;
@@ -459,7 +448,7 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                 friends.value.forEach(function (f) {
                     (byId[f.id] || []).forEach(function (m) {
                         out.push({
-                            from: f.id, name: f.name, date: m.date, text: m.text, slot: m.slot,
+                            from: f.id, name: f.name, date: m.date, text: m.text,
                             online: f.online, avatarUrl: f.avatarUrl
                         });
                     });
@@ -525,7 +514,7 @@ VowmonData.ready(['intelStory', 'intelSources', 'vows', 'characters']).then(func
                 friends, onlineFriends, offlineFriends, onlineCount, tab, selectedId, sel, threadGroups, dayLabel,
                 inbox, inboxGroups, openInbox,
                 motion, showAvatar, toggleAvatar, toggleMotion, avLoad, avErr, goDay, goLatest, doJump,
-                channelCols, IntelUtil
+                channelCols, dailyLimit, IntelUtil
             };
         }
     }).mount('#app');

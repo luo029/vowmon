@@ -7,8 +7,8 @@
           -> 「一键同步」把改动推到 vowmon_data 仓库（按月分文件）
    正式文件：intel/story.json / intel/sources.json /
              intel/boards/YYYY-MM.json / intel/dm/YYYY-MM.json
-   注意：这里只存事实（日期、文本、兑现状态），在线/档位/剩余天数全部由
-        js/intel-core.js 的 IntelState 现算，前台与本页共用同一套口径。
+   注意：这里只存事实（日期、文本、兑现状态），当天是否交手 / 每天固定 3 条上限
+        全部由 js/intel-core.js 的 IntelState 现算，前台与本页共用同一套口径。
    ========================================================================== */
 
 const { createApp, ref, computed, watch, onMounted } = Vue;
@@ -50,10 +50,10 @@ const app = createApp({
 
         const dmFrom = ref('');
         const dmDate = ref('');
-        const dmSlot = ref('晚');
         const dmText = ref('');
         const srcQ = ref('');
         const dmQ = ref('');
+        const editSrc = ref(-1);
 
         const vows = ref((typeof allVowsData !== 'undefined' && allVowsData) || []);
         const characters = ref((typeof allCharactersData !== 'undefined' && allCharactersData) || []);
@@ -300,7 +300,11 @@ const app = createApp({
             if (!Array.isArray(s.battle)) s.battle = [];
             if (!s.battle.length && story.value.current) s.battle = [story.value.current];
             pickOpen.value = false;
+            editSrc.value = idx;
         }
+
+        function toggleSrcEdit(i) { editSrc.value = editSrc.value === i ? -1 : i; }
+        function srcLast(s) { return IntelState.lastBattle(s) || ''; }
 
         function sparkOf(s) { return (s && s.battle ? s.battle.length : 0); }
         const onlineCount = computed(function () { return sources.value.filter(function (s) { return statusOf(s).online; }).length; });
@@ -322,6 +326,7 @@ const app = createApp({
                 name: '新信源 ' + n, kind: 'person', title: '', avatar: '',
                 battle: story.value.current ? [story.value.current] : [], muted: false
             });
+            editSrc.value = sources.value.length - 1;
         }
 
         async function purgeDms(id) {
@@ -347,6 +352,8 @@ const app = createApp({
             const go = async function () {
                 await purgeDms(s.id);
                 sources.value.splice(i, 1);
+                if (editSrc.value === i) editSrc.value = -1;
+                else if (editSrc.value > i) editSrc.value -= 1;
                 if (dmFrom.value === s.id) dmFrom.value = sources.value.length ? sources.value[0].id : '';
             };
             if (window.VowmonDialog) {
@@ -410,41 +417,37 @@ const app = createApp({
             const s = sources.value.find(function (x) { return x.id === dmFrom.value; });
             return s ? s.name : '（未选）';
         });
-        const dmList = computed(function () {
+        const dmSrc = computed(function () {
+            return sources.value.find(function (x) { return x.id === dmFrom.value; }) || null;
+        });
+        /* 所选信源在所选日期是否已交手：'met' / 'none'（没选信源或日期不合法时为空） */
+        const dmBattleState = computed(function () {
+            if (!dmFrom.value || !IntelCal.valid(dmDate.value)) return '';
+            return IntelState.hasBattleOn(dmSrc.value, dmDate.value) ? 'met' : 'none';
+        });
+        function dmHasBattle(s) { return IntelState.hasBattleOn(s, dmDate.value); }
+        /* 只显示所选日期当天的心声（按录入先后：第一条=最先录的，最后一条=最后录的） */
+        const dmDayList = computed(function () {
+            if (!dmFrom.value || !IntelCal.valid(dmDate.value)) return [];
+            const mk = IntelCal.monthKey(dmDate.value);
+            const pack = months.value[mk] || {};
+            const list = (pack.dm && pack.dm.days && pack.dm.days[dmDate.value]) || [];
             const out = [];
-            if (!dmFrom.value) return out;
-            Object.keys(months.value).forEach(function (mk) {
-                const days = (months.value[mk].dm && months.value[mk].dm.days) || {};
-                Object.keys(days).forEach(function (d) {
-                    (days[d] || []).forEach(function (m, idx) {
-                        if (m.from !== dmFrom.value) return;
-                        out.push({ date: d, slot: m.slot || '', text: m.text || '', mk: mk, idx: idx });
-                    });
-                });
-            });
-            out.sort(function (a, b) {
-                const x = IntelCal.diffDays(a.date, b.date);
-                if (x !== 0) return x;
-                return a.idx - b.idx;
+            list.forEach(function (m, idx) {
+                if (m.from !== dmFrom.value) return;
+                /* 旧记录可能遗留 slot 字段，这里忽略、不再显示 */
+                out.push({ date: dmDate.value, text: m.text || '', mk: mk, idx: idx });
             });
             return out;
         });
-        const dmGroups = computed(function () {
-            const groups = {};
-            dmList.value.forEach(function (m) { (groups[m.date] = groups[m.date] || []).push(m); });
-            return Object.keys(groups).sort(function (a, b) { return IntelCal.diffDays(a, b); })
-                .map(function (d) { return { date: d, items: groups[d].slice().reverse() }; })
-                .reverse();
-        });
+        /* 所选信源在所选日期已经录了几条（用于配额点 / 空位提示） */
+        const dmDateCount = computed(function () { return dmDayList.value.length; });
         const dmIssue = computed(function () {
             if (!dmFrom.value) return '先选一个人';
             if (!IntelCal.valid(dmDate.value)) return '日期格式应为 2333-03-04';
             if (IntelCal.diffDays(story.value.current, dmDate.value) > 0) return '不能给还没到的日子发消息';
-            const mk = IntelCal.monthKey(dmDate.value);
-            const pack = months.value[mk] || {};
-            const list = (pack.dm && pack.dm.days && pack.dm.days[dmDate.value]) || [];
-            const cnt = list.filter(function (m) { return m.from === dmFrom.value; }).length;
-            if (cnt >= 3) return '这一天他已经说了 3 条，到上限了';
+            if (!IntelState.hasBattleOn(dmSrc.value, dmDate.value)) return '这一天没有和这个人对战，不能录入心声';
+            if (dmDateCount.value >= IntelState.DAILY_LIMIT) return '这一天已经 ' + IntelState.DAILY_LIMIT + ' 条，到上限了';
             return '';
         });
         function addDm() {
@@ -457,7 +460,7 @@ const app = createApp({
             const mk = IntelCal.monthKey(dmDate.value);
             const pack = ensureMonth(mk);
             if (!pack.dm.days[dmDate.value]) pack.dm.days[dmDate.value] = [];
-            pack.dm.days[dmDate.value].push({ from: dmFrom.value, text: text, slot: dmSlot.value });
+            pack.dm.days[dmDate.value].push({ from: dmFrom.value, text: text });
             dmText.value = '';
         }
         function removeDm(m) {
@@ -786,11 +789,13 @@ const app = createApp({
 
         return {
             config, isSyncing, story, sources, months, boardDate, newBattle, hasDraft,
-            dmFrom, dmDate, dmSlot, dmText, dmFromName, dmList, dmIssue,
+            dmFrom, dmDate, dmText, dmFromName, dmDayList, dmIssue, dmBattleState, dmHasBattle, dmDateCount,
+            dailyLimit: IntelState.DAILY_LIMIT,
             boardMeta, tiers, currentLabel, dayNo, boardDateLabel, monthKeys,
             cell, statusOf, avatarOf, addSource, removeSource, addBattle, removeBattle,
             individuals, pickOpen, pickTab, pickQ, pickPeople, pickVows, pickRows, openPicker, closePicker, applyPick,
-            sparkOf, onlineCount, dmGroups, srcQ, srcMatch, srcShown, dmQ, dmPeople,
+            sparkOf, onlineCount, srcQ, srcMatch, srcShown, dmQ, dmPeople,
+            editSrc, toggleSrcEdit, srcLast,
             stepBoardDate, copyPrevDay, clearDay, addDm, removeDm,
             storyIssue, sourceIssue, issues, dupList, dirty, remind, stateText,
             saveLocal, discardDraft, exportDraft, importDraft,

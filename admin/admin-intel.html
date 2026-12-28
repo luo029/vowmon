@@ -34,7 +34,7 @@
         .stat .s { font-size: 10.5px; color: var(--text-muted); }
 
         .sec-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; position: relative; z-index: 1; padding: 8px 0; background: transparent; }
-        .sec-nav a { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--info); background: var(--bg-card); border: 1px solid var(--info-weak); border-radius: 999px; padding: 6px 13px; text-decoration: none; transition: .15s; }
+        .sec-nav a { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--info); background: var(--bg-card); border: 1px solid var(--info-weak); border-radius: 999px; padding: 6px 13px; text-decoration: none; }
         .sec-nav a:hover { color: var(--info); border-color: var(--info-border); background: var(--info-weak); }
 
         .card { background: var(--bg-card); border: 1px solid var(--info-weak); border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 2px color-mix(in srgb, var(--info) 3%, transparent); }
@@ -45,7 +45,7 @@
 
         .f { display: block; min-width: 0; }
         .f span { display: block; font-size: 10.5px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; letter-spacing: .3px; }
-        .f input, .f select, .f textarea { width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px; font-family: inherit; color: var(--info-strong); background: var(--bg-card); outline: none; transition: .15s; }
+        .f input, .f select, .f textarea { width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px; font-family: inherit; color: var(--info-strong); background: var(--bg-card); outline: none; }
         .f input:focus, .f select:focus, .f textarea:focus { border-color: var(--info-border); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 10%, transparent); }
         .btn { border-radius: 9px; }
         .btn-primary { background: var(--info); border-color: var(--info); }
@@ -106,29 +106,36 @@
         .b-line .bf input { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 7px; font-size: 11px; color: var(--info-strong); padding: 3px 8px; outline: none; }
 
         /* ---------- 信源 ---------- */
-        .src-grid { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
         .src-q { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--info-weak); background: var(--bg-card); border-radius: 999px; padding: 4px 11px; }
         .src-q i { font-size: 11px; color: var(--text-muted); }
         .src-q input { border: 0; outline: 0; background: transparent; font-size: 12px; font-family: inherit; color: var(--info-strong); width: 160px; }
-        .src-card { border: 1px solid var(--border-soft); border-radius: 14px; background: var(--info-weak); padding: 12px 13px; }
-        .src-top { display: flex; align-items: center; gap: 10px; }
+        .src-list { display: flex; flex-direction: column; gap: 8px; }
+        .src-item { border: 1px solid var(--border-soft); border-radius: 13px; background: var(--bg-card); }
+        .src-item:hover { border-color: var(--info-border); }
+        .src-item.open { border-color: var(--info-border); background: var(--bg-subtle); }
+        .src-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; flex-wrap: wrap; border-radius: 12px; }
+        .src-row:hover { background: var(--bg-subtle); }
+        .src-item.open .src-row:hover { background: transparent; }
+        .src-row .who { min-width: 0; flex: 1 1 180px; }
+        .src-row .who .n { font-size: 13.5px; font-weight: 900; color: var(--info-strong); display: flex; align-items: center; gap: 6px; }
+        .src-row .who .n .kind { font-size: 9.5px; font-weight: 800; color: var(--info); background: var(--info-weak); border-radius: 5px; padding: 1px 5px; }
+        .src-row .who .m { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .src-stat { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+        .src-toggle { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; border: 1px solid transparent; background: transparent; color: var(--info); font-size: 11px; font-weight: 800; border-radius: 7px; padding: 4px 8px; cursor: pointer; }
+        .src-toggle:hover, .src-item.open .src-toggle { background: var(--info-weak); }
+        .src-edit { padding: 0 14px 14px; border-top: 1px solid var(--border-soft); }
         .av { position: relative; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 10px; background: var(--info-weak); display: grid; place-items: center; color: var(--info-border); overflow: hidden; }
         .av .ph { font-size: 14px; }
         .av.hasimg .ph { display: none; }
         .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         .av.sm { width: 30px; height: 30px; border-radius: 9px; }
-        .src-top .who { min-width: 0; flex: 1; }
-        .src-top .who .n { font-size: 13px; font-weight: 900; color: var(--info-strong); display: flex; align-items: center; gap: 6px; }
-        .src-top .who .n .kind { font-size: 9.5px; font-weight: 800; color: var(--info); background: var(--info-weak); border-radius: 5px; padding: 1px 5px; }
-        .src-top .who .m { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .src-top .badges { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
         .state { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
         .state.on { background: var(--success-weak); color: var(--rank-green-deep); } .state.off { background: var(--info-weak); color: var(--text-muted); }
         .spark { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 900; color: var(--danger); background: var(--danger-weak); border: 1px solid var(--danger-weak); border-radius: 999px; padding: 2px 7px; }
         .spark i { font-size: 9.5px; } .spark.cold { color: var(--info-border); background: var(--bg-subtle); border-color: var(--border-soft); }
-        .icon { width: 28px; height: 28px; border: 1px solid var(--info-weak); background: var(--bg-card); border-radius: 7px; color: var(--info); cursor: pointer; flex: 0 0 auto; }
-        .icon:hover { color: var(--info); border-color: var(--info-border); }
-        .icon.danger { color: var(--danger); border-color: var(--danger-weak); background: var(--danger-weak); }
+        .icon { width: 28px; height: 28px; border: 1px solid var(--border-soft); background: transparent; border-radius: 7px; color: var(--text-muted); cursor: pointer; flex: 0 0 auto; }
+        .icon:hover { color: var(--info); border-color: var(--info-border); background: var(--info-weak); }
+        .icon.danger:hover { color: var(--danger); border-color: var(--danger-weak); background: var(--danger-weak); }
         .src-fields { display: grid; grid-template-columns: minmax(0,1fr) 82px; gap: 8px; margin-top: 10px; }
         .src-fields .wide { grid-column: 1 / -1; }
         .battle-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--info-weak); }
@@ -160,25 +167,30 @@
         .person-chip.on { background: var(--info-weak); border-color: var(--info-border); color: var(--info); }
         .person-chip .pdot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
         .person-chip .pdot.live { background: var(--success); }
-        .dm-form { display: grid; grid-template-columns: 130px 70px minmax(0,1fr) auto; gap: 8px; align-items: end; }
-        .dm-head { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; padding-top: 10px; border-top: 1px dashed var(--info-weak); }
-        .dm-head b { font-size: 12.5px; color: var(--info-strong); }
+        .dm-form { display: grid; grid-template-columns: 130px minmax(0,1fr) auto; gap: 8px; align-items: end; }
+        .dm-state { display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 11.5px; font-weight: 700; border-radius: 9px; padding: 7px 11px; border: 1px solid var(--info-weak); background: var(--info-weak); color: var(--info); }
+        .dm-state.met { background: var(--success-weak); border-color: var(--success-border); color: var(--rank-green-deep); }
+        .dm-state.none { background: var(--warning-weak); border-color: var(--warning-border); color: var(--warning); }
+        .dm-head { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 10px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+        .dm-head b { font-size: 13px; font-weight: 900; color: var(--info-strong); }
         .dm-head span { font-size: 10.5px; color: var(--text-muted); }
-        .dm-list { max-height: 360px; overflow-y: auto; }
-        .dm-day { font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; margin: 10px 0 4px; display: flex; align-items: center; gap: 6px; }
-        .dm-day::after { content: ''; flex: 1; height: 1px; background: var(--info-weak); }
-        .dm-item { display: flex; gap: 9px; align-items: center; padding: 6px 4px; border-radius: 8px; font-size: 12.5px; color: var(--info-strong); }
-        .dm-item:hover { background: var(--bg-subtle); }
-        .dm-item .s { flex: 0 0 auto; width: 18px; font-size: 10.5px; color: var(--text-muted); }
-        .dm-item .t { flex: 1; min-width: 0; }
-        .dm-item .x { width: 24px; height: 24px; border: none; border-radius: 6px; background: var(--danger-weak); color: var(--danger); cursor: pointer; font-size: 11px; }
+        .dm-head .dm-quota { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: 11px; font-weight: 800; color: var(--info); font-variant-numeric: tabular-nums; }
+        .dm-quota .qd { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+        .dm-quota .qd.on { background: var(--info); }
+        .dm-list { max-height: 460px; overflow-y: auto; padding-right: 2px; }
+        .dm-group { border: 1px solid var(--border-soft); border-radius: 14px; background: var(--bg-card); overflow: hidden; margin-bottom: 12px; }
+        .dm-group:last-child { margin-bottom: 0; }
+        .dm-item { display: flex; align-items: baseline; gap: 12px; padding: 11px 14px 11px 16px; border-bottom: 1px solid var(--border-soft); }
+        .dm-item:last-child { border-bottom: none; }
+        .dm-no { flex: 0 0 28px; width: 28px; padding: 2px 0; border-radius: 6px; text-align: center; font-size: 10.5px; font-weight: 800; color: var(--info); background: var(--info-weak); font-variant-numeric: tabular-nums; letter-spacing: .4px; }
+        .dm-item .t { flex: 1; min-width: 0; font-size: 14px; line-height: 1.75; color: var(--text-main); word-break: break-word; }
+        .dm-item .x { flex: 0 0 auto; align-self: center; width: 24px; height: 24px; border: none; border-radius: 6px; background: transparent; color: var(--border-strong); cursor: pointer; font-size: 11px; }
+        .dm-item .x:hover { color: var(--danger); background: var(--danger-weak); }
+        .dm-empty-slot { display: flex; align-items: baseline; gap: 12px; padding: 10px 14px 10px 16px; border-bottom: 1px solid var(--border-soft); }
+        .dm-empty-slot:last-child { border-bottom: none; }
+        .dm-empty-slot .dm-no { color: var(--info-border); background: transparent; border: 1px dashed var(--info-border); padding: 1px 0; }
+        .dm-empty-slot .t { flex: 1; font-size: 12.5px; color: var(--text-muted); }
         .dm-empty { font-size: 12px; color: var(--text-muted); padding: 18px 4px; text-align: center; }
-
-        /* ---------- 数据 ---------- */
-        .file-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 12px; }
-        .file { border: 1px solid var(--border-soft); border-radius: 10px; background: var(--info-weak); padding: 9px 11px; }
-        .file b { display: block; font-size: 11px; color: var(--info-strong); font-family: ui-monospace, monospace; }
-        .file span { font-size: 10px; color: var(--text-muted); }
 
         /* ---------- 底部条 ---------- */
         .footbar { position: sticky; bottom: 10px; z-index: 8; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: color-mix(in srgb, var(--on-strong) 95%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--info-weak); border-radius: 14px; padding: 10px 14px; box-shadow: 0 6px 20px color-mix(in srgb, var(--info) 8%, transparent); }
@@ -205,8 +217,7 @@
         .pick-foot { border-top: 1px solid var(--info-weak); padding: 9px 16px; font-size: 10.5px; color: var(--text-muted); }
 
         @media (max-width: 1100px) {
-            .board-grid, .src-grid { grid-template-columns: minmax(0,1fr); }
-            .file-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+            .board-grid { grid-template-columns: minmax(0,1fr); }
             .story-grid { grid-template-columns: minmax(0,1fr); }
             .story-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
         }
@@ -225,10 +236,10 @@
             .toolbar { flex-wrap: wrap; gap: 6px; }
             .toolbar .btn { flex: 1 1 calc(50% - 6px); justify-content: center; }
             .toolbar .muted { flex: 1 1 100%; margin-left: 0 !important; text-align: right; }
-            .src-top .who .n { white-space: nowrap; overflow: hidden; }
-            .src-top .who .n .kind { display: none; }
-            .src-top .badges .state { font-size: 9px; padding: 2px 4px; }
-            .src-top .icon { width: 26px; height: 26px; }
+            .src-row .who .n { white-space: nowrap; overflow: hidden; }
+            .src-row .who .n .kind { display: none; }
+            .src-stat .state { font-size: 9px; padding: 2px 4px; }
+            .src-row .icon { width: 26px; height: 26px; }
             .dm-people { flex-direction: column; }
             .dm-q { width: 100%; flex: none; }
             .dm-chips { max-height: 116px; width: 100%; }
@@ -265,11 +276,11 @@
             <div class="page-head">
                 <div>
                     <h1>情报台 <span class="tag">世界频道后台</span></h1>
-                    <p>故事日、四板块、信源、私信都在这里录入；前台在线/档位/剩余天数全部按数据现算。</p>
+                    <p>故事日、四板块、信源、私信都在这里录入；今天有没有交过手、能听几条，全部按数据现算。</p>
                 </div>
                 <div class="stats">
                     <div class="stat"><span class="k">故事日</span><b>{{ story.current }}</b><span class="s">第 {{ dayNo }} 天</span></div>
-                    <div class="stat"><span class="k">信源</span><b>{{ sources.length }}</b><span class="s">{{ onlineCount }} 在线</span></div>
+                    <div class="stat"><span class="k">信源</span><b>{{ sources.length }}</b><span class="s">{{ onlineCount }} 今日已交手</span></div>
                     <div class="stat"><span class="k">已录月份</span><b>{{ monthKeys.length }}</b><span class="s">按月分文件</span></div>
                     <div class="stat"><span class="k">草稿</span><b :class="dirty ? 'bad' : 'good'">{{ dirty ? '有改动' : '已保存' }}</b><span class="s">只在本机</span></div>
                 </div>
@@ -280,14 +291,13 @@
                 <a href="#sec-boards"><i class="fa-solid fa-table-cells-large"></i> 四板块</a>
                 <a href="#sec-sources"><i class="fa-solid fa-address-book"></i> 信源</a>
                 <a href="#sec-dm"><i class="fa-solid fa-comment-dots"></i> 私信</a>
-                <a href="#sec-data"><i class="fa-solid fa-database"></i> 数据与备份</a>
             </nav>
 
             <!-- 故事日 -->
             <section class="card" id="sec-story">
                 <div class="card-head">
                     <span class="ci"><i class="fa-solid fa-calendar-day"></i></span>
-                    <div><h2>故事日</h2><p>整个系统的「今天」。前台默认展示、倒计时、在线状态都按它算，与浏览器真实时间无关。</p></div>
+                    <div><h2>故事日</h2><p>整个系统的「今天」。前台默认展示、哪天的对战算「今日已交手」都按它算，与浏览器真实时间无关。</p></div>
                 </div>
                 <div class="story-grid">
                     <div class="story-now">
@@ -348,55 +358,58 @@
             <section class="card" id="sec-sources">
                 <div class="card-head">
                     <span class="ci" style="background:var(--success-weak);color:var(--rank-green-deep)"><i class="fa-solid fa-address-book"></i></span>
-                    <div><h2>信源</h2><p>打过一场的人/精灵才会通线。最近一次对战在七天内 → 在线；连续对战日决定每天条数（1~3）。</p></div>
+                    <div><h2>信源</h2><p>当天和主角交过手的人/精灵，当天情报刷新后固定可听 3 条心声；不分早午晚、多打不叠加、跨天重算。</p></div>
                 </div>
                 <div class="toolbar">
                     <button class="btn btn-primary" @click="openPicker('person')"><i class="fa-solid fa-user"></i> 从御兽人物选</button>
                     <button class="btn btn-outline" @click="openPicker('vow')"><i class="fa-solid fa-paw"></i> 从御兽精灵选</button>
                     <button class="btn btn-outline" @click="addSource"><i class="fa-solid fa-plus"></i> 空白新增</button>
                     <label class="src-q"><i class="fa-solid fa-magnifying-glass"></i><input type="text" v-model.trim="srcQ" placeholder="搜名字 / ID / 头衔"></label>
-                    <span class="muted" style="margin-left:auto">{{ srcShown }} / {{ sources.length }} 人 · {{ onlineCount }} 在线</span>
+                    <span class="muted" style="margin-left:auto">{{ srcShown }} / {{ sources.length }} 人 · {{ onlineCount }} 今日已交手</span>
                 </div>
-                <div class="src-grid">
-                    <div class="src-card" v-for="(s, i) in sources" :key="s.id + i" v-show="srcMatch(s)">
-                        <div class="src-top">
+                <div class="src-list">
+                    <div class="src-item" :class="{open: editSrc === i}" v-for="(s, i) in sources" :key="s.id + i" v-show="srcMatch(s)">
+                        <div class="src-row" @click="toggleSrcEdit(i)">
                             <div class="av">
                                 <i class="fa-solid fa-user ph"></i>
                                 <img v-if="avatarOf(s)" :src="avatarOf(s)" :alt="s.name" loading="lazy" decoding="async" @load="$event.target.parentNode.classList.add('hasimg')" @error="$event.target.remove()">
                             </div>
                             <div class="who">
                                 <div class="n">{{ s.name || '未命名' }} <span class="kind">{{ s.kind === 'vow' ? '精灵' : '人物' }}</span></div>
-                                <div class="m">ID {{ s.id || '—' }}<span v-if="s.kind === 'vow'"> · 种族 {{ s.speciesId || '?' }}</span></div>
+                                <div class="m">{{ s.title || '未填头衔' }} · ID {{ s.id || '—' }}<span v-if="s.kind === 'vow'"> · 种族 {{ s.speciesId || '?' }}</span> · {{ srcLast(s) ? '最近交手 ' + srcLast(s) : '还没交过手' }}</div>
                             </div>
-                            <div class="badges">
-                                <span class="state" :class="statusOf(s).online ? 'on' : 'off'">{{ statusOf(s).online ? '在线 · ' + statusOf(s).remaining + ' 天' : '断线' }}</span>
-                                <span class="spark" :class="{cold: !statusOf(s).online}"><i class="fa-solid fa-fire" v-if="statusOf(s).online"></i>{{ sparkOf(s) }}</span>
+                            <div class="src-stat">
+                                <span class="spark" :title="'累计对战 ' + sparkOf(s) + ' 次'"><i class="fa-solid fa-fire"></i>{{ sparkOf(s) }}</span>
+                                <span class="state" :class="statusOf(s).online ? 'on' : 'off'">{{ statusOf(s).online ? '今日已交手 · ' + dailyLimit + ' 条' : '今日未交手' }}</span>
                             </div>
-                            <button class="icon" title="从档案换人" @click="openPicker(s.kind === 'vow' ? 'vow' : 'person', i)"><i class="fa-solid fa-arrows-rotate"></i></button>
-                            <button class="icon danger" title="删除信源" @click="removeSource(i)"><i class="fa-solid fa-trash-can"></i></button>
+                            <button class="src-toggle" type="button" :title="editSrc === i ? '收起编辑' : '展开编辑'"><i class="fa-solid" :class="editSrc === i ? 'fa-chevron-up' : 'fa-pen'"></i>{{ editSrc === i ? '收起' : '编辑' }}</button>
+                            <button class="icon" title="从档案换人" @click.stop="openPicker(s.kind === 'vow' ? 'vow' : 'person', i)"><i class="fa-solid fa-arrows-rotate"></i></button>
+                            <button class="icon danger" title="删除信源" @click.stop="removeSource(i)"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
-                        <div class="src-fields">
-                            <label class="f"><span>名字</span><input type="text" v-model.trim="s.name"></label>
-                            <div class="f"><span>类别</span>
-                                <vow-select v-model="s.kind" :options="[{ label: '人物', value: 'person' }, { label: '精灵', value: 'vow' }]" style="width:100%;"></vow-select>
+                        <div class="src-edit" v-show="editSrc === i">
+                            <div class="src-fields">
+                                <label class="f"><span>名字</span><input type="text" v-model.trim="s.name"></label>
+                                <div class="f"><span>类别</span>
+                                    <vow-select v-model="s.kind" :options="[{ label: '人物', value: 'person' }, { label: '精灵', value: 'vow' }]" style="width:100%;"></vow-select>
+                                </div>
+                                <label class="f wide"><span>头衔 / 身份</span><input type="text" v-model.trim="s.title" placeholder="九牧联盟 · 职业御兽师"></label>
                             </div>
-                            <label class="f wide"><span>头衔 / 身份</span><input type="text" v-model.trim="s.title" placeholder="九牧联盟 · 职业御兽师"></label>
-                        </div>
-                        <div class="battle-line">
-                            <span class="lab">对战日</span>
-                            <span class="chip" v-for="(d, di) in s.battle" :key="d + di">{{ d }}<i class="fa-solid fa-xmark" @click="removeBattle(i, di)"></i></span>
-                            <vow-date v-model="newBattle[i]" compact></vow-date>
-                            <button class="mini" @click="addBattle(i)"><i class="fa-solid fa-plus"></i> 加一天</button>
-                        </div>
-                        <details class="more">
-                            <summary><i class="fa-solid fa-sliders"></i>更多设置（ID / 种族 / 立绘 / 免打扰）</summary>
-                            <div class="more-grid">
-                                <label class="f"><span>ID</span><input type="text" v-model.trim="s.id" placeholder="cha001"></label>
-                                <label class="f" v-if="s.kind === 'vow'"><span>种族编号</span><input type="text" v-model.trim="s.speciesId" placeholder="008"></label>
-                                <label class="f wide"><span>立绘路径</span><input type="text" v-model.trim="s.avatar" placeholder="characters/xxx.png"></label>
-                                <label class="check"><input type="checkbox" v-model="s.muted"> 免打扰</label>
+                            <div class="battle-line">
+                                <span class="lab">对战日</span>
+                                <span class="chip" v-for="(d, di) in s.battle" :key="d + di">{{ d }}<i class="fa-solid fa-xmark" @click="removeBattle(i, di)"></i></span>
+                                <vow-date v-model="newBattle[i]" compact></vow-date>
+                                <button class="mini" @click="addBattle(i)"><i class="fa-solid fa-plus"></i> 加一天</button>
                             </div>
-                        </details>
+                            <details class="more">
+                                <summary><i class="fa-solid fa-sliders"></i>更多设置（ID / 种族 / 立绘 / 免打扰）</summary>
+                                <div class="more-grid">
+                                    <label class="f"><span>ID</span><input type="text" v-model.trim="s.id" placeholder="cha001"></label>
+                                    <label class="f" v-if="s.kind === 'vow'"><span>种族编号</span><input type="text" v-model.trim="s.speciesId" placeholder="008"></label>
+                                    <label class="f wide"><span>立绘路径</span><input type="text" v-model.trim="s.avatar" placeholder="characters/xxx.png"></label>
+                                    <label class="check"><input type="checkbox" v-model="s.muted"> 免打扰</label>
+                                </div>
+                            </details>
+                        </div>
                     </div>
                     <div class="empty-card" v-if="!sources.length">还没有信源。点上面的按钮，直接从御兽人物 / 御兽精灵档案里选一个人。</div>
                 </div>
@@ -407,7 +420,7 @@
             <section class="card" id="sec-dm">
                 <div class="card-head">
                     <span class="ci" style="background:var(--info-weak);color:var(--purple)"><i class="fa-solid fa-comment-dots"></i></span>
-                    <div><h2>私信</h2><p>不是对话：内容是他自己的心声 / 言语被世界频道截下来的一段。一天一条、上限三条，断线后不再新增。</p></div>
+                    <div><h2>私信</h2><p>不是对话：内容是他自己的心声 / 言语被世界频道截下来的一段。当天对战过，当天情报刷新后固定截到对方 3 条心声，每天上限 3 条、多打不叠加。</p></div>
                 </div>
                 <div class="dm-people">
                     <label class="dm-q"><i class="fa-solid fa-magnifying-glass"></i><input type="text" v-model.trim="dmQ" placeholder="搜信源"></label>
@@ -418,59 +431,48 @@
                                 <img v-if="avatarOf(s)" :src="avatarOf(s)" :alt="s.name" loading="lazy" decoding="async" @load="$event.target.parentNode.classList.add('hasimg')" @error="$event.target.remove()">
                             </span>
                             {{ s.name || s.id }}
-                            <span class="pdot" :class="{live: statusOf(s).online}"></span>
+                            <span class="pdot" :class="{live: dmHasBattle(s)}" :title="dmHasBattle(s) ? '所选日期已交手' : '所选日期未交手'"></span>
                         </button>
                         <span class="dm-none" v-if="!dmPeople.length">没有匹配的信源</span>
                     </div>
                 </div>
                 <div class="dm-form">
                     <label class="f"><span>日期</span><vow-date v-model="dmDate" :clearable="false"></vow-date></label>
-                    <div class="f"><span>时段</span>
-                        <vow-select v-model="dmSlot" :options="[{ label: '早', value: '早' }, { label: '午', value: '午' }, { label: '晚', value: '晚' }]" style="width:100%;"></vow-select>
-                    </div>
                     <label class="f"><span>心声 / 言语</span><input type="text" v-model.trim="dmText" placeholder="一句话，可以有情绪，但不是写给主角的话" @keyup.enter="addDm"></label>
                     <button class="btn btn-primary" @click="addDm"><i class="fa-solid fa-plus"></i> 添加</button>
                 </div>
+                <div class="dm-state" :class="dmBattleState" v-if="dmBattleState">
+                    <i class="fa-solid" :class="dmBattleState === 'met' ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                    <span v-if="dmBattleState === 'met'">所选日期 {{ dmDate }} 已交手：当天情报刷新后固定可听 {{ dailyLimit }} 条心声，多打不叠加。</span>
+                    <span v-else>所选日期 {{ dmDate }} 未交手：这一天没有和这个人对战，不能录入心声。</span>
+                </div>
                 <div class="warn" v-if="dmIssue"><i class="fa-solid fa-triangle-exclamation"></i> {{ dmIssue }}</div>
-                <div class="dm-head"><b>{{ dmFromName }}</b><span>共 {{ dmList.length }} 条 · 新的在上面</span></div>
+                <div class="dm-head">
+                    <b>{{ dmFromName }}</b>
+                    <span>{{ dmDate || '未选日期' }} · 共 {{ dmDayList.length }} 条 · 按录入先后</span>
+                    <span class="dm-quota" v-if="dmBattleState === 'met'" :title="'所选日期 ' + dmDate + ' 已录 ' + dmDateCount + ' / ' + dailyLimit + ' 条'">
+                        <span class="qd" v-for="n in dailyLimit" :key="n" :class="{on: n <= dmDateCount}"></span>{{ dmDateCount }} / {{ dailyLimit }}
+                    </span>
+                </div>
                 <div class="dm-list">
-                    <div class="dm-empty" v-if="!dmList.length">这个人还没有任何片段。</div>
-                    <div v-for="g in dmGroups" :key="g.date">
-                        <div class="dm-day">{{ g.date }}</div>
-                        <div class="dm-item" v-for="(m, mi) in g.items" :key="m.date + mi">
-                            <span class="s">{{ m.slot }}</span>
+                    <div class="dm-empty" v-if="!dmDayList.length">{{ dmBattleState === 'met' ? '这一天已交手，还没录心声 —— 还能录 ' + (dailyLimit - dmDateCount) + ' 条。' : '这一天没有心声。' }}</div>
+                    <div class="dm-group" v-if="dmDayList.length">
+                        <div class="dm-item" v-for="(m, mi) in dmDayList" :key="m.date + mi">
+                            <span class="dm-no">{{ ('0' + (mi + 1)).slice(-2) }}</span>
                             <span class="t">{{ m.text }}</span>
                             <button class="x" title="删除这条" @click="removeDm(m)"><i class="fa-solid fa-xmark"></i></button>
                         </div>
+                        <template v-if="dmBattleState === 'met' && dmDayList.length < dailyLimit">
+                            <div class="dm-empty-slot" v-for="n in (dailyLimit - dmDayList.length)" :key="'slot' + n">
+                                <span class="dm-no">{{ ('0' + (dmDayList.length + n)).slice(-2) }}</span>
+                                <span class="t"><i class="fa-solid fa-plus"></i> 空位 · 还能录 {{ dailyLimit - dmDayList.length }} 条</span>
+                            </div>
+                        </template>
                     </div>
                 </div>
             </section>
 
-            <!-- 数据与备份 -->
-            <section class="card" id="sec-data">
-                <div class="card-head">
-                    <span class="ci" style="background:var(--info-weak);color:var(--info-strong)"><i class="fa-solid fa-database"></i></span>
-                    <div><h2>数据与备份</h2><p>正式数据在 vowmon_data 仓库；草稿只存本机，同步后才上正式前台。</p></div>
-                </div>
-                <div class="file-grid">
-                    <div class="file"><b>intel/story.json</b><span>故事日 · 起点 / 当前</span></div>
-                    <div class="file"><b>intel/sources.json</b><span>信源名单 · 对战日期</span></div>
-                    <div class="file"><b>intel/boards/年-月.json</b><span>每月四板块</span></div>
-                    <div class="file"><b>intel/dm/年-月.json</b><span>每月私信片段</span></div>
-                </div>
-                <div class="toolbar" style="margin-bottom:0">
-                    <span class="state" :class="dirty ? 'off' : 'on'">{{ dirty ? '本机有未同步修改' : '本机与上次保存一致' }}</span>
-                    <span class="muted">已录入 {{ monthKeys.length }} 个月份</span>
-                    <span class="spacer"></span>
-                    <button class="btn btn-outline" @click="saveLocal(false)"><i class="fa-solid fa-floppy-disk"></i> 保存草稿</button>
-                    <button class="btn btn-outline" @click="discardDraft"><i class="fa-solid fa-rotate-left"></i> 丢弃草稿</button>
-                    <button class="btn btn-outline" @click="exportDraft"><i class="fa-solid fa-file-export"></i> 导出 JSON</button>
-                    <label class="btn btn-outline" style="margin:0"><i class="fa-solid fa-file-import"></i> 导入 JSON
-                        <input type="file" accept=".json" style="display:none" @change="importDraft">
-                    </label>
-                </div>
-                <div class="warn" v-if="issues.length"><i class="fa-solid fa-triangle-exclamation"></i> {{ issues.join('；') }}</div>
-            </section>
+            <div class="warn" v-if="issues.length"><i class="fa-solid fa-triangle-exclamation"></i> {{ issues.join('；') }}</div>
 
             <div class="footbar" v-if="remind">
                 <span class="dirty">
@@ -520,8 +522,8 @@
 
 <script src="../js/site-config.js?v=20261126h"></script>
 <script src="../js/data-loader.js?v=20261224a"></script>
-<script src="../js/intel-core.js?v=20261129f"></script>
-<script src="../js/intel-data.js?v=20261201a"></script>
+<script src="../js/intel-core.js?v=20261227a"></script>
+<script src="../js/intel-data.js?v=20261227a"></script>
 <script src="../js/audit-log.js?v=20261128"></script>
 <script src="../js/github-api.js?v=20261127b"></script>
 <script src="../js/common-ui.js?v=20261126s"></script>
@@ -542,7 +544,7 @@
     };
 })();
 </script>
-<script src="../js/admin-intel.js?v=20261201a"></script>
+<script src="../js/admin-intel.js?v=20261228d"></script>
 <script src="sidebar.js?v=20261224a"></script>
 </body>
 </html>

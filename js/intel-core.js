@@ -3,14 +3,14 @@
    --------------------------------------------------------------------------
    给「每日备忘录」前台页、年表页、后台情报台共用：
      1. IntelCal   精灵历日期换算（12 个月 × 30 天 = 一年 360 天，开局 2333-03-01）
-     2. IntelState 由「对战日期」推导 在线 / 剩余天数 / 档位（只存事实，状态现算）
-     3. IntelMeta  板块、档位、兑现状态的展示口径（唯一来源）
-     4. IntelUtil  头像回退链、首字母、档位圆点
-   规则（2026-11-29 定稿）：
+     2. IntelState 由「对战日期」推导 当天是否交手 / 最近交手（只存事实，状态现算）
+     3. IntelMeta  板块档次、兑现状态的展示口径（唯一来源）
+     4. IntelUtil  头像回退链、首字母、圆点
+   规则（2026-12-27 新口径）：
      · 一次正经对战建立一条私信线；只要对战过就算，不论输赢。
-     · 七天没再交手 → 断线（diff >= 7），不再有新消息。
-     · 档位（每天能收几条）= 断线前连续对战日的个数，封顶 3；断线后归零重刷。
-     · 每天一条，上限 3 条；只截当下，只有主角能看。
+     · 当天和对方对战过 → 当天情报刷新后固定 3 条心声。
+     · 不分早/午/晚；多打不叠加，跨天重算。
+     · 不再按连续对战日累进；只截当下，只有主角能看。
    ========================================================================== */
 (function () {
     'use strict';
@@ -126,7 +126,8 @@
     };
 
     /* ---------------------------------------------------------------- 状态 */
-    var WEEK = 7;
+    /* 每天固定上限：当天对战过 → 当天情报刷新后固定 3 条心声，多打不叠加 */
+    var DAILY_LIMIT = 3;
 
     function sortedBattle(list) {
         if (!Array.isArray(list)) return [];
@@ -142,55 +143,51 @@
         return out;
     }
 
-    /* 最近一次对战日期（字符串） */
-    function lastBattle(source) {
+    /* 最近一次对战日期（字符串；给了 upto 就只算这一天及以前的） */
+    function lastBattle(source, upto) {
         var arr = sortedBattle(source && source.battle);
-        return arr.length ? arr[arr.length - 1] : '';
-    }
-
-    /*
-     * 档位 = 从最近一次往前数、彼此间隔都小于 7 天的连续对战日个数（封顶 3）。
-     * 中间断了 7 天以上，之前的次数就不算 —— 断线后要重新慢刷。
-     */
-    function levelOf(source) {
-        var arr = sortedBattle(source && source.battle);
-        if (!arr.length) return 0;
-        var n = 1;
-        for (var i = arr.length - 1; i > 0 && n < 3; i--) {
-            if (diffDays(arr[i - 1], arr[i]) < WEEK) n++;
-            else break;
+        if (!arr.length) return '';
+        if (upto && valid(upto)) {
+            var k = index(String(upto));
+            var out = '';
+            for (var i = 0; i < arr.length; i++) if (index(arr[i]) <= k) out = arr[i];
+            return out;
         }
-        return n;
+        return arr[arr.length - 1];
+    }
+
+    /* 指定日期是否和该信源对战过（source.battle 是否包含这一天） */
+    function hasBattleOn(source, date) {
+        if (!valid(date)) return false;
+        var arr = source && source.battle;
+        if (!Array.isArray(arr)) return false;
+        var k = String(date);
+        for (var i = 0; i < arr.length; i++) if (String(arr[i]) === k) return true;
+        return false;
     }
 
     /*
-     * status(source, 当前故事日) -> {
-     *   last, diff, online, remaining, level, ever
-     * }
+     * status(source, 当前日期) -> { last, diff, online, ever }
+     * online（兼容字段名）= 当天是否交手；不分早/午/晚、不累进。
      */
     function status(source, current) {
-        var last = lastBattle(source);
-        var level = levelOf(source);
-        if (!last) return { last: '', diff: null, online: false, remaining: 0, level: 0, ever: false };
+        var last = lastBattle(source, current);
+        if (!last) return { last: '', diff: null, online: false, ever: false };
         var diff = diffDays(last, current);
         if (diff === null) diff = 0;
-        var online = diff >= 0 && diff < WEEK;
-        var remaining = online ? WEEK - diff : 0;
         return {
             last: last,
             diff: diff,
-            online: online,
-            remaining: remaining,
-            level: level,
+            online: hasBattleOn(source, current),
             ever: true
         };
     }
 
     var IntelState = {
-        WEEK: WEEK,
+        DAILY_LIMIT: DAILY_LIMIT,
         sortedBattle: sortedBattle,
         lastBattle: lastBattle,
-        levelOf: levelOf,
+        hasBattleOn: hasBattleOn,
         status: status
     };
 

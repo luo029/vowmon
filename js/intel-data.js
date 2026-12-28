@@ -5,7 +5,8 @@
      intel/story.json              { story: { start, current, contracted } }
      intel/sources.json            { sources: [ { id, name, kind, avatar, speciesId, battle[], muted } ] }
      intel/boards/2333-03.json     { month, days: { '2333-03-01': { gossip:{top,blast,hot}, ... } } }
-     intel/dm/2333-03.json         { month, days: { '2333-03-01': [ { from, text, slot } ] } }
+     intel/dm/2333-03.json         { month, days: { '2333-03-01': [ { from, text } ] } }
+                                   （旧记录可能遗留 slot 字段，读取时忽略，不再传给显示层）
 
    取数顺序：本机草稿（预览）→ 本站 /data 反代 → jsDelivr → raw.githubusercontent。
    story / sources 由 data-loader 统一加载（key: intelStory / intelSources）；
@@ -96,7 +97,7 @@
         return Array.isArray(list) ? list : [];
     }
 
-    /* 把「最近一段时间的私信」按人聚合：只取指定月份集合 */
+    /* 把「最近一段时间的私信」按人聚合：只取指定月份集合；旧数据遗留的 slot 字段忽略 */
     function messagesBySource(monthPacks, sources, uptoDate) {
         var out = {};
         (sources || []).forEach(function (s) { out[s.id] = []; });
@@ -107,7 +108,7 @@
                 var list = days[date] || [];
                 list.forEach(function (m) {
                     if (!out[m.from]) out[m.from] = [];
-                    out[m.from].push({ date: date, text: m.text || '', slot: m.slot || '' });
+                    out[m.from].push({ date: date, text: m.text || '' });
                 });
             });
         });
