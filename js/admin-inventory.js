@@ -52,7 +52,7 @@
                 chars: [],
                 itemCatalog: [],
                 itemForm: {
-                    open: false, id: '', name: '', rateQty: 1, rateDays: 1, startDate: '', note: '',
+                    open: false, id: '', name: '', rateQty: 1, rateDays: 1, startDate: '', totalQty: '', note: '',
                     ownerId: '', remindEnabled: true, remindDays: 1, err: ''
                 },
                 batchForm: { open: false, itemId: '', itemName: '', id: '', qty: 1, acquiredDate: '', expiryDate: '', note: '', err: '' }
@@ -75,6 +75,10 @@
                     row.catalogLabel = self.catalogLabelOf(it.itemId);
                     row.rateLabel = (row.rateDays === 1 ? '每天 ' : ('每 ' + row.rateDays + ' 天 ')) + row.rateQtyText;
                     row.remainSub = row.remainQ > 0 ? ((row.batches || []).length + ' 个批次') : '已用完';
+                    /* 总量 = 所有批次原始数量合计（= 余量 + 已用 + 损耗） */
+                    row.totalQ = row.remainQ + row.consumedQ + row.expiredQ;
+                    row.totalText = qText(row.totalQ);
+                    row.totalSub = (row.batches || []).length ? ('共 ' + row.batches.length + ' 个批次') : '还没填总量';
                     row.remindLabel = it.remindEnabled === false
                         ? '提醒已关闭'
                         : (Number(it.remindDays) === 0 ? '耗尽那天起提醒' : ('提前 ' + it.remindDays + ' 天提醒'));
@@ -99,6 +103,36 @@
                 var list = this.itemCatalog || [];
                 for (var i = 0; i < list.length; i++) if (String(list[i].name || '').trim() === name) return list[i];
                 return null;
+            },
+            /* 表单里「总量」的即时试算（老板要填当前一共多少就能直接看到扣完还剩多少） */
+            formTotalPreview: function () {
+                var f = this.itemForm;
+                var raw = String(f.totalQty == null ? '' : f.totalQty).trim();
+                if (!raw) return '';
+                var total = Number(raw);
+                if (!(total > 0)) return '';
+                var startIdx = idxOf(f.startDate);
+                if (startIdx == null) return '';
+                var base = f.id ? this.items.filter(function (x) { return x.id === f.id; })[0] : null;
+                var tmp = {
+                    rateQty: Number(f.rateQty) > 0 ? Number(f.rateQty) : 1,
+                    rateDays: Math.max(1, Math.floor(Number(f.rateDays) || 1)),
+                    startDate: f.startDate,
+                    batches: base && base.batches ? base.batches.map(function (b) { return Object.assign({}, b); }) : []
+                };
+                this.applyTotal(tmp, qOf(total) / 1000);
+                var row = computeItem(tmp, this.todayIdx);
+                var rateTxt = (row.rateDays === 1 ? '每天 ' : ('每 ' + row.rateDays + ' 天 ')) + row.rateQtyText;
+                var head = '按 ' + shortOfIdx(startIdx) + ' 起' + rateTxt + '、总量 ' + qText(qOf(total)) + ' 算：';
+                if (startIdx > this.todayIdx) {
+                    return head + '首次使用日还没到，到 ' + shortOfIdx(startIdx) + ' 才开始扣，余量 ' + row.remainText + '。';
+                }
+                if (row.remainQ <= 0) {
+                    return head + '到 ' + shortOfIdx(this.todayIdx) + '（今天）已用 ' + row.consumedText + '，总量不够，已经用完。';
+                }
+                var tail = '到 ' + shortOfIdx(this.todayIdx) + '（今天）已用 ' + row.consumedText + '，还剩 ' + row.remainText;
+                if (row.exhaustText && row.exhaustText !== '—') tail += '，预计 ' + row.exhaustText + ' 用完';
+                return head + tail + '。';
             },
             /* 归属下拉选项：未归属/公共 + 御兽人物里的角色 */
             ownerOptions: function () {
@@ -137,7 +171,7 @@
                 var out = [];
                 var name = row.name || '未命名物资';
                 if (!row.batches.length) {
-                    out.push({ level: 'info', text: name + '：还没有登记批次，登记一次购入后才能算余量。' });
+                    out.push({ level: 'info', text: name + '：还没有登记批次，点「编辑」填总量，或点「入库」登记一次购入后才能算余量。' });
                     return out;
                 }
                 if (row.remainQ <= 0) {
@@ -312,8 +346,47 @@
                 });
                 return prefix + pad(max + 1);
             },
+            /* 把「总量」落到批次上（编辑物资 / 新增物资共用）：
+               · 没有批次 → 新建第 1 批，入库日 = 首次使用日
+               · 只有 1 个批次 → 直接改这批的数量（保留入库日 / 到期日）
+               · 多个批次 → 从最后一批往前增减差额，减到 0 的批次移除 */
+            applyTotal: function (it, total) {
+                var qTotal = qOf(total);
+                if (!(qTotal > 0)) qTotal = 0;
+                var batches = it.batches || (it.batches = []);
+                var curQ = 0;
+                batches.forEach(function (b) { curQ += qOf(b.qty); });
+                var delta = qTotal - curQ;
+                if (delta === 0) return;
+                if (!batches.length) {
+                    batches.push({ id: this.nextId('b', batches), qty: qTotal / 1000, acquiredDate: it.startDate, expiryDate: '', note: '' });
+                    return;
+                }
+                if (batches.length === 1) {
+                    if (qTotal > 0) batches[0].qty = qTotal / 1000;
+                    else batches.splice(0, 1);
+                    return;
+                }
+                if (delta > 0) {
+                    var last = batches[batches.length - 1];
+                    last.qty = (qOf(last.qty) + delta) / 1000;
+                    return;
+                }
+                var need = -delta;
+                for (var i = batches.length - 1; i >= 0 && need > 0; i--) {
+                    var have = qOf(batches[i].qty);
+                    var take = Math.min(have, need);
+                    batches[i].qty = (have - take) / 1000;
+                    need -= take;
+                }
+                it.batches = batches.filter(function (b) { return qOf(b.qty) > 0; });
+            },
             openItem: function (id) {
                 var it = id ? this.items.filter(function (x) { return x.id === id; })[0] : null;
+                var totalQ = 0;
+                if (it && it.batches && it.batches.length) {
+                    it.batches.forEach(function (b) { totalQ += qOf(b.qty); });
+                }
                 this.itemForm = {
                     open: true,
                     id: it ? it.id : '',
@@ -322,6 +395,7 @@
                     rateQty: it ? it.rateQty : 1,
                     rateDays: it ? it.rateDays : 1,
                     startDate: it ? it.startDate : (window.VowDateUtil ? VowDateUtil.today() : FALLBACK_DAY),
+                    totalQty: (it && it.batches && it.batches.length) ? qText(totalQ) : '',
                     note: it ? it.note : '',
                     ownerId: it ? (it.ownerId || '') : '',
                     remindEnabled: it ? it.remindEnabled !== false : true,
@@ -340,6 +414,10 @@
                 var rateDays = Math.floor(Number(f.rateDays));
                 if (!(rateDays >= 1)) { f.err = '消耗间隔至少 1 天。'; return; }
                 if (!parseKey(f.startDate)) { f.err = '请选择首次消耗日（精灵历）。'; return; }
+                /* 总量（可选）：留空 / 0 = 还没入库；填了就从首次使用日那天起算一批 */
+                var totalRaw = String(f.totalQty == null ? '' : f.totalQty).trim();
+                var totalQty = totalRaw === '' ? 0 : Number(totalRaw);
+                if (!isFinite(totalQty) || totalQty < 0) { f.err = '总量要填 0 或正数（留空 / 0 = 还没入库）。'; return; }
                 var remindDays = Math.floor(Number(f.remindDays));
                 if (f.remindDays === '' || f.remindDays == null) remindDays = 1;
                 if (!isFinite(remindDays) || remindDays < 0) { f.err = '提前天数要填 0 或正整数（0 = 只在耗尽/过期时提醒）。'; return; }
@@ -362,8 +440,9 @@
                     it.ownerId = String(f.ownerId || '');
                     it.remindEnabled = f.remindEnabled !== false;
                     it.remindDays = remindDays;
+                    this.applyTotal(it, qOf(totalQty) / 1000);
                 } else {
-                    this.items.push({
+                    var nw = {
                         id: this.nextId('inv', this.items),
                         name: name,
                         itemId: this.itemIdOf(name),
@@ -375,7 +454,9 @@
                         remindEnabled: f.remindEnabled !== false,
                         remindDays: remindDays,
                         batches: []
-                    });
+                    };
+                    this.applyTotal(nw, qOf(totalQty) / 1000);
+                    this.items.push(nw);
                 }
                 f.open = false;
                 this.dirty = true;

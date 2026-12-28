@@ -454,12 +454,12 @@ const app = createApp({
             localStorage.setItem('vowmon_traits_data', JSON.stringify(traits.value));
 
             // 点击「显示列」浮层以外的地方时收起面板。
-            // 按钮与面板本身都写了 @click.stop，这里再用 closest 兜一层，
-            // 确保面板内的勾选点击永远不会被误判成「外部点击」，否则复选框切换会被打断。
-            document.addEventListener('click', (e) => {
+            // 用捕获阶段 pointerdown：先于其它元素上的 @click.stop 执行（行内编辑/删除按钮、
+            // 弹窗根节点等），按下即收；面板内的复选框在 .col-settings-wrap 里，不会被误收。
+            document.addEventListener('pointerdown', (e) => {
                 const el = e.target && e.target.closest ? e.target : null;
                 if (!(el && el.closest('.col-settings-wrap'))) showColSettings.value = false;
-            });
+            }, true);
         });
 
         // 弹窗关闭统一收口：遮罩点击 / Esc / 关闭按钮 都走这里（见 js/common-ui.js）

@@ -230,14 +230,20 @@ createApp({
             // 兼容旧配置：没有存过压缩尺寸时补默认值
             if (!config.value.imgSize) config.value.imgSize = 512;
 
-            // 点击「显示列」浮层以外的地方时收起面板。
-            // 触发按钮与面板本身都写了 @click.stop，正常不会冒泡到这里；
-            // 这里再用 closest 兜一层，确保面板内的勾选点击永远不会被误判成「外部点击」，
-            // 否则复选框的默认勾选/取消会被中途打断（要点好几次才生效）。
-            document.addEventListener('click', (e) => {
-                const el = e.target && e.target.closest ? e.target : null;
-                if (!(el && el.closest('.col-settings-wrap'))) showColSettings.value = false;
-            });
+            /* 点击「显示列」浮层 / 编辑弹窗里的下拉与菜单以外的地方时收起它们。
+               必须用捕获阶段（true）+ pointerdown：编辑弹窗 .modal 上有 @click.stop，
+               冒泡阶段的 click 到不了 document，弹窗里带 @click.stop 的控件（「＋添加」、
+               地区选择、放大镜按钮…）被按下时也收不了；捕获阶段先于 @click.stop 执行，按下即收。
+                 · 显示列：.col-settings-wrap 外
+                 · 阶段 / 形态 / 可骑乘（.custom-select）与「出现地区」（.region-box）：两者外
+                 · 「＋添加天禀」菜单（.ability-add-wrap）外 */
+            document.addEventListener('pointerdown', (e) => {
+                const t = e.target && e.target.closest ? e.target : null;
+                if (!t) return;
+                if (!t.closest('.col-settings-wrap')) showColSettings.value = false;
+                if (!t.closest('.custom-select') && !t.closest('.region-box')) activeDropdown.value = '';
+                if (!t.closest('.ability-add-wrap')) abilityMenuOpen.value = false;
+            }, true);
         });
 
         // 编号数字（取编号开头的数字，无数字的排最后）

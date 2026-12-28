@@ -269,6 +269,8 @@ const app = createApp({
                     return {
                         id: item.id, name: item.name || '未命名物资',
                         remainText: row.remainText,
+                        /* 总量 = 余量 + 已用 + 损耗（各批次原始数量合计），和物资库存页指标条的「总量」同一口径 */
+                        totalText: C.qText(row.remainQ + row.consumedQ + row.expiredQ),
                         statusCls: row.headBadge.cls, statusText: row.headBadge.text,
                         daysText: daysText
                     };
@@ -567,6 +569,18 @@ const app = createApp({
             }
         };
 
+        /* VOW-190：把页内 individuals 写回「御兽精灵」本机镜像并标脏。
+           以现有镜像为底，只替换 individuals，保住 fieldTemplates / groups；没有镜像时才用全局数据拼一份完整 bag。 */
+        const saveIndividualsBag = () => {
+            if (!window.VowmonStore) return;
+            const mirror = VowmonStore.getMirror('individuals');
+            const bag = (mirror && typeof mirror === 'object' && !Array.isArray(mirror)) ? Object.assign({}, mirror) : {};
+            bag.individuals = JSON.parse(JSON.stringify(individuals.value));
+            if (!Array.isArray(bag.fieldTemplates)) bag.fieldTemplates = [];
+            if (!Array.isArray(bag.groups)) bag.groups = (typeof allIndividualGroups !== 'undefined' && Array.isArray(allIndividualGroups)) ? allIndividualGroups : [];
+            VowmonStore.save('individuals', bag);
+        };
+
         /* ------------------------------------------------------------- 列表 */
         const searchName = ref('');
         const filteredList = computed(() => {
@@ -718,6 +732,7 @@ const app = createApp({
             ensureOrg('group', form.value.groupId);
             const item = normalizeCharacter(form.value);
             const prev = (isEdit.value && editIndex.value > -1) ? characters.value[editIndex.value] : null;
+            const prevVowIds = (prev && typeof OwnerSync !== 'undefined') ? OwnerSync.readVowIds(prev) : [];
             const prevNo = prev ? String(prev.leagueNo || '').trim() : '';
             /* 联盟编号变了且新值非空才记一条；旧值先补成一条，防止第一次改号就把旧号丢掉 */
             if (item.leagueNo && item.leagueNo !== prevNo) {
@@ -747,6 +762,12 @@ const app = createApp({
                 ? prev.links.map(l => ({ id: String(l.id), rel: String(l.rel || ''), note: String(l.note || '') }))
                 : [];
             syncReverseLinks(item, prevLinks);
+            /* VOW-190：vowIds 变了 → 新增的精灵 ownerId 设为本人物（若原有旧主人，顺手从旧主人 vowIds 移除）；
+               移出的仅当 ownerId 仍等于本人物才清空；精灵镜像真的有变化才写 + 标脏 */
+            if (typeof OwnerSync !== 'undefined') {
+                const synced = OwnerSync.applyVowIdsChange(individuals.value, characters.value, item.id, prevVowIds, item.vowIds);
+                if (synced && synced.changed) saveIndividualsBag();
+            }
             saveLocal();
             showModal.value = false;
             VowmonDialog.toast('已保存到本机，前台已生效。改完记得点「一键同步」推到仓库', 'success', { duration: 3600 });
@@ -773,6 +794,11 @@ const app = createApp({
                         });
                     }
                     saveLocal();
+                    /* VOW-190：被删人物名下的精灵 ownerId 清空（变成无主），别人名下的不动；精灵镜像真的有变化才写 + 标脏 */
+                    if (goneId && typeof OwnerSync !== 'undefined') {
+                        const synced = OwnerSync.clearOwnerOfCharacter(individuals.value, goneId);
+                        if (synced && synced.changed) saveIndividualsBag();
+                    }
                     VowmonDialog.toast('已删除', 'success');
                 }
                 deleteTargetIndex.value = -1;
@@ -1148,7 +1174,12 @@ const app = createApp({
                         typeof allCharRelationPresets !== 'undefined' ? allCharRelationPresets : null
                     );
                 }
-                individuals.value = ((typeof allIndividualsData !== 'undefined' && allIndividualsData) || []).map(p => Object.assign({}, p));
+                /* VOW-190：精灵本机镜像优先（精灵页未同步的草稿也看得到），其次全局 */
+                const indMirror = window.VowmonStore ? VowmonStore.getMirror('individuals') : null;
+                const indList = (indMirror && Array.isArray(indMirror.individuals))
+                    ? indMirror.individuals
+                    : ((typeof allIndividualsData !== 'undefined' && allIndividualsData) || []);
+                individuals.value = indList.map(p => Object.assign({}, p));
             } catch (err) {
                 console.error('御兽人物档案初始化失败', err);
             }
@@ -1162,6 +1193,21 @@ const app = createApp({
                 const k = e && e.detail && e.detail.key;
                 if (k === 'inventory' || k === 'intelStory') loadInventory();
             });
+
+            /* 关系胶囊下拉（.rel-presets）：点面板和「选择关系」按钮以外的地方收起。
+               用捕获阶段 pointerdown —— 编辑弹窗 .modal 上有 @click.stop，冒泡阶段到不了 document。
+               点 .rel-pick 自己不插手（按钮的 toggleRelPicker 负责开/关）；点面板内部（预设、自定义
+               输入框、更多、管理预设）也不收，避免选到一半被关掉。 */
+            document.addEventListener('pointerdown', (e) => {
+                const target = e.target && e.target.closest ? e.target : null;
+                if (!target) return;
+                if (target.closest('.rel-pick') || target.closest('.rel-presets')) return;
+                if (activeRelIndex.value !== -1) {
+                    activeRelIndex.value = -1;
+                    showMorePresets.value = false;
+                    relInput.value = '';
+                }
+            }, true);
         });
 
         return {

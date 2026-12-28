@@ -440,6 +440,21 @@ const app = createApp({
             }
         };
 
+        /* VOW-190：把页内 characters 写回「御兽人物」本机镜像并标脏。
+           以现有镜像为底，只替换 characters，保住 factions / groups / fieldTemplates / relationPresets；
+           没有镜像时才用全局数据拼一份完整 bag。 */
+        const saveCharactersBag = () => {
+            if (!window.VowmonStore) return;
+            const mirror = VowmonStore.getMirror('characters');
+            const bag = (mirror && typeof mirror === 'object' && !Array.isArray(mirror)) ? Object.assign({}, mirror) : {};
+            bag.characters = JSON.parse(JSON.stringify(characters.value));
+            if (!Array.isArray(bag.factions)) bag.factions = (typeof allCharFactions !== 'undefined' && Array.isArray(allCharFactions)) ? allCharFactions : [];
+            if (!Array.isArray(bag.groups)) bag.groups = (typeof allCharGroups !== 'undefined' && Array.isArray(allCharGroups)) ? allCharGroups : [];
+            if (!Array.isArray(bag.fieldTemplates)) bag.fieldTemplates = [];
+            if (!Array.isArray(bag.relationPresets)) bag.relationPresets = (typeof allCharRelationPresets !== 'undefined' && Array.isArray(allCharRelationPresets)) ? allCharRelationPresets : [];
+            VowmonStore.save('characters', bag);
+        };
+
         /* ---------------------------------------- VOW-143：分组管理（增删改 + 配色 + 引用同步） */
         const showGroupModal = ref(false);
         const groupDraft = ref({ name: '', color: IND_PALETTE[5] });
@@ -951,12 +966,19 @@ const app = createApp({
             } else {
                 delete item.evoPlan;
             }
+            const prevRec = (isEdit.value && editIndex.value > -1) ? individuals.value[editIndex.value] : null;
+            const prevOwnerId = prevRec ? String(prevRec.ownerId == null ? '' : prevRec.ownerId) : '';
             if (isEdit.value && editIndex.value > -1) {
                 individuals.value.splice(editIndex.value, 1, item);
             } else {
                 individuals.value.push(item);
             }
             saveLocal();
+            /* VOW-190：主人变了 → 旧主人 vowIds 移除、新主人 vowIds 加入；人物镜像真的有变化才写 + 标脏 */
+            if (typeof OwnerSync !== 'undefined') {
+                const synced = OwnerSync.applyOwnerChange(characters.value, item.id, prevOwnerId, item.ownerId);
+                if (synced && synced.changed) saveCharactersBag();
+            }
             showModal.value = false;
             VowmonDialog.toast('已保存到本机，前台已生效。改完记得点「一键同步」推到仓库', 'success', { duration: 3600 });
         };
@@ -968,8 +990,15 @@ const app = createApp({
                 { type: 'danger', title: '确认删除', okText: '确认删除', cancelText: '再想想', html: true }
             ).then((ok) => {
                 if (ok && deleteTargetIndex.value > -1) {
+                    const gone = individuals.value[deleteTargetIndex.value];
+                    const goneId = gone ? String(gone.id == null ? '' : gone.id) : '';
                     individuals.value.splice(deleteTargetIndex.value, 1);
                     saveLocal();
+                    /* VOW-190：从所有人物 vowIds 里移除这只精灵（人物镜像真的有变化才写 + 标脏） */
+                    if (goneId && typeof OwnerSync !== 'undefined') {
+                        const synced = OwnerSync.removeIndividualFromCharacters(characters.value, goneId);
+                        if (synced && synced.changed) saveCharactersBag();
+                    }
                     VowmonDialog.toast('已删除', 'success');
                 }
                 deleteTargetIndex.value = -1;
@@ -988,7 +1017,8 @@ const app = createApp({
         };
 
         /* --------------------------------------------------- 主人下拉选项 */
-        const ownerOptions = computed(() => characters.value.map(c => ({ value: c.id, label: c.name })));
+        /* 首项「无主 / 未定」：没有它，选了主人之后就没法在界面上清空归属（VOW-190） */
+        const ownerOptions = computed(() => [{ value: '', label: '无主 / 未定' }].concat(characters.value.map(c => ({ value: c.id, label: c.name }))));
 
         /* --------------------------------------------------- 个体进化（VOW-127） */
         const evoToOptions = computed(() => {
@@ -1286,12 +1316,16 @@ const app = createApp({
                 if (savedConfig) config.value = Object.assign({}, config.value, JSON.parse(savedConfig));
             } catch (err) { console.warn('同步配置解析失败', err); }
 
-            /* 点击天禀/招式搜索框以外的区域时，收起对应下拉 */
-            document.addEventListener('click', (e) => {
+            /* 点击天禀/招式搜索框以外的区域时，收起对应下拉。
+               必须用捕获阶段的 pointerdown（true）：编辑弹窗 .modal 上有 @click.stop，
+               冒泡阶段的 click 到不了 document（之前因此点弹窗内其它地方收不回天禀下拉）；
+               捕获阶段先于目标元素的 @click.stop 执行，按下即收，之后回弹的 click 也不会把菜单重新顶开。 */
+            document.addEventListener('pointerdown', (e) => {
                 const target = e.target && e.target.closest ? e.target : null;
-                if (!target || !target.closest('.trait-wrap')) showTraitMenu.value = false;
-                if (!target || !target.closest('.skill-edit-wrap')) { activeSkillIndex.value = -1; speciesPickerIndex.value = -1; }
-            });
+                if (!target) return;
+                if (!target.closest('.trait-wrap')) showTraitMenu.value = false;
+                if (!target.closest('.skill-edit-wrap')) { activeSkillIndex.value = -1; speciesPickerIndex.value = -1; }
+            }, true);
 
             try {
                 const mirror = window.VowmonStore ? VowmonStore.getMirror('individuals') : null;
@@ -1307,16 +1341,20 @@ const app = createApp({
                 } else {
                     individualGroups.value = normalizeIndGroups(typeof allIndividualGroups !== 'undefined' ? allIndividualGroups : null);
                 }
-                /* 按主人分组用的人物镜像（含人物分组表），只读 */
+                /* VOW-190：人物取值同 VOW-187 口径 —— 本机镜像优先（人物页未同步的草稿也看得到），其次全局；
+                   characters 与 charOwnerList 共用同一批对象，ownerId 同步改 vowIds 后两处立即可见 */
                 const charMirror = window.VowmonStore ? VowmonStore.getMirror('characters') : null;
-                if (charMirror && Array.isArray(charMirror.characters)) {
-                    charOwnerList.value = charMirror.characters;
-                    charOwnerGroups.value = normalizeIndGroups(charMirror.groups);
-                } else {
-                    charOwnerList.value = ((typeof allCharactersData !== 'undefined' && allCharactersData) || []);
-                    charOwnerGroups.value = normalizeIndGroups(typeof allCharGroups !== 'undefined' ? allCharGroups : null);
-                }
-                characters.value = ((typeof allCharactersData !== 'undefined' && allCharactersData) || []).map(c => Object.assign({}, c));
+                const ownerList = (charMirror && Array.isArray(charMirror.characters))
+                    ? charMirror.characters
+                    : ((typeof allCharactersData !== 'undefined' && allCharactersData) || []);
+                characters.value = ownerList.map(c => Object.assign({}, c, {
+                    vowIds: (typeof OwnerSync !== 'undefined') ? OwnerSync.readVowIds(c) : (Array.isArray(c && c.vowIds) ? c.vowIds.map(String) : [])
+                }));
+                charOwnerList.value = characters.value;
+                charOwnerGroups.value = normalizeIndGroups(
+                    (charMirror && Array.isArray(charMirror.groups)) ? charMirror.groups
+                        : (typeof allCharGroups !== 'undefined' ? allCharGroups : null)
+                );
                 vows.value = (typeof allVowsData !== 'undefined' && allVowsData) || [];
             } catch (err) {
                 console.error('御兽精灵档案初始化失败', err);
