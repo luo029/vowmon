@@ -1426,11 +1426,43 @@
     }
 
     /* 图标：有图用图，无图用彩色 iconClass，两者都无才用轻量占位（不用大字首字） */
+    const ITEM_ALPHA_BOX = new WeakMap();
+    function itemImageAlphaBox(img) {
+        if (!img || !img.width || !img.height) return null;
+        if (ITEM_ALPHA_BOX.has(img)) return ITEM_ALPHA_BOX.get(img);
+        let box = null;
+        try {
+            const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const x = c.getContext('2d', { willReadFrequently: true });
+            x.drawImage(img, 0, 0);
+            const d = x.getImageData(0, 0, w, h).data;
+            let minX = w, minY = h, maxX = -1, maxY = -1;
+            for (let yy = 0; yy < h; yy += 2) {
+                const row = yy * w * 4;
+                for (let xx = 0; xx < w; xx += 2) {
+                    if (d[row + xx * 4 + 3] > 8) {
+                        if (xx < minX) minX = xx;
+                        if (xx > maxX) maxX = xx;
+                        if (yy < minY) minY = yy;
+                        if (yy > maxY) maxY = yy;
+                    }
+                }
+            }
+            if (maxX > minX && maxY > minY) box = { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+        } catch (e) { box = null; }
+        ITEM_ALPHA_BOX.set(img, box);
+        return box;
+    }
     function drawItemIcon(ctx, o, img, cx, cy, boxSize, glyphSize, color, accent) {
         if (img && img.width && img.height) {
-            const r = Math.min(boxSize / img.width, boxSize / img.height);
-            const dw = img.width * r, dh = img.height * r;
-            ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+            const ab = itemImageAlphaBox(img);
+            const sx = ab ? ab.x : 0, sy = ab ? ab.y : 0;
+            const sw = ab ? ab.w : img.width, sh = ab ? ab.h : img.height;
+            const r = Math.min(boxSize / sw, boxSize / sh);
+            const dw = sw * r, dh = sh * r;
+            ctx.drawImage(img, sx, sy, sw, sh, cx - dw / 2, cy - dh / 2, dw, dh);
             return;
         }
         if (o.iconClass) {
@@ -1774,7 +1806,7 @@
 
             if (o.bg === 'ray') {
                 ctx.beginPath();
-                ctx.arc(gx, gy, 226, 0, Math.PI * 2);
+                ctx.arc(gx, gy, 242, 0, Math.PI * 2);
                 ctx.strokeStyle = hexA(acc, 0.24);
                 ctx.lineWidth = 2.2;
                 ctx.setLineDash([5, 11]);
@@ -1782,20 +1814,20 @@
                 ctx.setLineDash([]);
             } else if (o.bg === 'gradient') {
                 ctx.beginPath();
-                ctx.arc(gx, gy, 226, 0, Math.PI * 2);
+                ctx.arc(gx, gy, 242, 0, Math.PI * 2);
                 ctx.strokeStyle = hexA(acc, 0.17);
                 ctx.lineWidth = 2.2;
                 ctx.stroke();
             }
             ctx.beginPath();
-            ctx.arc(gx, gy, 192, 0, Math.PI * 2);
+            ctx.arc(gx, gy, 216, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(255,255,255,0.66)';
             ctx.fill();
             ctx.strokeStyle = hexA(acc, 0.20);
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            drawItemIcon(ctx, o, img, gx, gy, 400, 340, color, acc);
+            drawItemIcon(ctx, o, img, gx, gy, 470, 340, color, acc);
             if (o.bg === 'ray') {
                 const stars = [[-1, -1, 1.15], [1, -1, 0.8], [1.09, 0.86, 0.95], [-1.12, 0.9, 0.68]];
                 ctx.fillStyle = 'rgba(255,255,255,0.72)';
@@ -1944,7 +1976,11 @@
         let sh = 0;
         const idPill = itemIdPill3(o, ctx, true);
         if (idPill) { stack.push({ k: 'id', top: sh, pill: idPill }); sh += idPill.h + 8; }
-        if (!o.hideIcon) { stack.push({ k: 'icon', top: sh, r: 112 }); sh += 224 + 12; }
+        if (!o.hideIcon) {
+            const ras = !!o.icon;
+            stack.push({ k: 'icon', top: sh, r: 112, slotH: ras ? 300 : 224, box: ras ? 300 : 214 });
+            sh += (ras ? 300 : 224) + 12;
+        }
         if (o.name) {
             const fit = fitItemTitle(ctx, o.name, leftW - 36, 36, 36, setDisplayFont, 900);
             const lineH = 43;
@@ -1991,7 +2027,7 @@
             if (!o.hideIcon) {
                 const iconItem = L.leftStack.items.find(x => x.k === 'icon');
                 if (iconItem) {
-                    const cy = iconItem.absTop + iconItem.r;
+                    const cy = iconItem.absTop + (iconItem.slotH || 224) / 2;
                     ctx.beginPath();
                     ctx.arc(cx, cy, iconItem.r, 0, Math.PI * 2);
                     ctx.fillStyle = 'rgba(255,255,255,0.74)';
@@ -1999,7 +2035,7 @@
                     ctx.strokeStyle = hexA(acc, 0.20);
                     ctx.lineWidth = 1.8;
                     ctx.stroke();
-                    drawItemIcon(ctx, o, img, cx, cy, 214, 196, color, acc);
+                    drawItemIcon(ctx, o, img, cx, cy, iconItem.box || 214, 196, color, acc);
                 }
             }
             L.leftStack.items.forEach(it => {
