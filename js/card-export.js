@@ -1694,8 +1694,8 @@
         /* 名称：固定 60px 单行，字数多了只做优雅截断（…），绝不缩字或折行 */
         const nameMaxW = Math.max(260, ITEM_CW - (rightW > 0 ? rightW + 18 : 0));
         if (o.name) {
-            const fit = fitItemTitle(ctx, o.name, nameMaxW, 60, 60, setDisplayFont, 900);
-            L.name = { text: fit.text, size: 60, lineH: 68, top: cursor, x: ITEM_X };
+            const fit = fitItemTitle(ctx, o.name, nameMaxW, 60, 32, setDisplayFont, 900);
+            L.name = { text: fit.text, size: fit.size, lineH: 68, top: cursor, x: ITEM_X };
             cursor += 68 + 12;
         } else {
             cursor = 98;
@@ -1786,7 +1786,7 @@
             ctx.fillStyle = '#18202a';
             ctx.textAlign = 'left';
             ctx.textBaseline = 'alphabetic';
-            ctx.fillText(L.name.text, L.name.x, L.name.top + 54);
+            ctx.fillText(L.name.text, L.name.x, L.name.top + Math.round(34 + L.name.size * 0.34));
         }
         if (L.chips) drawItemChips(ctx, L.chips.data, L.chips.left, L.chips.top, acc, 'left');
 
@@ -1982,9 +1982,9 @@
             sh += (ras ? 300 : 224) + 12;
         }
         if (o.name) {
-            const fit = fitItemTitle(ctx, o.name, leftW - 36, 36, 36, setDisplayFont, 900);
+            const fit = fitItemTitle(ctx, o.name, leftW - 36, 36, 20, setDisplayFont, 900);
             const lineH = 43;
-            stack.push({ k: 'name', top: sh, text: fit.text, size: 36, lineH });
+            stack.push({ k: 'name', top: sh, text: fit.text, size: fit.size, lineH });
             sh += lineH + 4;
         }
         const stackH = Math.max(sh - 4, 0);
@@ -2046,7 +2046,7 @@
                     ctx.fillStyle = '#18202a';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'alphabetic';
-                    ctx.fillText(it.text, cx, top + Math.round(it.size * 0.9));
+                    ctx.fillText(it.text, cx, top + Math.round(21 + it.size * 0.34));
                 }
             });
             ctx.textAlign = 'left';
