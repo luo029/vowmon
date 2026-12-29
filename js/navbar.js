@@ -156,6 +156,7 @@
         'all-pals.html': 'tools',
         'skill-detail.html': 'dex',
         'traits.html': 'dex',
+        'trait-detail.html': 'dex',
         'natures.html': 'dex',
         'lore.html': 'dex',
         'ranks.html': 'dex',

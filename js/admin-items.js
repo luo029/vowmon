@@ -471,8 +471,10 @@ createApp({
         const iconSrc = (path) => {
             if (!path) return '';
             if (/^(https?:)?\/\//i.test(path) || path.startsWith('data:')) return path;
-            const base = String(config.value.imgCdnBase || '').replace(/\/$/, '');
-            return base ? base + '/' + path : path;
+            let base = String(config.value.imgCdnBase || '').trim();
+            if (!base) base = String((window.VOWMON_SITE_CONFIG || {}).imgCdnBase || '').trim();
+            base = base.replace(/\/+$/, '');
+            return base ? base + '/' + path.replace(/^\/+/, '') : path;
         };
         const displayIcon = computed(() => iconSrc(form.value.icon));
         const baseItemOptions = computed(() => {

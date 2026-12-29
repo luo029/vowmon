@@ -235,13 +235,13 @@
             .showcase .stage img { width: 195px; height: 195px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261216a">
-    <script src="../js/navbar.js?v=20261224a" defer></script>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261229a">
+    <script src="../js/navbar.js?v=20261229a" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
 <body>
 
-<div id="app">
+<div id="app" v-cloak>
     <div id="site-navbar"></div>
 
     <template v-if="ind">
@@ -293,7 +293,7 @@
                             </template>
                             <template v-else>{{ ind.speciesId }}（图鉴未收录）</template>
                         </div></div>
-                        <div class="info-box"><div class="lbl">等级</div><div class="val font-num">等级 {{ ind.level }} <small>· {{ stageName(ind) }}</small></div></div>
+                        <div class="info-box"><div class="lbl">等级</div><div class="val font-num">{{ ind.level }} <small>· {{ stageName(ind) }}</small></div></div>
                         <div class="info-box"><div class="lbl">肉身</div><div class="val font-num">{{ ind.body == null ? '未填' : ind.body }}</div></div>
                         <div class="info-box"><div class="lbl">精神</div><div class="val font-num">{{ ind.spirit == null ? '未填' : ind.spirit }}</div></div>
                         <div class="info-box"><div class="lbl">能量</div><div class="val font-num">{{ ind.energy == null ? '未填' : ind.energy }}</div></div>
@@ -553,7 +553,7 @@
 <script src="../js/site-config.js?v=20261127a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/data-loader.js?v=20261224a"></script>
-<script src="../js/card-export.js?v=20261217a"></script>
+<script src="../js/card-export.js?v=20261229b"></script>
 <script src="../js/racial-skills.js?v=20261212b"></script>
 <script src="../js/vow-select.js?v=20261221c"></script>
 <script>
@@ -947,8 +947,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
                 const stats = [];
                 if (ownerNameOf(p)) stats.push({ key: 'owner', icon: 'fa-user-shield', label: '主人', value: ownerNameOf(p) });
                 if (p.nature) {
-                    const hint = natureHint(p.nature);
-                    stats.push({ key: 'nature', icon: 'fa-face-smile', label: '性格', value: p.nature + (hint ? '（' + hint + '）' : '') });
+                    stats.push({ key: 'nature', icon: 'fa-face-smile', label: '性格', value: p.nature });
                 }
                 const sp = species.value;
                 if (sp && sp.height != null && sp.height !== '') stats.push({ key: 'height', label: '身高', value: sp.height + 'm', bare: true });
@@ -961,7 +960,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
                     label: '',
                     name: indName(p),
                     badgeLabel: '等级',
-                    badgeValue: '等级 ' + (p.level || '—'),
+                    badgeValue: String(p.level || '—'),
                     types: (speciesTypes.value || []).map(t => ({ name: t, color: getTypeColor(t) })),
                     image: speciesImage.value,
                     ability,

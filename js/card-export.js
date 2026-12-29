@@ -399,6 +399,49 @@
     }
 
     const imageCache = new Map();
+    const spriteBoundsCache = new Map();
+    /* 取精灵图里真正有像素的包围盒：不同立绘透明留白不同，按实际内容裁头部才稳定 */
+    function spriteAlphaBounds(img) {
+        const key = img.src || img.currentSrc || '';
+        if (spriteBoundsCache.has(key)) return spriteBoundsCache.get(key);
+        let box = null;
+        try {
+            const N = 128;
+            const cv = document.createElement('canvas');
+            cv.width = N; cv.height = N;
+            const cx = cv.getContext('2d', { willReadFrequently: true });
+            cx.drawImage(img, 0, 0, N, N);
+            const data = cx.getImageData(0, 0, N, N).data;
+            let minX = N, minY = N, maxX = -1, maxY = -1;
+            for (let y = 0; y < N; y++) {
+                for (let x = 0; x < N; x++) {
+                    if (data[(y * N + x) * 4 + 3] > 24) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            if (maxX >= minX && maxY >= minY) {
+                const iw = img.naturalWidth || img.width || 512;
+                const ih = img.naturalHeight || img.height || 512;
+                const kx = iw / N, ky = ih / N;
+                box = {
+                    x: minX * kx, y: minY * ky,
+                    w: (maxX - minX + 1) * kx,
+                    h: (maxY - minY + 1) * ky
+                };
+            }
+        } catch (e) { box = null; }
+        if (!box) {
+            const iw = img.naturalWidth || img.width || 512;
+            const ih = img.naturalHeight || img.height || 512;
+            box = { x: 0, y: 0, w: iw, h: ih };
+        }
+        spriteBoundsCache.set(key, box);
+        return box;
+    }
     function loadImage(url) {
         if (!url) return Promise.resolve(null);
         if (imageCache.has(url)) return imageCache.get(url);
@@ -418,6 +461,8 @@
     function normalize(o) {
         const opt = Object.assign({}, o || {});
         opt.label = String(opt.label == null ? '' : opt.label);
+        /* 其他形态名（精灵卡用）：非默认形态时在卡名上方显示小胶囊 */
+        opt.formName = String(opt.formName == null ? '' : opt.formName).trim();
         /* 名字允许为空（弹窗关闭名字开关时直接不显示，而不是“未命名”） */
         opt.name = opt.name === '' ? '' : String(opt.name || '未命名');
         opt.badgeLabel = String(opt.badgeLabel || '');
@@ -427,11 +472,14 @@
         opt.dexNo2 = String(opt.dexNo2 == null ? '' : opt.dexNo2);
         opt.variant = opt.variant || 'vow';
         opt.fit = opt.fit === 'cover' ? 'cover' : 'contain';
-        opt.types = Array.isArray(opt.types) ? opt.types.filter(Boolean).map(t => ({
-            name: String(t.name || ''),
-            color: String(t.color || opt.accent || '#4299e1'),
-            icon: String(t.icon || '')
-        })).filter(t => t.name) : [];
+        opt.types = Array.isArray(opt.types) ? opt.types.filter(Boolean).map(t => {
+            if (typeof t === 'string') return { name: t, color: moveTypeColor(t), icon: typeIconClass(t) };
+            return {
+                name: String(t.name || ''),
+                color: String(t.color || opt.accent || '#4299e1'),
+                icon: String(t.icon || '')
+            };
+        }).filter(t => t.name) : [];
         let ab = opt.ability;
         if (!ab && Array.isArray(opt.rows) && opt.rows.length) ab = opt.rows[0];
         const normAb = (x) => x ? {
@@ -519,7 +567,31 @@
             opt.layout = 'landscape';
             opt.accent = String(opt.accent || opt.color || moveTypeColor(opt.type) || '#5a6b7c').trim();
         }
-        opt.accent = String(opt.accent || (opt.variant === 'item' ? opt.color : '') || (opt.types[0] && opt.types[0].color) || '#4299e1');
+        /* 天禀卡（variant === 'trait'）：携带系别 + 天禀效果/描述/来源 */
+        if (opt.variant === 'trait') {
+            opt.id = String(opt.id == null ? '' : opt.id).trim();
+            opt.effect = String(opt.effect || '');
+            opt.desc = String(opt.desc || '');
+            opt.origin = String(opt.origin || '').trim();
+            opt.holdersCount = Math.max(0, Number(opt.holdersCount) || 0);
+            opt.layout = 'landscape';
+            if (['paper', 'gradient', 'deep'].indexOf(opt.bg) < 0) opt.bg = 'paper';
+            opt.showTraitTypes = opt.showTraitTypes === true;
+            opt.traitSprites = Array.isArray(opt.traitSprites) ? opt.traitSprites.map(sp => ({
+                id: String(sp && sp.id != null ? sp.id : '').trim(),
+                name: String(sp && sp.name != null ? sp.name : '').trim(),
+                image: String(sp && sp.image ? sp.image : '').trim(),
+                shiny: String(sp && sp.shiny ? sp.shiny : '').trim()
+            })).filter(sp => sp.id && sp.image) : [];
+            opt.showTraitSprite = opt.showTraitSprite !== false && opt.traitSprites.length > 0;
+            opt.traitSpriteShiny = opt.traitSpriteShiny === true;
+            opt.traitSpriteId = String(opt.traitSpriteId || '').trim();
+            if (!opt.traitSprites.some(sp => sp.id === opt.traitSpriteId)) {
+                opt.traitSpriteId = opt.traitSprites.length ? opt.traitSprites[0].id : '';
+            }
+            opt.accent = String(opt.accent || (opt.types[0] && opt.types[0].color) || '#3f8f6f').trim();
+        }
+        opt.accent = String(opt.accent || (o.variant === 'item' ? opt.color : '') || (opt.types[0] && opt.types[0].color) || '#4299e1');
         return opt;
     }
 
@@ -685,16 +757,16 @@
 
         const chipH = 42, chipGap = 10, bandPad = 16;
         const availRow = innerW - bandPad * 2;
-        const chipW = (c) => {
+        const chipW = (c, trunc) => {
             setFont(ctx, 20, 700);
-            return 20 + c.iconW + c.labW + 8 + ctx.measureText(c.value).width + 20;
+            return 20 + c.iconW + c.labW + 8 + ctx.measureText(c.value + (trunc ? '…' : '')).width + 20;
         };
         chips.forEach(c => {
             const g = (!c.bare && c.icon) ? faGlyph(c.icon.indexOf(' ') < 0 ? 'fa-solid ' + c.icon : c.icon) : '';
             c.iconW = g ? 30 : 0;
             setFont(ctx, 18, 900);
             c.labW = c.bare ? 0 : ctx.measureText(c.label).width;
-            c.w = chipW(c);
+            c.w = chipW(c, false);
         });
         const rowW = () => chips.reduce((a, c) => a + c.w, 0) + Math.max(0, chips.length - 1) * chipGap;
         let guard = 0;
@@ -705,10 +777,10 @@
             });
             if (!t) break;
             t.value = t.value.slice(0, -1);
-            t.w = chipW(t);
+            t.w = chipW(t, t.value !== t._orig);
         }
         chips.forEach(c => {
-            if (c.value !== c._orig) { c.value += '…'; c.w = chipW(c); }
+            if (c.value !== c._orig) { c.value += '…'; }
         });
         const statsBandH = chips.length ? chipH + 24 : 0;
         const statsBlock = chips.length ? statsBandH + 14 : 0;
@@ -721,7 +793,7 @@
         const hasFoot = !!(o.footLeft || o.footRight);
         const footZone = hasFoot ? FOOT_ZONE : 26;
 
-        /* 没有小标签时，卡名一行直接顶上去，大图随之上移 */
+        /* 没有小标签时，卡名一行直接顶上去，大图随之上移；形态名与编号同行，不改变卡片和图片尺寸 */
         const artTop = o.label ? 154 : 146;
 
         /* 文字多时让大图略收，文字少时让大图撑满；整张卡始终保持竖长方形（约 1:1.42） */
@@ -952,15 +1024,28 @@
         if (o.shinyBadge) grpW += starD + 12;
         if (badgeW) grpW += badgeW + 10;
 
-        /* 卡名让出右上角信息组的宽度 */
+        /* 形态名直接作为名字后的轻量副标题，不用胶囊，不增加视觉层级 */
+        const formText = o.formName ? '· ' + o.formName : '';
+        let formSuffixW = 0;
+        if (formText) {
+            setFont(ctx, 23, 800);
+            formSuffixW = ctx.measureText(formText).width + 12;
+        }
         setDisplayFont(ctx, 52, 900);
         ctx.fillStyle = '#171d24';
+        let nameEnd = nx;
         if (o.name) {
             let name = o.name;
-            const nameMax = Math.max(120, rightEdge - grpW - 26 - nx);
+            const nameMax = Math.max(80, rightEdge - grpW - 26 - nx - formSuffixW);
             while (name.length > 1 && ctx.measureText(name).width > nameMax) name = name.slice(0, -1);
             if (name !== o.name) name += '…';
             ctx.fillText(name, nx, nameBase);
+            nameEnd = nx + ctx.measureText(name).width;
+        }
+        if (formText) {
+            setFont(ctx, 23, 800);
+            ctx.fillStyle = hexA(accent, 0.86);
+            ctx.fillText(formText, nameEnd + 12, nameBase - 2);
         }
 
         /* 先画星章（在胶囊左侧），再从左到右画胶囊 */
@@ -2386,7 +2471,8 @@
                 }
             });
             /* 先按标点切分句，整句能放下就不劈开；超长句再按字符回退换行 */
-            const CLAUSE_END = new Set(['，', '。', '；', '！', '？', '：', ',', '.', ';', '!', '?', '：']);
+            /* 招式效果不按逗号断行：逗号留在句内自然排满，句号/分号等句末标点才分句 */
+            const CLAUSE_END = new Set(['。', '；', '！', '？', '：', '.', ';', '!', '?', '：']);
             const clauses = [];
             let clause = [];
             atoms.forEach(a => {
@@ -2914,9 +3000,301 @@
         return cv;
     }
 
+    /* ======================================================= 天禀卡（variant: 'trait'）
+       固定 780×380 横版典藏卡：左侧属性色面板（属性徽记 + 名称），
+       右侧象牙信息纸（上：天禀效果；下：天禀描述/来源），底部 VOWMON WIKI 页脚。 */
+    const TRAIT_H = 380;
+    function measureTrait(o) {
+        const ctx = document.createElement('canvas').getContext('2d');
+        const RX = 270, RW = 480, right = W - 30, footY = TRAIT_H - 56;
+        const L = { RX, RW, right, footY, panelTop: 24, H: TRAIT_H };
+        L.nameFit = null;
+        if (o.name) {
+            const fit = fitItemTitle(ctx, o.name, 212, 48, 24, setDisplayFont, 900);
+            L.nameFit = { text: fit.text, size: fit.size };
+        }
+        const rawEffect = o.effect ? moveCleanText(o.effect) : '';
+        const rawDesc = o.desc ? moveCleanText(o.desc) : '';
+        const rawOrigin = o.origin ? ('来源：' + o.origin.replace(/\s+/g, ' ')) : '';
+        const innerW = RW - 52;
+        const zoneTop = 24, zoneBottom = footY - 14;
+        const scales = [1, 0.96, 0.92, 0.88, 0.84, 0.8, 0.76, 0.72, 0.68, 0.64];
+        let chosen = null;
+        for (const k of scales) {
+            const typo = {
+                scale: k,
+                effectFont: Math.round(24 * k), effectLine: Math.round(36 * k),
+                descFont: Math.round(21 * k), descLine: Math.round(31 * k)
+            };
+            setCleanFont(ctx, typo.effectFont, 700);
+            const effectLines = rawEffect ? fitLinesBalanced(ctx, rawEffect, innerW, 4).filter(l => l && l.length) : [];
+            setCleanFont(ctx, typo.descFont, 500);
+            const descLines = rawDesc ? fitLinesBalanced(ctx, rawDesc, innerW, 3).filter(l => l && l.length) : [];
+            setFont(ctx, 14, 600);
+            const originLines = rawOrigin ? fitLines(ctx, rawOrigin, innerW, 1) : [];
+            let cursor = 24;
+            let effectLabelTop = 0, effectTextTop = 0, dividerY = 0, descLabelTop = 0, descTextTop = 0, originTop = 0;
+            if (effectLines.length) {
+                effectLabelTop = cursor;
+                cursor += 28 + 12;
+                effectTextTop = cursor;
+                cursor += typo.effectLine * effectLines.length;
+            }
+            if (descLines.length) {
+                if (effectLines.length) { dividerY = cursor + 14; cursor = dividerY + 15; }
+                descLabelTop = cursor;
+                cursor += 20 + 10;
+                descTextTop = cursor;
+                cursor += typo.descLine * descLines.length;
+            }
+            if (originLines.length) {
+                if (effectLines.length || descLines.length) cursor += 10;
+                originTop = cursor;
+                cursor += 20;
+            }
+            const panelH = cursor + 24;
+            const panelTop = zoneTop + Math.max(0, Math.round((zoneBottom - zoneTop - panelH) / 2));
+            const cand = { typo, effectLines, descLines, originLines, panelH, panelTop, effectLabelTop: panelTop + effectLabelTop, effectTextTop: panelTop + effectTextTop, dividerY: dividerY ? panelTop + dividerY : 0, descLabelTop: panelTop + descLabelTop, descTextTop: panelTop + descTextTop, originTop: originTop ? panelTop + originTop : 0 };
+            if (!chosen) chosen = cand;
+            if (panelH <= zoneBottom - zoneTop) { chosen = cand; break; }
+            if (chosen && panelH < chosen.panelH) chosen = cand;
+        }
+        const hasPanel = !!(chosen.effectLines.length || chosen.descLines.length || chosen.originLines.length);
+        L.typo = chosen.typo;
+        L.panel = hasPanel ? Object.assign({ x: RX, w: RW, h: chosen.panelH }, chosen) : null;
+        return L;
+    }
+
+    function paintTraitFrame(ctx, W, H, o) {
+        const acc = o.accent, bg = o.bg || 'paper';
+        roundRect(ctx, 0, 0, W, H, 28);
+        let bgGrad;
+        if (bg === 'deep') {
+            bgGrad = ctx.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, '#222c38'); bgGrad.addColorStop(1, '#121922');
+        } else if (bg === 'gradient') {
+            bgGrad = ctx.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, tint(acc, 0.84)); bgGrad.addColorStop(1, tint(acc, 0.94));
+        } else {
+            bgGrad = ctx.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, '#fbf6ea'); bgGrad.addColorStop(1, '#efe3cd');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fill();
+
+        ctx.save();
+        roundRect(ctx, 0, 0, W, H, 28);
+        ctx.clip();
+        if (bg === 'paper') {
+            /* 右侧淡属性晕染与细圈纹，增加典藏纸面的层次 */
+            let rg = ctx.createRadialGradient(W - 40, 36, 0, W - 40, 36, 210);
+            rg.addColorStop(0, hexA(acc, 0.16)); rg.addColorStop(1, hexA(acc, 0));
+            ctx.fillStyle = rg; ctx.fillRect(252, 0, W - 252, H);
+            ctx.strokeStyle = hexA(acc, 0.10); ctx.lineWidth = 1.5;
+            [118, 164, 210].forEach(r => { ctx.beginPath(); ctx.arc(W - 6, H + 8, r, 0, Math.PI * 2); ctx.stroke(); });
+        }
+        /* 左侧深属性色面板：保留醒目的属性色块，与右侧暖纸形成对比 */
+        const lg = ctx.createLinearGradient(0, 0, 252, H);
+        lg.addColorStop(0, shade(acc, 0.64)); lg.addColorStop(0.54, shade(acc, 0.54)); lg.addColorStop(1, shade(acc, 0.42));
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, 252, H);
+        /* 左上柔光提亮，避免整块死板 */
+        const hl = ctx.createRadialGradient(48, 18, 0, 48, 18, 240);
+        hl.addColorStop(0, 'rgba(255,255,255,0.16)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = hl; ctx.fillRect(0, 0, 252, H);
+        /* 面板内的细同心圆装饰 */
+        const on = '#fffdf8';
+        ctx.strokeStyle = hexA(on, 0.08); ctx.lineWidth = 1.5;
+        [118, 154, 190].forEach(r => { ctx.beginPath(); ctx.arc(126, 190, r, 0, Math.PI * 2); ctx.stroke(); });
+        ctx.beginPath(); ctx.arc(240, H - 12, 86, 0, Math.PI * 2); ctx.fillStyle = hexA(on, 0.05); ctx.fill();
+        ctx.restore();
+
+        roundRect(ctx, 1.5, 1.5, W - 3, H - 3, 27);
+        ctx.strokeStyle = hexA(acc, bg === 'deep' ? 0.55 : 0.46);
+        ctx.lineWidth = 3;
+        ctx.stroke();
+    }
+
+    function paintTrait(o, L, spriteImg) {
+        const H = L.H, W0 = W;
+        const acc = o.accent;
+        const on = itemOnAccent(acc);
+        const ink = '#fffdf8';
+        const primary = o.types[0] || null;
+        const primaryColor = (primary && primary.color) || acc;
+        const primaryGlyph = primary ? faGlyph(primary.icon || typeIconClass(primary.name)) : '';
+        const S = 2;
+        const cv = document.createElement('canvas');
+        cv.width = W0 * S; cv.height = H * S;
+        const c = cv.getContext('2d');
+        c.scale(S, S);
+        paintTraitFrame(c, W0, H, o);
+        c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+
+        /* —— 左侧徽章区：默认只留「天禀」+ 名称；属性图标开启时才追加小徽章行 —— */
+        const lx = 126;
+        const showTypes = !!o.showTraitTypes && o.types.length > 0;
+        const eyebrowY = showTypes ? 128 : 158;
+        const titleY = showTypes ? 186 : 208;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        /* 天禀 eyebrow：两侧细线 + 居中文字 */
+        setCleanFont(c, 14, 800);
+        const eyebrowW = c.measureText('天禀').width;
+        c.strokeStyle = hexA(ink, 0.38); c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(lx - 48, eyebrowY); c.lineTo(lx - eyebrowW / 2 - 10, eyebrowY); c.stroke();
+        c.beginPath(); c.moveTo(lx + eyebrowW / 2 + 10, eyebrowY); c.lineTo(lx + 48, eyebrowY); c.stroke();
+        c.fillStyle = hexA(ink, 0.94);
+        c.fillText('天禀', lx, eyebrowY);
+
+        /* 名称：居中主视觉，白字 + 轻阴影 */
+        if (L.nameFit) {
+            setDisplayFont(c, L.nameFit.size, 900);
+            c.save();
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.shadowColor = 'rgba(8,16,12,0.30)'; c.shadowBlur = 8; c.shadowOffsetY = 3;
+            c.fillStyle = ink;
+            c.fillText(L.nameFit.text, lx, titleY);
+            c.restore();
+        }
+
+        /* 属性图标：可选辅助信息，默认关闭 */
+        if (showTypes) {
+            const n = o.types.length, d = 38, gap = 10;
+            const total = n * d + (n - 1) * gap;
+            let bx = lx - total / 2 + d / 2;
+            const by = 248;
+            o.types.forEach(t => {
+                c.save();
+                c.shadowColor = 'rgba(8,18,14,0.22)'; c.shadowBlur = 7; c.shadowOffsetY = 2;
+                c.beginPath(); c.arc(bx, by, d / 2, 0, Math.PI * 2);
+                c.fillStyle = t.color || '#7b8794'; c.fill();
+                c.restore();
+                c.beginPath(); c.arc(bx, by, d / 2, 0, Math.PI * 2);
+                c.strokeStyle = 'rgba(255,253,248,0.82)'; c.lineWidth = 2; c.stroke();
+                const g = faGlyph(t.icon || typeIconClass(t.name));
+                const fg = itemLum(t.color || '#7b8794') > 0.72 ? '#2a2110' : '#ffffff';
+                c.textAlign = 'center'; c.textBaseline = 'middle';
+                if (g) {
+                    setIconFont(c, 18); c.fillStyle = fg;
+                    c.fillText(g, bx, by + 1);
+                } else {
+                    setCleanFont(c, 15, 900); c.fillStyle = fg;
+                    c.fillText(String(t.name || '').slice(0, 1), bx, by + 1);
+                }
+                bx += d + gap;
+            });
+        }
+
+        /* 精灵背景板：先按实际像素包围盒裁出头部，再镜像斜转 45° 只在左下角探出小半个脑袋 */
+        if (spriteImg && o.showTraitSprite) {
+            c.save();
+            roundRect(c, 0, 0, W0, H, 28);
+            c.clip();
+            const b = spriteAlphaBounds(spriteImg);
+            /* 普通立绘从头顶最上缘开始裁，触角/耳朵/帽子全部保留；展翼型按头所在的中间区域裁 */
+            let side, sx, sy;
+            if (b.w > b.h * 1.15) {
+                side = Math.max(1, Math.min(b.w, b.h) * 0.66);
+                sx = b.x + b.w * 0.5 - side / 2;
+                sy = b.y + b.h * 0.42 - side / 2;
+            } else {
+                side = Math.max(1, Math.min(b.w, b.h * 0.62));
+                sx = b.x + b.w * 0.5 - side / 2;
+                sy = b.y;
+            }
+            const spSize = 126;
+            const spCx = 40, spCy = 316;
+            c.translate(spCx, spCy);
+            c.rotate(Math.PI / 4);
+            c.scale(-1, 1);
+            c.globalAlpha = 0.48;
+            c.drawImage(spriteImg, sx, sy, side, side, -spSize / 2, -spSize / 2, spSize, spSize);
+            c.restore();
+        }
+
+        /* —— 右侧信息纸 —— */
+        const p = L.panel;
+        if (p) {
+            const px = p.x, py = p.panelTop, pw = p.w, ph = p.h;
+            const pg = c.createLinearGradient(px, py, px + pw, py + ph);
+            pg.addColorStop(0, '#fffefa'); pg.addColorStop(1, tint(acc, 0.965));
+            c.save();
+            c.shadowColor = 'rgba(55,45,30,0.13)'; c.shadowBlur = 18; c.shadowOffsetY = 5;
+            roundRect(c, px, py, pw, ph, 22);
+            c.fillStyle = pg; c.fill();
+            c.restore();
+            roundRect(c, px, py, pw, ph, 22);
+            c.strokeStyle = hexA(acc, 0.24); c.lineWidth = 1.4; c.stroke();
+
+            /* 未启用精灵背景板时，用主系别大图标做低透明水印填充右侧留白 */
+            if (primaryGlyph && !(spriteImg && o.showTraitSprite)) {
+                c.save();
+                roundRect(c, px, py, pw, ph, 22);
+                c.clip();
+                c.globalAlpha = 0.055;
+                setIconFont(c, 124); c.fillStyle = shade(primaryColor, 0.72);
+                c.textAlign = 'right'; c.textBaseline = 'middle';
+                c.fillText(primaryGlyph, px + pw - 16, py + 52);
+                c.restore();
+            }
+
+            c.textAlign = 'left';
+            if (p.effectLines.length) {
+                /* 主区块：天禀效果（实色胶囊标签 + 加粗正文） */
+                const et = '天禀效果';
+                setCleanFont(c, 16, 800);
+                const ew = c.measureText(et).width + 24;
+                roundRect(c, px + 26, p.effectLabelTop, ew, 28, 14);
+                c.fillStyle = acc; c.fill();
+                c.fillStyle = on; c.textAlign = 'left'; c.textBaseline = 'middle';
+                c.fillText(et, px + 38, p.effectLabelTop + 15);
+                setCleanFont(c, L.typo.effectFont, 700);
+                c.fillStyle = '#273541'; c.textBaseline = 'alphabetic';
+                const eh = Math.round(L.typo.effectFont * 1.1);
+                p.effectLines.forEach((ln, i) => drawTextLine(c, ln, px + 26, p.effectTextTop + eh + i * L.typo.effectLine, p.w - 52, L.typo.effectFont));
+            }
+            if (p.descLines.length) {
+                if (p.dividerY) {
+                    c.save();
+                    c.strokeStyle = hexA(acc, 0.28); c.lineWidth = 1.1; c.setLineDash([4, 5]);
+                    c.beginPath(); c.moveTo(px + 26, p.dividerY); c.lineTo(px + pw - 26, p.dividerY); c.stroke();
+                    c.restore();
+                }
+                /* 副区块：天禀描述（短横线 + 小标题 + 轻正文） */
+                roundRect(c, px + 26, p.descLabelTop + 8, 15, 2.4, 1.2);
+                c.fillStyle = hexA(acc, 0.85); c.fill();
+                setCleanFont(c, 15, 800); c.fillStyle = shade(acc, 0.60);
+                c.textAlign = 'left'; c.textBaseline = 'middle';
+                c.fillText('天禀描述', px + 48, p.descLabelTop + 10);
+                setCleanFont(c, L.typo.descFont, 500); c.fillStyle = '#56616d'; c.textBaseline = 'alphabetic';
+                const dh = Math.round(L.typo.descFont * 1.15);
+                p.descLines.forEach((ln, i) => drawTextLine(c, ln, px + 26, p.descTextTop + dh + i * L.typo.descLine, p.w - 52, L.typo.descFont));
+            }
+            if (p.originLines.length) {
+                setFont(c, 14, 600); c.fillStyle = '#8a929c'; c.textAlign = 'left'; c.textBaseline = 'middle';
+                c.fillText(p.originLines[0], px + 26, p.originTop + 10);
+            }
+        }
+
+        /* —— 页脚 —— */
+        if (o.footRight) {
+            const fy = L.footY;
+            c.strokeStyle = hexA(acc, o.bg === 'deep' ? 0.5 : 0.34);
+            c.lineWidth = 1.4; c.setLineDash([5, 6]);
+            c.beginPath(); c.moveTo(L.RX, fy); c.lineTo(L.right, fy); c.stroke();
+            c.setLineDash([]);
+            setFont(c, 18, 800);
+            c.fillStyle = o.bg === 'deep' ? tint(acc, 0.35) : shade(acc, 0.66);
+            c.textAlign = 'right'; c.textBaseline = 'alphabetic';
+            c.fillText(String(o.footRight), L.right, H - 30);
+            c.textAlign = 'left';
+        }
+        return cv;
+    }
+
     function fileName(o) {
-        const safe = String(o.name || 'card').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
-        const kind = o.label || (o.variant === 'item' ? '道具' : (o.variant === 'move' ? '招式' : '契约精灵'));
+        const safe = String([o.name, o.formName].filter(Boolean).join('_') || 'card').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
+        const kind = o.label || (o.variant === 'item' ? '道具' : (o.variant === 'move' ? '招式' : (o.variant === 'trait' ? '天禀' : '契约精灵')));
         return safe + '_' + kind + '卡.png';
     }
 
@@ -2933,7 +3311,10 @@
         const moveSample = o.variant === 'move'
             ? [o.id, o.type, o.category, o.power, o.cost, o.tags.join(' '), o.effect, o.desc, o.origin].join(' ')
             : '';
-        const sample = [o.name, o.label, o.badgeValue, o.badgeLabel, o.desc, o.descLabel, moveSample,
+        const traitSample = o.variant === 'trait'
+            ? [o.id, o.effect, o.desc, o.origin, o.types.map(t => t.name).join('')].join(' ')
+            : '';
+        const sample = [o.name, o.label, o.formName, o.badgeValue, o.badgeLabel, o.desc, o.descLabel, moveSample, traitSample,
             o.footLeft, o.footRight, o.dexNo, o.dexNo2,
             o.ability ? (o.ability.tag + o.ability.name + o.ability.text) : '',
             o.info.map(r => r.label + r.value).join(' '),
@@ -2941,7 +3322,14 @@
             (o.rank ? '当前实力' + o.rank.value : '') + (o.quan ? '权柄' + o.quan.value : ''),
             o.types.map(t => t.name).join(''), itemSample].join(' ');
 
-        const imgP = loadImage(o.image);
+        let traitSprite = null;
+        if (o.variant === 'trait' && o.showTraitSprite && o.traitSprites.length) {
+            traitSprite = o.traitSprites.find(sp => sp.id === o.traitSpriteId) || o.traitSprites[0];
+        }
+        const traitSpriteSrc = traitSprite
+            ? (o.traitSpriteShiny && traitSprite.shiny ? traitSprite.shiny : traitSprite.image)
+            : '';
+        const imgP = loadImage(o.variant === 'trait' ? traitSpriteSrc : o.image);
         await ensureFonts(sample, o.badgeValue || (o.variant === 'item' ? o.price : ''));
         const img = await imgP;
         if (o.variant === 'item') {
@@ -2951,6 +3339,10 @@
         if (o.variant === 'move') {
             const layout = measureMove(o);
             return paintMove(o, layout);
+        }
+        if (o.variant === 'trait') {
+            const layout = measureTrait(o);
+            return paintTrait(o, layout, img);
         }
         const layout = measure(o);
         return paint(o, img, layout);
@@ -3052,6 +3444,7 @@
         const o = normalize(opts);
         const isItem = o.variant === 'item';
         const isMove = o.variant === 'move';
+        const isTrait = o.variant === 'trait';
 
         /* 内容区块：ability / ability2(招式) / stats(资料条，逐项单独开关) / rank(当前实力) / quan(权柄) / info / desc */
         const DEFT_LABEL = {
@@ -3087,6 +3480,7 @@
             ...(o.dexNo2 ? [{ key: 'dexNo2', label: '国际编号（副编号）', on: false }] : []),
             ...(o.badgeValue ? [{ key: 'badge', label: '右上角徽章（售价等）', on: true }] : []),
             { key: 'name', label: '名字', on: !!o.name },
+            ...(o.formName ? [{ key: 'formName', label: '形态名', on: true }] : []),
             { key: 'footRight', label: '右下角 VOWMON WIKI', on: !!o.footRight, footText: String(o.footRight || 'VOWMON WIKI') }
         ];
 
@@ -3150,10 +3544,36 @@
             { key: 'foot', label: '页脚（VOWMON WIKI）', on: true }
         ] : [];
 
+        /* 天禀卡专用开关：默认开名称/适用系别/天禀效果/天禀描述/页脚，来源默认关 */
+        const traitHas = isTrait ? {
+            effect: !!o.effect,
+            desc: !!o.desc,
+            origin: !!o.origin,
+            name: !!o.name,
+            types: o.types.length > 0,
+            sprite: o.traitSprites.length > 0,
+            spriteShiny: o.traitSprites.some(sp => !!sp.shiny)
+        } : { effect: false, desc: false, origin: false, name: false, types: false, sprite: false, spriteShiny: false };
+        const traitContent = isTrait ? [
+            { key: 'effect', label: '天禀效果', on: traitHas.effect, disabled: !traitHas.effect },
+            { key: 'desc', label: '天禀描述', on: traitHas.desc, disabled: !traitHas.desc },
+            { key: 'origin', label: '来源', on: false, disabled: !traitHas.origin }
+        ] : [];
+        const traitElem = isTrait ? [
+            { key: 'name', label: '名称', on: traitHas.name, disabled: !traitHas.name },
+            { key: 'types', label: '属性图标', on: false, disabled: !traitHas.types },
+            { key: 'sprite', label: '精灵背景板', on: traitHas.sprite, disabled: !traitHas.sprite },
+            { key: 'spriteShiny', label: '异色背景（闪光）', on: false, disabled: !traitHas.spriteShiny },
+            { key: 'foot', label: '页脚（VOWMON WIKI）', on: true }
+        ] : [];
+
         const mask = buildModal(async () => { await save(mask._current()); });
+        const cardKind = isMove ? '招式卡' : (isTrait ? '天禀卡' : (isItem ? '道具卡' : '精灵卡'));
+        mask.querySelector('.vwc-title').innerHTML = '<i class="fa-solid fa-id-card"></i> 生成' + cardKind;
         const prev = mask.querySelector('.vwc-preview');
         const bodySec = mask.querySelector('.vwc-sec-body');
         const styleState = { accent: o.accent, bg: o.bg || 'ray', layout: o.layout || 'portrait' };
+        const traitSpriteState = { id: o.traitSpriteId || (o.traitSprites && o.traitSprites[0] && o.traitSprites[0].id) || '' };
 
         const buildOpts = () => {
             const cur = normalize(opts);
@@ -3193,6 +3613,23 @@
                 cur.bg = styleState.bg;
                 return cur;
             }
+            if (isTrait) {
+                const on = {};
+                traitContent.concat(traitElem).forEach(x => { on[x.key] = x.on; });
+                if (!on.effect) cur.effect = '';
+                if (!on.desc) cur.desc = '';
+                if (!on.origin) cur.origin = '';
+                if (!on.name) cur.name = '';
+                cur.showTraitTypes = !!on.types;
+                cur.showTraitSprite = !!on.sprite;
+                cur.traitSpriteShiny = !!on.spriteShiny;
+                cur.traitSpriteId = traitSpriteState.id || cur.traitSpriteId;
+                cur.footRight = on.foot ? 'VOWMON WIKI' : '';
+                cur.layout = 'landscape';
+                cur.accent = styleState.accent;
+                cur.bg = styleState.bg;
+                return cur;
+            }
             secs.forEach(s => {
                 if (s.on) return;
                 if (s.key === 'ability') cur.ability = null;
@@ -3212,6 +3649,7 @@
                 else if (e.key === 'dexNo2' && !e.on) cur.dexNo2 = '';
                 else if (e.key === 'badge' && !e.on) { cur.badgeValue = ''; cur.badgeLabel = ''; }
                 else if (e.key === 'name' && !e.on) cur.name = '';
+                else if (e.key === 'formName' && !e.on) cur.formName = '';
                 else if (e.key === 'footRight') cur.footRight = e.on ? (e.footText || 'VOWMON WIKI') : '';
             });
             shinyEls.forEach(e => {
@@ -3329,6 +3767,11 @@
             moveContent.forEach(it => makeToggle(g1, it));
             const g2 = makeGroup('卡面元素');
             moveElem.forEach(it => makeToggle(g2, it));
+        } else if (isTrait) {
+            const g1 = makeGroup('内容区块');
+            traitContent.forEach(it => makeToggle(g1, it));
+            const g2 = makeGroup('卡面元素');
+            traitElem.forEach(it => makeToggle(g2, it));
         } else {
             /* —— 内容区块 ——（资料条拆成逐项开关：主人 / 性格 / 身高 / 体重） */
             const g1 = makeGroup('内容区块');
@@ -3398,9 +3841,11 @@
         }
         makeStyleRow(g4, '边框颜色', '<input type="color" class="vwc-color" value="' + (o.accent || '#4299e1') + '">');
         const bgRow = makeStyleRow(g4, '背景', '');
-        const BG_OPTS = isMove
-            ? [['ray', '属性色底'], ['gradient', '纯色浅底'], ['plain', '浅色纸面']]
-            : (isItem ? [['ray', '陈列展台'], ['gradient', '纯渐变'], ['plain', '浅色纸面']] : [['ray', '属性光效'], ['gradient', '纯渐变'], ['plain', '浅色纸面']]);
+        const BG_OPTS = isTrait
+            ? [['paper', '暖纸典藏'], ['gradient', '属性渐变'], ['deep', '深色底']]
+            : (isMove
+                ? [['ray', '属性色底'], ['gradient', '纯色浅底'], ['plain', '浅色纸面']]
+                : (isItem ? [['ray', '陈列展台'], ['gradient', '纯渐变'], ['plain', '浅色纸面']] : [['ray', '属性光效'], ['gradient', '纯渐变'], ['plain', '浅色纸面']]));
         const dd = document.createElement('div');
         dd.className = 'vwc-dd';
         dd.innerHTML = '<button type="button" class="vwc-dd-btn"><span>' +
@@ -3433,6 +3878,43 @@
             }
         });
         document.addEventListener('click', closeDD);
+        if (isTrait && o.traitSprites.length) {
+            const spRow = makeStyleRow(g4, '背景精灵', '');
+            const sdd = document.createElement('div');
+            sdd.className = 'vwc-dd';
+            sdd.style.width = '132px';
+            const curSp = o.traitSprites.find(sp => sp.id === traitSpriteState.id) || o.traitSprites[0];
+            sdd.innerHTML = '<button type="button" class="vwc-dd-btn"><span>' + curSp.name +
+                '</span><i class="fa-solid fa-chevron-down"></i></button><div class="vwc-dd-menu"></div>';
+            spRow.appendChild(sdd);
+            const sbtn = sdd.querySelector('.vwc-dd-btn');
+            const smenu = sdd.querySelector('.vwc-dd-menu');
+            smenu.style.minWidth = '132px';
+            smenu.style.maxHeight = '190px';
+            smenu.style.overflowY = 'auto';
+            const closeSD = () => smenu.classList.remove('open');
+            o.traitSprites.forEach(sp => {
+                const optEl = document.createElement('div');
+                optEl.className = 'vwc-dd-opt' + (sp.id === curSp.id ? ' sel' : '');
+                optEl.textContent = sp.name;
+                optEl.addEventListener('click', () => {
+                    traitSpriteState.id = sp.id;
+                    sbtn.querySelector('span').textContent = sp.name;
+                    smenu.querySelectorAll('.vwc-dd-opt').forEach(el => el.classList.remove('sel'));
+                    optEl.classList.add('sel');
+                    closeSD();
+                    refreshOpts();
+                });
+                smenu.appendChild(optEl);
+            });
+            sbtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                smenu.classList.toggle('open');
+                if (smenu.classList.contains('open')) requestAnimationFrame(() => smenu.scrollIntoView({ block: 'nearest' }));
+            });
+            document.addEventListener('click', closeSD);
+            extraDDClosers.push(closeSD);
+        }
         mask._cleanupDD = () => {
             document.removeEventListener('click', closeDD);
             extraDDClosers.forEach(fn => document.removeEventListener('click', fn));
@@ -3470,10 +3952,11 @@
 
     /* 有卡片入口的页面提前拉字体 CSS；没有卡片的页面不下载这几 MB 资源 */
     function initFontWarmup() {
-        if (document.querySelector('.card-share-btn')) { injectFontCss(); return; }
+        const hasCardEntry = () => !!document.querySelector('.card-share-btn, .trait-card-btn');
+        if (hasCardEntry()) { injectFontCss(); return; }
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => {
-                if (document.querySelector('.card-share-btn')) injectFontCss();
+                if (hasCardEntry()) injectFontCss();
             }, { once: true });
         }
     }

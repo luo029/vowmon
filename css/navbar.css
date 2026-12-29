@@ -1,5 +1,8 @@
 @import url("theme/tokens.css?v=20261202d");
-@import url("theme/base.css?v=20261202d");
+@import url("theme/base.css?v=20261229a");
+
+/* Vue 挂载前隐藏未编译模板，避免首屏闪现 {{ }} / v-show / v-for 原始内容 */
+[v-cloak] { display: none !important; }
 
 /* ==========================================================================
    Vowmon Wiki 全站导航 —— 样式唯一来源

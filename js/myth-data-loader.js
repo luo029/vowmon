@@ -8,8 +8,35 @@
         'https://raw.githubusercontent.com/luo029/vowmon_data/main'
     ].filter(Boolean);
 
+    var CACHE_KEY = 'vowmon_myth_data_cache_v1';
+    var CACHE_TTL = 5 * 60 * 1000;
     var promise = null;
     var bootEl = null;
+
+    function validData(data) {
+        return !!(data && Array.isArray(data.deities) && Array.isArray(data.pantheons));
+    }
+
+    function readCache() {
+        try {
+            var raw = sessionStorage.getItem(CACHE_KEY);
+            if (!raw) return null;
+            var bag = JSON.parse(raw);
+            if (!bag || !bag.ts || Date.now() - bag.ts > CACHE_TTL) return null;
+            return validData(bag.data) ? bag.data : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function writeCache(data) {
+        try {
+            var json = JSON.stringify(data);
+            // 约 1.2MB；超出配额或浏览器禁用 sessionStorage 时静默跳过，不影响加载
+            if (json.length > 3500000) return;
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data }));
+        } catch (e) { /* 忽略配额 / 隐私模式报错 */ }
+    }
 
     function showBoot() {
         if (bootEl || !document.body) return;
@@ -42,10 +69,10 @@
     }
 
     async function fetchOne(base) {
-        var res = await fetch(base + '/reference/myth-data.json?_=' + Date.now(), { cache: 'no-store' });
+        var res = await fetch(base + '/reference/myth-data.json');
         if (!res.ok) throw new Error(base + ' HTTP ' + res.status);
         var data = await res.json();
-        if (!data || !Array.isArray(data.deities) || !Array.isArray(data.pantheons)) {
+        if (!validData(data)) {
             throw new Error(base + ' 数据结构不正确');
         }
         return data;
@@ -54,10 +81,20 @@
     function load(opts) {
         var silent = !!(opts && opts.silent);
         if (!promise) {
+            var cached = readCache();
+            if (cached) {
+                window.MYTH_DATA = cached;
+                promise = Promise.resolve(cached);
+                return promise;
+            }
             promise = (async function () {
                 var lastErr;
                 for (var i = 0; i < BASES.length; i++) {
-                    try { return await fetchOne(BASES[i]); }
+                    try {
+                        var data = await fetchOne(BASES[i]);
+                        writeCache(data);
+                        return data;
+                    }
                     catch (e) { lastErr = e; }
                 }
                 throw lastErr || new Error('全部数据源不可用');

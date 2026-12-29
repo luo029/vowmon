@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <title>Vowmon Wiki - 天禀详情</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'HarmonyOS Sans SC', 'MiSans', 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif; background: var(--bg-page); color: var(--text-main); min-height: 100vh; }
+        .font-num { font-family: 'Inter Variable', 'Inter', -apple-system, 'Segoe UI', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; letter-spacing: .01em; }
+
+        /* ---------------- 顶部面包屑条 ---------------- */
+        .crumb-bar { max-width: 1200px; margin: 18px auto 0; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .crumb-left { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; }
+        .crumb-left a { color: var(--text-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: color .15s; }
+        .crumb-left a:hover { color: var(--info-strong); }
+        .crumb-left .sep { color: var(--border-strong); }
+        .crumb-left .type-name { color: var(--text-main); }
+        .crumb-right { font-size: 24px; font-weight: 900; color: var(--text-main); letter-spacing: .04em; display: flex; align-items: center; gap: 14px; }
+        .card-share-btn { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 15px; border: 1px solid var(--info-border); border-radius: 999px; background: var(--info-weak); color: var(--info-strong); font-size: 12.5px; font-weight: 900; font-family: inherit; letter-spacing: 0; cursor: pointer; transition: all .15s; }
+        .card-share-btn:hover { border-color: var(--info); transform: translateY(-1px); box-shadow: 0 4px 12px color-mix(in srgb, var(--info) 16%, transparent); }
+
+        .container { max-width: 1200px; margin: 16px auto 40px; padding: 0 20px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+
+        /* ---------------- 左列：天禀信息 ---------------- */
+        .info-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 22px; margin-bottom: 16px; }
+        .skill-head { display: flex; gap: 14px; align-items: center; }
+        .skill-icon { width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--on-strong); flex-shrink: 0; box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--shadow-color) 12%, transparent); }
+        .skill-title { min-width: 0; }
+        .skill-title h1 { font-size: 22px; font-weight: 900; color: var(--text-main); line-height: 1.3; word-break: break-all; }
+        .skill-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; color: var(--on-strong); }
+        .pill i { font-size: 10px; }
+
+        .sec-label { font-size: 12px; font-weight: 900; color: var(--text-muted); letter-spacing: .06em; margin-bottom: 8px; }
+        .trait-effect { font-size: 14px; line-height: 1.9; color: var(--text-sub); white-space: pre-line; word-break: break-word; }
+        .trait-desc { font-size: 14px; line-height: 1.9; color: var(--text-sub); white-space: pre-wrap; word-break: break-word; }
+        .trait-desc-empty { font-size: 14px; line-height: 1.9; color: var(--text-muted); font-weight: 600; }
+
+        .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .stat-box { background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; text-align: center; }
+        .stat-box .num { font-size: 22px; font-weight: 900; color: var(--text-main); }
+        .stat-box .lbl { font-size: 11px; font-weight: 800; color: var(--text-muted); margin-top: 2px; }
+
+        /* ---------------- 右列：拥有精灵 ---------------- */
+        .learners-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 18px; padding: 22px; }
+        .learners-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .learners-head h2 { font-size: 18px; font-weight: 900; color: var(--text-main); }
+        .learners-head .total { font-size: 12px; font-weight: 800; color: var(--info-strong); background: var(--info-weak); border: 1px solid var(--info-border); padding: 3px 12px; border-radius: 999px; }
+
+        .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .mode-tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-sub); font-size: 13px; font-weight: 800; cursor: pointer; user-select: none; transition: transform .12s, box-shadow .12s, background .12s, color .12s, border-color .12s; }
+        .mode-tab:hover { transform: translateY(-1px); border-color: var(--info-border); box-shadow: 0 3px 8px color-mix(in srgb, var(--info) 8%, transparent); }
+        .mode-tab.active { background: var(--info-strong); color: var(--on-strong); border-color: var(--info-strong); box-shadow: 0 3px 10px color-mix(in srgb, var(--info) 25%, transparent); }
+        .mode-tab .badge { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--info-weak); color: var(--info); font-weight: 800; }
+        .mode-tab.active .badge { background: color-mix(in srgb, var(--on-strong) 28%, transparent); color: var(--on-strong); }
+        .mode-tab i { font-size: 11px; }
+
+        .learner-search-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+        .search-box { position: relative; flex: 1; max-width: 420px; }
+        .search-box .search-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; pointer-events: none; }
+        .search-box input { width: 100%; padding: 11px 14px 11px 38px; border: 1.5px solid var(--border); border-radius: 12px; outline: none; font-size: 14px; font-weight: 600; background: var(--bg-card); transition: border-color .15s, box-shadow .15s; font-family: inherit; }
+        .search-box input::placeholder { color: var(--info-border); font-weight: 600; }
+        .search-box input:focus { border-color: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 15%, transparent); }
+        .search-count { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-left: auto; }
+
+        .learner-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .learner-card { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 14px; padding: 12px 10px 12px; text-align: center; cursor: pointer; position: relative; transition: transform .15s, box-shadow .15s, border-color .15s; }
+        .learner-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px color-mix(in srgb, var(--shadow-color) 10%, transparent); border-color: var(--info-border); }
+        .lc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .lc-no { font-size: 11px; font-weight: 800; color: var(--text-muted); }
+        .lc-mode { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+        .learner-card.self .lc-mode { background: var(--info-weak); color: var(--info-strong); }
+        .learner-card.stone .lc-mode { background: var(--purple-weak); color: var(--purple); }
+        .lc-img { height: 84px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+        .lc-img img { max-width: 100%; max-height: 84px; object-fit: contain; }
+        .lc-img .no-img { color: var(--border-strong); font-size: 26px; }
+        .lc-name { font-size: 14px; font-weight: 900; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lc-form { font-size: 11px; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lc-types { display: flex; justify-content: center; gap: 5px; margin-top: 8px; }
+        .type-dot { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--on-strong); font-size: 10px; }
+
+        .page-bar { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 18px; }
+        .page-btn { padding: 8px 16px; border: 1px solid var(--border); background: var(--bg-card); border-radius: 8px; cursor: pointer; color: var(--text-sub); font-size: 14px; font-weight: 700; font-family: inherit; transition: background .15s, border-color .15s; }
+        .page-btn:hover:not(:disabled) { border-color: var(--info); color: var(--info-strong); }
+        .page-btn:disabled { opacity: .45; cursor: default; }
+        .page-info { font-size: 13px; font-weight: 800; color: var(--text-muted); }
+
+        .empty-state { text-align: center; color: var(--text-muted); padding: 60px 20px; font-weight: 700; }
+        .empty-state i { font-size: 30px; display: block; margin-bottom: 12px; }
+
+        /* 窄屏：左右两列收成单列，避免固定左列把右卡挤成竖排 */
+        @media (max-width: 900px) {
+            .container { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+            .learners-card { padding: 18px 16px; }
+        }
+        @media (max-width: 640px) {
+            .crumb-bar { flex-wrap: wrap; gap: 8px; }
+            .crumb-right { font-size: 18px; gap: 8px; }
+            .card-share-btn { height: 30px; padding: 0 11px; font-size: 12px; }
+        }
+        @media (max-width: 480px) {
+            .learners-card { padding: 16px 14px; border-radius: 16px; }
+            .mode-tabs { gap: 6px; }
+            .mode-tab { padding: 6px 10px; font-size: 12px; }
+            .mode-tab .badge { font-size: 10px; padding: 1px 6px; }
+            .learner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        }
+
+        .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
+        .no-anim { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    </style>
+    <link rel="stylesheet" href="../css/navbar.css?v=20261229a">
+    <script src="../js/navbar.js?v=20261229a" defer></script>
+    <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
+</head>
+<body>
+
+<div id="app" v-cloak>
+    <div id="site-navbar"></div>
+
+    <!-- 顶部：面包屑 + 右侧天禀名大字 -->
+    <div class="crumb-bar">
+        <div class="crumb-left">
+            <a href="traits.html"><i class="fa-solid fa-arrow-left"></i> 天禀列表</a>
+            <span class="sep">›</span>
+            <a href="traits.html">详细列表</a>
+            <span class="sep">›</span>
+            <span class="type-name" v-if="trait">{{ trait.name }}</span>
+        </div>
+        <div class="crumb-right" v-if="trait">
+            <button class="card-share-btn" @click="exportCard"><i class="fa-solid fa-id-card"></i> 生成天禀卡</button>
+            <span>{{ trait.name }}</span>
+        </div>
+    </div>
+
+    <div class="container" v-if="trait">
+        <!-- 左列：天禀信息 -->
+        <div>
+            <div class="info-card">
+                <div class="skill-head">
+                    <div class="skill-icon" :style="{ background: 'linear-gradient(145deg,' + primaryColor + ',' + primaryColor + 'cc)' }">
+                        <i class="fa-solid fa-dna"></i>
+                    </div>
+                    <div class="skill-title">
+                        <h1>{{ trait.name }}</h1>
+                        <div class="skill-pills" v-if="trait.types.length">
+                            <span class="pill" v-for="t in trait.types" :key="t" :style="{ backgroundColor: getTypeColor(t) }">
+                                <i :class="getTypeIcon(t)"></i> {{ t }}系
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="sec-label">天禀效果</div>
+                <div class="trait-effect">{{ trait.effect || '暂无效果' }}</div>
+            </div>
+
+            <div class="info-card">
+                <div class="sec-label">天禀描述</div>
+                <div class="trait-desc" v-if="trait.descText">{{ trait.descText }}</div>
+                <div class="trait-desc-empty" v-else>暂无描述</div>
+            </div>
+
+            <div class="info-card">
+                <div class="sec-label">持有统计</div>
+                <div class="stat-row">
+                    <div class="stat-box">
+                        <div class="num font-num">{{ trait.pokemons.length }}</div>
+                        <div class="lbl">普通持有</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="num font-num">{{ trait.hiddenPokemons.length }}</div>
+                        <div class="lbl">隐藏天禀</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右列：拥有精灵 -->
+        <div class="learners-card">
+            <div class="learners-head">
+                <h2>拥有精灵</h2>
+                <span class="total font-num">{{ allEntries.length }} 只</span>
+            </div>
+
+            <div class="mode-tabs">
+                <span class="mode-tab" :class="{ active: modeFilter === 'all' }" @click="setMode('all')">
+                    <i class="fa-solid fa-paw"></i> 全部 <span class="badge font-num">{{ allEntries.length }}</span>
+                </span>
+                <span class="mode-tab" :class="{ active: modeFilter === 'self' }" @click="setMode('self')">
+                    <i class="fa-solid fa-star"></i> 普通持有 <span class="badge font-num">{{ selfEntries.length }}</span>
+                </span>
+                <span class="mode-tab" :class="{ active: modeFilter === 'stone' }" @click="setMode('stone')">
+                    <i class="fa-solid fa-gem"></i> 隐藏天禀 <span class="badge font-num">{{ stoneEntries.length }}</span>
+                </span>
+            </div>
+
+            <div class="learner-search-row">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-ico"></i>
+                    <input type="text" v-model="searchName" placeholder="查找精灵：名称或图鉴编号">
+                </div>
+                <span class="search-count font-num">{{ filteredEntries.length }} / {{ allEntries.length }}</span>
+            </div>
+
+            <div class="learner-grid" v-if="pagedEntries.length">
+                <div class="learner-card" :class="entry.mode" v-for="entry in pagedEntries" :key="entry.vow.id + entry.mode"
+                     :title="'点击查看 ' + entry.vow.name + ' 的图鉴详情'"
+                     @click="gotoVow(entry.vow)">
+                    <div class="lc-top">
+                        <span class="lc-no font-num">编号 {{ entry.vow.id }}</span>
+                        <span class="lc-mode" :title="entry.mode === 'stone' ? '隐藏天禀' : '普通持有'">
+                            <i :class="entry.mode === 'stone' ? 'fa-solid fa-gem' : 'fa-solid fa-star'"></i>
+                        </span>
+                    </div>
+                    <div class="lc-img">
+                        <img v-if="entry.vow.image" :src="getImgUrl(entry.vow.image)" :alt="entry.vow.name" loading="lazy" decoding="async">
+                        <i v-else class="fa-solid fa-paw no-img"></i>
+                    </div>
+                    <div class="lc-name">{{ entry.vow.name }}</div>
+                    <div class="lc-form" v-if="entry.vow.form">{{ entry.vow.form }}</div>
+                    <div class="lc-types">
+                        <span class="type-dot" v-for="t in (entry.vow.types || [])" :key="t"
+                              :style="{ backgroundColor: getTypeColor(t) }" :title="t">
+                            <i :class="getTypeIcon(t)"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="empty-state" v-else>
+                <i class="fa-solid fa-paw"></i>没有匹配的精灵，试试换一个筛选条件或关键词
+            </div>
+
+            <div class="page-bar" v-if="totalPages > 1">
+                <button class="page-btn" :disabled="page <= 1" @click="page--">上一页</button>
+                <span class="page-info font-num">{{ page }} / {{ totalPages }}</span>
+                <button class="page-btn" :disabled="page >= totalPages" @click="page++">下一页</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" v-else style="display: block;">
+        <div class="empty-state" style="background:var(--bg-card); border-radius: 18px; border: 1px solid var(--border-soft);">
+            <i class="fa-solid fa-dna"></i>
+            <template v-if="notFound">没有找到这个天禀，可能已被删除或链接有误</template>
+            <template v-else>正在加载天禀数据…</template>
+            <div style="margin-top: 14px;"><a href="traits.html" style="color:var(--info-strong); font-weight:800; text-decoration:none;">← 返回天禀列表</a></div>
+        </div>
+    </div>
+</div>
+
+<script src="../js/type-config.js?v=20261202d"></script>
+<script src="../js/site-config.js?v=20261202d"></script>
+<script src="../js/data-loader.js?v=20261229a"></script>
+<script src="../js/learner-resolver.js?v=20261203a"></script>
+<script src="../js/card-export.js?v=20261229ae"></script>
+<script>
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function normTraitName(value) {
+    return String(value == null ? '' : value)
+        .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/\u3000/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+const { createApp, ref, computed, watch, onMounted } = Vue;
+VowmonData.ready(['traits', 'vows']).then(function () {
+
+    createApp({
+        setup() {
+            /* ---------------- URL 参数：?id=t001（也兼容 ?name=天禀名） ---------------- */
+            const params = new URLSearchParams(window.location.search);
+            const urlId = (params.get('id') || '').trim();
+            const urlName = (params.get('name') || '').trim();
+            const notFound = ref(false);
+
+            const rawTraits = ref(Array.isArray(allTraitsData) ? allTraitsData : []);
+            const vows = ref(Array.isArray(allVowsData) ? allVowsData : []);
+            const vowIndex = computed(() => VowLearner.createIndex(vows.value || []));
+
+            const toTrait = (t, ordinal) => {
+                const raw = t || {};
+                const res = VowLearner.resolveTrait(raw, vowIndex.value, ordinal + 1);
+                const descText = typeof raw.desc === 'string' ? raw.desc.trim() : '';
+                return {
+                    ...raw,
+                    id: String(raw.id == null ? '' : raw.id),
+                    name: String(raw.name == null ? '' : raw.name),
+                    types: Array.isArray(raw.types) ? raw.types.map(x => String(x)).filter(Boolean) : [],
+                    effect: String(raw.effect == null ? '' : raw.effect),
+                    descText,
+                    origin: String(raw.origin == null ? '' : raw.origin),
+                    pokemons: res.self,
+                    hiddenPokemons: res.stone,
+                    learnerErrors: res.errors
+                };
+            };
+            const traits = computed(() => rawTraits.value.map(toTrait));
+
+            VowmonData.onChange('traits', (data) => {
+                rawTraits.value = (data && Array.isArray(data.traits)) ? data.traits
+                    : (Array.isArray(allTraitsData) ? allTraitsData : []);
+            });
+            VowmonData.onChange('vows', (data) => {
+                vows.value = (data && Array.isArray(data.vows)) ? data.vows
+                    : (Array.isArray(allVowsData) ? allVowsData : []);
+            });
+
+            const trait = computed(() => {
+                const list = traits.value;
+                if (urlId) return list.find(t => String(t.id) === urlId) || null;
+                if (!urlName) return null;
+                const exact = list.find(t => String(t.name || '') === urlName);
+                if (exact) return exact;
+                const key = normTraitName(urlName);
+                if (!key) return null;
+                return list.find(t => normTraitName(t.name) === key) || null;
+            });
+
+            /* ---------------- 系别颜色与图标 ---------------- */
+            const typeMap = new Map((typeof typeData !== 'undefined' ? typeData : []).map(t => [t.name, t]));
+            const getTypeColor = (type) => (typeMap.get(type) || {}).color || cssVar('--type-unknown');
+            const getTypeIcon = (type) => (typeMap.get(type) || {}).icon || '';
+            const primaryColor = computed(() => {
+                const types = (trait.value && trait.value.types) || [];
+                return types.length ? getTypeColor(types[0]) : '#3f8f6f';
+            });
+
+            /* ---------------- 持有精灵条目（按图鉴编号匹配档案） ---------------- */
+            const selfIds = computed(() => trait.value ? trait.value.pokemons : []);
+            const stoneIds = computed(() => trait.value ? trait.value.hiddenPokemons : []);
+
+            const vowById = computed(() => {
+                const m = new Map();
+                (vows.value || []).forEach(p => {
+                    const id = String(p.id == null ? '' : p.id).trim();
+                    if (!id) return;
+                    m.set(id, p);
+                });
+                return m;
+            });
+
+            const buildEntries = (ids, mode) => {
+                const out = [];
+                (ids || []).forEach(id => {
+                    const vow = vowById.value.get(String(id));
+                    if (vow) out.push({ vow, mode });
+                });
+                out.sort((a, b) => String(a.vow.id).localeCompare(String(b.vow.id), 'zh-CN', { numeric: true }));
+                return out;
+            };
+            const selfEntries = computed(() => buildEntries(selfIds.value, 'self'));
+            const stoneEntries = computed(() => buildEntries(stoneIds.value, 'stone'));
+            const allEntries = computed(() => selfEntries.value.concat(stoneEntries.value));
+
+            /* ---------------- 筛选 / 搜索 / 分页 ---------------- */
+            const modeFilter = ref('all');
+            const searchName = ref('');
+            const page = ref(1);
+            const PAGE_SIZE = 35;
+            const setMode = (m) => { modeFilter.value = m; page.value = 1; };
+
+            const filteredEntries = computed(() => {
+                const base = modeFilter.value === 'self' ? selfEntries.value
+                           : modeFilter.value === 'stone' ? stoneEntries.value
+                           : allEntries.value;
+                const kw = searchName.value.trim().toLowerCase();
+                if (!kw) return base;
+                return base.filter(e =>
+                    String(e.vow.name || '').toLowerCase().includes(kw) ||
+                    String(e.vow.id || '').toLowerCase().includes(kw)
+                );
+            });
+
+            const totalPages = computed(() => Math.max(1, Math.ceil(filteredEntries.value.length / PAGE_SIZE)));
+            const pagedEntries = computed(() => {
+                const start = (page.value - 1) * PAGE_SIZE;
+                return filteredEntries.value.slice(start, start + PAGE_SIZE);
+            });
+            watch([modeFilter, searchName], () => { page.value = 1; });
+            watch(filteredEntries, () => { if (page.value > totalPages.value) page.value = totalPages.value; });
+
+            /* ---------------- 图片地址：本地配置 > site-config.js ---------------- */
+            let siteConfig = {};
+            try { siteConfig = JSON.parse(localStorage.getItem('vowmon_sync_config') || '{}') || {}; } catch (e) { siteConfig = {}; }
+            const IMG_RAW = String(siteConfig.imgCdnBase || (window.VOWMON_SITE_CONFIG || {}).imgCdnBase || '').trim().replace(/\/+$/, '');
+            const IMG_BASE = IMG_RAW ? IMG_RAW + '/' : '';
+            const IMG_VER = (window.VOWMON_SITE_CONFIG || {}).imgVer ? '?v=' + window.VOWMON_SITE_CONFIG.imgVer : '';
+            const getImgUrl = (path) => {
+                if (!path) return '';
+                if (/^(https?:)?\/\//i.test(path) || path.startsWith('data:')) return path;
+                return IMG_BASE + String(path).replace(/^\/+/, '') + IMG_VER;
+            };
+
+            /* 生成天禀卡（横版典藏卡，字段交给卡片弹窗） */
+            const exportCard = () => {
+                const tr = trait.value;
+                if (!tr || !window.VowmonCard) return;
+                const typeObjs = (tr.types || []).map(name => ({
+                    name, color: getTypeColor(name), icon: getTypeIcon(name)
+                }));
+                /* 背景板候选：只列真正拥有该天禀的精灵（普通持有在前、隐藏天禀在后，固定按图鉴编号排序） */
+                const spriteList = [];
+                const seenSprite = new Set();
+                (allEntries.value || []).forEach(e => {
+                    const v = (e && e.vow) || {};
+                    const sid = String(v.id == null ? '' : v.id).trim();
+                    const simg = getImgUrl(v.image || '');
+                    if (!sid || !simg || seenSprite.has(sid)) return;
+                    seenSprite.add(sid);
+                    const shinyPaths = Array.isArray(v.shiny) ? v.shiny.filter(Boolean) : [];
+                    spriteList.push({
+                        id: sid,
+                        name: String(v.name || sid),
+                        image: simg,
+                        shiny: shinyPaths.length ? getImgUrl(shinyPaths[0]) : ''
+                    });
+                });
+                window.VowmonCard.open({
+                    variant: 'trait',
+                    id: tr.id || '',
+                    name: tr.name || '',
+                    types: typeObjs,
+                    effect: tr.effect || '',
+                    desc: tr.descText || '',
+                    origin: tr.origin || '',
+                    accent: (typeObjs[0] && typeObjs[0].color) || '',
+                    traitSprites: spriteList
+                });
+            };
+
+            const gotoVow = (vow) => {
+                if (!vow || !vow.id) return;
+                window.location.href = '../dex/vow-detail.html?id=' + encodeURIComponent(vow.id);
+            };
+
+            onMounted(() => {
+                if (!urlId && !urlName) notFound.value = true;
+                const isAnimOn = localStorage.getItem('vowmon_anim_on') !== 'false';
+                if (!isAnimOn) document.body.classList.add('no-anim');
+                setTimeout(() => {
+                    if ((urlId || urlName) && !trait.value) notFound.value = true;
+                }, 0);
+            });
+
+            return {
+                trait, notFound, primaryColor,
+                selfEntries, stoneEntries, allEntries,
+                modeFilter, searchName, page, setMode,
+                filteredEntries, pagedEntries, totalPages,
+                gotoVow, exportCard, getImgUrl, getTypeColor, getTypeIcon
+            };
+        }
+    }).mount('#app');
+});
+</script>
+</body>
+</html>
