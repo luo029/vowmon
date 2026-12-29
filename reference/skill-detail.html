@@ -24,7 +24,9 @@
         .crumb-left a:hover { color: var(--info-strong); }
         .crumb-left .sep { color: var(--border-strong); }
         .crumb-left .type-name { color: var(--text-main); }
-        .crumb-right { font-size: 24px; font-weight: 900; color: var(--text-main); letter-spacing: .04em; }
+        .crumb-right { font-size: 24px; font-weight: 900; color: var(--text-main); letter-spacing: .04em; display: flex; align-items: center; gap: 14px; }
+        .card-share-btn { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 15px; border: 1px solid var(--info-border); border-radius: 999px; background: var(--info-weak); color: var(--info-strong); font-size: 12.5px; font-weight: 900; font-family: inherit; letter-spacing: 0; cursor: pointer; transition: all .15s; }
+        .card-share-btn:hover { border-color: var(--info); transform: translateY(-1px); box-shadow: 0 4px 12px color-mix(in srgb, var(--info) 16%, transparent); }
 
         .container { max-width: 1200px; margin: 16px auto 40px; padding: 0 20px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
 
@@ -131,6 +133,11 @@
             .container { grid-template-columns: minmax(0, 1fr); gap: 14px; }
             .learners-card { padding: 18px 16px; }
         }
+        @media (max-width: 640px) {
+            .crumb-bar { flex-wrap: wrap; gap: 8px; }
+            .crumb-right { font-size: 18px; gap: 8px; }
+            .card-share-btn { height: 30px; padding: 0 11px; font-size: 12px; }
+        }
         @media (max-width: 480px) {
             .learners-card { padding: 16px 14px; border-radius: 16px; }
             .mode-tabs { gap: 6px; }
@@ -162,7 +169,10 @@
             <span class="sep">›</span>
             <span class="type-name" v-if="skill">{{ skill.type }}系</span>
         </div>
-        <div class="crumb-right" v-if="skill">{{ skill.name }}</div>
+        <div class="crumb-right" v-if="skill">
+            <button class="card-share-btn" @click="exportCard"><i class="fa-solid fa-id-card"></i> 生成招式卡</button>
+            <span>{{ skill.name }}</span>
+        </div>
     </div>
 
     <div class="container" v-if="skill">
@@ -332,8 +342,9 @@
 <script src="../js/site-config.js?v=20261202d"></script>
 <script src="../js/status-config.js?v=20261204a"></script>
 <script src="../js/power-format.js?v=20261212a"></script>
-<script src="../js/data-loader.js?v=20261224a"></script>
+<script src="../js/data-loader.js?v=20261229a"></script>
 <script src="../js/learner-resolver.js?v=20261203a"></script>
+<script src="../js/card-export.js?v=20261229a"></script>
 <script>
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 function escapeHtml(value) {
@@ -610,6 +621,29 @@ VowmonData.ready(['skills', 'vows', 'bloodlineSkills']).then(function () {
             watch([modeFilter, searchName], () => { page.value = 1; });
             watch(filteredEntries, () => { if (page.value > totalPages.value) page.value = totalPages.value; });
 
+            /* 导出招式卡（横版战术指令卡，字段交给卡片弹窗） */
+            const exportCard = () => {
+                const sk = skill.value;
+                if (!sk || !window.VowmonCard) return;
+                const countOf = (arr) => Array.isArray(arr) ? arr.length : 0;
+                window.VowmonCard.open({
+                    variant: 'move',
+                    id: sk.id || '',
+                    name: sk.name || '',
+                    type: sk.type || '',
+                    category: sk.category || '',
+                    power: sk.power === null || sk.power === undefined || sk.power === '' ? '' : String(sk.power),
+                    cost: sk.cost === null || sk.cost === undefined || sk.cost === '' ? '' : String(sk.cost),
+                    tags: Array.isArray(sk.tags) ? sk.tags.slice() : [],
+                    effect: sk.effect || '',
+                    desc: sk.desc || '',
+                    origin: sk.origin || '',
+                    learnersCount: countOf(sk.learners),
+                    stoneCount: countOf(sk.stoneLearners),
+                    accent: getTypeColor(sk.type) || ''
+                });
+            };
+
             const gotoVow = (vow) => {
                 if (!vow || !vow.id) return;
                 window.location.href = '../dex/vow-detail.html?id=' + encodeURIComponent(vow.id);
@@ -635,7 +669,7 @@ VowmonData.ready(['skills', 'vows', 'bloodlineSkills']).then(function () {
                 selfEntries, stoneEntries, allEntries,
                 modeFilter, searchName, page, setMode,
                 filteredEntries, pagedEntries, totalPages,
-                gotoVow, getImgUrl, getTypeColor, getTypeIcon,
+                gotoVow, exportCard, getImgUrl, getTypeColor, getTypeIcon,
                 getCategoryColor, getCategoryIcon,
                 bloodUsage,
             };
@@ -645,3 +679,5 @@ VowmonData.ready(['skills', 'vows', 'bloodlineSkills']).then(function () {
 </script>
 </body>
 </html>
+
+

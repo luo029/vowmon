@@ -13,6 +13,8 @@
        编号 / HP 数字用 Rajdhani（窄体数字，收得住）。全部按需加载，失败自动回退。 */
     const FALLBACK = "'MiSans','HarmonyOS Sans SC','Source Han Sans SC','Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif";
     const BODY_FONT = "'LXGW WenKai','LXGW WenKai Screen','LXGW WenKai GB'," + FALLBACK;
+    /* 招式效果 / 说明正文用清爽的无衬线正文字体，比文楷更粗更清楚 */
+    const CLEAN_FONT = FALLBACK;
     const DISPLAY_FONT = "'Noto Serif SC','Source Han Serif SC','Songti SC','STSong'," + BODY_FONT;
     const NUM_FONT = "'Rajdhani','Bahnschrift','DIN Alternate','Arial Narrow'," + DISPLAY_FONT;
     const FA_FONT = "'Font Awesome 6 Free','Font Awesome 5 Free'";
@@ -35,6 +37,33 @@
         '虫': '🐛', '幽灵': '👻', '钢': '⚙️', '火': '🔥', '水': '💧', '草': '🍃',
         '电': '⚡', '超能力': '🔮', '冰': '❄️', '龙': '🐉', '恶': '🌙', '妖精': '✨'
     };
+    const TYPE_COLOR_FALLBACK = {
+        '一般': '#A8A77A', '格斗': '#C22E28', '飞行': '#A98FF3', '毒': '#A33EA1', '地面': '#E2BF65',
+        '岩石': '#B6A136', '虫': '#A6B91A', '幽灵': '#735797', '钢': '#B7B7CE', '火': '#EE8130',
+        '水': '#6390F0', '草': '#7AC74C', '电': '#F7D02C', '超能力': '#F95587', '冰': '#96D9D6',
+        '龙': '#6F35FC', '恶': '#705746', '妖精': '#EE99AC'
+    };
+    const CATEGORY_ICON_FALLBACK = { '物理': 'fa-solid fa-burst', '特殊': 'fa-solid fa-bullseye', '变化': 'fa-solid fa-yin-yang' };
+    function moveTypeColor(name) {
+        const key = String(name || '').trim();
+        try {
+            if (typeof typeData !== 'undefined' && Array.isArray(typeData)) {
+                const hit = typeData.find(t => t && t.name === key);
+                if (hit && hit.color) return hit.color;
+            }
+        } catch (e) {}
+        return TYPE_COLOR_FALLBACK[key] || '#5a6b7c';
+    }
+    function moveCategoryIcon(name) {
+        const key = String(name || '').trim();
+        try {
+            if (typeof categoryData !== 'undefined' && Array.isArray(categoryData)) {
+                const hit = categoryData.find(c => c && c.name === key);
+                if (hit && hit.icon) return hit.icon;
+            }
+        } catch (e) {}
+        return CATEGORY_ICON_FALLBACK[key] || '';
+    }
     const iconClassCache = {};
     function typeIconClass(name) {
         const key = String(name || '').trim();
@@ -181,6 +210,12 @@
     function setFont(ctx, size, weight) {
         ctx.font = (weight || 700) + ' ' + size + 'px ' + BODY_FONT;
     }
+    function setCleanFont(ctx, size, weight) {
+        ctx.font = (weight || 500) + ' ' + size + 'px ' + CLEAN_FONT;
+    }
+    function setDisplayFont(ctx, size, weight) {
+        ctx.font = (weight || 700) + ' ' + size + 'px ' + DISPLAY_FONT;
+    }
     function setDisplayFont(ctx, size, weight) {
         ctx.font = (weight || 700) + ' ' + size + 'px ' + DISPLAY_FONT;
     }
@@ -302,6 +337,21 @@
         const lines = fitLines(ctx, text, maxW, maxLines);
         const n = lines.length;
         if (n < 2) return lines;
+        /* 先试按标点分句换行：优先在逗号/句号后断行，不把词句从中间劈开 */
+        const clauses = String(text).match(/[^，。！？；：、…,.!?;:]+[，。！？；：、…,.!?;:]*|[，。！？；：、…,.!?;:]+/g);
+        if (clauses && clauses.length >= 2) {
+          const cLines = [];
+          let cur = '';
+          let fitAll = true;
+          clauses.forEach(cl => {
+            if (ctx.measureText(cl).width > maxW) { fitAll = false; return; }
+            if (!cur) { cur = cl; return; }
+            if (ctx.measureText(cur + cl).width <= maxW) cur += cl;
+            else { cLines.push(cur); cur = cl; }
+          });
+          if (cur) cLines.push(cur);
+          if (fitAll && cLines.length >= 2 && cLines.length <= maxLines && cLines.length <= n + 1) return cLines;
+        }
         const lastLen = Array.from(lines[n - 1]).length;
         if (lastLen > 2) return lines;
 
@@ -452,6 +502,22 @@
                 : (opt.obtain ? [String(opt.obtain).trim()].filter(Boolean) : []);
             opt.hideIcon = !!opt.hideIcon;
             opt.layout = opt.layout === 'landscape' ? 'landscape' : 'portrait';
+        }
+        /* 招式卡（variant === 'move'）：技战术横卡 */
+        if (opt.variant === 'move') {
+            opt.id = String(opt.id == null ? '' : opt.id).trim();
+            opt.type = String(opt.type || '').trim();
+            opt.category = String(opt.category || '').trim();
+            opt.power = String(opt.power == null ? '' : opt.power).trim();
+            opt.cost = String(opt.cost == null ? '' : opt.cost).trim();
+            opt.tags = Array.isArray(opt.tags) ? opt.tags.map(x => String(x == null ? '' : x).trim()).filter(Boolean) : [];
+            opt.effect = String(opt.effect || '');
+            opt.desc = String(opt.desc || '');
+            opt.origin = String(opt.origin || '').trim();
+            opt.learnersCount = Math.max(0, Number(opt.learnersCount) || 0);
+            opt.stoneCount = Math.max(0, Number(opt.stoneCount) || 0);
+            opt.layout = 'landscape';
+            opt.accent = String(opt.accent || opt.color || moveTypeColor(opt.type) || '#5a6b7c').trim();
         }
         opt.accent = String(opt.accent || (opt.variant === 'item' ? opt.color : '') || (opt.types[0] && opt.types[0].color) || '#4299e1');
         return opt;
@@ -2146,9 +2212,703 @@
         return cv;
     }
 
+    /* ------------------------------------------------------- 招式卡（variant === 'move'）：横版战术指令卡 */
+    function moveCleanText(text) {
+        return String(text == null ? '' : text).replace(/\r/g, '').split('\n')
+            .map(ln => ln.trim()).filter(Boolean).join('\n');
+    }
+    function moveFitPower(ctx, text, maxW, maxSize, minSize) {
+        let size = maxSize;
+        setNumFont(ctx, size, 900);
+        while (ctx.measureText(text).width > maxW && size > minSize) {
+            size -= 2;
+            setNumFont(ctx, size, 900);
+        }
+        return size;
+    }
+    function moveChipLayout(ctx, items, maxW, font, h, padX, gapX, gapY) {
+        if (!items.length) return null;
+        setFont(ctx, font, 800);
+        const rows = [];
+        let cur = [], curW = 0;
+        items.forEach(it => {
+            const icon = it.icon || '';
+            const iw = icon ? 22 : 0;
+            const w = ctx.measureText(it.text).width + iw + padX * 2;
+            if (cur.length && curW + gapX + w > maxW) { rows.push({ items: cur, w: curW }); cur = []; curW = 0; }
+            cur.push({ text: it.text, kind: it.kind, icon, w });
+            curW += (cur.length > 1 ? gapX : 0) + w;
+        });
+        if (cur.length) rows.push({ items: cur, w: curW });
+        return { rows, gapX, gapY, h, font, padX, totalH: rows.length * h + (rows.length - 1) * gapY };
+    }
+    function drawMoveChips(ctx, c, x, top, accent) {
+        const on = itemOnAccent(accent);
+        let y = top;
+        c.rows.forEach(row => {
+            let cx = x;
+            row.items.forEach(ch => {
+                const solid = ch.kind === 'cat';
+                roundRect(ctx, cx, y, ch.w, c.h, c.h / 2);
+                ctx.fillStyle = solid ? accent : tint(accent, 0.90);
+                ctx.fill();
+                ctx.strokeStyle = solid ? shade(accent, 0.78) : hexA(accent, 0.34);
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+                let tx = cx + c.padX;
+                if (ch.icon) {
+                    setIconFont(ctx, 15);
+                    ctx.fillStyle = solid ? on : shade(accent, 0.68);
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(faGlyph(ch.icon), tx, y + c.h / 2 + 1);
+                    tx += 22;
+                }
+                setFont(ctx, c.font, 800);
+                ctx.fillStyle = solid ? on : shade(accent, 0.68);
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(ch.text, tx, y + c.h / 2 + 1);
+                cx += ch.w + c.gapX;
+            });
+            y += c.h + c.gapY;
+        });
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+    }
+    /* 左侧属性色面板上的分类/标签胶囊：用文字反色做半透明底，避免同色糊在一起 */
+    function drawMoveLeftChips(ctx, c, x, top, on) {
+        let y = top;
+        c.rows.forEach(row => {
+            let cx = x;
+            row.items.forEach(ch => {
+                roundRect(ctx, cx, y, ch.w, c.h, c.h / 2);
+                ctx.fillStyle = hexA(on, ch.kind === 'cat' ? 0.18 : 0.10);
+                ctx.fill();
+                ctx.strokeStyle = hexA(on, ch.kind === 'cat' ? 0.30 : 0.20);
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+                let tx = cx + c.padX;
+                if (ch.icon) {
+                    setIconFont(ctx, 14);
+                    ctx.fillStyle = on;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(faGlyph(ch.icon), tx, y + c.h / 2 + 1);
+                    tx += 22;
+                }
+                setFont(ctx, c.font, 800);
+                ctx.fillStyle = on;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(ch.text, tx, y + c.h / 2 + 1);
+                cx += ch.w + c.gapX;
+            });
+            y += c.h + c.gapY;
+        });
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+    }
+
+    /* 招式效果里的能力变化（如「特攻提高 1 级」「速度-1」）拆成高亮胶囊：
+       能力名 + 带正负号的数字，和普通正文区别开 */
+    const MOVE_STAT_WORDS = '攻击|防御|特攻|特防|速度|命中|闪避|暴击|会心';
+    const MOVE_STAT_RE = new RegExp(
+        '((?:' + MOVE_STAT_WORDS + ')(?:[、,，](?:' + MOVE_STAT_WORDS + '))*)\\s*(?:各)?\\s*' +
+        '(?:(提高|提升|增加|上升|降低|下降|减少)\\s*(\\d+)\\s*级|([+\\-＋－])\\s*(\\d+)\\s*级?)',
+        'g'
+    );
+    const MOVE_H = 480;
+    const MOVE_EFFECT_FONT = 24, MOVE_EFFECT_LINE = 40, MOVE_EFFECT_MAX = 8;
+    const MOVE_DESC_FONT = 23, MOVE_DESC_LINE = 36, MOVE_DESC_MAX = 4;
+    const MOVE_CHIP_PAD = 10, MOVE_CHIP_GAP = 5, MOVE_CHIP_H = 34;
+    /* 固定卡面高度；内容偏长时按比例整体缩小字体与行距，保证不溢出 */
+    function moveTypo(k) {
+        const sc = Math.max(0.55, Math.min(1, k));
+        const r = n => Math.round(n * sc);
+        return {
+            scale: sc,
+            descFont: r(MOVE_DESC_FONT), descLine: r(MOVE_DESC_LINE),
+            effectFont: r(MOVE_EFFECT_FONT), effectLine: r(MOVE_EFFECT_LINE),
+            chipPad: Math.max(6, r(MOVE_CHIP_PAD)), chipGap: Math.max(3, r(MOVE_CHIP_GAP)),
+            chipH: Math.max(24, r(MOVE_CHIP_H)), chipNameFont: Math.max(14, r(20)), chipNumFont: Math.max(16, r(23))
+        };
+    }
+
+    function moveEffectTokens(text) {
+        const paras = [];
+        String(text).split('\n').forEach(raw => {
+            const line = raw.trim();
+            if (!line) return;
+            const toks = [];
+            let last = 0, m;
+            MOVE_STAT_RE.lastIndex = 0;
+            while ((m = MOVE_STAT_RE.exec(line))) {
+                if (m.index > last) toks.push({ type: 'text', text: line.slice(last, m.index) });
+                const names = m[1].split(/[、,，]/).map(s => s.trim()).filter(Boolean);
+                let delta;
+                if (m[2]) delta = /降低|下降|减少/.test(m[2]) ? -Number(m[3]) : Number(m[3]);
+                else delta = (m[4] === '-' || m[4] === '－') ? -Number(m[5]) : Number(m[5]);
+                names.forEach((name, i) => {
+                    if (i) toks.push({ type: 'text', text: '、' });
+                    toks.push({ type: 'stat', name: name, delta: delta });
+                });
+                last = m.index + m[0].length;
+            }
+            if (last < line.length) toks.push({ type: 'text', text: line.slice(last) });
+            if (toks.length) paras.push(toks);
+        });
+        return paras;
+    }
+
+    function buildMoveEffectLines(ctx, text, maxW, maxLines, typo) {
+        typo = typo || moveTypo(1);
+        const paras = moveEffectTokens(text);
+        const lines = [];
+        paras.forEach(toks => {
+            const atoms = [];
+            toks.forEach(t => {
+                if (t.type === 'stat') {
+                    const num = (t.delta > 0 ? '+' : '') + t.delta;
+                    setCleanFont(ctx, typo.chipNameFont, 800);
+                    const nameW = ctx.measureText(t.name).width;
+                    setNumFont(ctx, typo.chipNumFont, 900);
+                    const numW = ctx.measureText(num).width;
+                    atoms.push({
+                        kind: 'stat', name: t.name, delta: t.delta, num: num, nameW: nameW, numW: numW,
+                        w: typo.chipPad * 2 + nameW + typo.chipGap + numW
+                    });
+                } else {
+                    Array.from(t.text).forEach(ch => {
+                        setCleanFont(ctx, typo.effectFont, 700);
+                        atoms.push({ kind: 'char', ch: ch, w: ctx.measureText(ch).width });
+                    });
+                }
+            });
+            /* 先按标点切分句，整句能放下就不劈开；超长句再按字符回退换行 */
+            const CLAUSE_END = new Set(['，', '。', '；', '！', '？', '：', ',', '.', ';', '!', '?', '：']);
+            const clauses = [];
+            let clause = [];
+            atoms.forEach(a => {
+                clause.push(a);
+                if (a.kind === 'char' && CLAUSE_END.has(a.ch)) { clauses.push(clause); clause = []; }
+            });
+            if (clause.length) clauses.push(clause);
+            const widthOf = arr => arr.reduce((sum, a) => sum + a.w, 0);
+            let cur = [], curW = 0;
+            const flush = () => { if (cur.length) { lines.push(cur); cur = []; curW = 0; } };
+            const pushAtom = a => {
+                if (!cur.length && a.kind === 'char' && a.ch === ' ') return;
+                if (cur.length && curW + a.w > maxW + 0.5) {
+                    if (a.kind === 'char' && LINE_START_BAN.has(a.ch)) { cur.push(a); curW += a.w; return; }
+                    const last = cur[cur.length - 1];
+                    if (last && last.kind === 'char' && LINE_END_BAN.has(last.ch) && cur.length > 1) {
+                        cur.pop();
+                        flush();
+                        cur = [last];
+                        curW = last.w;
+                    } else {
+                        flush();
+                    }
+                }
+                cur.push(a);
+                curW += a.w;
+            };
+            clauses.forEach(cl => {
+                const cw = widthOf(cl);
+                if (cw <= maxW + 0.5) {
+                    if (cur.length && curW + cw > maxW + 0.5) flush();
+                    /* 分句开头的空格在换行后去掉 */
+                    cl.forEach((a, i) => {
+                        if (i === 0 && !cur.length && a.kind === 'char' && a.ch === ' ') return;
+                        cur.push(a); curW += a.w;
+                    });
+                } else {
+                    flush();
+                    cl.forEach(pushAtom);
+                    flush();
+                }
+            });
+            flush();
+        });
+        if (!lines.length) return [];
+        if (lines.length > maxLines) {
+            const out = lines.slice(0, maxLines);
+            const last = out[maxLines - 1].slice();
+            setCleanFont(ctx, typo.effectFont, 700);
+            const ellW = ctx.measureText('…').width;
+            const widthOf = arr => arr.reduce((s, a) => s + a.w, 0);
+            while (last.length > 1 && widthOf(last) + ellW > maxW) last.pop();
+            last.push({ kind: 'char', ch: '…', w: ellW });
+            out[maxLines - 1] = last;
+            return out;
+        }
+        return lines;
+    }
+
+    function drawMoveEffectLines(ctx, lines, x, firstBaseline, accent, typo) {
+        typo = typo || moveTypo(1);
+        ctx.textAlign = 'left';
+        lines.forEach((line, li) => {
+            const y = firstBaseline + li * typo.effectLine;
+            let cx = x;
+            line.forEach(a => {
+                if (a.kind === 'stat') {
+                    /* 能力增减固定配色：提升=绿，降低=红，不随属性色变化 */
+                    const pos = a.delta >= 0;
+                    const bg = pos ? '#e6f4e9' : '#fae7e2';
+                    const border = pos ? 'rgba(52,130,82,0.38)' : 'rgba(170,64,48,0.34)';
+                    const ink = pos ? '#2f6b45' : '#8a3a2f';
+                    const numInk = pos ? '#1e7a4a' : '#a33022';
+                    const top = y - Math.round(typo.effectFont * 0.38) - typo.chipH / 2;
+                    roundRect(ctx, cx, top, a.w, typo.chipH, 8);
+                    ctx.fillStyle = bg;
+                    ctx.fill();
+                    ctx.strokeStyle = border;
+                    ctx.lineWidth = 1.3;
+                    ctx.stroke();
+                    ctx.textBaseline = 'middle';
+                    setCleanFont(ctx, typo.chipNameFont, 800);
+                    ctx.fillStyle = ink;
+                    ctx.fillText(a.name, cx + typo.chipPad, top + typo.chipH / 2 + 1);
+                    setNumFont(ctx, typo.chipNumFont, 900);
+                    ctx.fillStyle = numInk;
+                    ctx.fillText(a.num, cx + typo.chipPad + a.nameW + typo.chipGap, top + typo.chipH / 2 + 1);
+                    cx += a.w;
+                } else {
+                    setCleanFont(ctx, typo.effectFont, 700);
+                    ctx.fillStyle = '#273541';
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.fillText(a.ch, cx, y);
+                    cx += a.w;
+                }
+            });
+        });
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+    }
+    /* 属性 + 分类合一的半透明胶囊：放在招式名铭牌上方，轻巧不抢主视觉 */
+    const MOVE_META_H = 34, MOVE_META_GAP = 12;
+    function drawMoveMetaPill(ctx, items, cx, top, on) {
+        if (!items.length) return;
+        setCleanFont(ctx, 15, 800);
+        const pad = 15, iconSlot = 15, iconGap = 4, sepW = 12;
+        const widths = items.map(it => {
+            let w = ctx.measureText(it.text).width;
+            if (it.icon && faGlyph(it.icon)) w += iconSlot + iconGap;
+            return w;
+        });
+        const inner = widths.reduce((a, b) => a + b, 0) + sepW * (items.length - 1);
+        const w = inner + pad * 2;
+        const x0 = cx - w / 2;
+        roundRect(ctx, x0, top, w, MOVE_META_H, MOVE_META_H / 2);
+        ctx.fillStyle = hexA(on, 0.13);
+        ctx.fill();
+        ctx.strokeStyle = hexA(on, 0.28);
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        let x = x0 + pad;
+        const cy = top + MOVE_META_H / 2 + 1;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        items.forEach((it, i) => {
+            if (it.icon) {
+                const glyph = faGlyph(it.icon);
+                if (glyph) {
+                    setIconFont(ctx, 13);
+                    ctx.fillStyle = on;
+                    ctx.fillText(glyph, x, cy);
+                    x += iconSlot + iconGap;
+                }
+            }
+            setCleanFont(ctx, 15, 800);
+            ctx.fillStyle = on;
+            ctx.fillText(it.text, x, cy);
+            x += ctx.measureText(it.text).width;
+            if (i < items.length - 1) {
+                ctx.save();
+                ctx.globalAlpha = 0.55;
+                ctx.fillStyle = on;
+                ctx.beginPath();
+                ctx.arc(x + sepW / 2, cy, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                x += sepW;
+            }
+        });
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+    }
+
+    function measureMove(o) {
+        const ctx = document.createElement('canvas').getContext('2d');
+        const RX = 332, RW = W - 44 - RX;
+        const L = { RX, RW, right: W - 44, hasFoot: !!o.footRight, panelTop: 44 };
+        /* 左侧：属性+分类胶囊 / 仅名字的招式名铭牌 / 威力；右侧：一整张信息纸（上说明、下效果） */
+        L.leftName = null;
+        if (o.name) {
+            const fit = fitItemTitle(ctx, o.name, 194, 60, 30, setDisplayFont, 900);
+            L.leftName = { text: fit.text, size: fit.size };
+        }
+        const chipItems = [];
+        o.tags.forEach(t => chipItems.push({ text: t, kind: 'tag', icon: '' }));
+        setFont(ctx, 15, 800);
+        L.chips = moveChipLayout(ctx, chipItems, 206, 15, 26, 10, 8, 8);
+        L.chipsTop = 28;
+
+        const rawDesc = o.desc ? moveCleanText(o.desc) : '';
+        const rawEffect = o.effect ? moveCleanText(o.effect) : '';
+        /* 先预留学习数量 / 来源 / 页脚，剩余高度给信息纸；内容超长时自动降字号 */
+        let extraBelow = 0;
+        if (o.learnersCount > 0 || o.stoneCount > 0) extraBelow += 50;
+        if (o.origin) extraBelow += 32;
+        const panelBottomLimit = (L.hasFoot ? MOVE_H - 72 : MOVE_H - 28) - extraBelow;
+        const maxPanelH = Math.max(120, panelBottomLimit - L.panelTop);
+        const scales = [1, 0.98, 0.95, 0.92, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7, 0.66, 0.62, 0.58, 0.55];
+        let chosen = null;
+        for (const k of scales) {
+            const typo = moveTypo(k);
+            setCleanFont(ctx, typo.descFont, 500);
+            const descLines = rawDesc ? fitLinesBalanced(ctx, rawDesc, RW - 44, MOVE_DESC_MAX).filter(l => l && l.length) : [];
+            const effectLines = rawEffect ? buildMoveEffectLines(ctx, rawEffect, RW - 48, MOVE_EFFECT_MAX, typo) : [];
+            const hasPanel = !!(descLines.length || effectLines.length);
+            let cursor = L.panelTop + 22;
+            let descLabelTop = 0, descTextTop = 0, dividerY = 0, effectPillTop = 0, effectFirstBaseline = 0;
+            if (descLines.length) {
+                descLabelTop = cursor;
+                cursor += 24 + 12;
+                descTextTop = cursor;
+                cursor += typo.descLine * descLines.length;
+                if (effectLines.length) { dividerY = cursor + 15; cursor = dividerY + 1 + 15; }
+                else cursor += 2;
+            }
+            if (effectLines.length) {
+                if (!descLines.length) cursor = L.panelTop + 22;
+                effectPillTop = cursor;
+                cursor += 28 + 12;
+                effectFirstBaseline = cursor + 28;
+                cursor += 28 + typo.effectLine * (effectLines.length - 1) + 18;
+            }
+            const panelH = hasPanel ? Math.max(0, cursor + 22 - L.panelTop) : 0;
+            const cand = { typo, descLines, effectLines, hasPanel, panelH, descLabelTop, descTextTop, dividerY, effectPillTop, effectFirstBaseline };
+            if (!chosen) chosen = cand;
+            if (panelH <= maxPanelH) { chosen = cand; break; }
+            if (chosen && panelH < chosen.panelH) chosen = cand;
+        }
+        const t = chosen;
+        L.typo = t.typo;
+        const descLines = t.descLines, effectLines = t.effectLines, panelH = t.panelH;
+        const hasPanel = t.hasPanel;
+        /* 短内容时信息纸在右侧可用高度内垂直居中，避免卡片下方出现一大块突兀留白 */
+        let panelDelta = 0;
+        if (hasPanel && extraBelow === 0) panelDelta = Math.max(0, Math.round((panelBottomLimit - L.panelTop - panelH) / 2));
+        L.panel = hasPanel ? {
+            x: RX, top: L.panelTop + panelDelta, w: RW, h: panelH,
+            descOn: descLines.length > 0,
+            descLabelTop: t.descLabelTop + panelDelta, descTextTop: t.descTextTop + panelDelta,
+            descLines, dividerY: t.dividerY + panelDelta,
+            effectPillTop: t.effectPillTop + panelDelta, effectFirstBaseline: t.effectFirstBaseline + panelDelta, effectLines
+        } : null;
+
+        cursor = (L.panel ? L.panel.top : L.panelTop) + panelH;
+        L.learners = null;
+        if (o.learnersCount > 0 || o.stoneCount > 0) {
+            cursor += 12;
+            let parts = [];
+            if (o.learnersCount > 0) parts.push('可学精灵 ' + o.learnersCount + ' 只');
+            if (o.stoneCount > 0) parts.push('招式石学习 ' + o.stoneCount + ' 只');
+            setFont(ctx, 17, 800);
+            L.learners = { text: parts.join('　·　'), top: cursor, h: 30 };
+            cursor += 30 + 8;
+        }
+        L.origin = null;
+        if (o.origin) {
+            setFont(ctx, 16, 700);
+            const lines = fitLines(ctx, '来源：' + o.origin.replace(/\s+/g, ' '), RW, 1);
+            L.origin = { text: lines[0] || '', top: cursor, h: 26 };
+            cursor += 26 + 6;
+        }
+        L.contentEnd = cursor;
+        L.H = MOVE_H;
+        return L;
+    }
+    function paintMoveFrame(ctx, W, H, o) {
+        const acc = o.accent;
+        const bg = o.bg || 'ray';
+        roundRect(ctx, 0, 0, W, H, 28);
+        if (bg === 'ray') {
+            const g = ctx.createLinearGradient(0, 0, W, H);
+            g.addColorStop(0, '#212d3b');
+            g.addColorStop(1, '#141b24');
+            ctx.fillStyle = g;
+        } else if (bg === 'gradient') {
+            const g = ctx.createLinearGradient(0, 0, W, H);
+            g.addColorStop(0, tint(acc, 0.80));
+            g.addColorStop(1, tint(acc, 0.92));
+            ctx.fillStyle = g;
+        } else {
+            ctx.fillStyle = '#fbf7ee';
+        }
+        ctx.fill();
+
+        /* 右侧象牙纸面：信息区 */
+        roundRect(ctx, 264, 22, W - 264 - 22, H - 44, 22);
+        ctx.fillStyle = bg === 'plain' ? '#fffdf8' : (bg === 'gradient' ? 'rgba(255,255,255,0.88)' : '#fffdf7');
+        ctx.fill();
+        ctx.strokeStyle = hexA(acc, bg === 'ray' ? 0.16 : 0.24);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        /* 左侧属性色斜切面板 */
+        ctx.save();
+        roundRect(ctx, 0, 0, W, H, 28);
+        ctx.clip();
+        const lg = ctx.createLinearGradient(0, 0, 260, H);
+        lg.addColorStop(0, acc);
+        lg.addColorStop(1, shade(acc, 0.70));
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(304, 0);
+        ctx.lineTo(256, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fillStyle = lg;
+        ctx.fill();
+
+        /* 一道很淡的斜向高光 */
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.68);
+        ctx.lineTo(304, 0);
+        ctx.lineTo(304, H * 0.17);
+        ctx.lineTo(0, H * 0.86);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        ctx.fill();
+
+        /* 属性图标大水印 */
+        if (o.type) {
+            const glyph = faGlyph(typeIconClass(o.type));
+            if (glyph) {
+                setIconFont(ctx, 230);
+                const on = itemOnAccent(acc);
+                ctx.fillStyle = hexA(on, 0.09);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(glyph, 132, H * 0.57);
+            }
+        }
+        ctx.restore();
+
+        /* 外框线 */
+        roundRect(ctx, 1.5, 1.5, W - 3, H - 3, 27);
+        ctx.strokeStyle = hexA(acc, bg === 'ray' ? 0.60 : 0.48);
+        ctx.lineWidth = 3;
+        ctx.stroke();
+    }
+    function paintMove(o, L) {
+        const H = L.H;
+        const acc = o.accent;
+        const on = itemOnAccent(acc);
+        const S = 2;
+        const cv = document.createElement('canvas');
+        cv.width = W * S;
+        cv.height = H * S;
+        const c = cv.getContext('2d');
+        c.scale(S, S);
+        paintMoveFrame(c, W, H, o);
+        c.textAlign = 'left';
+        c.textBaseline = 'alphabetic';
+
+        /* 左侧：标签 / 属性·分类胶囊 + 招式名铭牌（仅名字） / 威力 */
+        if (L.chips) drawMoveLeftChips(c, L.chips, 22, L.chipsTop, on);
+        const powerLabelY = H - 176;
+        const powerCenterY = H - 118;
+        const metaItems = [];
+        if (o.type) metaItems.push({ icon: typeIconClass(o.type), text: o.type + '系' });
+        if (o.category) metaItems.push({ icon: moveCategoryIcon(o.category), text: o.category });
+        const hasMeta = metaItems.length > 0;
+        let metaTop = 0;
+        if (L.leftName) {
+            const chipsBottom = L.chips ? (L.chipsTop + L.chips.totalH) : 14;
+            const plateW = 224, plateX = 18;
+            const nameH = Math.round(L.leftName.size * 0.96);
+            const plateH = 24 + nameH + 24;
+            const minY = chipsBottom + (hasMeta ? MOVE_META_H + MOVE_META_GAP : 0) + plateH / 2 + 14;
+            const nameY = Math.max(minY, Math.min(H * 0.40, powerLabelY - plateH / 2 - 30));
+            const plateTop = nameY - plateH / 2;
+            metaTop = plateTop - MOVE_META_GAP - MOVE_META_H;
+            c.save();
+            c.shadowColor = 'rgba(0,0,0,0.18)';
+            c.shadowBlur = 10;
+            c.shadowOffsetY = 4;
+            roundRect(c, plateX, plateTop, plateW, plateH, 18);
+            c.fillStyle = '#fffaf0';
+            c.fill();
+            c.restore();
+            roundRect(c, plateX, plateTop, plateW, plateH, 18);
+            c.strokeStyle = hexA(on, 0.26);
+            c.lineWidth = 1.4;
+            c.stroke();
+            setDisplayFont(c, L.leftName.size, 900);
+            c.fillStyle = '#18202a';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            const nameCenterY = plateTop + 24 + nameH / 2;
+            c.fillText(L.leftName.text, plateX + plateW / 2, nameCenterY + 1);
+        } else if (hasMeta) {
+            metaTop = 28;
+        }
+        if (hasMeta) drawMoveMetaPill(c, metaItems, 130, metaTop, on);
+        if (o.power !== '') {
+            const isStatus = o.category === '变化';
+            /* 威力标签加一枚底胶囊，提高在属性底色上的辨识度 */
+            roundRect(c, 130 - 39, powerLabelY - 15, 78, 30, 15);
+            c.fillStyle = hexA(on, 0.14);
+            c.fill();
+            c.strokeStyle = hexA(on, 0.26);
+            c.lineWidth = 1.2;
+            c.stroke();
+            setFont(c, 17, 900);
+            c.fillStyle = on;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText('威力', 130, powerLabelY + 1);
+            c.fillStyle = on;
+            if (isStatus) {
+                setDisplayFont(c, 58, 900);
+                c.fillText('—', 130, powerCenterY + 4);
+            } else {
+                const size = moveFitPower(c, o.power, 190, 84, 40);
+                setNumFont(c, size, 900);
+                c.fillText(o.power, 130, powerCenterY + 6);
+            }
+        }
+        if (o.cost !== '') {
+            const cw = 128, ch = 34, cx0 = 130 - cw / 2, cy0 = H - 56;
+            roundRect(c, cx0, cy0, cw, ch, 17);
+            c.fillStyle = hexA(on, 0.14);
+            c.fill();
+            c.strokeStyle = hexA(on, 0.24);
+            c.lineWidth = 1.2;
+            c.stroke();
+            setFont(c, 15, 800);
+            c.fillStyle = hexA(on, 0.84);
+            c.textAlign = 'left';
+            c.textBaseline = 'middle';
+            c.fillText('耗能', cx0 + 16, cy0 + ch / 2 + 1);
+            setNumFont(c, 23, 900);
+            c.fillStyle = on;
+            c.textAlign = 'right';
+            c.fillText(o.cost, cx0 + cw - 16, cy0 + ch / 2);
+        }
+        c.textAlign = 'left';
+
+        /* 右侧：招式说明（上） / 招式效果（下） / 学习数量 / 来源 */
+        const rx = L.RX;
+        const ink = shade(acc, 0.62);
+        if (L.panel) {
+            const p = L.panel, px = p.x, py = p.top, pw = p.w, ph = p.h;
+            const pg = c.createLinearGradient(px, py, px + pw, py + ph);
+            pg.addColorStop(0, '#fffefa');
+            pg.addColorStop(1, tint(acc, 0.955));
+            roundRect(c, px, py, pw, ph, 20);
+            c.fillStyle = pg;
+            c.fill();
+            c.strokeStyle = hexA(acc, 0.20);
+            c.lineWidth = 1.4;
+            c.stroke();
+            if (p.descOn) {
+                /* 上方：招式说明（编辑式小标题 + 轻正文） */
+                roundRect(c, px + 22, p.descLabelTop + 11, 16, 2.5, 1.25);
+                c.fillStyle = hexA(acc, 0.85);
+                c.fill();
+                setCleanFont(c, 16, 800);
+                c.fillStyle = shade(acc, 0.60);
+                c.textAlign = 'left';
+                c.textBaseline = 'middle';
+                c.fillText('招式说明', px + 46, p.descLabelTop + 13);
+                setCleanFont(c, L.typo.descFont, 500);
+                c.fillStyle = '#3f4a57';
+                c.textBaseline = 'alphabetic';
+                const descLeading = Math.round(27 * L.typo.scale);
+                p.descLines.forEach((ln, i) => drawTextLine(c, ln, px + 22, p.descTextTop + descLeading + i * L.typo.descLine, pw - 44, L.typo.descFont));
+            }
+            if (p.dividerY) {
+                const dg = c.createLinearGradient(px + 22, 0, px + pw - 22, 0);
+                dg.addColorStop(0, hexA(acc, 0.06));
+                dg.addColorStop(0.18, hexA(acc, 0.34));
+                dg.addColorStop(0.82, hexA(acc, 0.34));
+                dg.addColorStop(1, hexA(acc, 0.06));
+                c.strokeStyle = dg;
+                c.lineWidth = 1;
+                c.beginPath();
+                c.moveTo(px + 22, p.dividerY);
+                c.lineTo(px + pw - 22, p.dividerY);
+                c.stroke();
+            }
+            if (p.effectLines.length) {
+                /* 下方：招式效果（实色标签 + 加粗规则正文） */
+                const et = '招式效果';
+                setCleanFont(c, 16, 800);
+                const ew = c.measureText(et).width + 24;
+                roundRect(c, px + 22, p.effectPillTop, ew, 28, 14);
+                c.fillStyle = acc;
+                c.fill();
+                c.fillStyle = on;
+                c.textAlign = 'left';
+                c.textBaseline = 'middle';
+                c.fillText(et, px + 34, p.effectPillTop + 15);
+                drawMoveEffectLines(c, p.effectLines, px + 22, p.effectFirstBaseline, acc, L.typo);
+            }
+        }
+        if (L.learners) {
+            const t = L.learners.text;
+            setFont(c, 17, 800);
+            const tw = c.measureText(t).width + 28;
+            roundRect(c, rx, L.learners.top, tw, 30, 15);
+            c.fillStyle = tint(acc, 0.90);
+            c.fill();
+            c.strokeStyle = hexA(acc, 0.28);
+            c.lineWidth = 1.2;
+            c.stroke();
+            c.fillStyle = ink;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(t, rx + tw / 2, L.learners.top + 16);
+            c.textAlign = 'left';
+        }
+        if (L.origin) {
+            setFont(c, 16, 700);
+            c.fillStyle = '#718096';
+            c.textAlign = 'left';
+            c.textBaseline = 'middle';
+            c.fillText(L.origin.text, rx + 2, L.origin.top + 13);
+        }
+
+        /* 页脚：右侧纸面内的 VOWMON WIKI */
+        if (L.hasFoot) {
+            const fy = H - 58;
+            c.strokeStyle = hexA(acc, 0.36);
+            c.lineWidth = 1.4;
+            c.setLineDash([5, 6]);
+            c.beginPath();
+            c.moveTo(rx, fy);
+            c.lineTo(L.right, fy);
+            c.stroke();
+            c.setLineDash([]);
+            setFont(c, 18, 800);
+            c.fillStyle = shade(acc, 0.78);
+            c.textAlign = 'right';
+            c.textBaseline = 'alphabetic';
+            c.fillText(String(o.footRight), L.right, H - 30);
+            c.textAlign = 'left';
+        }
+        return cv;
+    }
+
     function fileName(o) {
         const safe = String(o.name || 'card').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
-        const kind = o.label || (o.variant === 'item' ? '道具' : '契约精灵');
+        const kind = o.label || (o.variant === 'item' ? '道具' : (o.variant === 'move' ? '招式' : '契约精灵'));
         return safe + '_' + kind + '卡.png';
     }
 
@@ -2162,7 +2922,10 @@
         const itemSample = o.variant === 'item'
             ? [o.id, o.kind, o.group, o.category, o.price, o.currency, o.origin, o.obtain.join(' ')].join(' ')
             : '';
-        const sample = [o.name, o.label, o.badgeValue, o.badgeLabel, o.desc, o.descLabel,
+        const moveSample = o.variant === 'move'
+            ? [o.id, o.type, o.category, o.power, o.cost, o.tags.join(' '), o.effect, o.desc, o.origin].join(' ')
+            : '';
+        const sample = [o.name, o.label, o.badgeValue, o.badgeLabel, o.desc, o.descLabel, moveSample,
             o.footLeft, o.footRight, o.dexNo, o.dexNo2,
             o.ability ? (o.ability.tag + o.ability.name + o.ability.text) : '',
             o.info.map(r => r.label + r.value).join(' '),
@@ -2176,6 +2939,10 @@
         if (o.variant === 'item') {
             const layout = measureItem(o);
             return paintItem(o, img, layout);
+        }
+        if (o.variant === 'move') {
+            const layout = measureMove(o);
+            return paintMove(o, layout);
         }
         const layout = measure(o);
         return paint(o, img, layout);
@@ -2276,6 +3043,7 @@
         if (modalEl && modalEl._close) modalEl._close();
         const o = normalize(opts);
         const isItem = o.variant === 'item';
+        const isMove = o.variant === 'move';
 
         /* 内容区块：ability / ability2(招式) / stats(资料条，逐项单独开关) / rank(当前实力) / quan(权柄) / info / desc */
         const DEFT_LABEL = {
@@ -2345,6 +3113,35 @@
             { key: 'foot', label: '页脚（VOWMON WIKI）', on: true }
         ] : [];
 
+        /* 招式卡专用开关：内容区块 + 卡面元素（默认只开名称/属性/分类/威力/效果/说明/页脚，耗能默认关） */
+        const moveHas = isMove ? {
+            type: !!o.type,
+            category: !!o.category,
+            tags: o.tags.length > 0,
+            effect: !!o.effect,
+            desc: !!o.desc,
+            origin: !!o.origin,
+            name: !!o.name,
+            power: o.power !== '',
+            cost: o.cost !== '',
+            learners: o.learnersCount > 0 || o.stoneCount > 0
+        } : { type: false, category: false, tags: false, effect: false, desc: false, origin: false, name: false, power: false, cost: false, learners: false };
+        const moveContent = isMove ? [
+            { key: 'type', label: '属性', on: moveHas.type, disabled: !moveHas.type },
+            { key: 'category', label: '分类', on: moveHas.category, disabled: !moveHas.category },
+            { key: 'tags', label: '标签', on: false, disabled: !moveHas.tags },
+            { key: 'effect', label: '招式效果', on: moveHas.effect, disabled: !moveHas.effect },
+            { key: 'desc', label: '招式说明', on: moveHas.desc, disabled: !moveHas.desc },
+            { key: 'origin', label: '来源', on: false, disabled: !moveHas.origin }
+        ] : [];
+        const moveElem = isMove ? [
+            { key: 'name', label: '名称', on: moveHas.name, disabled: !moveHas.name },
+            { key: 'power', label: '威力', on: moveHas.power, disabled: !moveHas.power },
+            { key: 'cost', label: '耗能', on: false, disabled: !moveHas.cost },
+            { key: 'learners', label: '可学精灵数量', on: false, disabled: !moveHas.learners },
+            { key: 'foot', label: '页脚（VOWMON WIKI）', on: true }
+        ] : [];
+
         const mask = buildModal(async () => { await save(mask._current()); });
         const prev = mask.querySelector('.vwc-preview');
         const bodySec = mask.querySelector('.vwc-sec-body');
@@ -2365,6 +3162,25 @@
                 if (!on.itemId) cur.id = '';
                 cur.footRight = on.foot ? 'VOWMON WIKI' : '';
                 cur.layout = styleState.layout;
+                cur.accent = styleState.accent;
+                cur.bg = styleState.bg;
+                return cur;
+            }
+            if (isMove) {
+                const on = {};
+                moveContent.concat(moveElem).forEach(x => { on[x.key] = x.on; });
+                if (!on.type) cur.type = '';
+                if (!on.category) cur.category = '';
+                if (!on.tags) cur.tags = [];
+                if (!on.effect) cur.effect = '';
+                if (!on.desc) cur.desc = '';
+                if (!on.origin) cur.origin = '';
+                if (!on.name) cur.name = '';
+                if (!on.power) cur.power = '';
+                if (!on.cost) cur.cost = '';
+                if (!on.learners) { cur.learnersCount = 0; cur.stoneCount = 0; }
+                cur.footRight = on.foot ? 'VOWMON WIKI' : '';
+                cur.layout = 'landscape';
                 cur.accent = styleState.accent;
                 cur.bg = styleState.bg;
                 return cur;
@@ -2499,6 +3315,12 @@
             itemContent.forEach(it => makeToggle(g1, it));
             const g2 = makeGroup('卡面元素');
             itemElem.forEach(it => makeToggle(g2, it));
+        } else if (isMove) {
+            /* —— 招式：内容区块 / 卡面元素（独立开关，实时预览） —— */
+            const g1 = makeGroup('内容区块');
+            moveContent.forEach(it => makeToggle(g1, it));
+            const g2 = makeGroup('卡面元素');
+            moveElem.forEach(it => makeToggle(g2, it));
         } else {
             /* —— 内容区块 ——（资料条拆成逐项开关：主人 / 性格 / 身高 / 体重） */
             const g1 = makeGroup('内容区块');
@@ -2568,7 +3390,9 @@
         }
         makeStyleRow(g4, '边框颜色', '<input type="color" class="vwc-color" value="' + (o.accent || '#4299e1') + '">');
         const bgRow = makeStyleRow(g4, '背景', '');
-        const BG_OPTS = isItem ? [['ray', '陈列展台'], ['gradient', '纯渐变'], ['plain', '浅色纸面']] : [['ray', '属性光效'], ['gradient', '纯渐变'], ['plain', '浅色纸面']];
+        const BG_OPTS = isMove
+            ? [['ray', '战术深底'], ['gradient', '纯色浅底'], ['plain', '浅色纸面']]
+            : (isItem ? [['ray', '陈列展台'], ['gradient', '纯渐变'], ['plain', '浅色纸面']] : [['ray', '属性光效'], ['gradient', '纯渐变'], ['plain', '浅色纸面']]);
         const dd = document.createElement('div');
         dd.className = 'vwc-dd';
         dd.innerHTML = '<button type="button" class="vwc-dd-btn"><span>' +
