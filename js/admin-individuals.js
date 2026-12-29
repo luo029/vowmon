@@ -183,9 +183,19 @@ function normalizeIndividual(v) {
     p.ownerId = String(p.ownerId == null ? '' : p.ownerId);
     /* VOW-143：自定义分组（分组表单独存，这里只存名字，默认未分组） */
     p.groupId = String(p.groupId == null ? '' : p.groupId);
-    p.items = Array.isArray(p.items)
-        ? p.items.map(t => String(t).trim()).filter(t => t && t.trim())
-        : String(p.items == null ? '' : p.items).split(/[,，、]/).map(t => t.trim()).filter(Boolean);
+    const rawItems = Array.isArray(p.items)
+        ? p.items
+        : (typeof p.items === 'string' ? p.items.split(/[,，、]/) : []);
+    p.items = rawItems.map(it => {
+        const row = (typeof it === 'string') ? { name: it, note: '' } : (it || {});
+        const q = parseInt(row.qty, 10);
+        return {
+            itemId: String(row.itemId || '').trim(),
+            name: String(row.name || '').trim(),
+            qty: (isFinite(q) && q > 0) ? q : 1,
+            note: String(row.note || '')
+        };
+    }).filter(it => it.itemId || it.name || it.note);
     p.contractDate = String(p.contractDate == null ? '' : p.contractDate);
     p.contractChapter = String(p.contractChapter == null ? '' : p.contractChapter);
     p.milestones = Array.isArray(p.milestones)
@@ -234,6 +244,49 @@ const app = createApp({
         const characters = ref([]);
         const vows = ref([]);
         const isSyncing = ref(false);
+
+        /* VOW-226：图鉴物品目录（默认款 + 定制款），供个体携带道具选择 */
+        const itemCatalog = ref([]);
+        const readItemCatalog = () => {
+            let list = null;
+            try { list = window.VowmonData ? VowmonData.get('items') : null; } catch (e) { list = null; }
+            if (!Array.isArray(list)) {
+                try {
+                    const m = window.VowmonStore && VowmonStore.getMirror ? VowmonStore.getMirror('items') : null;
+                    if (m && Array.isArray(m.items)) list = m.items;
+                } catch (e) { list = null; }
+            }
+            if (!Array.isArray(list) && typeof allItemsData !== 'undefined' && Array.isArray(allItemsData)) list = allItemsData;
+            if (Array.isArray(list)) {
+                itemCatalog.value = list.map(it => ({
+                    id: String((it && it.id) || '').trim(),
+                    name: String((it && it.name) || '').trim(),
+                    baseItemId: String((it && it.baseItemId) || '').trim()
+                })).filter(it => it.id);
+                return true;
+            }
+            return false;
+        };
+        const itemOptions = computed(() => [{
+            value: '', label: '不关联图鉴物品（手填名称）', hint: ''
+        }].concat(itemCatalog.value.map(it => ({
+            value: it.id,
+            label: it.name || it.id,
+            hint: it.baseItemId ? '定制款' : ''
+        }))));
+        const onItemPick = (row, itemId) => {
+            if (!row) return;
+            row.itemId = String(itemId || '');
+            if (row.itemId) {
+                const hit = itemCatalog.value.find(it => it.id === row.itemId);
+                row.name = hit ? hit.name : '';
+                if (!(parseInt(row.qty, 10) > 0)) row.qty = 1;
+            } else {
+                row.name = '';
+            }
+        };
+        const addItem = () => { form.value.items.push({ itemId: '', name: '', qty: 1, note: '' }); };
+        const removeItem = (i) => { form.value.items.splice(i, 1); };
 
         /* ------------------------------------- VOW-143：精灵自定义分组（存 book/individuals-data.json 的 groups） */
         const individualGroups = ref([]);
@@ -669,6 +722,12 @@ const app = createApp({
                 editIndex.value = index;
                 form.value = normalizeIndividual(item);
                 if (!form.value.evoPlan) form.value.evoPlan = { to: '', keys: [], material: '', environment: '', ritual: '' };
+                (form.value.items || []).forEach(r => {
+                    if (!r.itemId) return;
+                    const hit = itemCatalog.value.find(it => it.id === r.itemId);
+                    if (hit) r.name = hit.name;
+                    if (!(r.qty > 0)) r.qty = 1;
+                });
             } else {
                 isEdit.value = false;
                 editIndex.value = -1;
@@ -678,7 +737,7 @@ const app = createApp({
                 form.value.customFields = fieldTemplates.value.map(l => ({ label: l, value: '' }));
             }
             traitInput.value = '';
-            itemsInput.value = form.value.items.join(', ');
+            itemsInput.value = '';
             showSpeciesModal.value = false;
             showTraitMenu.value = false;
             activeSkillIndex.value = -1;
@@ -949,7 +1008,15 @@ const app = createApp({
                 return;
             }
             const item = normalizeIndividual(form.value);
-            item.items = itemsInput.value.split(/[,，、]/).map(t => t.trim()).filter(Boolean);
+            item.items = (form.value.items || []).map(r => {
+                const q = parseInt(r && r.qty, 10);
+                return {
+                    itemId: String((r && r.itemId) || '').trim(),
+                    name: String((r && r.name) || '').trim(),
+                    qty: (isFinite(q) && q > 0) ? q : 1,
+                    note: String((r && r.note) || '')
+                };
+            }).filter(it => it.itemId || it.name || it.note);
             /* VOW-127：个体进化（可选）——选了目标才保存 evoPlan；只保留 keys 勾选的项，没选则不带该字段 */
             const ep = form.value.evoPlan || {};
             const epTo = String(ep.to || '').trim();
@@ -1360,6 +1427,12 @@ const app = createApp({
                 console.error('御兽精灵档案初始化失败', err);
             }
 
+            /* VOW-226：图鉴物品目录（默认款 + 定制款） */
+            if (!readItemCatalog() && window.VowmonData && VowmonData.softReady) {
+                VowmonData.softReady(['items']).then(readItemCatalog).catch(() => { /* 没物品目录就只用存量条目 */ });
+            }
+            if (window.VowmonData && VowmonData.onChange) VowmonData.onChange('items', readItemCatalog);
+
             /* 种族招式数据：VOW-095 落库前读不到就保持「待定」，不拦表单 */
             if (window.RacialSkills) {
                 RacialSkills.load().then(() => {
@@ -1372,6 +1445,7 @@ const app = createApp({
         return {
             config, individuals, characters, isSyncing,
             showModal, isEdit, form, traitInput, itemsInput,
+            itemCatalog, itemOptions, onItemPick, addItem, removeItem,
             searchName, filteredList, indexOfItem,
             VIEW_MODES, viewMode, setView, viewSections, viewCount, showSections, secEmptyText, hideEmptyGroups, toggleHideEmpty,
             individualGroups, groupInfo, groupColor, groupOptions,

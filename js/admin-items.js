@@ -39,6 +39,8 @@ createApp({
 
         const isUploading = ref(false);
         const iconFileInput = ref(null);
+        const imagesFileInput = ref(null);
+        const isImageUploading = ref(false);
 
         const defaultForm = () => ({
             id: '',
@@ -53,7 +55,9 @@ createApp({
             obtain: [],
             price: '',      // 价格数字，可留空
             currency: ITEM_DEFAULT_CURRENCY,   // 价格货币，默认联盟币，可自定义
-            origin: ''      // 原型 / 取材自（自由填写，默认空）
+            origin: '',      // 原型 / 取材自（自由填写，默认空）
+            images: [],      // 附图（不含主图 icon 的仓库路径数组）
+            baseItemId: ''   // 定制原型：指向默认物品 id；空 = 默认物品
         });
 
         const form = ref(defaultForm());
@@ -81,7 +85,7 @@ createApp({
                 items: items.value
             });
         };
-        const pickQuery = ref({ kind: '', group: '', category: '', currency: '' });
+        const pickQuery = ref({ kind: '', group: '', category: '', currency: '', baseItem: '' });
         // 分组图标：选中的图标（新建分组时用它，已有分组时点一下直接改）
         const iconDraft = ref(ITEM_DEFAULT_GROUP_ICON);
         const groupIconPresets = ITEM_GROUP_ICONS;
@@ -425,6 +429,9 @@ createApp({
             item.obtain = Array.isArray(item.obtain)
                 ? item.obtain.map(o => String(o).trim()).filter(Boolean)
                 : (item.obtain ? [String(item.obtain)] : []);
+            const imgs = Array.isArray(item.images) ? item.images.map(p => String(p || '').trim()).filter(Boolean) : [];
+            item.images = Array.from(new Set(imgs));
+            item.baseItemId = String(item.baseItemId || '').trim();
             return item;
         });
 
@@ -468,6 +475,18 @@ createApp({
             return base ? base + '/' + path : path;
         };
         const displayIcon = computed(() => iconSrc(form.value.icon));
+        const baseItemOptions = computed(() => {
+            const q = String(pickQuery.value.baseItem || '').trim().toLowerCase();
+            return items.value
+                .filter(it => !it.baseItemId && String(it.id) !== String(form.value.id))
+                .filter(it => !q || ((it.name || '') + ' ' + (it.id || '')).toLowerCase().includes(q))
+                .map(it => ({ id: it.id, name: it.name, hint: it.category || it.group || '' }));
+        });
+        const baseItemName = computed(() => {
+            const hit = items.value.find(it => String(it.id) === String(form.value.baseItemId) && !it.baseItemId);
+            return hit ? hit.name : '';
+        });
+        const selectBaseItem = (id) => { form.value.baseItemId = String(id || ''); closePick(); };
 
         const nextItemId = () => {
             let max = 0;
@@ -490,6 +509,8 @@ createApp({
                 isEdit.value = true;
                 editIndex.value = index;
                 form.value = Object.assign(defaultForm(), JSON.parse(JSON.stringify(item)));
+                form.value.images = Array.isArray(form.value.images) ? form.value.images.map(p => String(p || '').trim()).filter(Boolean) : [];
+                form.value.baseItemId = String(form.value.baseItemId || '').trim();
                 obtainText.value = (item.obtain || []).join('\n');
             } else {
                 isEdit.value = false;
@@ -500,6 +521,7 @@ createApp({
                 form.value.color = getItemFallbackColor(form.value);
                 obtainText.value = '';
             }
+            pickQuery.value.baseItem = '';
             activeDropdown.value = '';
             showModal.value = true;
         };
@@ -552,6 +574,61 @@ createApp({
             }
         };
 
+        /* ------------------------------------------------------------ 附图上传 */
+        const triggerImagesUpload = () => {
+            if (!config.value.token || !config.value.owner || !config.value.imgRepos) {
+                VowmonDialog.alert('请先在「精灵管理 → 同步配置」里填写 Token、用户名和图片仓库名。', {
+                    type: 'warning', title: '还没配置好'
+                });
+                return;
+            }
+            if (!String(form.value.id || '').trim()) form.value.id = nextItemId();
+            if (imagesFileInput.value) imagesFileInput.value.click();
+        };
+        const nextImagePath = () => {
+            const used = new Set((form.value.images || []).concat(form.value.icon ? [form.value.icon] : []));
+            let n = 2;
+            let path = 'items/' + form.value.id + '-' + n + '.png';
+            while (used.has(path)) { n++; path = 'items/' + form.value.id + '-' + n + '.png'; }
+            return path;
+        };
+        const handleImagesUpload = async (event) => {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            isImageUploading.value = true;
+            try {
+                if (!window.ImageUtils) throw new Error('图片处理模块未加载，请强制刷新页面（Ctrl + F5）后重试');
+                const repo = String(config.value.imgRepos || '').split(',')[0].trim();
+                if (!repo) throw new Error('请先在【同步配置】中填写图片仓库名');
+                const uploaded = [];
+                for (const file of files) {
+                    const img = await ImageUtils.compressToPng(file, config.value.imgSize || 512);
+                    const path = nextImagePath();
+                    await GitHubSync.uploadFile(config.value.token, config.value.owner, repo, path, img.base64, 'Upload item image: ' + path, true);
+                    if (!Array.isArray(form.value.images)) form.value.images = [];
+                    form.value.images.push(path);
+                    uploaded.push(path);
+                }
+                VowmonDialog.toast('附图已上传：' + uploaded.join('、'), 'success', { duration: 3600 });
+            } catch (err) {
+                VowmonDialog.alert('附图上传失败，请检查 Token 权限 / 图片仓库名。', {
+                    type: 'danger', title: '上传失败',
+                    detail: err && err.message ? err.message : String(err)
+                });
+            } finally {
+                isImageUploading.value = false;
+                event.target.value = '';
+            }
+        };
+        const removeImage = (i) => { if (Array.isArray(form.value.images)) form.value.images.splice(i, 1); };
+        const moveImage = (i, dir) => {
+            const arr = form.value.images;
+            if (!Array.isArray(arr)) return;
+            const j = i + dir;
+            if (j < 0 || j >= arr.length) return;
+            const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+        };
+
         /* ---------------------------------------------------------------- 保存 */
         const saveItem = () => {
             const name = String(form.value.name || '').trim();
@@ -577,6 +654,10 @@ createApp({
                 .split('\n')
                 .map(line => line.trim())
                 .filter(Boolean);
+            item.images = Array.from(new Set((Array.isArray(item.images) ? item.images : []).map(p => String(p || '').trim()).filter(Boolean)));
+            const baseId = String(item.baseItemId || '').trim();
+            const baseHit = baseId ? items.value.find((it, i) => String(it.id) === baseId && !it.baseItemId && !(isEdit.value && i === editIndex.value)) : null;
+            item.baseItemId = (baseId && baseId !== item.id && baseHit) ? baseId : '';
 
             // 名称去重，避免图鉴里出现两个同名物品
             const dup = items.value.find((it, i) =>
@@ -836,8 +917,9 @@ createApp({
             getItemGroupIcon, getItemGroupColor,
             config, items, isSyncing,
             showColSettings, allColumns, visibleCols,
-            showModal, isEdit, form, obtainText, activeDropdown, displayIcon,
-            isUploading, iconFileInput,
+            showModal, isEdit, form, obtainText, activeDropdown, displayIcon, iconSrc,
+            isUploading, iconFileInput, imagesFileInput, isImageUploading,
+            baseItemOptions, baseItemName, selectBaseItem, triggerImagesUpload, handleImagesUpload, removeImage, moveImage,
             deleteTargetName,
             openEditor, saveItem, openDeleteConfirm, confirmDelete, closeModal,
             triggerIconUpload, handleIconUpload, resetIconFont,

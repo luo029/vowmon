@@ -384,7 +384,13 @@
         .auth-hold-hint { font-size: 11.5px; font-weight: 700; color: var(--text-muted); line-height: 1.6; }
         .auth-grid { margin-top: 2px; }
 
-    </style>
+            .ind-item-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+        .ind-item-row { display: grid; grid-template-columns: 1.7fr 72px 1fr 38px; gap: 8px; align-items: start; margin-bottom: 8px; }
+        .ind-item-pick { min-width: 0; }
+        .ind-item-pick .ind-manual { margin-top: 6px; }
+        .ind-item-row input[type="number"] { text-align: center; padding: 0 4px; }
+        .ind-del { border: none; background: var(--danger-weak); color: var(--danger); border-radius: 9px; cursor: pointer; font-size: 12px; height: 38px; width: 38px; }
+</style>
 </head>
 <body>
 <div id="app" v-cloak>
@@ -849,7 +855,19 @@
                                 <button type="button" class="org-mgr" title="管理分组（名称与颜色）" @click="openGroupModal"><i class="fa-solid fa-folder-tree"></i></button>
                             </div>
                         </div>
-                        <div class="form-group"><label>携带道具 <i class="tip" data-tip="多个道具用逗号分隔">?</i></label><input v-model="itemsInput" placeholder="如：疗伤药、风铃草"></div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label>携带道具 <i class="tip" data-tip="从图鉴物品选择（默认款 / 定制款都可选），也可以不关联、手填名称；数量最小 1">?</i></label>
+                            <div class="ind-item-row" v-for="(r, idx) in form.items" :key="idx">
+                                <div class="ind-item-pick">
+                                    <vow-select :model-value="r.itemId || ''" :options="itemOptions" searchable placeholder="不关联图鉴物品（手填名称）" @update:model-value="onItemPick(r, $event)"></vow-select>
+                                    <input v-if="!r.itemId" v-model="r.name" placeholder="手填道具名" class="ind-manual">
+                                </div>
+                                <input type="number" v-model.number="r.qty" min="1" step="1" placeholder="1" @change="r.qty = Math.max(1, parseInt(r.qty, 10) || 1)">
+                                <input v-model="r.note" placeholder="备注">
+                                <button type="button" class="ind-del" title="删除该道具" @click="removeItem(idx)"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-sm" @click="addItem"><i class="fa-solid fa-plus"></i> 添加道具</button>
+                        </div>
                         <div class="form-group" style="grid-column: span 2;"><label>经历 <i class="tip" data-tip="这只精灵的故事">?</i></label><vow-textarea v-model="form.experience" :rows="3" placeholder="这只精灵的经历：出身、被契约、关键战斗、成长变化…"></vow-textarea></div>
                     </div>
                 </div>

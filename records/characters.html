@@ -170,6 +170,10 @@
         .inv-ico { width: 36px; height: 36px; border-radius: 10px; background: var(--warning-weak); display: flex; align-items: center; justify-content: center; color: var(--rank-gold-deep); font-size: 15px; flex-shrink: 0; }
         .inv-txt { flex: 1; min-width: 0; }
         .inv-txt b { font-size: 13.5px; color: var(--rank-yellow-deep); display: block; }
+        .inv-ico img { width: 100%; height: 100%; object-fit: contain; padding: 2px; border-radius: 8px; }
+        .inv-link { color: inherit; text-decoration: none; }
+        .inv-link:hover { text-decoration: underline; }
+        .inv-qty { font-style: normal; font-size: 12px; font-weight: 900; color: var(--rank-orange-deep); margin-left: 5px; }
         .inv-txt span { font-size: 11.5px; color: var(--rank-gold); font-weight: 700; }
         .inv-empty { font-size: 12.5px; color: var(--text-faint); font-weight: 700; }
 
@@ -326,9 +330,16 @@
                 <div class="info-card">
                     <h2><i class="fa-solid fa-suitcase"></i> 物品栏 <span class="total-badge font-num" v-if="inventory.length">{{ inventory.length }} 件</span></h2>
                     <div v-if="inventory.length">
-                        <div class="inv-row" v-for="it in inventory" :key="it.name">
-                            <span class="inv-ico"><i class="fa-solid fa-box-open"></i></span>
-                            <span class="inv-txt"><b>{{ it.name }}</b><span v-if="it.note">{{ it.note }}</span></span>
+                        <div class="inv-row" v-for="(it, idx) in inventory" :key="idx">
+                            <span class="inv-ico">
+                                <img v-if="it._item && it._item.icon" :src="getImgUrl(it._item.icon)" :alt="it._item.name">
+                                <i v-else :class="it._item && it._item.iconClass ? it._item.iconClass : 'fa-solid fa-box-open'" :style="it._item && it._item.color ? { color: it._item.color } : null"></i>
+                            </span>
+                            <span class="inv-txt">
+                                <b v-if="it._item"><a class="inv-link" :href="'../reference/items.html?id=' + encodeURIComponent(it._item.id)">{{ it._item.name }}</a><em class="inv-qty" v-if="it.qty > 1">×{{ it.qty }}</em></b>
+                                <b v-else>{{ it.name }}<em class="inv-qty" v-if="it.qty > 1">×{{ it.qty }}</em></b>
+                                <span v-if="it.note">{{ it.note }}</span>
+                            </span>
                         </div>
                     </div>
                     <div class="inv-empty" v-else>物品栏是空的。</div>
@@ -445,7 +456,7 @@
 <script src="../js/vow-select.js?v=20261221c"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
-VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function () {
+VowmonData.ready(['characters', 'individuals', 'vows', 'stages', 'items']).then(function () {
 
     /* 阶段境界统一走 js/stage-config.js（后台「阶段境界管理」可自定义） */
     const RANK_BANDS = StageConfig.bands();
@@ -460,6 +471,11 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
             const characters = ref([]);
             const individuals = ref([]);
             const vows = ref([]);
+            const itemCatalog = ref([]);
+            const toItemRef = (raw) => ({ id: String((raw && raw.id) || ''), name: String((raw && raw.name) || ''), icon: String((raw && raw.icon) || ''), iconClass: String((raw && raw.iconClass) || ''), color: String((raw && raw.color) || ''), baseItemId: String((raw && raw.baseItemId) || '') });
+            const loadItemCatalog = (data) => { itemCatalog.value = ((data && Array.isArray(data.items) ? data.items : (window.allItemsData || []))).map(toItemRef).filter(it => it.id); };
+            loadItemCatalog();
+            VowmonData.onChange('items', loadItemCatalog);
             VowmonData.onChange('characters', (data) => {
                 characters.value = ((data && data.characters) || allCharactersData || []).map(normalize);
             });
@@ -491,7 +507,11 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 p.name = String(p.name == null ? '' : p.name);
                 p.money = Number(p.money) || 0;
                 p.inventory = Array.isArray(p.inventory)
-                    ? p.inventory.map(it => (typeof it === 'string' ? { name: it, note: '' } : it)).filter(it => it && it.name)
+                    ? p.inventory.map(it => {
+                        const row = (typeof it === 'string') ? { name: it, note: '' } : (it || {});
+                        const q = parseInt(row.qty, 10);
+                        return { itemId: String(row.itemId || '').trim(), name: String(row.name || '').trim(), qty: (isFinite(q) && q > 0) ? q : 1, note: String(row.note || '') };
+                    }).filter(it => it.itemId || it.name)
                     : [];
                 p.vowIds = Array.isArray(p.vowIds) ? p.vowIds.map(String) : (Array.isArray(p.petIds) ? p.petIds.map(String) : []);
                 p.links = Array.isArray(p.links)
@@ -561,7 +581,8 @@ VowmonData.ready(['characters', 'individuals', 'vows', 'stages']).then(function 
                 if (!cha.value) return [];
                 return cha.value.vowIds.map(id => indById.value.get(String(id))).filter(Boolean);
             });
-            const inventory = computed(() => (cha.value && cha.value.inventory) || []);
+            const itemById = computed(() => { const m = new Map(); itemCatalog.value.forEach(it => m.set(String(it.id), it)); return m; });
+            const inventory = computed(() => ((cha.value && cha.value.inventory) || []).map(it => Object.assign({}, it, { _item: it.itemId ? (itemById.value.get(String(it.itemId)) || null) : null })));
             const vowsPreview = (c) => (c.vowIds || []).slice(0, 4).map(id => indById.value.get(String(id))).filter(Boolean);
 
             const fmtMoney = (n) => Number(n || 0).toLocaleString('zh-CN');

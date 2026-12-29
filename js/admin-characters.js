@@ -139,8 +139,16 @@ function normalizeCharacter(c) {
     p.intlNo = String(p.intlNo == null ? '' : p.intlNo).trim();
     p.money = Number(p.money) || 0;
     p.inventory = Array.isArray(p.inventory)
-        ? p.inventory.map(it => (typeof it === 'string' ? { name: it, note: '' } : { name: String((it && it.name) || '').trim(), note: String((it && it.note) || '') }))
-            .filter(it => it.name)
+        ? p.inventory.map(it => {
+            const row = (typeof it === 'string') ? { name: it, note: '' } : (it || {});
+            const q = parseInt(row.qty, 10);
+            return {
+                itemId: String(row.itemId || '').trim(),
+                name: String(row.name || '').trim(),
+                qty: (isFinite(q) && q > 0) ? q : 1,
+                note: String(row.note || '')
+            };
+        }).filter(it => it.itemId || it.name || it.note)
         : [];
     p.vowIds = Array.isArray(p.vowIds) ? p.vowIds.map(String).filter(Boolean) : (Array.isArray(p.petIds) ? p.petIds.map(String).filter(Boolean) : []);
     p.bio = String(p.bio == null ? '' : p.bio);
@@ -220,6 +228,46 @@ const app = createApp({
         const invDay = ref((window.VowDateUtil && window.VowDateUtil.today) ? window.VowDateUtil.today() : '2333-03-01');
         const invReady = ref(false);
 
+        /* VOW-226：图鉴物品目录（默认款 + 定制款），供人物物品栏选择器使用 */
+        const itemCatalog = ref([]);
+        const readItemCatalog = () => {
+            let list = null;
+            try { list = window.VowmonData ? VowmonData.get('items') : null; } catch (e) { list = null; }
+            if (!Array.isArray(list)) {
+                try {
+                    const m = window.VowmonStore && VowmonStore.getMirror ? VowmonStore.getMirror('items') : null;
+                    if (m && Array.isArray(m.items)) list = m.items;
+                } catch (e) { list = null; }
+            }
+            if (!Array.isArray(list) && typeof allItemsData !== 'undefined' && Array.isArray(allItemsData)) list = allItemsData;
+            if (Array.isArray(list)) {
+                itemCatalog.value = list.map(it => ({
+                    id: String((it && it.id) || '').trim(),
+                    name: String((it && it.name) || '').trim(),
+                    baseItemId: String((it && it.baseItemId) || '').trim()
+                })).filter(it => it.id);
+                return true;
+            }
+            return false;
+        };
+        const itemOptions = computed(() => [{
+            value: '', label: '不关联图鉴物品（手填名称）', hint: ''
+        }].concat(itemCatalog.value.map(it => ({
+            value: it.id,
+            label: it.name || it.id,
+            hint: it.baseItemId ? '定制款' : ''
+        }))));
+        const onInventoryItemPick = (row, itemId) => {
+            if (!row) return;
+            row.itemId = String(itemId || '');
+            if (row.itemId) {
+                const hit = itemCatalog.value.find(it => it.id === row.itemId);
+                row.name = hit ? hit.name : '';
+                if (!(parseInt(row.qty, 10) > 0)) row.qty = 1;
+            } else {
+                row.name = '';
+            }
+        };
         const invCore = () => window.VowInventoryCore || null;
 
         const loadInventory = () => {
@@ -606,6 +654,12 @@ const app = createApp({
                 isEdit.value = true;
                 editIndex.value = index;
                 form.value = normalizeCharacter(item);
+                form.value.inventory.forEach(r => {
+                    if (!r.itemId) return;
+                    const hit = itemCatalog.value.find(it => it.id === r.itemId);
+                    if (hit) r.name = hit.name;
+                    if (!(r.qty > 0)) r.qty = 1;
+                });
             } else {
                 isEdit.value = false;
                 editIndex.value = -1;
@@ -618,7 +672,7 @@ const app = createApp({
             showModal.value = true;
         };
 
-        const addInventory = () => { form.value.inventory.push({ name: '', note: '' }); };
+        const addInventory = () => { form.value.inventory.push({ itemId: '', name: '', qty: 1, note: '' }); };
         const addMilestone = () => { form.value.milestones.push({ chapter: '', title: '', date: '', note: '' }); };
 
         /* ------------------------------------ 自定义属性（作家助手式自由字段） */
@@ -1189,9 +1243,13 @@ const app = createApp({
             if (!loadInventory() && window.VowmonData && VowmonData.softReady) {
                 VowmonData.softReady(['inventory', 'intelStory']).then(loadInventory).catch(() => { /* 没物资就空着 */ });
             }
+            if (!readItemCatalog() && window.VowmonData && VowmonData.softReady) {
+                VowmonData.softReady(['items']).then(readItemCatalog).catch(() => { /* 没物品目录就只用存量条目 */ });
+            }
             document.addEventListener('vowmon:data-changed', (e) => {
                 const k = e && e.detail && e.detail.key;
                 if (k === 'inventory' || k === 'intelStory') loadInventory();
+                if (k === 'items') readItemCatalog();
             });
 
             /* 关系胶囊下拉（.rel-presets）：点面板和「选择关系」按钮以外的地方收起。
@@ -1231,6 +1289,8 @@ const app = createApp({
             avatarUploading, avatarInput, triggerAvatarUpload, handleAvatarUpload, clearAvatar, getImgUrl,
             /* 联动物资（VOW-171） */
             invItems, invDayLabel, linkedInventory, invCountOf,
+            /* VOW-226：物品栏图鉴选择 */
+            itemCatalog, itemOptions, onInventoryItemPick,
             /* 联盟编号历程 */
             leagueHistoryView, lhDraft, addLeagueHistory, removeLeagueHistory, todayStr,
             LEAGUE_RANKS, LEAGUE_TIERED_RANKS, LEAGUE_RANK_OPTIONS, LEAGUE_SEGMENT_OPTIONS,

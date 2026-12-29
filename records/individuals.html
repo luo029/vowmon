@@ -204,6 +204,11 @@
         .item-row:last-child { margin-bottom: 0; }
         .item-row i { color: var(--rank-gold-deep); }
         .item-row .it-note { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--text-faint); }
+        .item-row .it-ico { width: 34px; height: 34px; border-radius: 9px; background: var(--bg-card); border: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+        .item-row .it-ico img { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
+        .item-row .it-link { color: inherit; text-decoration: none; }
+        .item-row .it-link:hover { text-decoration: underline; }
+        .item-row .it-qty { font-size: 12px; font-weight: 900; color: var(--rank-orange-deep); }
 
         .exp-block { font-size: 13.5px; line-height: 2.1; color: var(--info-strong); white-space: pre-line; }
         .exp-block::first-letter { font-size: 150%; font-weight: 900; color: var(--stage-c, var(--text-muted)); }
@@ -453,12 +458,19 @@
                         <div class="ab-tip" v-else-if="authView.holding && !authView.type">掌权类型还没填（正位 / 亚位 / 借位），可回后台补。</div>
                     </div>
                 </div>
-
-                <div class="info-card" v-if="ind.items && ind.items.length">
+                <div class="info-card" v-if="itemsView.length">
                     <h2><i class="fa-solid fa-suitcase"></i> 携带道具</h2>
-                    <div class="item-row" v-for="it in ind.items" :key="it">
-                        <i class="fa-solid fa-box-open"></i> {{ it }}
+                    <div class="item-row" v-for="(it, idx) in itemsView" :key="idx">
+                        <span class="it-ico">
+                            <img v-if="it._item && it._item.icon" :src="getImgUrl(it._item.icon)" :alt="it._item.name">
+                            <i v-else :class="it._item && it._item.iconClass ? it._item.iconClass : 'fa-solid fa-box-open'" :style="it._item && it._item.color ? { color: it._item.color } : null"></i>
+                        </span>
+                        <a v-if="it._item" class="it-link" :href="'../reference/items.html?id=' + encodeURIComponent(it._item.id)">{{ it._item.name }}</a>
+                        <span v-else>{{ it.name }}</span>
+                        <span class="it-qty" v-if="it.qty > 1">×{{ it.qty }}</span>
+                        <span class="it-note" v-if="it.note">{{ it.note }}</span>
                     </div>
+                </div>
                 </div>
 
                 <div class="info-card" v-if="ind.experience">
@@ -546,7 +558,7 @@
 <script src="../js/vow-select.js?v=20261221c"></script>
 <script>
     const { createApp, ref, computed, onMounted } = Vue;
-VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'skills', 'bloodlineSkills']).then(function () {
+VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'skills', 'bloodlineSkills', 'items']).then(function () {
 
     /* 阶段境界统一走 js/stage-config.js（后台「阶段境界管理」可自定义） */
     const RANK_BANDS = StageConfig.bands();
@@ -564,6 +576,11 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
             const individuals = ref([]);
             const vows = ref([]);
             const characters = ref([]);
+            const itemCatalog = ref([]);
+            const toItemRef = (raw) => ({ id: String((raw && raw.id) || ''), name: String((raw && raw.name) || ''), icon: String((raw && raw.icon) || ''), iconClass: String((raw && raw.iconClass) || ''), color: String((raw && raw.color) || ''), baseItemId: String((raw && raw.baseItemId) || '') });
+            const loadItemCatalog = (data) => { itemCatalog.value = ((data && Array.isArray(data.items) ? data.items : (window.allItemsData || []))).map(toItemRef).filter(it => it.id); };
+            loadItemCatalog();
+            VowmonData.onChange('items', loadItemCatalog);
             VowmonData.onChange('individuals', (data) => {
                 individuals.value = (data && data.individuals) || allIndividualsData || [];
             });
@@ -614,8 +631,11 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
                         core: !!(s && s.core)
                     })).filter(s => s.name)
                     : [];
-                p.items = Array.isArray(p.items) ? p.items : [];
-                p.bloodline = p.bloodline || '无';
+            p.items = (Array.isArray(p.items) ? p.items : (typeof p.items === 'string' ? p.items.split(/[,，、]/) : [])).map(it => {
+                const row = (typeof it === 'string') ? { name: it, note: '' } : (it || {});
+                const q = parseInt(row.qty, 10);
+                return { itemId: String(row.itemId || '').trim(), name: String(row.name || '').trim(), qty: (isFinite(q) && q > 0) ? q : 1, note: String(row.note || '') };
+            }).filter(it => it.itemId || it.name);
                 const rf = (p.rankFlags && typeof p.rankFlags === 'object') ? p.rankFlags : {};
                 /* 权/位/力默认值与后台一致：权默认关（没掌权就不显示权柄），位/力默认开 */
                 p.rankFlags = {
@@ -645,6 +665,8 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
             characters.value = allCharactersData || [];
 
             const ind = computed(() => individuals.value.find(p => p.id === urlId) || null);
+            const itemById = computed(() => { const m = new Map(); itemCatalog.value.forEach(it => m.set(String(it.id), it)); return m; });
+            const itemsView = computed(() => ((ind.value && ind.value.items) || []).map(it => Object.assign({}, it, { _item: it.itemId ? (itemById.value.get(String(it.itemId)) || null) : null })));
 
             /* ---------------- 图片 ---------------- */
             let siteConfig = {};
@@ -981,6 +1003,7 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
 
             return {
                 ind, notFound, loaded, isAnimOn, RANK_BANDS,
+                itemsView, getImgUrl,
                 individuals, characters, filteredIndividuals,
                 searchName, filterOwner, filterStage, filterBlood,
                 ownerOptions, stageOptions, bloodOptions,

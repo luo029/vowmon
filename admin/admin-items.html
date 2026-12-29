@@ -33,7 +33,19 @@
         @media (max-width: 640px) { .price-row { flex-direction: column; } .price-row .pick { flex: none; } .price-row .pick-panel { left: 0; right: auto; width: 100%; min-width: 0; } }
         .price-cell { font-weight: 900; color: var(--rank-orange-deep); white-space: nowrap; }
         .price-cell small { font-size: 10.5px; font-weight: 800; color: var(--rank-orange); margin-left: 3px; }
-    </style>
+            .editor-imgs { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+        .editor-img { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border: 1px solid var(--border-soft); border-radius: 10px; background: #faf6ee; }
+        .editor-img .ei-thumb { width: 42px; height: 42px; border-radius: 8px; border: 1px solid var(--border-soft); background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+        .editor-img .ei-thumb img { width: 100%; height: 100%; object-fit: contain; }
+        .editor-img .ei-path { flex: 1; min-width: 0; font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, Consolas, monospace; }
+        .editor-img .ei-ops { display: flex; gap: 4px; }
+        .editor-img .ei-ops button { width: 28px; height: 28px; border: 1px solid var(--border-soft); border-radius: 7px; background: #fff; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+        .editor-img .ei-ops button:hover:not(:disabled) { border-color: var(--accent-gold); color: var(--text-main); }
+        .editor-img .ei-ops button:disabled { opacity: .35; cursor: not-allowed; }
+        .editor-img .ei-ops button.danger:hover { border-color: var(--danger); color: var(--danger); }
+        .editor-imgs-empty { margin-top: 8px; padding: 14px; border: 1px dashed var(--border-soft); border-radius: 10px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+        .custom-tag { display: inline-flex; align-items: center; margin-left: 7px; padding: 2px 8px; border-radius: 999px; background: #f5e7c8; color: #8a5a17; font-size: 11px; font-weight: 900; vertical-align: middle; }
+</style>
 </head>
 <body>
 <div id="app" v-cloak>
@@ -98,7 +110,7 @@
                                     <i v-else :class="item.iconClass" :style="{ color: item.color }"></i>
                                 </span>
                             </td>
-                            <td v-if="visibleCols.includes('name')" style="font-weight: bold;">{{ item.name }}</td>
+                            <td v-if="visibleCols.includes('name')" style="font-weight: bold;">{{ item.name }}<span class="custom-tag" v-if="item.baseItemId">定制款</span></td>
                             <td v-if="visibleCols.includes('kind')">
                                 <span class="kind-pill">{{ item.kind }}</span>
                             </td>
@@ -314,6 +326,29 @@
                     </div>
 
                     <div class="form-group full" style="grid-column: span 2;">
+                        <label>附图 <span class="opt">可选 · 显示在详情图区，主图仍是上面的【物品图标】</span></label>
+                        <div class="input-with-btn">
+                            <button type="button" class="btn btn-outline" :disabled="isImageUploading" @click="triggerImagesUpload">
+                                <i class="fa-solid fa-images"></i> {{ isImageUploading ? '上传中…' : '上传附图' }}
+                            </button>
+                            <input ref="imagesFileInput" type="file" accept="image/*" multiple style="display: none;" @change="handleImagesUpload">
+                            <span class="hint" style="margin: 0; align-self: center;">支持一次选多张；自动命名为 items/{{ form.id || '新物品' }}-2.png 依次递增</span>
+                        </div>
+                        <div class="editor-imgs" v-if="form.images && form.images.length">
+                            <div class="editor-img" v-for="(p, i) in form.images" :key="p">
+                                <span class="ei-thumb"><img :src="iconSrc(p)" :alt="'附图 ' + (i + 1)"></span>
+                                <span class="ei-path" :title="p">{{ p }}</span>
+                                <span class="ei-ops">
+                                    <button type="button" title="上移" :disabled="i === 0" @click="moveImage(i, -1)"><i class="fa-solid fa-arrow-up"></i></button>
+                                    <button type="button" title="下移" :disabled="i === form.images.length - 1" @click="moveImage(i, 1)"><i class="fa-solid fa-arrow-down"></i></button>
+                                    <button type="button" class="danger" title="移除" @click="removeImage(i)"><i class="fa-solid fa-trash"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="editor-imgs-empty" v-else>还没有附图，详情页只显示主图。</div>
+                    </div>
+
+                    <div class="form-group full" style="grid-column: span 2;">
                         <label>物品描述</label>
                         <textarea v-model="form.desc" class="custom-textarea" rows="3" placeholder="一句话说明这个物品的用途"></textarea>
                     </div>
@@ -323,6 +358,32 @@
                         <input v-model="form.origin" placeholder="例如：参考某作品里的某道具 / 某现实物品 / 原创">
                     </div>
 
+                    <div class="form-group full" style="grid-column: span 2;">
+                        <label>定制原型 <span class="opt">可选 · 指向默认物品；选了之后本物品只在原型详情里作为「定制款」出现</span></label>
+                        <div class="pick">
+                            <button type="button" class="pick-trigger" :class="{ open: activeDropdown === 'baseItem' }" @click="togglePick('baseItem')">
+                                <span class="pick-value" :class="{ muted: !form.baseItemId }">{{ form.baseItemId ? ('定制自：' + (baseItemName || form.baseItemId)) : '不设原型（作为默认物品展示在列表）' }}</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="pick-panel" v-show="activeDropdown === 'baseItem'">
+                                <div class="pick-search">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input v-model="pickQuery.baseItem" placeholder="搜索默认物品…">
+                                </div>
+                                <div class="pick-list">
+                                    <button type="button" class="pick-item" :class="{ active: !form.baseItemId }" @click="selectBaseItem('')">
+                                        <i class="fa-solid fa-check pick-check" :class="{ invisible: !!form.baseItemId }"></i>
+                                        <span class="pick-text">不设原型（默认物品）</span>
+                                    </button>
+                                    <button type="button" class="pick-item" :class="{ active: form.baseItemId === opt.id }" v-for="opt in baseItemOptions" :key="opt.id" @click="selectBaseItem(opt.id)">
+                                        <i class="fa-solid fa-check pick-check" :class="{ invisible: form.baseItemId !== opt.id }"></i>
+                                        <span class="pick-text">{{ opt.name }}<small v-if="opt.hint"> · {{ opt.hint }}</small></span>
+                                    </button>
+                                    <div class="pick-empty" v-if="!baseItemOptions.length">没有匹配的默认物品</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="form-group full" style="grid-column: span 2;">
                         <label>获取方式 <span class="opt">一行一条</span></label>
                         <textarea v-model="obtainText" class="custom-textarea" rows="3" placeholder="商店购买&#10;任务奖励"></textarea>

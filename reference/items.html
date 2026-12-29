@@ -101,6 +101,23 @@
         .more-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
         .more-arrow { color: var(--border-strong); font-size: 12px; }
 
+        .detail-gallery { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+        .detail-thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 210px; }
+        .detail-thumb { width: 48px; height: 48px; padding: 3px; border: 2px solid var(--warning-weak); border-radius: 10px; background: var(--bg-card); cursor: pointer; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+        .detail-thumb.active { border-color: var(--rank-gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rank-gold) 22%, transparent); }
+        .detail-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+        .detail-extra { margin-bottom: 30px; }
+        .detail-extra .more-title { margin-bottom: 12px; }
+        .holder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .holder-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--info-weak); border-radius: 14px; transition: transform .16s, border-color .16s, box-shadow .16s; }
+        .holder-card:hover { transform: translateY(-2px); border-color: var(--warning-border); box-shadow: 0 6px 18px color-mix(in srgb, var(--rank-gold-deep) 10%, transparent); }
+        .holder-badge { width: 38px; height: 38px; border-radius: 11px; background: var(--warning-weak); color: var(--rank-gold-deep); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+        .holder-info { flex: 1; min-width: 0; }
+        .holder-info b { display: block; font-size: 14px; font-weight: 900; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .holder-info small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 800; color: var(--text-muted); }
+        .variant-tag { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 5px; padding: 2px 8px; border-radius: 999px; background: var(--warning-weak); color: var(--rank-orange-deep); font-size: 10.5px; font-weight: 900; }
+
         .breadcrumb-back { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--rank-orange); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--warning-weak); background: var(--bg-card); }
 
         .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
@@ -212,9 +229,17 @@
             <h1 class="detail-title">{{ currentItem.name }}</h1>
 
             <div class="detail-card">
-                <div class="detail-icon">
-                    <img v-if="currentItem.icon" :src="iconUrl(currentItem.icon)" :alt="currentItem.name">
-                    <i v-else :class="currentItem.iconClass" :style="{ color: currentItem.color }"></i>
+                <div class="detail-gallery">
+                    <div class="detail-icon">
+                        <img v-if="activeImage" :src="iconUrl(activeImage)" :alt="currentItem.name">
+                        <i v-else :class="currentItem.iconClass" :style="{ color: currentItem.color }"></i>
+                    </div>
+                    <div class="detail-thumbs" v-if="hasGallery">
+                        <button type="button" class="detail-thumb" v-for="(p, pi) in galleryPaths" :key="pi"
+                                :class="{ active: activeImage === p }" @click="selectImage(p)" :title="'查看第 ' + (pi + 1) + ' 张图'">
+                            <img :src="iconUrl(p)" :alt="currentItem.name + ' 图 ' + (pi + 1)">
+                        </button>
+                    </div>
                 </div>
                 <div class="detail-info">
                     <div class="detail-cat">{{ currentItem.category || currentItem.group }}</div>
@@ -228,6 +253,58 @@
                     <p class="obtain-empty" v-else>暂未记录获取方式。</p>
                 </div>
             </div>
+
+            <section class="detail-extra" v-if="variants.length">
+                <h2 class="more-title">定制款</h2>
+                <div class="more-grid">
+                    <a class="more-card" v-for="it in variants" :key="it.id"
+                       :href="'items.html?id=' + encodeURIComponent(it.id)" @click.prevent="openItem(it.id)">
+                        <div class="item-icon">
+                            <img v-if="it.icon" :src="iconUrl(it.icon)" :alt="it.name" loading="lazy">
+                            <i v-else :class="it.iconClass" :style="{ color: it.color }"></i>
+                        </div>
+                        <div>
+                            <div class="variant-tag">定制款</div>
+                            <div class="more-cat">{{ it.category || it.group }}</div>
+                            <div class="more-name">{{ it.name }}</div>
+                            <div class="more-desc">{{ it.desc }}</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right more-arrow"></i>
+                    </a>
+                </div>
+            </section>
+
+            <section class="detail-extra" v-if="prototypeItem">
+                <h2 class="more-title">原型物品</h2>
+                <div class="more-grid">
+                    <a class="more-card" :href="'items.html?id=' + encodeURIComponent(prototypeItem.id)" @click.prevent="openItem(prototypeItem.id)">
+                        <div class="item-icon">
+                            <img v-if="prototypeItem.icon" :src="iconUrl(prototypeItem.icon)" :alt="prototypeItem.name" loading="lazy">
+                            <i v-else :class="prototypeItem.iconClass" :style="{ color: prototypeItem.color }"></i>
+                        </div>
+                        <div>
+                            <div class="more-cat">{{ prototypeItem.category || prototypeItem.group }}</div>
+                            <div class="more-name">{{ prototypeItem.name }}</div>
+                            <div class="more-desc">{{ prototypeItem.desc }}</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right more-arrow"></i>
+                    </a>
+                </div>
+            </section>
+
+            <section class="detail-extra" v-if="holders.length">
+                <h2 class="more-title">持有者</h2>
+                <div class="holder-grid">
+                    <a class="holder-card" v-for="h in holders" :key="h.key" :href="h.href">
+                        <span class="holder-badge"><i :class="h.icon"></i></span>
+                        <span class="holder-info">
+                            <b>{{ h.name }}</b>
+                            <small>{{ h.label }}<template v-if="h.qty > 1"> · ×{{ h.qty }}</template></small>
+                        </span>
+                        <i class="fa-solid fa-chevron-right more-arrow"></i>
+                    </a>
+                </div>
+            </section>
 
             <template v-if="relatedItems.length">
                 <h2 class="more-title">继续看看</h2>
@@ -259,7 +336,7 @@
 <script src="../js/vow-select.js?v=20261221c"></script>
 <script>
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
-    const { createApp, ref, computed, onMounted } = Vue;
+    const { createApp, ref, computed, onMounted, watch } = Vue;
 VowmonData.ready(['items']).then(function () {
 
     const app = createApp({
@@ -301,13 +378,18 @@ VowmonData.ready(['items']).then(function () {
                 item.obtain = Array.isArray(item.obtain)
                     ? item.obtain.map(o => String(o).trim()).filter(Boolean)
                     : (item.obtain ? [String(item.obtain)] : []);
+                const images = Array.isArray(item.images) ? item.images.map(p => String(p || '').trim()).filter(Boolean) : [];
+                item.images = Array.from(new Set(images));
+                item.baseItemId = String(item.baseItemId || '').trim();
                 return item;
             };
             const items = ref((allItemsData || []).map(toItem));
             // 后台改了物品数据 → 这里立刻刷新，不用刷新页面
             VowmonData.onChange('items', (data) => {
-                items.value = ((data && data.items) || allItemsData || []).map(toItem);
+                items.value = (data && Array.isArray(data.items) ? data.items : (allItemsData || [])).map(toItem);
             });
+            /* 列表只展示默认物品；定制款只能从默认物品详情或深链进入 */
+            const defaultItems = computed(() => items.value.filter(it => !it.baseItemId));
 
             /* -------------------------------------------------------- 视图切换 */
             const currentId = ref('');
@@ -319,21 +401,117 @@ VowmonData.ready(['items']).then(function () {
 
             const findItem = (id) => items.value.find(it => it.id === id) || null;
             const currentItem = computed(() => (currentId.value ? findItem(currentId.value) : null));
+            const selectedImage = ref('');
+            const selectImage = (path) => { selectedImage.value = path || ''; };
+
+            /* 定制款 / 原型物品：只在有对应关系时显示 */
+            const variants = computed(() => {
+                const cur = currentItem.value;
+                if (!cur || cur.baseItemId) return [];
+                return items.value.filter(it => it.baseItemId === cur.id);
+            });
+            const prototypeItem = computed(() => {
+                const cur = currentItem.value;
+                if (!cur || !cur.baseItemId) return null;
+                return findItem(cur.baseItemId);
+            });
+
+            /* 详情图区：主图 icon + 附图 images；没有附图保持单图 */
+            const galleryPaths = computed(() => {
+                const cur = currentItem.value;
+                if (!cur) return [];
+                const out = [];
+                if (cur.icon) out.push(cur.icon);
+                (cur.images || []).forEach(p => out.push(p));
+                return out;
+            });
+            const hasGallery = computed(() => !!(currentItem.value && currentItem.value.images && currentItem.value.images.length));
+            const activeImage = computed(() => {
+                const cur = currentItem.value;
+                if (!cur) return '';
+                if (selectedImage.value) return selectedImage.value;
+                return cur.icon || (cur.images && cur.images[0]) || '';
+            });
+
+            /* 持有者反查：静默加载人物 / 个体 / 精灵资料，不阻塞主内容 */
+            const holderChars = ref([]);
+            const holderInds = ref([]);
+            const holderVows = ref([]);
+            const pullHolderData = () => {
+                holderChars.value = Array.isArray(window.allCharactersData) ? window.allCharactersData : [];
+                holderInds.value = Array.isArray(window.allIndividualsData) ? window.allIndividualsData : [];
+                holderVows.value = Array.isArray(window.allVowsData) ? window.allVowsData : [];
+            };
+            pullHolderData();
+            const holderQty = (rows, id) => {
+                let n = 0;
+                (rows || []).forEach(r => {
+                    if (!r || typeof r !== 'object' || String(r.itemId || '').trim() !== id) return;
+                    const q = parseInt(r.qty, 10);
+                    n += (isFinite(q) && q > 0) ? q : 1;
+                });
+                return n || 1;
+            };
+            const holders = computed(() => {
+                const cur = currentItem.value;
+                if (!cur) return [];
+                const id = cur.id;
+                const out = [];
+                holderChars.value.forEach(c => {
+                    if (!c || !Array.isArray(c.inventory)) return;
+                    if (!c.inventory.some(r => r && typeof r === 'object' && String(r.itemId || '').trim() === id)) return;
+                    out.push({
+                        key: 'c-' + (c.id || c.name),
+                        id: c.id || '',
+                        name: String(c.name || '未命名人物'),
+                        label: '御兽人物',
+                        qty: holderQty(c.inventory, id),
+                        href: '../records/characters.html?id=' + encodeURIComponent(String(c.id || '')),
+                        icon: 'fa-solid fa-user'
+                    });
+                });
+                holderInds.value.forEach(p => {
+                    if (!p || !Array.isArray(p.items)) return;
+                    if (!p.items.some(r => r && typeof r === 'object' && String(r.itemId || '').trim() === id)) return;
+                    const nick = String(p.nickname || '').trim();
+                    const sp = holderVows.value.find(s => String(s.id) === String(p.speciesId));
+                    const name = nick || (sp && sp.name) || String(p.id || '未命名精灵');
+                    out.push({
+                        key: 'i-' + (p.id || name),
+                        id: p.id || '',
+                        name: name,
+                        label: '御兽精灵',
+                        qty: holderQty(p.items, id),
+                        href: '../records/individuals.html?id=' + encodeURIComponent(String(p.id || '')),
+                        icon: 'fa-solid fa-paw'
+                    });
+                });
+                return out;
+            });
+            if (window.VowmonData && VowmonData.softReady) {
+                VowmonData.softReady(['characters', 'individuals', 'vows']).then(pullHolderData).catch(() => {});
+                ['characters', 'individuals', 'vows'].forEach(k => VowmonData.onChange(k, pullHolderData));
+            }
+
+            watch(currentItem, () => { selectedImage.value = ''; });
 
             const openItem = (id) => {
                 if (!findItem(id)) return;
                 currentId.value = id;
+                selectedImage.value = '';
                 window.history.pushState({ id }, '', 'items.html?id=' + encodeURIComponent(id));
                 window.scrollTo(0, 0);
             };
             const backToList = () => {
                 currentId.value = '';
+                selectedImage.value = '';
                 window.history.pushState({}, '', 'items.html');
                 window.scrollTo(0, 0);
             };
 
             window.addEventListener('popstate', () => {
                 readIdFromUrl();
+                selectedImage.value = '';
                 window.scrollTo(0, 0);
             });
 
@@ -348,14 +526,14 @@ VowmonData.ready(['items']).then(function () {
             ];
 
             // 有数据的大类才出现在 Tab 上；只有一个大类时整条 Tab 栏隐藏
-            const kindTabs = computed(() => itemKinds.filter(k => items.value.some(it => it.kind === k)));
+            const kindTabs = computed(() => itemKinds.filter(k => defaultItems.value.some(it => it.kind === k)));
             const currentKind = ref(kindTabs.value[0] || itemKinds[0]);
             const selectKind = (kind) => {
                 currentKind.value = kind;
                 currentGroup.value = '';
             };
 
-            const kindItems = computed(() => items.value.filter(it => it.kind === currentKind.value));
+            const kindItems = computed(() => defaultItems.value.filter(it => it.kind === currentKind.value));
 
             // 只在当前大类里、且确实有物品的分组才显示（和招式标签的「只显示用到的」一致）
             const usedGroups = computed(() => {
@@ -398,8 +576,8 @@ VowmonData.ready(['items']).then(function () {
             const relatedItems = computed(() => {
                 const cur = currentItem.value;
                 if (!cur) return [];
-                const sameGroup = items.value.filter(it => it.id !== cur.id && it.group === cur.group);
-                const sameKind = items.value.filter(it => it.id !== cur.id && it.group !== cur.group && it.kind === cur.kind);
+                const sameGroup = defaultItems.value.filter(it => it.id !== cur.id && it.group === cur.group);
+                const sameKind = defaultItems.value.filter(it => it.id !== cur.id && it.group !== cur.group && it.kind === cur.kind);
                 return sameGroup.concat(sameKind).slice(0, 4);
             });
 
@@ -440,8 +618,8 @@ VowmonData.ready(['items']).then(function () {
 
             return {
                 allIcon: ITEM_ALL_ICON,
-                items, currentItem, relatedItems, iconUrl,
-                openItem, backToList,
+                items, defaultItems, currentItem, relatedItems, variants, prototypeItem, holders, iconUrl,
+                activeImage, hasGallery, galleryPaths, selectImage, openItem, backToList,
                 keyword, currentGroup, currentKind, kindTabs, kindItems, usedGroups, selectKind,
                 filteredItems, getGroupCount, toggleGroup, sortMode, resetFilters,
                 sortOptions,
