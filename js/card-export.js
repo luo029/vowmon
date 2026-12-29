@@ -2637,9 +2637,11 @@
         const bg = o.bg || 'ray';
         roundRect(ctx, 0, 0, W, H, 28);
         if (bg === 'ray') {
+            /* 招式卡用属性色浅底代替原来的深黑底，让右侧纸面四周的一圈随属性换色 */
             const g = ctx.createLinearGradient(0, 0, W, H);
-            g.addColorStop(0, '#212d3b');
-            g.addColorStop(1, '#141b24');
+            g.addColorStop(0, tint(acc, 0.22));
+            g.addColorStop(0.55, tint(acc, 0.40));
+            g.addColorStop(1, tint(acc, 0.58));
             ctx.fillStyle = g;
         } else if (bg === 'gradient') {
             const g = ctx.createLinearGradient(0, 0, W, H);
@@ -2652,10 +2654,16 @@
         ctx.fill();
 
         /* 右侧象牙纸面：信息区 */
+        ctx.save();
+        ctx.shadowColor = bg === 'ray' ? 'rgba(24,32,42,0.18)' : 'rgba(24,32,42,0.10)';
+        ctx.shadowBlur = bg === 'ray' ? 14 : 8;
+        ctx.shadowOffsetY = bg === 'ray' ? 4 : 2;
         roundRect(ctx, 264, 22, W - 264 - 22, H - 44, 22);
         ctx.fillStyle = bg === 'plain' ? '#fffdf8' : (bg === 'gradient' ? 'rgba(255,255,255,0.88)' : '#fffdf7');
         ctx.fill();
-        ctx.strokeStyle = hexA(acc, bg === 'ray' ? 0.16 : 0.24);
+        ctx.restore();
+        roundRect(ctx, 264, 22, W - 264 - 22, H - 44, 22);
+        ctx.strokeStyle = hexA(acc, 0.24);
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
@@ -3391,7 +3399,7 @@
         makeStyleRow(g4, '边框颜色', '<input type="color" class="vwc-color" value="' + (o.accent || '#4299e1') + '">');
         const bgRow = makeStyleRow(g4, '背景', '');
         const BG_OPTS = isMove
-            ? [['ray', '战术深底'], ['gradient', '纯色浅底'], ['plain', '浅色纸面']]
+            ? [['ray', '属性色底'], ['gradient', '纯色浅底'], ['plain', '浅色纸面']]
             : (isItem ? [['ray', '陈列展台'], ['gradient', '纯渐变'], ['plain', '浅色纸面']] : [['ray', '属性光效'], ['gradient', '纯渐变'], ['plain', '浅色纸面']]);
         const dd = document.createElement('div');
         dd.className = 'vwc-dd';
