@@ -81,9 +81,22 @@ def git(repo_dir: str, *args: str) -> str:
     return r.stdout.strip()
 
 
+def is_form_sprite(name: str) -> bool:
+    """是否其他形态图（<编号>_<形态id>.png / <编号>_<形态id>_s.png）。"""
+    stem = os.path.splitext(name)[0]
+    return bool(re.match(r"^0*\d+_[A-Za-z]+\d+(?:_s\d*)?$", stem))
+
+
 def parse_sprite(name: str):
     """从仓库文件名解析 (编号int, 种类)；种类: main / shiny / other。无法解析返回 None。"""
     stem = os.path.splitext(name)[0]
+    # 其他形态：750_f1.png（普通色）/ 750_f1_s.png（异色）；形态 id 必须含数字，避免吞掉 _s 异色后缀
+    m = re.match(r"^0*(\d+)_([A-Za-z]+\d+)(?:_(s\d*))?$", stem)
+    if m:
+        num = int(m.group(1))
+        suffix = m.group(3) or ""
+        kind = "shiny" if suffix.lower().startswith("s") else "main"
+        return num, kind
     m = re.match(r"^0*(\d+)(?:_(s\d*))?(?:_(.+))?$", stem)
     if not m:
         return None
@@ -253,6 +266,48 @@ def check_data_references(names: list, src_collisions=None) -> dict:
     referenced = set()
     ref_owner = {}
 
+    def check_ref(item, entry_num, label, kind_label, expected_norm=None, expected_pattern=None):
+        """核对一条图片引用；返回归一文件名（成功记引用）或 None。"""
+        norm, parsed = _parse_data_ref(item)
+        if norm is None:
+            report["conflicts"].append(f"{label} {kind_label}编号冲突：{parsed} -> {item}")
+            return None
+        ref_num, ref_kind = parsed
+        expect_kind = "main" if kind_label in ("主图", "其他形态") else "shiny"
+        if ref_num != entry_num:
+            report["conflicts"].append(
+                f"{label} {kind_label}编号冲突：数据引用 {item}，编号指向 {_id_label(ref_num)}"
+            )
+            return None
+        if ref_kind != expect_kind:
+            bad = "不是普通色图" if expect_kind == "main" else "不是异色图"
+            report["conflicts"].append(f"{label} {kind_label}编号冲突：{item} {bad}")
+            return None
+        if expected_norm is not None and norm != expected_norm:
+            report["conflicts"].append(
+                f"{label} {kind_label}编号冲突：{item} 与形态 id 不对应（应为 {expected_norm}）"
+            )
+            return None
+        if expected_pattern is not None and not expected_pattern.match(norm):
+            report["conflicts"].append(
+                f"{label} {kind_label}编号冲突：{item} 与形态 id 不对应"
+            )
+            return None
+        if norm not in src_names:
+            report["extra_refs"].append(
+                f"{label} {kind_label}引用多余：数据引用 {item}，src 无 {norm}"
+            )
+            return None
+        owner = ref_owner.get(norm)
+        if owner is not None and owner != entry_num:
+            report["conflicts"].append(
+                f"{label} {kind_label}编号冲突：{item} 已被 {_id_label(owner)} 引用"
+            )
+            return None
+        referenced.add(norm)
+        ref_owner[norm] = entry_num
+        return norm
+
     for vow in vows:
         raw_id = str(vow.get("id", "")).strip()
         try:
@@ -270,62 +325,47 @@ def check_data_references(names: list, src_collisions=None) -> dict:
 
         image = vow.get("image", "")
         if image:
-            norm, parsed = _parse_data_ref(image)
-            if norm is None:
-                report["conflicts"].append(f"{label} 主图编号冲突：{parsed} -> {image}")
-            else:
-                ref_num, ref_kind = parsed
-                if ref_num != entry_num:
-                    report["conflicts"].append(
-                        f"{label} 主图编号冲突：数据引用 {image}，编号指向 {_id_label(ref_num)}"
-                    )
-                elif ref_kind != "main":
-                    report["conflicts"].append(f"{label} 主图编号冲突：{image} 不是普通色图")
-                elif norm not in src_names:
-                    report["extra_refs"].append(
-                        f"{label} 主图引用多余：数据引用 {image}，src 无 {norm}"
-                    )
-                else:
-                    referenced.add(norm)
-                    owner = ref_owner.get(norm)
-                    if owner is not None and owner != entry_num:
-                        report["conflicts"].append(
-                            f"{label} 主图编号冲突：{image} 已被 {_id_label(owner)} 引用"
-                        )
-                    else:
-                        ref_owner[norm] = entry_num
+            check_ref(image, entry_num, label, "主图")
 
         shiny = vow.get("shiny", [])
         if shiny is None:
-            continue
+            shiny = []
         if not isinstance(shiny, list):
             report["conflicts"].append(f"{label} 异色编号冲突：shiny 不是数组")
-            continue
-        for item in shiny:
-            norm, parsed = _parse_data_ref(item)
-            if norm is None:
-                report["conflicts"].append(f"{label} 异色编号冲突：{parsed} -> {item}")
-                continue
-            ref_num, ref_kind = parsed
-            if ref_num != entry_num:
-                report["conflicts"].append(
-                    f"{label} 异色编号冲突：数据引用 {item}，编号指向 {_id_label(ref_num)}"
-                )
-            elif ref_kind != "shiny":
-                report["conflicts"].append(f"{label} 异色编号冲突：{item} 不是异色图")
-            elif norm not in src_names:
-                report["extra_refs"].append(
-                    f"{label} 异色引用多余：数据引用 {item}，src 无 {norm}"
-                )
-            else:
-                referenced.add(norm)
-                owner = ref_owner.get(norm)
-                if owner is not None and owner != entry_num:
-                    report["conflicts"].append(
-                        f"{label} 异色编号冲突：{item} 已被 {_id_label(owner)} 引用"
-                    )
-                else:
-                    ref_owner[norm] = entry_num
+        else:
+            for item in shiny:
+                check_ref(item, entry_num, label, "异色")
+
+        forms = vow.get("forms", [])
+        if forms is None:
+            forms = []
+        if not isinstance(forms, list):
+            report["conflicts"].append(f"{label} 其他形态编号冲突：forms 不是数组")
+        else:
+            for form in forms:
+                if not isinstance(form, dict):
+                    report["conflicts"].append(f"{label} 其他形态编号冲突：forms 项不是对象")
+                    continue
+                fid = str(form.get("id", "")).strip()
+                flabel = f"{label} 其他形态「{fid or '?'}」"
+                if not fid:
+                    report["conflicts"].append(f"{flabel}编号冲突：form 缺少 id")
+                form_image = form.get("image", "")
+                if form_image:
+                    expected_norm = f"{_id_label(entry_num)}_{fid}.png" if fid else None
+                    check_ref(form_image, entry_num, flabel, "其他形态", expected_norm=expected_norm)
+                form_shiny = form.get("shiny", [])
+                if form_shiny is None:
+                    form_shiny = []
+                if not isinstance(form_shiny, list):
+                    report["conflicts"].append(f"{flabel}异色编号冲突：shiny 不是数组")
+                    continue
+                if not fid:
+                    continue
+                base = f"{_id_label(entry_num)}_{fid}"
+                expected_pattern = re.compile(rf"^{re.escape(base)}_s\d*\.png$")
+                for item in form_shiny:
+                    check_ref(item, entry_num, flabel, "其他形态异色", expected_pattern=expected_pattern)
 
     for norm in sorted(names):
         if norm in referenced:
@@ -335,7 +375,11 @@ def check_data_references(names: list, src_collisions=None) -> dict:
             continue
         num, kind = parsed
         label = _id_label(num)
-        kind_label = "异色" if kind == "shiny" else "主图"
+        is_form = is_form_sprite(norm)
+        if kind == "shiny":
+            kind_label = "其他形态异色" if is_form else "异色"
+        else:
+            kind_label = "其他形态" if is_form else "主图"
         if num not in by_id:
             reason = "数据条目不存在"
         else:
