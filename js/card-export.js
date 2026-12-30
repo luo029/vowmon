@@ -583,7 +583,7 @@
                 image: String(sp && sp.image ? sp.image : '').trim(),
                 shiny: String(sp && sp.shiny ? sp.shiny : '').trim()
             })).filter(sp => sp.id && sp.image) : [];
-            opt.showTraitSprite = opt.showTraitSprite !== false && opt.traitSprites.length > 0;
+            opt.showTraitSprite = opt.showTraitSprite === true && opt.traitSprites.length > 0;
             opt.traitSpriteShiny = opt.traitSpriteShiny === true;
             opt.traitSpriteId = String(opt.traitSpriteId || '').trim();
             if (!opt.traitSprites.some(sp => sp.id === opt.traitSpriteId)) {
@@ -3010,8 +3010,55 @@
         const L = { RX, RW, right, footY, panelTop: 24, H: TRAIT_H };
         L.nameFit = null;
         if (o.name) {
-            const fit = fitItemTitle(ctx, o.name, 212, 48, 24, setDisplayFont, 900);
-            L.nameFit = { text: fit.text, size: fit.size };
+            const MAXW = 188;
+            const fit = fitItemTitle(ctx, o.name, MAXW, 48, 24, setDisplayFont, 900);
+            const fullName = String(o.name).trim();
+            /* 单行放不下（约 8 字以上）：改为上下两行，字号从 34 逐级缩到 24，尽量保持两行均衡且不拆标点开头 */
+            if (fit.text && fit.text.slice(-1) === '…' && fullName.length > 1) {
+                const chars = Array.from(fullName);
+                const badStart = /^[，。、；：！？）》」』】〉”’…·\s]/;
+                let twoLines = null, twoSize = 34;
+                const pickSplit = (size) => {
+                    setDisplayFont(ctx, size, 900);
+                    let best = null;
+                    for (let i = 1; i < chars.length; i++) {
+                        const a = chars.slice(0, i).join('');
+                        const b = chars.slice(i).join('');
+                        if (badStart.test(b)) continue;
+                        if (ctx.measureText(a).width > MAXW || ctx.measureText(b).width > MAXW) continue;
+                        const diff = Math.abs(a.length - b.length);
+                        if (!best || diff < best.diff) best = { lines: [a, b], diff: diff };
+                    }
+                    return best ? best.lines : null;
+                };
+                for (let sz = 34; sz >= 24; sz -= 2) {
+                    const lines = pickSplit(sz);
+                    if (lines) { twoLines = lines; twoSize = sz; break; }
+                }
+                if (!twoLines) {
+                    /* 超长名字：第一行尽量放满，第二行截断加省略号，仍保持两行显示 */
+                    const sz = 24;
+                    setDisplayFont(ctx, sz, 900);
+                    let i = 0;
+                    while (i < chars.length && ctx.measureText(chars.slice(0, i + 1).join('')).width <= MAXW) i++;
+                    i = Math.max(1, Math.min(i, chars.length - 1));
+                    const first = chars.slice(0, i).join('');
+                    let rest = chars.slice(i);
+                    let second = rest.join('');
+                    if (ctx.measureText(second).width > MAXW) {
+                        while (rest.length > 1) {
+                            rest.pop();
+                            const test = rest.join('') + '…';
+                            if (ctx.measureText(test).width <= MAXW) { second = test; break; }
+                        }
+                    }
+                    twoLines = [first, second];
+                    twoSize = sz;
+                }
+                L.nameFit = { text: fullName, lines: twoLines, size: twoSize, twoLine: true };
+            } else {
+                L.nameFit = { text: fit.text, lines: [fit.text], size: fit.size, twoLine: false };
+            }
         }
         const rawEffect = o.effect ? moveCleanText(o.effect) : '';
         const rawDesc = o.desc ? moveCleanText(o.desc) : '';
@@ -3115,6 +3162,58 @@
         ctx.stroke();
     }
 
+    /* 精灵头像锚点：独立数据文件 /data/game/sprite-heads.json 的 heads 表，
+       形如 { "100": { "cx": 0.31, "cy": 0.52, "s": 0.37 } }（原图宽高归一化），
+       只用于头部不在默认裁剪区的中轴/顶部的少数精灵；未登记精灵继续走原自动裁剪。
+       加载失败时静默回退自动裁剪，不影响出卡。 */
+    let traitHeadFocusCache = null;
+    let traitHeadFocusPromise = null;
+    function loadTraitHeadFocus() {
+        if (traitHeadFocusCache) return Promise.resolve(traitHeadFocusCache);
+        if (traitHeadFocusPromise) return traitHeadFocusPromise;
+        traitHeadFocusPromise = (async () => {
+            let bases = [];
+            try {
+                if (window.VowmonData && typeof window.VowmonData.bases === 'function') bases = window.VowmonData.bases() || [];
+            } catch (e) { bases = []; }
+            if (!bases.length) bases = [(location.origin || '') + '/data'];
+            for (const rawBase of bases) {
+                try {
+                    const base = String(rawBase || '').replace(/\/+$/, '');
+                    if (!base) continue;
+                    const res = await fetch(base + '/game/sprite-heads.json', { cache: 'no-cache' });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    if (data && data.heads && typeof data.heads === 'object' && !Array.isArray(data.heads)) {
+                        traitHeadFocusCache = data.heads;
+                        return traitHeadFocusCache;
+                    }
+                } catch (e) { /* 试下一个数据源 */ }
+            }
+            traitHeadFocusCache = {};
+            return traitHeadFocusCache;
+        })();
+        return traitHeadFocusPromise;
+    }
+
+    function getTraitHeadFocus(id) {
+        if (!traitHeadFocusCache || !Object.prototype.hasOwnProperty.call(traitHeadFocusCache, id)) return null;
+        const f = traitHeadFocusCache[id];
+        if (!f || typeof f !== 'object') return null;
+        const tune = {};
+        if (f.cx !== undefined || f.cy !== undefined || f.s !== undefined) {
+            const cx = Number(f.cx), cy = Number(f.cy), s = Number(f.s);
+            if (!isFinite(cx) || !isFinite(cy) || !isFinite(s) || s <= 0 || s > 1 || cx < 0 || cx > 1 || cy < 0 || cy > 1) return null;
+            tune.cx = cx; tune.cy = cy; tune.s = s;
+        }
+        if (f.rot !== undefined) {
+            const rot = Number(f.rot);
+            if (!isFinite(rot)) return null;
+            tune.rot = Math.max(-180, Math.min(180, rot));
+        }
+        return Object.keys(tune).length ? tune : null;
+    }
+
     function paintTrait(o, L, spriteImg) {
         const H = L.H, W0 = W;
         const acc = o.accent;
@@ -3134,7 +3233,7 @@
         /* —— 左侧徽章区：默认只留「天禀」+ 名称；属性图标开启时才追加小徽章行 —— */
         const lx = 126;
         const showTypes = !!o.showTraitTypes && o.types.length > 0;
-        const eyebrowY = showTypes ? 128 : 158;
+        const eyebrowY = showTypes ? 116 : 142;
         const titleY = showTypes ? 186 : 208;
         c.textAlign = 'center'; c.textBaseline = 'middle';
         /* 天禀 eyebrow：两侧细线 + 居中文字 */
@@ -3146,15 +3245,36 @@
         c.fillStyle = hexA(ink, 0.94);
         c.fillText('天禀', lx, eyebrowY);
 
-        /* 名称：居中主视觉，白字 + 轻阴影 */
+        /* 名称：和招式卡同款的象牙铭牌底，深色字居中 */
         if (L.nameFit) {
-            setDisplayFont(c, L.nameFit.size, 900);
+            /* 铭牌高度固定为最大字号时的尺寸；长名字只缩字号，不改变铭牌大小 */
+            const plateW = Math.min(220, 252 - 36);
+            const plateX = lx - plateW / 2;
+            const plateH = 90;
+            const plateTop = titleY - plateH / 2;
             c.save();
-            c.textAlign = 'center'; c.textBaseline = 'middle';
-            c.shadowColor = 'rgba(8,16,12,0.30)'; c.shadowBlur = 8; c.shadowOffsetY = 3;
-            c.fillStyle = ink;
-            c.fillText(L.nameFit.text, lx, titleY);
+            c.shadowColor = 'rgba(8,16,12,0.22)';
+            c.shadowBlur = 10;
+            c.shadowOffsetY = 4;
+            roundRect(c, plateX, plateTop, plateW, plateH, 18);
+            c.fillStyle = '#fffaf0';
+            c.fill();
             c.restore();
+            roundRect(c, plateX, plateTop, plateW, plateH, 18);
+            c.strokeStyle = hexA(ink, 0.32);
+            c.lineWidth = 1.4;
+            c.stroke();
+            setDisplayFont(c, L.nameFit.size, 900);
+            c.fillStyle = '#18202a';
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            if (L.nameFit.twoLine && L.nameFit.lines && L.nameFit.lines.length === 2) {
+                const lh = Math.round(L.nameFit.size * 1.08);
+                const cy = plateTop + plateH / 2 + 1;
+                c.fillText(L.nameFit.lines[0], lx, cy - lh / 2);
+                c.fillText(L.nameFit.lines[1], lx, cy + lh / 2);
+            } else {
+                c.fillText(L.nameFit.text, lx, plateTop + plateH / 2 + 1);
+            }
         }
 
         /* 属性图标：可选辅助信息，默认关闭 */
@@ -3191,9 +3311,25 @@
             roundRect(c, 0, 0, W0, H, 28);
             c.clip();
             const b = spriteAlphaBounds(spriteImg);
+            const iw = spriteImg.naturalWidth || spriteImg.width || 512;
+            const ih = spriteImg.naturalHeight || spriteImg.height || 512;
+            let spriteKey = String(o.traitSpriteId || '').trim();
+            if (!getTraitHeadFocus(spriteKey)) {
+                const matched = String(spriteImg.src || '').match(/\/(\d+)(?:_s)?\.(?:png|webp|jpe?g)(?:[?#]|$)/i);
+                if (matched) spriteKey = matched[1];
+            }
+            const tune = getTraitHeadFocus(spriteKey);
+            const headFocus = (tune && tune.s !== undefined) ? tune : null;
+            const rotDeg = (tune && tune.rot !== undefined) ? tune.rot : 0;
             /* 普通立绘从头顶最上缘开始裁，触角/耳朵/帽子全部保留；展翼型按头所在的中间区域裁 */
             let side, sx, sy;
-            if (b.w > b.h * 1.15) {
+            if (headFocus) {
+                side = Math.max(1, Math.min(iw, ih) * headFocus.s);
+                sx = iw * headFocus.cx - side / 2;
+                sy = ih * headFocus.cy - side / 2;
+                sx = Math.max(0, Math.min(iw - side, sx));
+                sy = Math.max(0, Math.min(ih - side, sy));
+            } else if (b.w > b.h * 1.15) {
                 side = Math.max(1, Math.min(b.w, b.h) * 0.66);
                 sx = b.x + b.w * 0.5 - side / 2;
                 sy = b.y + b.h * 0.42 - side / 2;
@@ -3202,12 +3338,13 @@
                 sx = b.x + b.w * 0.5 - side / 2;
                 sy = b.y;
             }
-            const spSize = 126;
-            const spCx = 40, spCy = 316;
+            const spSize = 96;
+            const spCx = 30, spCy = 326;
             c.translate(spCx, spCy);
-            c.rotate(Math.PI / 4);
+            c.rotate(Math.PI / 4 + rotDeg * Math.PI / 180);
             c.scale(-1, 1);
             c.globalAlpha = 0.48;
+            /* 统一按头顶小方框裁切（同圆笙童子）：只露脑袋、不带出脖子/身体，裁切边贴近左下角 */
             c.drawImage(spriteImg, sx, sy, side, side, -spSize / 2, -spSize / 2, spSize, spSize);
             c.restore();
         }
@@ -3341,6 +3478,7 @@
             return paintMove(o, layout);
         }
         if (o.variant === 'trait') {
+            await loadTraitHeadFocus();
             const layout = measureTrait(o);
             return paintTrait(o, layout, img);
         }
@@ -3562,7 +3700,7 @@
         const traitElem = isTrait ? [
             { key: 'name', label: '名称', on: traitHas.name, disabled: !traitHas.name },
             { key: 'types', label: '属性图标', on: false, disabled: !traitHas.types },
-            { key: 'sprite', label: '精灵背景板', on: traitHas.sprite, disabled: !traitHas.sprite },
+            { key: 'sprite', label: '精灵背景板', on: !!o.showTraitSprite, disabled: !traitHas.sprite },
             { key: 'spriteShiny', label: '异色背景（闪光）', on: false, disabled: !traitHas.spriteShiny },
             { key: 'foot', label: '页脚（VOWMON WIKI）', on: true }
         ] : [];

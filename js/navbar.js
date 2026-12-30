@@ -76,9 +76,7 @@
                         { label: '招式图鉴', href: 'reference/skills.html' },
                         { label: '天禀大全', href: 'reference/traits.html' },
                         { label: '性格大全', href: 'reference/natures.html' },
-                        { label: '物品图鉴', href: 'reference/items.html', subs: [
-                            { label: '精灵果实', soon: true }
-                        ] }
+                        { label: '物品图鉴', href: 'reference/items.html' }
                     ]
                 },
                 {
