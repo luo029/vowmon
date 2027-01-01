@@ -138,6 +138,9 @@
         .skill-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; transition: filter .14s, transform .14s, box-shadow .14s; }
         .skill-chip:hover { filter: saturate(1.35) brightness(1.06); transform: translateY(-2px); box-shadow: 0 5px 14px color-mix(in srgb, var(--shadow-color) 16%, transparent); }
         .skill-chip small { font-size: 10px; font-weight: 900; opacity: .75; }
+        .skill-chip .sk-origin { font-style: normal; font-size: 9.5px; font-weight: 900; padding: 1px 5px; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); }
+        .sk-locked-name { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; border: 1px dashed var(--border); border-radius: 10px; background: var(--bg-subtle); font-size: 14px; font-weight: 800; color: var(--text-main); }
+        .sk-locked-name .sk-origin { font-style: normal; margin-left: auto; font-size: 10px; font-weight: 900; color: var(--info-strong); background: var(--info-weak); border-radius: 999px; padding: 2px 7px; }
         .skill-edit-wrap { flex: 1 1 100%; position: relative; }
         .skill-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; }
         .skill-input-wrap { position: relative; flex: 1; min-width: 0; }
@@ -174,13 +177,28 @@
         .skill-core { flex: none; height: 38px; min-width: 46px; padding: 0 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); color: var(--text-muted); font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: all .13s; }
         .skill-core:hover { border-color: var(--warning-border); color: var(--warning-strong); background: var(--warning-weak); }
         .skill-core.on { border-color: var(--warning-border); background: var(--warning-weak); color: var(--warning-strong); }
+        .skill-core.on:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-weak); }
+        .skill-core.off { border-style: dashed; border-color: var(--warning-border); background: var(--bg-card); color: var(--warning-strong); }
+        .skill-core.off:hover { background: var(--warning-weak); border-color: var(--warning-strong); }
+        .skill-core.locked, .skill-core:disabled { cursor: not-allowed; }
+        .skill-core:disabled:not(.off) { color: var(--text-faint); opacity: .6; }
+        .skill-core:disabled:not(.off):hover { border-color: var(--border); color: var(--text-faint); background: var(--bg-card); }
         .core-count { margin-left: auto; font-size: 11px; font-weight: 900; color: var(--text-muted); background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: 999px; padding: 3px 9px; }
-        .core-count.over { color: var(--warning-strong); border-color: var(--warning-border); background: var(--warning-weak); }
+        .core-count.over, .core-count.warn { color: var(--warning-strong); border-color: var(--warning-border); background: var(--warning-weak); }
         .core-warn { margin-top: 8px; padding: 7px 10px; border: 1px dashed var(--warning-border); border-radius: 9px; background: var(--warning-weak); color: var(--warning-strong); font-size: 11.5px; font-weight: 800; line-height: 1.6; }
         /* ---- 种族招式：界门纲目科属种逐条 ---- */
         .racial-block { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-soft); }
         .racial-head { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 900; color: var(--info-strong); margin-bottom: 8px; }
         .racial-head .rh-sub { font-size: 10.5px; font-weight: 700; color: var(--text-faint); }
+        .racial-block.is-collapsed .racial-head { margin-bottom: 0; }
+        .racial-toggle { width: 100%; padding: 0; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; }
+        .racial-toggle .rh-meta { margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+        .racial-toggle .rh-meta b { color: var(--info-strong); font-weight: 900; }
+        .racial-toggle .rh-arrow { flex: none; width: 22px; height: 22px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); background: var(--bg-subtle); font-size: 10px; transition: transform .2s, color .15s, background .15s; }
+        .racial-toggle:hover .rh-arrow { color: var(--info-strong); background: var(--info-weak); }
+        .racial-toggle.open .rh-arrow { transform: rotate(180deg); }
+        .racial-body { padding-top: 2px; animation: racialSlide .18s ease; }
+        @keyframes racialSlide { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
         .racial-row { display: grid; grid-template-columns: 32px minmax(58px, .8fr) minmax(96px, 1.2fr) 76px 96px 66px 66px; gap: 6px; align-items: center; padding: 6px 7px; border-bottom: 1px dashed var(--border-soft); }
         .racial-row:last-child { border-bottom: 0; }
         .rr-rank { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--info-weak); color: var(--info-strong); font-size: 12px; font-weight: 900; }
@@ -196,6 +214,10 @@
         .rr-toggle { height: 32px; padding: 0 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-muted); font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
         .rr-toggle.on { border-color: var(--info-border); background: var(--info-weak); color: var(--info-strong); }
         .rr-toggle.core.on { border-color: var(--warning-border); background: var(--warning-weak); color: var(--warning-strong); }
+        .rr-toggle.core.off { border-style: dashed; border-color: var(--warning-border); background: var(--bg-card); color: var(--warning-strong); }
+        .rr-core { cursor: pointer; }
+        .rr-core:disabled { cursor: not-allowed; opacity: .55; }
+        .inherit-core { height: 34px; min-width: 40px; padding: 0 7px; }
         .racial-empty { padding: 10px 4px; font-size: 12px; font-weight: 700; color: var(--text-faint); }
         /* ---- 遗传招式 ---- */
         .inherit-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--border-soft); }
@@ -625,11 +647,11 @@
 
                 <!-- 招式与熟练度 -->
                 <div class="sect">
-                    <div class="sect-title"><i class="fa-solid fa-bolt"></i> 招式与熟练度 <i class="tip" data-tip="点击招式胶囊可修改熟练度；新增时输入关键词搜索招式表。熟练度：入门(80%威力)→熟练(满威力)→专精(不失败，可开皆传)→完美(0.1s，可组合技)。皆传的迅疾/刚猛在出手时再选。核心不设上限，超过 4 个只提示、不拦保存。">?</i>
-                        <span class="core-count" :class="{ over: coreOver }">核心 {{ coreCount }}（常规 4）</span>
+                    <div class="sect-title"><i class="fa-solid fa-bolt"></i> 招式与熟练度 <i class="tip" data-tip="点击招式胶囊可修改熟练度；新增时输入关键词搜索招式表。熟练度：入门(80%威力)→熟练(满威力)→专精(不失败，可开皆传)→完美(0.1s，可组合技)。皆传的迅疾/刚猛在出手时再选。已领悟的种族招式同样列在这里，可设熟练度。招式核心：仅与御兽师契约的精灵可构建；熟练度在熟练及以上都需要构建核心，入门不构建。核心让招式一证永证，长期不用也不掉熟练度；核心可随时点「核」解构，解构后下次需要重新构建。核心不设上限，超过 4 个只提示、不拦保存。">?</i>
+                        <span class="core-count" :class="{ over: coreOver, warn: coreMissing > 0 || (!isContracted && coreEligibleCount > 0) }">核心 {{ coreCount }}<template v-if="!isContracted"> · 未契约</template><template v-else-if="coreMissing"> · 待重建 {{ coreMissing }}</template></span>
                     </div>
                     <div class="skill-chips">
-                        <template v-for="(s, i) in form.skills" :key="i">
+                        <template v-for="(s, i) in form.skills" :key="'n' + i">
                             <button v-if="editingSkillIndex !== i && s.name" type="button" class="skill-chip"
                                     :style="{ background: lvColorOf(s.level) + '1c', borderColor: lvColorOf(s.level), color: lvColorOf(s.level) }"
                                     @click="editSkill(i)" title="点击修改招式">
@@ -666,42 +688,68 @@
                                     <div class="skill-lv-group">
                                         <button type="button" class="skill-lv" v-for="lv in SKILL_LEVELS" :key="lv"
                                                 :class="{ on: s.level === lv }" :style="{ '--lv-c': lvColorOf(lv) }"
-                                                @click="s.level = lv">{{ lv }}</button>
+                                                @click="setSkillLevel(s, lv)">{{ lv }}</button>
                                     </div>
-                                    <button type="button" class="skill-core" :class="{ on: s.core }" @click="s.core = !s.core" :title="s.core ? '取消核心' : '设为核心招式'"><i class="fa-solid fa-circle-check"></i>核</button>
+                                    <button type="button" class="skill-core" :class="{ on: coreOn(s), off: isContracted && mustHaveCore(s.level) && !coreOn(s), locked: !canToggleCore(s) }" :disabled="!canToggleCore(s)" :aria-pressed="coreOn(s)" :title="coreTip(s)" @click="toggleSkillCore(s)"><i class="fa-solid" :class="coreOn(s) ? 'fa-circle-check' : (mustHaveCore(s.level) ? 'fa-link-slash' : 'fa-circle')"></i>核</button>
                                     <button type="button" class="skill-ok" @click="finishSkill(i)" title="完成"><i class="fa-solid fa-check"></i></button>
                                     <button type="button" class="row-x" @click="removeSkill(i)" title="删除该招式"><i class="fa-solid fa-xmark"></i></button>
+                                </div>
+                            </div>
+                        </template>
+                        <template v-for="rc in racialChipRows" :key="'r-' + rc.name">
+                            <button v-if="editingRacialName !== rc.name" type="button" class="skill-chip racial-chip"
+                                    :style="{ background: lvColorOf(rc.entry.level) + '1c', borderColor: lvColorOf(rc.entry.level), color: lvColorOf(rc.entry.level) }"
+                                    @click="editRacialSkill(rc.name)" title="种族招式，点击修改熟练度">
+                                <i :class="skillTypeIcon(rc.name)"></i>{{ rc.name }}<small>{{ rc.entry.level }}</small><em class="sk-origin">种族</em>
+                            </button>
+                            <div v-else class="skill-edit-wrap">
+                                <div class="skill-row">
+                                    <div class="skill-input-wrap">
+                                        <div class="sk-locked-name"><i :class="skillTypeIcon(rc.name)"></i><span>{{ rc.name }}</span><em class="sk-origin">种族招式</em></div>
+                                    </div>
+                                    <div class="skill-lv-group">
+                                        <button type="button" class="skill-lv" v-for="lv in SKILL_LEVELS" :key="lv"
+                                                :class="{ on: rc.entry.level === lv }" :style="{ '--lv-c': lvColorOf(lv) }"
+                                                @click="setRacialLevel(rc.entry, lv)">{{ lv }}</button>
+                                    </div>
+                                    <button type="button" class="skill-core" :class="{ on: coreOn(rc.entry), off: isContracted && mustHaveCore(rc.entry.level) && !coreOn(rc.entry), locked: !canToggleCore(rc.entry) }" :disabled="!canToggleCore(rc.entry)" :aria-pressed="coreOn(rc.entry)" :title="coreTip(rc.entry)" @click="toggleRacialCore(rc.entry)"><i class="fa-solid" :class="coreOn(rc.entry) ? 'fa-circle-check' : (mustHaveCore(rc.entry.level) ? 'fa-link-slash' : 'fa-circle')"></i>核</button>
+                                    <button type="button" class="skill-ok" @click="finishRacialSkill" title="完成"><i class="fa-solid fa-check"></i></button>
                                 </div>
                             </div>
                         </template>
                     </div>
                     <button type="button" class="btn btn-outline btn-sm" @click="newSkill"><i class="fa-solid fa-plus"></i> 添加招式</button>
 
-                    <!-- 种族招式：按 taxonomy 自动带出七条 -->
-                    <div class="racial-block">
-                        <div class="racial-head"><i class="fa-solid fa-sitemap"></i> 种族招式
+                    <!-- 种族招式：按 taxonomy 自动带出七条；默认收起，点击展开 -->
+                    <div class="racial-block" :class="{ 'is-collapsed': !racialOpen }">
+                        <button type="button" class="racial-head racial-toggle" :class="{ open: racialOpen }" @click="racialOpen = !racialOpen" :aria-expanded="racialOpen">
+                            <i class="fa-solid fa-sitemap"></i> 种族招式
                             <span class="rh-sub">按界 / 门 / 纲 / 目 / 科 / 属 / 种自动带出；域不自动带</span>
+                            <span class="rh-meta">已领悟 <b class="font-num">{{ racialLearnedCount }}</b> / {{ racialMoveCount }}</span>
+                            <span class="rh-arrow"><i class="fa-solid fa-chevron-down"></i></span>
+                        </button>
+                        <div class="racial-body" v-show="racialOpen">
+                            <div class="racial-row" v-for="row in racialRows" :key="row.rank">
+                                <span class="rr-rank">{{ row.rankLabel }}</span>
+                                <span class="rr-node" :title="row.nodeName">{{ row.nodeName }}</span>
+                                <span class="rr-move" v-if="row.move">{{ row.move.name }}<small>{{ row.move.type }}</small></span>
+                                <span class="rr-move" v-else><span class="rr-pending">待定</span></span>
+                                <span class="rr-base" v-if="row.move">基础等级 {{ row.baseLevel == null ? '—' : row.baseLevel }}</span>
+                                <span class="rr-base" v-else>等数据落库</span>
+                                <span class="rr-unlock" v-if="row.entry">
+                                    <input type="number" v-model.number="row.entry.unlockLevel" @change="clampUnlock(row)"
+                                           :min="row.baseLevel != null ? row.baseLevel - 10 : null"
+                                           :max="row.baseLevel != null ? row.baseLevel + 10 : null">
+                                    <span>±10</span>
+                                </span>
+                                <span v-else></span>
+                                <button type="button" class="rr-toggle" v-if="row.entry" :class="{ on: row.entry.learned }" @click="toggleRacialLearned(row)">{{ row.entry.learned ? '已领悟' : '未领悟' }}</button>
+                                <span v-else></span>
+                                <button type="button" class="rr-toggle core rr-core" v-if="row.entry" :class="{ on: coreOn(row.entry), off: row.entry.learned && isContracted && mustHaveCore(row.entry.level) && !coreOn(row.entry), locked: !canToggleCore(row.entry) }" :disabled="!canToggleCore(row.entry)" :aria-pressed="coreOn(row.entry)" :title="coreTip(row.entry)" @click="toggleRacialCore(row.entry)"><i class="fa-solid" :class="coreOn(row.entry) ? 'fa-circle-check' : 'fa-link-slash'"></i>核心</button>
+                                <span v-else></span>
+                            </div>
+                            <div class="racial-empty" v-if="!racialRows.length">先选种族；等种族招式数据落库后，这里会按七层阶元自动列出。</div>
                         </div>
-                        <div class="racial-row" v-for="row in racialRows" :key="row.rank">
-                            <span class="rr-rank">{{ row.rankLabel }}</span>
-                            <span class="rr-node" :title="row.nodeName">{{ row.nodeName }}</span>
-                            <span class="rr-move" v-if="row.move">{{ row.move.name }}<small>{{ row.move.type }}</small></span>
-                            <span class="rr-move" v-else><span class="rr-pending">待定</span></span>
-                            <span class="rr-base" v-if="row.move">基础等级 {{ row.baseLevel == null ? '—' : row.baseLevel }}</span>
-                            <span class="rr-base" v-else>等数据落库</span>
-                            <span class="rr-unlock" v-if="row.entry">
-                                <input type="number" v-model.number="row.entry.unlockLevel" @change="clampUnlock(row)"
-                                       :min="row.baseLevel != null ? row.baseLevel - 10 : null"
-                                       :max="row.baseLevel != null ? row.baseLevel + 10 : null">
-                                <span>±10</span>
-                            </span>
-                            <span v-else></span>
-                            <button type="button" class="rr-toggle" v-if="row.entry" :class="{ on: row.entry.learned }" @click="toggleRacialLearned(row)">{{ row.entry.learned ? '已领悟' : '未领悟' }}</button>
-                            <span v-else></span>
-                            <button type="button" class="rr-toggle core" v-if="row.entry" :class="{ on: row.entry.core }" @click="toggleRacialCore(row)">核心</button>
-                            <span v-else></span>
-                        </div>
-                        <div class="racial-empty" v-if="!racialRows.length">先选种族；等种族招式数据落库后，这里会按七层阶元自动列出。</div>
                     </div>
 
                     <!-- 遗传招式：手动补 -->
@@ -711,14 +759,20 @@
                         </div>
                         <div class="inherit-row" v-for="(s, i) in form.inheritedSkills" :key="i">
                             <input class="in-name" v-model="s.name" placeholder="遗传招式名">
-                            <vow-select v-model="s.level" :options="SKILL_LEVELS" placeholder="熟练度"></vow-select>
+                            <vow-select :model-value="s.level" :options="SKILL_LEVELS" placeholder="熟练度" @update:model-value="setInheritedLevel(s, $event)"></vow-select>
                             <vow-select v-model="s.mode" :options="MODE_OPTIONS" placeholder="皆传"></vow-select>
-                            <button type="button" class="skill-core" :class="{ on: s.core }" @click="s.core = !s.core" title="设为核心招式"><i class="fa-solid fa-circle-check"></i>核</button>
+                            <button type="button" class="skill-core inherit-core" :class="{ on: coreOn(s), off: isContracted && mustHaveCore(s.level) && !coreOn(s), locked: !canToggleCore(s) }" :disabled="!canToggleCore(s)" :aria-pressed="coreOn(s)" :title="coreTip(s)" @click="toggleInheritedCore(s)"><i class="fa-solid" :class="coreOn(s) ? 'fa-circle-check' : (mustHaveCore(s.level) ? 'fa-link-slash' : 'fa-circle')"></i>核</button>
                             <button type="button" class="row-x" @click="removeInheritedSkill(i)" title="删除该遗传招式"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                         <button type="button" class="btn btn-outline btn-sm" @click="addInheritedSkill"><i class="fa-solid fa-plus"></i> 添加遗传招式</button>
                     </div>
 
+                    <div class="core-warn" v-if="!isContracted && coreEligibleCount > 0">
+                        <i class="fa-solid fa-triangle-exclamation"></i> 这只精灵尚未与御兽师契约（未选主人）。招式核心仅限契约精灵，当前有 <b class="font-num">{{ coreEligibleCount }}</b> 招熟练度在熟练及以上，暂不能构建核心。
+                    </div>
+                    <div class="core-warn" v-if="isContracted && coreMissing > 0">
+                        <i class="fa-solid fa-triangle-exclamation"></i> 有 <b class="font-num">{{ coreMissing }}</b> 招熟练度在熟练及以上但核心已解构 / 未构建。核心可随时解构，解构后下次需要重新构建；保存不拦，请确认。
+                    </div>
                     <div class="core-warn" v-if="coreOver">
                         <i class="fa-solid fa-triangle-exclamation"></i> 核心已 <b class="font-num">{{ coreCount }}</b> 个，超过常规 4 个。维护费会线性上涨，保存不拦，建议再确认一下。
                     </div>
@@ -981,8 +1035,7 @@
 <script src="../js/vow-date.js?v=20261217a"></script>
 <script src="../js/stage-config.js?v=20261127a"></script>
 <script src="../js/racial-skills.js?v=20261212b"></script>
-<script src="../js/admin-individuals.js?v=20270101a"></script>
+<script src="../js/admin-individuals.js?v=20270101c"></script>
 <script src="sidebar.js?v=20261224a"></script>
 </body>
 </html>
-

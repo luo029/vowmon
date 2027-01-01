@@ -607,29 +607,38 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
                 p.level = Number(p.level) || 0;
                 p.shiny = !!p.shiny;
                 p.traits = Array.isArray(p.traits) ? p.traits : [];
+                /* 招式核心口径：仅契约精灵可建核；入门不建核；已解构（core=false）不显示 */
+                const contracted = !!String(v && v.ownerId != null ? v.ownerId : '').trim();
+                const coreOk = (s, lv, learned) => contracted && learned !== false && ['熟练', '专精', '完美'].indexOf(String(lv || '')) >= 0 && !!(s && s.core);
                 p.skills = Array.isArray(p.skills)
-                    ? p.skills.map(s => ({
-                        name: String((s && s.name) || '').trim(),
-                        level: String((s && s.level) || '入门'),
-                        core: !!(s && s.core)
-                    })).filter(s => s.name)
+                    ? p.skills.map(s => {
+                        const lv = String((s && s.level) || '入门');
+                        return { name: String((s && s.name) || '').trim(), level: lv, core: coreOk(s, lv) };
+                    }).filter(s => s.name)
                     : [];
                 p.racialSkills = Array.isArray(p.racialSkills)
-                    ? p.racialSkills.map(s => ({
-                        name: String((s && s.name) || '').trim(),
-                        level: String((s && s.level) || '入门'),
-                        unlockLevel: (s && s.unlockLevel != null && isFinite(Number(s.unlockLevel))) ? Number(s.unlockLevel) : null,
-                        learned: !(s && s.learned === false),
-                        core: !!(s && s.core)
-                    })).filter(s => s.name)
+                    ? p.racialSkills.map(s => {
+                        const lv = String((s && s.level) || '入门');
+                        const learned = !(s && s.learned === false);
+                        return {
+                            name: String((s && s.name) || '').trim(),
+                            level: lv,
+                            unlockLevel: (s && s.unlockLevel != null && isFinite(Number(s.unlockLevel))) ? Number(s.unlockLevel) : null,
+                            learned: learned,
+                            core: coreOk(s, lv, learned)
+                        };
+                    }).filter(s => s.name)
                     : [];
                 p.inheritedSkills = Array.isArray(p.inheritedSkills)
-                    ? p.inheritedSkills.map(s => ({
-                        name: String((s && s.name) || '').trim(),
-                        level: String((s && s.level) || '入门'),
-                        mode: String((s && s.mode) || ''),
-                        core: !!(s && s.core)
-                    })).filter(s => s.name)
+                    ? p.inheritedSkills.map(s => {
+                        const lv = String((s && s.level) || '入门');
+                        return {
+                            name: String((s && s.name) || '').trim(),
+                            level: lv,
+                            mode: String((s && s.mode) || ''),
+                            core: coreOk(s, lv)
+                        };
+                    }).filter(s => s.name)
                     : [];
             p.items = (Array.isArray(p.items) ? p.items : (typeof p.items === 'string' ? p.items.split(/[,，、]/) : [])).map(it => {
                 const row = (typeof it === 'string') ? { name: it, note: '' } : (it || {});

@@ -548,7 +548,7 @@
         <section class="card move-card">
             <div class="section-head">
                 <h2 data-lore="certification.c7">招式</h2>
-                <p data-lore="certification.c8">一招一核；每招熟练度各算各的，维持和战斗耗能都按行独立。</p>
+                <p data-lore="certification.c8">招式核心从熟练起；每招熟练度各算各的，维持和战斗耗能都按行独立。</p>
             </div>
 
             <div class="move-toolbar">
@@ -571,7 +571,7 @@
                     </div>
                 </div>
                 <div class="mastery-actions">
-                    <button type="button" class="mini-btn" @click="setAllMastery('入门')">全入门</button>
+                    <button type="button" class="mini-btn" @click="setAllMastery('熟练')">全熟练</button>
                     <button type="button" class="mini-btn" @click="setAllMastery('完美')">全完美</button>
                 </div>
             </div>
@@ -624,7 +624,7 @@
                 </div>
             </div>
             <div class="move-formula">{{ moveSummary.formula }}</div>
-            <p class="move-battle-note" data-lore="certification.c9">战斗时每招按阶位基 × 熟练度倍率扣能：入门 2×、熟练 1.5×、专精 1×、完美 0.5×。</p>
+            <p class="move-battle-note" data-lore="certification.c9">战斗时每招按阶位基 × 熟练度倍率扣能：熟练 1.5×、专精 1×、完美 0.5×；入门不构建招式核心。</p>
             <div class="reverse-line">
                 <span>想撑</span>
                 <input class="reverse-input" type="text" inputmode="decimal" v-model="reverseHours" aria-label="目标小时" autocomplete="off">
@@ -787,7 +787,7 @@
             var coreSeq = 0;
             function makeCore(name, mastery) {
                 coreSeq += 1;
-                return { uid: 'c' + coreSeq, name: name || '', mastery: mastery || '入门' };
+                return { uid: 'c' + coreSeq, name: name || '', mastery: mastery || '熟练' };
             }
             var coreCards = Vue.ref([makeCore()]);
 
@@ -860,9 +860,32 @@
                     return v === null || v === undefined || String(v).trim() === '';
                 });
             }
-            function individualSkillCount(ind) { return ind && Array.isArray(ind.skills) ? ind.skills.length : 0; }
+            function individualSkillCount(ind) {
+                if (!ind) return 0;
+                var seen = {}, n = 0;
+                function add(s, requireLearned) {
+                    if (!s || (requireLearned && s.learned === false)) return;
+                    var name = String(s.name || '').trim();
+                    if (!name || seen[name]) return;
+                    seen[name] = true;
+                    n += 1;
+                }
+                (Array.isArray(ind.skills) ? ind.skills : []).forEach(function (s) { add(s, false); });
+                (Array.isArray(ind.racialSkills) ? ind.racialSkills : []).forEach(function (s) { add(s, true); });
+                (Array.isArray(ind.inheritedSkills) ? ind.inheritedSkills : []).forEach(function (s) { add(s, false); });
+                return n;
+            }
             function individualCoreCount(ind) {
-                return ind && Array.isArray(ind.skills) ? ind.skills.filter(function (s) { return s && s.core === true; }).length : 0;
+                if (!ind || !String(ind.ownerId || '').trim()) return 0;   // 仅契约精灵有核心
+                var allowed = masteryOptions.value;
+                var n = 0;
+                function hit(s) {
+                    return s && s.core === true && allowed.indexOf(s.level) >= 0;
+                }
+                (Array.isArray(ind.skills) ? ind.skills : []).forEach(function (s) { if (hit(s)) n += 1; });
+                (Array.isArray(ind.racialSkills) ? ind.racialSkills : []).forEach(function (s) { if (s && s.learned !== false && hit(s)) n += 1; });
+                (Array.isArray(ind.inheritedSkills) ? ind.inheritedSkills : []).forEach(function (s) { if (hit(s)) n += 1; });
+                return n;
             }
 
             var individualOptions = Vue.computed(function () {
@@ -908,17 +931,37 @@
             function importIndividualSkills() {
                 var ind = selectedIndividual.value;
                 if (!ind) return;
-                var list = Array.isArray(ind.skills) ? ind.skills : [];
-                if (!list.length) {
-                    importNotice.value = '该精灵暂无契约招式。';
+                if (!String(ind.ownerId || '').trim()) {
+                    importNotice.value = '这只精灵尚未与御兽师契约，不能构建招式核心。';
                     return;
                 }
-                var cut = list.slice(0, 8);
-                coreCards.value = cut.map(function (s) {
-                    var mastery = masteryOptions.value.indexOf(s.level) >= 0 ? s.level : '入门';
-                    return makeCore(s.name || '', mastery);
+                var allowed = masteryOptions.value;
+                var seen = {};
+                var coreList = [];
+                function collect(s) {
+                    if (!s) return;
+                    var name = String(s.name || '').trim();
+                    var level = String(s.level || '');
+                    if (!name || seen[name] || allowed.indexOf(level) < 0 || s.core === false) return;
+                    seen[name] = true;
+                    coreList.push({ name: name, level: level });
+                }
+                (Array.isArray(ind.skills) ? ind.skills : []).forEach(collect);
+                (Array.isArray(ind.racialSkills) ? ind.racialSkills : []).forEach(function (s) {
+                    if (s && s.learned !== false) collect(s);
                 });
-                importNotice.value = list.length > 8 ? '已带入前 8 条，超过 8 条的部分未带入。' : '';
+                (Array.isArray(ind.inheritedSkills) ? ind.inheritedSkills : []).forEach(collect);
+                if (!coreList.length) {
+                    importNotice.value = '该精灵暂无已构建的招式核心（入门不建核心；已解构的招式需重新构建后再带入）。';
+                    return;
+                }
+                var cut = coreList.slice(0, 8);
+                coreCards.value = cut.map(function (s) {
+                    return makeCore(s.name, s.level);
+                });
+                importNotice.value = coreList.length > 8
+                    ? '已带入前 8 招已构建核心的招式，超过 8 招的部分未带入。'
+                    : '已带入 ' + cut.length + ' 招已构建核心的招式。';
             }
             Vue.watch(selectedCharacterId, function (id) {
                 var c = characters.value.find(function (x) { return String(x.id) === String(id); });
@@ -1020,7 +1063,7 @@
             }
             function coreRate(name) {
                 var hit = cert.value.coreRates.find(function (s) { return s.name === name; });
-                // coreRates 本身就是单核率：入门 1.25%，4 核合计 5%。
+                // coreRates 是单核维持率：熟练 2.5%、专精 3.75%、完美 5%（入门不构建核心，不参与选项）。
                 return hit ? (Number(hit.rate) || 0) : 0;
             }
             function battleMult(name) {
@@ -1046,7 +1089,11 @@
 
             function stageOptionsComputed() { return cert.value.stageBases.map(function (s) { return s.name; }); }
             var stageOptions = Vue.computed(stageOptionsComputed);
-            var masteryOptions = Vue.computed(function () { return cert.value.coreRates.map(function (s) { return s.name; }); });
+            /* 新口径：招式核心从熟练起，入门不构建核心 → 核心招式行不提供入门选项 */
+            var masteryOptions = Vue.computed(function () {
+                var names = cert.value.coreRates.map(function (s) { return s.name; }).filter(function (n) { return n !== '入门'; });
+                return names.length ? names : ['熟练', '专精', '完美'];
+            });
 
             var skills = Vue.ref([]);
             var skillOptions = Vue.computed(function () {

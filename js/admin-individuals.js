@@ -16,7 +16,7 @@
      skills    普通招式 + 熟练度（皆传模式迅疾/刚猛是出手时选的，档案里不存）
      racialSkills   种族招式（按界/门/纲/目/科/属/种自动带出，含领悟等级与核心标记）
      inheritedSkills 遗传招式（手动补，含熟练度 / 皆传模式 / 核心标记）
-     core      每招的核心标记；核心不设上限，超过 4 个只做软提示
+     core      不再手点：熟练及以上（熟练 / 专精 / 完美）自动构建核心，入门不构建；核心不设上限，超过 4 个只做软提示
    注意：模板里用到的每个方法/状态都必须在 setup 的 return 里
          （undefined 引用会让生产版渲染静默失效，表现为弹窗打不开/白屏）。
    ========================================================================== */
@@ -34,6 +34,19 @@ const LV_META = {
     '专精': { color: '#7F77DD', desc: '不失败 · 可开皆传' },
     '完美': { color: '#BA7517', desc: '0.1s · 可组合技' }
 };
+/* 招式核心规则：
+   - 仅与御兽师契约的精灵可构建招式核心（ownerId 非空）
+   - 熟练度在「熟练」及以上都必须构建招式核心，入门不构建
+   - 核心让招式一证永证、长期不用也不掉熟练度；核心可随时解构，解构后 core=false，下次需重新构建 */
+function skillNeedsCore(level) {
+    return SKILL_LEVELS.indexOf(String(level || '')) >= 1;
+}
+function coreFlagFor(raw, level, contracted, learned) {
+    const eligible = !!contracted && (learned !== false) && skillNeedsCore(level);
+    if (!eligible) return false;
+    if (raw && typeof raw.core === 'boolean') return raw.core;
+    return true;
+}
 const GENDERS = ['雄', '雌', '未知'];
 const TAX_FIELDS = [
     { key: 'domain', label: '域' }, { key: 'kingdom', label: '界' },
@@ -121,31 +134,40 @@ function normalizeIndividual(v) {
     p.spirit = numOrNull(p.spirit);
     p.energy = numOrNull(p.energy);
     p.traits = Array.isArray(p.traits) ? p.traits.map(t => String(t)).filter(t => t && t.trim()).slice(0, 1) : [];
+    const contracted = !!String(p.ownerId == null ? '' : p.ownerId).trim();
     p.skills = Array.isArray(p.skills)
-        ? p.skills.map(s => ({
-            name: String((s && s.name) || '').trim(),
-            level: SKILL_LEVELS.includes(s && s.level) ? s.level : '入门',
-            core: !!(s && s.core)
-        })).filter(s => s.name)
+        ? p.skills.map(s => {
+            const lv = SKILL_LEVELS.includes(s && s.level) ? s.level : '入门';
+            return {
+                name: String((s && s.name) || '').trim(),
+                level: lv,
+                core: coreFlagFor(s, lv, contracted)
+            };
+        }).filter(s => s.name)
         : [];
     const normRacial = (s) => {
         const unlock = Number(s && s.unlockLevel);
+        const lv = SKILL_LEVELS.includes(s && s.level) ? s.level : '入门';
+        const learned = !(s && s.learned === false);
         return {
             name: String((s && s.name) || '').trim(),
-            level: SKILL_LEVELS.includes(s && s.level) ? s.level : '入门',
+            level: lv,
             unlockLevel: (s && s.unlockLevel !== null && s.unlockLevel !== '' && isFinite(unlock)) ? unlock : null,
-            learned: !(s && s.learned === false),
-            core: !!(s && s.core)
+            learned: learned,
+            core: coreFlagFor(s, lv, contracted, learned)
         };
     };
     p.racialSkills = Array.isArray(p.racialSkills) ? p.racialSkills.map(normRacial).filter(s => s.name) : [];
     p.inheritedSkills = Array.isArray(p.inheritedSkills)
-        ? p.inheritedSkills.map(s => ({
-            name: String((s && s.name) || '').trim(),
-            level: SKILL_LEVELS.includes(s && s.level) ? s.level : '入门',
-            mode: ['迅疾', '刚猛'].includes(s && s.mode) ? s.mode : '',
-            core: !!(s && s.core)
-        })).filter(s => s.name)
+        ? p.inheritedSkills.map(s => {
+            const lv = SKILL_LEVELS.includes(s && s.level) ? s.level : '入门';
+            return {
+                name: String((s && s.name) || '').trim(),
+                level: lv,
+                mode: ['迅疾', '刚猛'].includes(s && s.mode) ? s.mode : '',
+                core: coreFlagFor(s, lv, contracted)
+            };
+        }).filter(s => s.name)
         : [];
     p.bloodline = BLOODLINES.includes(p.bloodline) ? p.bloodline : '无';
     p.bloodlineSkill = String(p.bloodlineSkill == null ? '' : p.bloodlineSkill);
@@ -323,6 +345,13 @@ const app = createApp({
             evoPlan: { to: '', keys: [], material: '', environment: '', ritual: '' }
         });
         const form = ref(defaultForm());
+        const isContracted = computed(() => !!(form.value && String(form.value.ownerId || '').trim()));
+        watch(isContracted, (val) => {
+            if (val || !form.value) return;
+            ['skills', 'racialSkills', 'inheritedSkills'].forEach(key => {
+                (form.value[key] || []).forEach(s => { if (s) s.core = false; });
+            });
+        });
         const traitInput = ref('');
         const itemsInput = ref('');
 
@@ -746,6 +775,8 @@ const app = createApp({
             showTraitMenu.value = false;
             activeSkillIndex.value = -1;
             editingSkillIndex.value = -1;
+            editingRacialName.value = '';
+            racialOpen.value = false;
             showModal.value = true;
             nextTick(syncRacialSkills);
         };
@@ -835,6 +866,8 @@ const app = createApp({
 
         /* --------------------------------------------------- 招式与熟练度（默认展示为胶囊，点击才编辑） */
         const editingSkillIndex = ref(-1);
+        const editingRacialName = ref('');
+        const racialOpen = ref(false);
         /* 种族可学下拉：添加招式时直接展开，不用先打字 */
         const speciesPickerIndex = ref(-1);
         const speciesPickerKw = ref('');
@@ -879,7 +912,93 @@ const app = createApp({
             });
             return out;
         });
-        /* 数据落库 / 换种族后对齐：保留已填的领悟等级与核心标记，补新节点，删旧节点 */
+        /* 已领悟的种族招式也属于「招式」：在顶部招式胶囊里展示并可直接改熟练度。
+           若同名招式已在普通招式里，就不重复铺一个胶囊，改名/改熟练度时同步到种族条目。 */
+        const learnedRacialRows = computed(() => racialRows.value.filter(r => r.move && r.move.name && r.entry && r.entry.learned));
+        const racialLearnedCount = computed(() => learnedRacialRows.value.length);
+        const racialMoveCount = computed(() => racialRows.value.filter(r => r.move && r.move.name).length);
+        const racialChipRows = computed(() => {
+            const seen = new Set();
+            form.value.skills.forEach(s => {
+                const nm = String((s && s.name) || '').trim();
+                if (nm) seen.add(nm);
+            });
+            const out = [];
+            learnedRacialRows.value.forEach(r => {
+                const nm = String(r.move.name || '').trim();
+                if (!nm || seen.has(nm)) return;
+                seen.add(nm);
+                out.push({ name: nm, entry: r.entry, rankLabel: r.rankLabel });
+            });
+            return out;
+        });
+        /* 同名普通招式 / 种族招式共用同一个熟练度与核心口径 */
+        const syncSameNameRacial = (name, lv, core) => {
+            const nm = String(name || '').trim();
+            if (!nm) return;
+            form.value.racialSkills.forEach(e => {
+                if (!e || !e.learned || String(e.name || '').trim() !== nm) return;
+                e.level = lv;
+                if (!isContracted.value || !skillNeedsCore(lv)) e.core = false;
+                else if (typeof core === 'boolean') e.core = core;
+                else if (typeof e.core !== 'boolean') e.core = true;
+            });
+        };
+        const syncSameNameNormal = (name, lv, core) => {
+            const nm = String(name || '').trim();
+            if (!nm) return;
+            form.value.skills.forEach(s => {
+                if (!s || String(s.name || '').trim() !== nm) return;
+                s.level = lv;
+                if (!isContracted.value || !skillNeedsCore(lv)) s.core = false;
+                else if (typeof core === 'boolean') s.core = core;
+                else if (typeof s.core !== 'boolean') s.core = true;
+            });
+        };
+        /* 熟练度变化时的核心规则：入门强制无核；从入门升到熟练及以上时自动建核；
+           已在熟练及以上档位之间调整时保留原核心状态（已解构的保持待重建，不自动重建） */
+        const applySkillLevelRule = (obj, lv) => {
+            if (!obj) return;
+            const prevNeeds = skillNeedsCore(obj.level);
+            const nextNeeds = skillNeedsCore(lv);
+            obj.level = lv;
+            if (!isContracted.value || !nextNeeds || obj.learned === false) { obj.core = false; return; }
+            if (!prevNeeds) obj.core = true;
+            else if (typeof obj.core !== 'boolean') obj.core = true;
+        };
+        const coreAllowed = (obj) => isContracted.value && !!obj && obj.learned !== false && skillNeedsCore(obj.level);
+        const coreOn = (obj) => !!(coreAllowed(obj) && obj.core === true);
+        const canToggleCore = (obj) => coreAllowed(obj);
+        const coreTip = (obj) => {
+            if (!obj) return '';
+            if (obj.learned === false) return '未领悟：先领悟种族招式，才能构建招式核心';
+            if (!isContracted.value) return '未与御兽师契约：仅契约精灵可构建招式核心';
+            if (!skillNeedsCore(obj.level)) return '入门：不需构建招式核心';
+            if (obj.core) return '已构建招式核心：一证永证，长期不用也不掉熟练度；点击解构（解构后下次需重新构建）';
+            return '核心已解构：点击重新构建（熟练及以上都需要构建招式核心）';
+        };
+        const toggleSkillCore = (s) => {
+            if (!s) return;
+            if (!isContracted.value) { VowmonDialog.toast('仅与御兽师契约的精灵可构建招式核心', 'warning', { duration: 2600 }); return; }
+            if (!skillNeedsCore(s.level)) { VowmonDialog.toast('入门招式不构建招式核心', 'info', { duration: 2200 }); return; }
+            s.core = !s.core;
+            syncSameNameRacial(s.name, s.level, s.core);
+        };
+        const toggleRacialCore = (entry) => {
+            if (!entry || entry.learned === false) return;
+            if (!isContracted.value) { VowmonDialog.toast('仅与御兽师契约的精灵可构建招式核心', 'warning', { duration: 2600 }); return; }
+            if (!skillNeedsCore(entry.level)) { VowmonDialog.toast('入门招式不构建招式核心', 'info', { duration: 2200 }); return; }
+            entry.core = !entry.core;
+            syncSameNameNormal(entry.name, entry.level, entry.core);
+        };
+        const toggleInheritedCore = (s) => {
+            if (!s) return;
+            if (!isContracted.value) { VowmonDialog.toast('仅与御兽师契约的精灵可构建招式核心', 'warning', { duration: 2600 }); return; }
+            if (!skillNeedsCore(s.level)) { VowmonDialog.toast('入门招式不构建招式核心', 'info', { duration: 2200 }); return; }
+            s.core = !s.core;
+        };
+        const setInheritedLevel = (s, lv) => { applySkillLevelRule(s, lv); };
+        /* 数据落库 / 换种族后对齐：保留已填的领悟等级、熟练度与核心状态，补新节点，删旧节点 */
         const syncRacialSkills = () => {
             const rows = racialRows.value.filter(r => r.move && r.move.name);
             if (!rows.length) return;   // 数据还没落库：保留档案里已有的种族招式，别清空
@@ -892,6 +1011,8 @@ const app = createApp({
                     form.value.racialSkills.push(e);
                 }
                 if (e.unlockLevel == null) e.unlockLevel = r.baseLevel;
+                if (!e.learned || !isContracted.value || !skillNeedsCore(e.level)) e.core = false;
+                else if (typeof e.core !== 'boolean') e.core = true;
             });
         };
         const clampUnlock = (row) => {
@@ -903,14 +1024,38 @@ const app = createApp({
         };
         const toggleRacialLearned = (row) => {
             if (!row || !row.entry) return;
-            row.entry.learned = !row.entry.learned;
-            if (!row.entry.learned) row.entry.core = false;
+            const entry = row.entry;
+            entry.learned = !entry.learned;
+            if (entry.learned) {
+                const same = form.value.skills.find(s => String((s && s.name) || '').trim() === String(entry.name || '').trim());
+                if (same) {
+                    entry.level = same.level || '入门';
+                    entry.core = isContracted.value && skillNeedsCore(entry.level) ? !!same.core : false;
+                } else {
+                    entry.core = isContracted.value && skillNeedsCore(entry.level);
+                }
+            } else {
+                entry.core = false;
+            }
         };
-        const toggleRacialCore = (row) => {
-            if (!row || !row.entry) return;
-            row.entry.core = !row.entry.core;
-            if (row.entry.core) row.entry.learned = true;
+        const racialCoreOn = (entry) => coreOn(entry);
+        const setRacialLevel = (entry, lv) => {
+            if (!entry) return;
+            applySkillLevelRule(entry, lv);
+            syncSameNameNormal(entry.name, lv, entry.core);
         };
+        const setSkillLevel = (s, lv) => {
+            if (!s) return;
+            applySkillLevelRule(s, lv);
+            syncSameNameRacial(s.name, lv, s.core);
+        };
+        const editRacialSkill = (name) => {
+            editingSkillIndex.value = -1;
+            activeSkillIndex.value = -1;
+            speciesPickerIndex.value = -1;
+            editingRacialName.value = editingRacialName.value === name ? '' : name;
+        };
+        const finishRacialSkill = () => { editingRacialName.value = ''; };
 
         const MODE_OPTIONS = [
             { value: '', label: '无' },
@@ -922,14 +1067,28 @@ const app = createApp({
         };
         const removeInheritedSkill = (i) => { form.value.inheritedSkills.splice(i, 1); };
 
-        /* 核心不设上限：超过 4 个只提示，不拦保存 */
-        const coreCount = computed(() => {
+        /* 核心统计：
+           - 仅契约精灵的核心才有效；coreCount 只数当前已构建的核心（解构的不算）
+           - coreEligibleCount 数熟练及以上的招数；coreMissing 为其中尚未构建/已解构的待重建数
+           - 核心不设上限：超过 4 个只提示，不拦保存 */
+        const coreEligibleCount = computed(() => {
             let n = 0;
-            form.value.skills.forEach(s => { if (s.core && String(s.name || '').trim()) n++; });
-            form.value.racialSkills.forEach(s => { if (s.core && s.learned && String(s.name || '').trim()) n++; });
-            form.value.inheritedSkills.forEach(s => { if (s.core && String(s.name || '').trim()) n++; });
+            const hit = (s) => { if (s && String(s.name || '').trim() && skillNeedsCore(s.level)) n++; };
+            form.value.skills.forEach(hit);
+            form.value.racialSkills.forEach(s => { if (s && s.learned) hit(s); });
+            form.value.inheritedSkills.forEach(hit);
             return n;
         });
+        const coreCount = computed(() => {
+            if (!isContracted.value) return 0;
+            let n = 0;
+            const hit = (s) => { if (s && s.core === true && String(s.name || '').trim() && skillNeedsCore(s.level)) n++; };
+            form.value.skills.forEach(hit);
+            form.value.racialSkills.forEach(s => { if (s && s.learned) hit(s); });
+            form.value.inheritedSkills.forEach(hit);
+            return n;
+        });
+        const coreMissing = computed(() => isContracted.value ? Math.max(0, coreEligibleCount.value - coreCount.value) : 0);
         const coreOver = computed(() => coreCount.value > 4);
 
 
@@ -961,16 +1120,25 @@ const app = createApp({
                 VowmonDialog.toast('请先选择种族，再添加招式', 'warning');
                 return;
             }
-            form.value.skills.push({ name: '', level: '入门' });
+            editingRacialName.value = '';
+            form.value.skills.push({ name: '', level: '入门', core: false });
             editingSkillIndex.value = form.value.skills.length - 1;
             activeSkillIndex.value = -1;
             speciesPickerKw.value = '';
             speciesPickerIndex.value = editingSkillIndex.value;
         };
-        const editSkill = (i) => { editingSkillIndex.value = i; };
+        const editSkill = (i) => {
+            editingRacialName.value = '';
+            editingSkillIndex.value = i;
+        };
         const finishSkill = (i) => {
             const s = form.value.skills[i];
             if (s && !String(s.name || '').trim()) form.value.skills.splice(i, 1);
+            else if (s) {
+                if (!isContracted.value || !skillNeedsCore(s.level)) s.core = false;
+                else if (typeof s.core !== 'boolean') s.core = true;
+                syncSameNameRacial(s.name, s.level, s.core);
+            }
             editingSkillIndex.value = -1;
         };
         const removeSkill = (i) => {
@@ -1469,10 +1637,13 @@ const app = createApp({
             traitAdding, openTraitInput, focusTraitInput, cancelTraitInput,
             activeSkillIndex, skillSuggestions, setSkillName,
             editingSkillIndex, skillTypeIcon, newSkill, editSkill, finishSkill, removeSkill,
+            editingRacialName, racialOpen, racialChipRows, racialLearnedCount, racialMoveCount,
+            editRacialSkill, finishRacialSkill, setRacialLevel, setSkillLevel, racialCoreOn, mustHaveCore: skillNeedsCore,
+            isContracted, coreOn, canToggleCore, coreTip, toggleSkillCore, toggleRacialCore, toggleInheritedCore, setInheritedLevel,
             speciesPickerIndex, speciesPickerKw, speciesSkillList, speciesSkillHits,
             toggleSpeciesPicker, onSkillFocus, pickSpeciesSkill, manualSkill,
-            racialRows, racialVersion, clampUnlock, toggleRacialLearned, toggleRacialCore, syncRacialSkills,
-            MODE_OPTIONS, addInheritedSkill, removeInheritedSkill, coreCount, coreOver,
+            racialRows, racialVersion, clampUnlock, toggleRacialLearned, syncRacialSkills,
+            MODE_OPTIONS, addInheritedSkill, removeInheritedSkill, coreCount, coreMissing, coreEligibleCount, coreOver,
             addMilestone,
             fieldTemplates, addCustomField, removeCustomField,
             knownFieldLabels, isTemplateField, toggleTemplateField, applyFieldToAll,
