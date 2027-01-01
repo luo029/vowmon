@@ -18,6 +18,9 @@
     const DISPLAY_FONT = "'Noto Serif SC','Source Han Serif SC','Songti SC','STSong'," + BODY_FONT;
     const NUM_FONT = "'Rajdhani','Bahnschrift','DIN Alternate','Arial Narrow'," + DISPLAY_FONT;
     const FA_FONT = "'Font Awesome 6 Free','Font Awesome 5 Free'";
+    const CARD_FONT_FAMILIES = { wenkai: BODY_FONT, sans: CLEAN_FONT, serif: DISPLAY_FONT };
+    let renderScaleFactor = 2;
+    const DIY_STORE_KEY = 'vowmon-card-diy-v1';
 
     const FONT_CSS = [
         '/css/fonts-card.css'
@@ -591,6 +594,28 @@
             }
             opt.accent = String(opt.accent || (opt.types[0] && opt.types[0].color) || '#3f8f6f').trim();
         }
+        if (opt.textStyle && typeof opt.textStyle === 'object') {
+            const clean = {};
+            Object.keys(opt.textStyle).forEach(k => {
+                const c = opt.textStyle[k] || {};
+                const n = Number(c.size);
+                const size = (isFinite(n) && n >= 8 && n <= 40) ? Math.round(n) : 0;
+                const wrap = (c.wrap === 'sentence' || c.wrap === 'fill') ? c.wrap : '';
+                const nl = Number(c.line);
+                const line = (isFinite(nl) && nl >= 0.8 && nl <= 1.8) ? Math.round(nl * 100) / 100 : 1;
+                const ng = Number(c.gap);
+                const gap = (isFinite(ng) && ng >= 0 && ng <= 30) ? Math.round(ng) : -1;
+                const family = CARD_FONT_FAMILIES[c.family] ? c.family : '';
+                const weight = (c.weight === 'regular' || c.weight === 'bold') ? c.weight : '';
+                const color = /^#[0-9a-fA-F]{6}$/.test(String(c.color || '')) ? String(c.color) : '';
+                if (size || wrap || line !== 1 || gap >= 0 || family || weight || color) {
+                    clean[k] = { size: size, wrap: wrap, line: line, gap: gap, family: family, weight: weight, color: color };
+                }
+            });
+            opt.textStyle = clean;
+        } else {
+            opt.textStyle = {};
+        }
         opt.accent = String(opt.accent || (o.variant === 'item' ? opt.color : '') || (opt.types[0] && opt.types[0].color) || '#4299e1');
         return opt;
     }
@@ -701,30 +726,155 @@
         ctx.fillRect(x, y, w, h);
     }
 
-    /* ------------------------------------------------------- 布局 */
+    /* ------------------------------------------------------- 通用文字 DIY 排版 */
+    /* textStyle[key] = { size: 0 自动 | 8-40, wrap: 'sentence' | 'fill',
+       line: 行距倍率 0.8-1.8, gap: -1 自动或 0-30px 段距,
+       family: ''|'wenkai'|'sans'|'serif', weight: ''|'regular'|'bold', color: ''|hex } */
+    function cardTextAdj(o, key) {
+        const c = o && o.textStyle && o.textStyle[key];
+        const n = c ? Number(c.size) : 0;
+        const wrapMode = c && (c.wrap === 'sentence' || c.wrap === 'fill') ? c.wrap : '';
+        const nl = c ? Number(c.line) : 1;
+        const ng = c ? Number(c.gap) : -1;
+        const family = c && CARD_FONT_FAMILIES[c.family] ? c.family : '';
+        const weight = c && (c.weight === 'regular' || c.weight === 'bold') ? c.weight : '';
+        const color = c && /^#[0-9a-fA-F]{6}$/.test(String(c.color || '')) ? String(c.color) : '';
+        return {
+            size: (isFinite(n) && n >= 8 && n <= 40) ? Math.round(n) : 0,
+            wrap: wrapMode,
+            line: (isFinite(nl) && nl >= 0.8 && nl <= 1.8) ? Math.round(nl * 100) / 100 : 1,
+            gap: (isFinite(ng) && ng >= 0 && ng <= 30) ? Math.round(ng) : -1,
+            family: family, weight: weight, color: color
+        };
+    }
+
+    function layoutCardText(ctx, text, maxW, opt) {
+        const weight = opt.weight || opt.defaultWeight || 700;
+        const familyCss = opt.familyCss || opt.defaultFamily || BODY_FONT;
+        const color = opt.color || '';
+        const applyFont = fs => { ctx.font = weight + ' ' + fs + 'px ' + familyCss; };
+        const raw = moveCleanText(text || '');
+        const sentences = raw ? traitEffectSentences(raw) : [];
+        const out = {
+            font: opt.baseFont, line: opt.baseLine, blocks: [], lines: [], offsets: [], height: 0,
+            weight: weight, fontCss: familyCss, color: color, paraGap: 0
+        };
+        if (!sentences.length) return out;
+        const fixed = opt.size > 0 ? opt.size : 0;
+        let font = fixed || opt.baseFont;
+        /* 句号换行 + 自动字号：逐级缩字号，尽量让每句独占一行；到下限仍放不下才句内换行 */
+        if (!fixed && opt.wrap === 'sentence') {
+            let found = 0;
+            for (let fs = opt.baseFont; fs >= opt.minFont; fs--) {
+                applyFont(fs);
+                if (sentences.every(s => ctx.measureText(s).width <= maxW + 0.5)) { found = fs; break; }
+            }
+            font = found || opt.minFont;
+        }
+        applyFont(font);
+        const blocks = [];
+        if (opt.wrap === 'sentence') {
+            /* 句号换行：每句独立成块，句与句之间才留段距 */
+            sentences.forEach(s => {
+                if (ctx.measureText(s).width <= maxW + 0.5) blocks.push([s]);
+                else blocks.push(wrap(ctx, s, maxW).filter(l => l && l.length));
+            });
+        } else {
+            /* 满行换行：整段按宽度自然流动，不按句号另起一行 */
+            const flow = wrap(ctx, raw, maxW).filter(l => l && l.length);
+            if (flow.length) blocks.push(flow);
+        }
+        const maxLines = opt.maxLines || 0;
+        let total = 0, trimmed = false;
+        const outBlocks = [], lines = [];
+        blocks.forEach(block => {
+            if (trimmed) return;
+            const take = [];
+            for (const ln of block) {
+                if (maxLines && total >= maxLines) { trimmed = true; break; }
+                take.push(ln); lines.push(ln); total++;
+            }
+            if (take.length) outBlocks.push(take);
+        });
+        if (trimmed && lines.length) {
+            let last = lines[lines.length - 1];
+            let cut = Array.from(last);
+            while (cut.length > 1 && ctx.measureText(cut.join('') + '…').width > maxW + 0.5) cut.pop();
+            cut = cut.join('') + '…';
+            lines[lines.length - 1] = cut;
+            const lb = outBlocks[outBlocks.length - 1];
+            lb[lb.length - 1] = cut;
+        }
+        out.font = font;
+        out.line = Math.max(opt.minLine || 14, Math.round(font * (opt.baseLine / opt.baseFont) * (opt.lineScale || 1)));
+        out.paraGap = (opt.wrap === 'sentence' && opt.gap != null && opt.gap >= 0)
+            ? opt.gap
+            : (opt.wrap === 'sentence' && opt.paraGapRatio ? Math.max(3, Math.round(out.line * opt.paraGapRatio)) : 0);
+        /* 每行相对首行基线的偏移（段距只加在句与句之间） */
+        const offsets = [];
+        let acc = 0, first = true;
+        outBlocks.forEach(block => {
+            block.forEach((ln, bi) => {
+                if (first) { first = false; acc = 0; }
+                else acc += out.line + (bi === 0 ? out.paraGap : 0);
+                offsets.push(acc);
+            });
+        });
+        out.blocks = outBlocks;
+        out.lines = lines;
+        out.offsets = offsets;
+        out.height = lines.length ? offsets[offsets.length - 1] + out.line : 0;
+        return out;
+    }
+
+    /* 统一入口：把文字块配置转成 layoutCardText 参数 */
+    function cardBlockLayout(ctx, text, maxW, adj, spec) {
+        const weight = adj.weight === 'regular' ? 500 : adj.weight === 'bold' ? 800 : spec.weight;
+        return layoutCardText(ctx, text, maxW, {
+            baseFont: spec.font, baseLine: spec.line, minFont: spec.minFont || 12,
+            size: adj.size, wrap: adj.wrap || spec.wrap, maxLines: adj.size ? 0 : spec.maxLines,
+            weight: weight, familyCss: CARD_FONT_FAMILIES[adj.family] || spec.family,
+            defaultFamily: spec.family, color: adj.color || '',
+            lineScale: adj.line || 1,
+            gap: adj.gap,
+            paraGapRatio: spec.paraGapRatio || 0
+        });
+    }
+
+    function applyTypoFont(ctx, typo, fallbackColor) {
+        const size = typo.font;
+        ctx.font = (typo.weight || 700) + ' ' + size + 'px ' + (typo.fontCss || BODY_FONT);
+        if (typo.color || fallbackColor) ctx.fillStyle = typo.color || fallbackColor;
+    }
+
     function measure(o) {
         const ctx = document.createElement('canvas').getContext('2d');
         const innerW = W - 52;
         const textW = innerW - 56;
 
-        /* 天禀与图鉴说明统一版式：胶囊标题一行 + 缩进正文（26px/行距45） */
+        /* 天禀与图鉴说明统一版式：胶囊标题一行 + 缩进正文（默认 25px/行距43，DIY 可覆写） */
         const bodyW = innerW - 100;
-        let abLines = [];
-        if (o.ability && o.ability.text) {
-            setFont(ctx, BODY_SIZE, 700);
-            abLines = fitLinesBalanced(ctx, o.ability.text, bodyW, 4);
-        }
-        let ab2Lines = [];
-        if (o.ability2 && o.ability2.text) {
-            setFont(ctx, BODY_SIZE, 700);
-            ab2Lines = fitLinesBalanced(ctx, o.ability2.text, bodyW, 4);
-        }
-        setFont(ctx, BODY_SIZE, 700);
-        /* 图鉴正文左缩进加大后，换行宽度同步收窄；用普通贪心换行 */
-        const descLines = o.desc ? fitLines(ctx, o.desc, bodyW, 5) : [];
+        const layoutAb = (key, text, defWrap, maxLines) => {
+            const adj = cardTextAdj(o, key);
+            return cardBlockLayout(ctx, text || '', bodyW, adj, {
+                font: BODY_SIZE, line: BODY_LINE, minFont: 12, wrap: defWrap, maxLines: maxLines,
+                weight: 700, family: BODY_FONT
+            });
+        };
+        const emptyTypo = { font: BODY_SIZE, line: BODY_LINE, lines: [], offsets: [], height: 0, weight: 700, fontCss: BODY_FONT, color: '' };
+        const abTypo = (o.ability && o.ability.text) ? layoutAb('ability', o.ability.text, 'fill', 4) : emptyTypo;
+        const ab2Typo = (o.ability2 && o.ability2.text) ? layoutAb('ability2', o.ability2.text, 'fill', 4) : emptyTypo;
+        const abLines = abTypo.lines;
+        const ab2Lines = ab2Typo.lines;
+        const descAdj = cardTextAdj(o, 'desc');
+        const descTypo = o.desc ? cardBlockLayout(ctx, o.desc, bodyW, descAdj, {
+            font: BODY_SIZE, line: BODY_LINE, minFont: 12, wrap: 'fill', maxLines: 5,
+            weight: 700, family: BODY_FONT
+        }) : emptyTypo;
+        const descLines = descTypo.lines;
 
-        const abBlock = o.ability ? (abLines.length ? 96 + abLines.length * BODY_LINE : 60) : 0;
-        const ab2Block = o.ability2 ? (ab2Lines.length ? 96 + ab2Lines.length * BODY_LINE : 60) : 0;
+        const abBlock = o.ability ? (abLines.length ? 96 + abTypo.height : 60) : 0;
+        const ab2Block = o.ability2 ? (ab2Lines.length ? 96 + ab2Typo.height : 60) : 0;
         /* 资料行（主人/性格等）：每行一条，单行截断。
            只截“值”，且截断宽度按真实起点（图标 + 标签 + 分隔线）计算，保证不超出右边框 */
         const infoLines = o.info.map(r => {
@@ -784,7 +934,7 @@
         });
         const statsBandH = chips.length ? chipH + 24 : 0;
         const statsBlock = chips.length ? statsBandH + 14 : 0;
-        const descBlock = descLines.length ? 96 + descLines.length * BODY_LINE : 0;
+        const descBlock = descLines.length ? 96 + descTypo.height : 0;
         const gap = ((abBlock || ab2Block || infoBlock) && descBlock) ? 30 : 0;
         /* 说明区上下留白加大一点，纸面更舒展 */
         const bodyPad = 32;
@@ -803,7 +953,7 @@
         if (base + artH < minH) artH = Math.min(minH - base, 840);
         const H = base + artH;
 
-        return { abLines, ab2Lines, descLines, infoLines, abBlock, ab2Block, descBlock, infoBlock, gap, bodyH, artTop, artH, H, footZone, hasFoot,
+        return { abLines, ab2Lines, descLines, abTypo, ab2Typo, descTypo, infoLines, abBlock, ab2Block, descBlock, infoBlock, gap, bodyH, artTop, artH, H, footZone, hasFoot,
             chips, chipH, chipGap, bandPad, statsBandH, statsBlock };
     }
 
@@ -922,7 +1072,7 @@
     /* ------------------------------------------------------- 绘制 */
     function paint(o, img, L) {
         const H = L.H;
-        const S = 2;                       /* 2 倍分辨率，放大也清晰 */
+        const S = renderScaleFactor;        /* 导出倍率可在卡片生成弹窗里选择 */
         const cv = document.createElement('canvas');
         cv.width = W * S;
         cv.height = H * S;
@@ -1223,8 +1373,9 @@
 
         /* 天禀 / 血脉招式块：与图鉴说明同版式（渐变胶囊标题 + 缩进正文），
            标题胶囊后跟加粗的名字，正文与图鉴说明同字号同缩进 */
-        const drawAbBlock = (ab, lines, block) => {
+        const drawAbBlock = (ab, lines, block, typo) => {
             if (!ab) return;
+            typo = typo || { font: BODY_SIZE, line: BODY_LINE };
             setDisplayFont(ctx, 23, 900);
             const tagW = ctx.measureText(ab.tag).width + 62;
             const tagX = left + 24;
@@ -1257,16 +1408,16 @@
             }
 
             if (lines.length) {
-                setFont(ctx, BODY_SIZE, 700);
-                ctx.fillStyle = '#2f3945';
+                applyTypoFont(ctx, typo, '#2f3945');
+                const offs = typo.offsets || [];
                 lines.forEach((ln, i) => {
-                    drawTextLine(ctx, ln, left + 50, ty + 88 + i * BODY_LINE, bodyW, BODY_SIZE);
+                    drawTextLine(ctx, ln, left + 50, ty + 88 + (offs[i] != null ? offs[i] : i * typo.line), bodyW, typo.font);
                 });
             }
             ty += block;
         };
-        drawAbBlock(o.ability, L.abLines, L.abBlock);
-        drawAbBlock(o.ability2, L.ab2Lines, L.ab2Block);
+        drawAbBlock(o.ability, L.abLines, L.abBlock, L.abTypo);
+        drawAbBlock(o.ability2, L.ab2Lines, L.ab2Block, L.ab2Typo);
 
         /* 资料行（主人 / 性格等）：图标 + 标签 + 值，一行一条 */
         if (o.info.length) {
@@ -1337,11 +1488,11 @@
             ctx.fillStyle = '#fff';
             ctx.fillText(o.descLabel, tagX + (book ? 38 : 16), tagY + 29);
 
-            setFont(ctx, BODY_SIZE, 700);
-            ctx.fillStyle = '#2f3945';
+            applyTypoFont(ctx, L.descTypo, '#2f3945');
             /* 标题胶囊与正文留一段呼吸感，正文小幅缩进、与标题文字对齐 */
+            const descOffs = L.descTypo.offsets || [];
             L.descLines.forEach((ln, i) => {
-                drawTextLine(ctx, ln, left + 50, ty + 88 + i * BODY_LINE, bodyW, BODY_SIZE);
+                drawTextLine(ctx, ln, left + 50, ty + 88 + (descOffs[i] != null ? descOffs[i] : i * L.descTypo.line), bodyW, L.descTypo.font);
             });
         }
 
@@ -1924,8 +2075,12 @@
         const inner = BW - 36;
         const rawBlocks = [];
         if (o.desc) {
-            setFont(ctx, 26, 700);
-            rawBlocks.push({ type: 'desc', lines: fitLinesBalanced(ctx, o.desc, inner, 6) });
+            const adj = cardTextAdj(o, 'desc');
+            const descLay = cardBlockLayout(ctx, o.desc, inner, adj, {
+                font: 26, line: 44, minFont: 12, wrap: 'fill', maxLines: 6,
+                weight: 700, family: BODY_FONT
+            });
+            rawBlocks.push({ type: 'desc', lines: descLay.lines, typo: descLay });
         }
         if (o.obtain.length) {
             setFont(ctx, 24, 700);
@@ -1943,8 +2098,9 @@
             const bodyTop = top + 68;
             if (b.type === 'desc') {
                 blk.lines = b.lines;
+                blk.typo = b.typo;
                 blk.bodyTop = bodyTop;
-                blk.h = 68 + b.lines.length * 44 + 18;
+                blk.h = 68 + b.typo.height + 18;
             } else if (b.type === 'obtain') {
                 let iy = 0;
                 blk.items = b.items.map(ls => {
@@ -2024,11 +2180,13 @@
             const bodyTop = b.bodyTop;
             if (b.type === 'desc') {
                 itemBlockHeader(ctx, '说明', bx, top + 14, acc, false);
-                setFont(ctx, 26, 700);
-                ctx.fillStyle = '#2d3742';
+                const dtypo = b.typo || { font: 26, line: 44, offsets: [], weight: 700, fontCss: BODY_FONT, color: '' };
+                applyTypoFont(ctx, dtypo, '#2d3742');
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'alphabetic';
-                b.lines.forEach((line, i) => drawTextLine(ctx, line, bx, bodyTop + 27 + i * 44, inner, 26));
+                const firstBase = Math.round(dtypo.font * 1.04);
+                const offs = dtypo.offsets || [];
+                b.lines.forEach((line, i) => drawTextLine(ctx, line, bx, bodyTop + firstBase + (offs[i] != null ? offs[i] : i * dtypo.line), inner, dtypo.font));
             } else if (b.type === 'obtain') {
                 itemBlockHeader(ctx, '获取方式', bx, top + 14, acc, false);
                 const nums = ['一', '二', '三'];
@@ -2095,8 +2253,12 @@
         const boxPad = 24;
         const inner = rw - boxPad * 2;
         if (o.desc) {
-            setFont(ctx, 21, 700);
-            rawBlocks.push({ type: 'desc', lines: fitLinesBalanced(ctx, o.desc, inner, 4) });
+            const adj = cardTextAdj(o, 'desc');
+            const descLay = cardBlockLayout(ctx, o.desc, inner, adj, {
+                font: 21, line: 33, minFont: 12, wrap: 'fill', maxLines: 4,
+                weight: 700, family: BODY_FONT
+            });
+            rawBlocks.push({ type: 'desc', lines: descLay.lines, typo: descLay });
         }
         if (o.obtain.length) {
             setFont(ctx, 19, 700);
@@ -2114,8 +2276,9 @@
             const bodyTop = top + 54;
             if (b.type === 'desc') {
                 blk.lines = b.lines;
+                blk.typo = b.typo;
                 blk.bodyTop = bodyTop;
-                blk.h = 54 + b.lines.length * 33 + 12;
+                blk.h = 54 + b.typo.height + 12;
             } else if (b.type === 'obtain') {
                 let iy = 0;
                 blk.items = b.items.map(ls => {
@@ -2229,11 +2392,13 @@
             const bodyTop = b.bodyTop;
             if (b.type === 'desc') {
                 itemBlockHeader(ctx, '说明', bx, top + 10, acc, true);
-                setFont(ctx, 21, 700);
-                ctx.fillStyle = '#2d3742';
+                const dtypo = b.typo || { font: 21, line: 33, offsets: [], weight: 700, fontCss: BODY_FONT, color: '' };
+                applyTypoFont(ctx, dtypo, '#2d3742');
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'alphabetic';
-                b.lines.forEach((line, i) => drawTextLine(ctx, line, bx, bodyTop + 22 + i * 33, inner, 21));
+                const firstBase = Math.round(dtypo.font * 1.05);
+                const offs = dtypo.offsets || [];
+                b.lines.forEach((line, i) => drawTextLine(ctx, line, bx, bodyTop + firstBase + (offs[i] != null ? offs[i] : i * dtypo.line), inner, dtypo.font));
             } else if (b.type === 'obtain') {
                 itemBlockHeader(ctx, '获取方式', bx, top + 10, acc, true);
                 const nums = ['一', '二', '三'];
@@ -2279,7 +2444,7 @@
 
     function paintItem(o, img, L) {
         const H = L.H;
-        const S = 2;
+        const S = renderScaleFactor;
         const cv = document.createElement('canvas');
         cv.width = W * S;
         cv.height = H * S;
@@ -2407,17 +2572,50 @@
     const MOVE_EFFECT_FONT = 24, MOVE_EFFECT_LINE = 40, MOVE_EFFECT_MAX = 8;
     const MOVE_DESC_FONT = 23, MOVE_DESC_LINE = 36, MOVE_DESC_MAX = 4;
     const MOVE_CHIP_PAD = 10, MOVE_CHIP_GAP = 5, MOVE_CHIP_H = 34;
-    /* 固定卡面高度；内容偏长时按比例整体缩小字体与行距，保证不溢出 */
-    function moveTypo(k) {
+    const MOVE_CLAUSE_END = new Set(['。', '；', '！', '？', '：', '.', ';', '!', '?', '：']);
+    /* 固定卡面高度；内容偏长时按比例整体缩小字体与行距，保证不溢出；DIY 可固定某块字号 */
+    function moveTypo(k, fixed) {
         const sc = Math.max(0.55, Math.min(1, k));
         const r = n => Math.round(n * sc);
-        return {
+        const typo = {
             scale: sc,
             descFont: r(MOVE_DESC_FONT), descLine: r(MOVE_DESC_LINE),
             effectFont: r(MOVE_EFFECT_FONT), effectLine: r(MOVE_EFFECT_LINE),
             chipPad: Math.max(6, r(MOVE_CHIP_PAD)), chipGap: Math.max(3, r(MOVE_CHIP_GAP)),
             chipH: Math.max(24, r(MOVE_CHIP_H)), chipNameFont: Math.max(14, r(20)), chipNumFont: Math.max(16, r(23))
         };
+        if (fixed && fixed.effectFont) {
+            const fs = fixed.effectFont;
+            const es = fs / MOVE_EFFECT_FONT;
+            typo.effectFont = fs;
+            typo.effectLine = Math.max(18, Math.round(MOVE_EFFECT_LINE * es));
+            typo.chipPad = Math.max(5, Math.round(MOVE_CHIP_PAD * Math.max(0.68, es)));
+            typo.chipGap = Math.max(3, Math.round(MOVE_CHIP_GAP * Math.max(0.68, es)));
+            typo.chipH = Math.max(22, Math.round(MOVE_CHIP_H * Math.max(0.68, es)));
+            typo.chipNameFont = Math.max(12, Math.round(20 * es));
+            typo.chipNumFont = Math.max(13, Math.round(23 * es));
+        }
+        if (fixed && fixed.descFont) {
+            typo.descFont = fixed.descFont;
+            typo.descLine = Math.max(16, Math.round(MOVE_DESC_LINE * fixed.descFont / MOVE_DESC_FONT));
+        }
+        return typo;
+    }
+
+    function moveSentenceCount(text) {
+        let n = 0;
+        moveEffectTokens(text).forEach(toks => {
+            let open = false;
+            toks.forEach(t => {
+                if (t.type !== 'text') { open = true; return; }
+                Array.from(t.text).forEach(ch => {
+                    if (ch.trim()) open = true;
+                    if (MOVE_CLAUSE_END.has(ch)) { n++; open = false; }
+                });
+            });
+            if (open) n++;
+        });
+        return Math.max(1, n);
     }
 
     function moveEffectTokens(text) {
@@ -2448,8 +2646,14 @@
 
     function buildMoveEffectLines(ctx, text, maxW, maxLines, typo) {
         typo = typo || moveTypo(1);
+        const efCss = typo.effectFontCss || CLEAN_FONT;
+        const efWeight = typo.effectWeight || 700;
+        const efGap = typo.effectParaGap || 0;
+        const efWrap = typo.effectWrap || 'fill';
+        const setEf = fs => { ctx.font = efWeight + ' ' + fs + 'px ' + efCss; };
         const paras = moveEffectTokens(text);
         const lines = [];
+        let breakNext = false;
         paras.forEach(toks => {
             const atoms = [];
             toks.forEach(t => {
@@ -2464,15 +2668,15 @@
                         w: typo.chipPad * 2 + nameW + typo.chipGap + numW
                     });
                 } else {
+                    setEf(typo.effectFont);
                     Array.from(t.text).forEach(ch => {
-                        setCleanFont(ctx, typo.effectFont, 700);
                         atoms.push({ kind: 'char', ch: ch, w: ctx.measureText(ch).width });
                     });
                 }
             });
             /* 先按标点切分句，整句能放下就不劈开；超长句再按字符回退换行 */
             /* 招式效果不按逗号断行：逗号留在句内自然排满，句号/分号等句末标点才分句 */
-            const CLAUSE_END = new Set(['。', '；', '！', '？', '：', '.', ';', '!', '?', '：']);
+            const CLAUSE_END = MOVE_CLAUSE_END;
             const clauses = [];
             let clause = [];
             atoms.forEach(a => {
@@ -2482,7 +2686,14 @@
             if (clause.length) clauses.push(clause);
             const widthOf = arr => arr.reduce((sum, a) => sum + a.w, 0);
             let cur = [], curW = 0;
-            const flush = () => { if (cur.length) { lines.push(cur); cur = []; curW = 0; } };
+            const flush = () => {
+                if (cur.length) {
+                    if (breakNext && lines.length && efGap) cur.gapBefore = efGap;
+                    lines.push(cur);
+                    cur = []; curW = 0;
+                }
+                breakNext = false;
+            };
             const pushAtom = a => {
                 if (!cur.length && a.kind === 'char' && a.ch === ' ') return;
                 if (cur.length && curW + a.w > maxW + 0.5) {
@@ -2514,14 +2725,20 @@
                     cl.forEach(pushAtom);
                     flush();
                 }
+                /* 句末标点强制换行：仅「句号换行」模式需要；满行换行则继续自然排满 */
+                const tail = cl[cl.length - 1];
+                if (efWrap === 'sentence' && tail && tail.kind === 'char' && MOVE_CLAUSE_END.has(tail.ch)) { flush(); breakNext = true; }
             });
             flush();
+            breakNext = true;
         });
         if (!lines.length) return [];
         if (lines.length > maxLines) {
             const out = lines.slice(0, maxLines);
-            const last = out[maxLines - 1].slice();
-            setCleanFont(ctx, typo.effectFont, 700);
+            const orig = out[maxLines - 1];
+            const last = orig.slice();
+            if (orig.gapBefore) last.gapBefore = orig.gapBefore;
+            setEf(typo.effectFont);
             const ellW = ctx.measureText('…').width;
             const widthOf = arr => arr.reduce((s, a) => s + a.w, 0);
             while (last.length > 1 && widthOf(last) + ellW > maxW) last.pop();
@@ -2534,9 +2751,14 @@
 
     function drawMoveEffectLines(ctx, lines, x, firstBaseline, accent, typo) {
         typo = typo || moveTypo(1);
+        const efCss = typo.effectFontCss || CLEAN_FONT;
+        const efWeight = typo.effectWeight || 700;
+        const efColor = typo.effectColor || '#273541';
         ctx.textAlign = 'left';
+        let yOff = 0;
         lines.forEach((line, li) => {
-            const y = firstBaseline + li * typo.effectLine;
+            if (li > 0) yOff += typo.effectLine + (line.gapBefore || 0);
+            const y = firstBaseline + yOff;
             let cx = x;
             line.forEach(a => {
                 if (a.kind === 'stat') {
@@ -2562,8 +2784,8 @@
                     ctx.fillText(a.num, cx + typo.chipPad + a.nameW + typo.chipGap, top + typo.chipH / 2 + 1);
                     cx += a.w;
                 } else {
-                    setCleanFont(ctx, typo.effectFont, 700);
-                    ctx.fillStyle = '#273541';
+                    ctx.font = efWeight + ' ' + typo.effectFont + 'px ' + efCss;
+                    ctx.fillStyle = efColor;
                     ctx.textBaseline = 'alphabetic';
                     ctx.fillText(a.ch, cx, y);
                     cx += a.w;
@@ -2644,19 +2866,58 @@
 
         const rawDesc = o.desc ? moveCleanText(o.desc) : '';
         const rawEffect = o.effect ? moveCleanText(o.effect) : '';
+        const effAdj = cardTextAdj(o, 'effect');
+        const descAdj = cardTextAdj(o, 'desc');
+        const effWrap = effAdj.wrap || 'fill';
+        const descWrap = descAdj.wrap || 'fill';
+        const effFontCss = CARD_FONT_FAMILIES[effAdj.family] || CLEAN_FONT;
+        const effWeight = effAdj.weight === 'regular' ? 500 : effAdj.weight === 'bold' ? 800 : 700;
+        const effTypoExtra = {
+            effectWeight: effWeight,
+            effectFontCss: effFontCss,
+            effectColor: effAdj.color || '#273541',
+            effectParaGap: effAdj.gap >= 0 ? effAdj.gap : 0,
+            effectWrap: effWrap
+        };
         /* 先预留学习数量 / 来源 / 页脚，剩余高度给信息纸；内容超长时自动降字号 */
         let extraBelow = 0;
         if (o.learnersCount > 0 || o.stoneCount > 0) extraBelow += 50;
         if (o.origin) extraBelow += 32;
         const panelBottomLimit = (L.hasFoot ? MOVE_H - 72 : MOVE_H - 28) - extraBelow;
         const maxPanelH = Math.max(120, panelBottomLimit - L.panelTop);
+        /* 句号换行 + 自动字号：从 24 往下找能让每句独占一行的最大字号 */
+        let singleFont = 0;
+        if (rawEffect && effWrap === 'sentence' && !effAdj.size) {
+            const sCount = moveSentenceCount(rawEffect);
+            for (let fs = MOVE_EFFECT_FONT; fs >= 12; fs--) {
+                const testTypo = Object.assign(moveTypo(1, { effectFont: fs }), effTypoExtra);
+                const testLines = buildMoveEffectLines(ctx, rawEffect, RW - 48, 99, testTypo);
+                if (testLines.length <= sCount) { singleFont = fs; break; }
+            }
+            if (!singleFont) singleFont = 12;
+        }
         const scales = [1, 0.98, 0.95, 0.92, 0.9, 0.86, 0.82, 0.78, 0.74, 0.7, 0.66, 0.62, 0.58, 0.55];
         let chosen = null;
         for (const k of scales) {
-            const typo = moveTypo(k);
-            setCleanFont(ctx, typo.descFont, 500);
-            const descLines = rawDesc ? fitLinesBalanced(ctx, rawDesc, RW - 44, MOVE_DESC_MAX).filter(l => l && l.length) : [];
-            const effectLines = rawEffect ? buildMoveEffectLines(ctx, rawEffect, RW - 48, MOVE_EFFECT_MAX, typo) : [];
+            const typoBase = moveTypo(k, {
+                effectFont: singleFont || effAdj.size || 0,
+                descFont: descAdj.size || 0
+            });
+            if (effAdj.line && effAdj.line !== 1) {
+                typoBase.effectLine = Math.max(14, Math.round(typoBase.effectLine * effAdj.line));
+            }
+            Object.assign(typoBase, effTypoExtra);
+            const descLay = rawDesc ? cardBlockLayout(ctx, rawDesc, RW - 44, descAdj, {
+                font: typoBase.descFont, line: typoBase.descLine, minFont: 12, wrap: descWrap, maxLines: MOVE_DESC_MAX,
+                weight: 500, family: CLEAN_FONT
+            }) : { font: typoBase.descFont, line: typoBase.descLine, lines: [], offsets: [], height: 0, weight: 500, fontCss: CLEAN_FONT, color: '' };
+            const typo = Object.assign({}, typoBase, {
+                descFont: descLay.font, descLine: descLay.line,
+                descWeight: descLay.weight, descFontCss: descLay.fontCss, descColor: descLay.color
+            });
+            const descLines = descLay.lines;
+            const effectLines = rawEffect ? buildMoveEffectLines(ctx, rawEffect, RW - 48, effAdj.size ? 99 : MOVE_EFFECT_MAX, typo) : [];
+            const effectGaps = effectLines.reduce((s, l) => s + (l.gapBefore || 0), 0);
             const hasPanel = !!(descLines.length || effectLines.length);
             let cursor = L.panelTop + 22;
             let descLabelTop = 0, descTextTop = 0, dividerY = 0, effectPillTop = 0, effectFirstBaseline = 0;
@@ -2664,7 +2925,7 @@
                 descLabelTop = cursor;
                 cursor += 24 + 12;
                 descTextTop = cursor;
-                cursor += typo.descLine * descLines.length;
+                cursor += descLay.height;
                 if (effectLines.length) { dividerY = cursor + 15; cursor = dividerY + 1 + 15; }
                 else cursor += 2;
             }
@@ -2673,10 +2934,10 @@
                 effectPillTop = cursor;
                 cursor += 28 + 12;
                 effectFirstBaseline = cursor + 28;
-                cursor += 28 + typo.effectLine * (effectLines.length - 1) + 18;
+                cursor += 28 + typo.effectLine * (effectLines.length - 1) + effectGaps + 18;
             }
             const panelH = hasPanel ? Math.max(0, cursor + 22 - L.panelTop) : 0;
-            const cand = { typo, descLines, effectLines, hasPanel, panelH, descLabelTop, descTextTop, dividerY, effectPillTop, effectFirstBaseline };
+            const cand = { typo, descLay, descLines, effectLines, hasPanel, panelH, descLabelTop, descTextTop, dividerY, effectPillTop, effectFirstBaseline };
             if (!chosen) chosen = cand;
             if (panelH <= maxPanelH) { chosen = cand; break; }
             if (chosen && panelH < chosen.panelH) chosen = cand;
@@ -2685,6 +2946,11 @@
         L.typo = t.typo;
         const descLines = t.descLines, effectLines = t.effectLines, panelH = t.panelH;
         const hasPanel = t.hasPanel;
+        /* 字号调大导致内容超高时，卡片同步加高而不裁切文字 */
+        let H = MOVE_H;
+        const needH = hasPanel ? L.panelTop + panelH + extraBelow + (L.hasFoot ? 72 : 28) : 0;
+        if (needH > H) H = needH;
+        L.H = H;
         /* 短内容时信息纸在右侧可用高度内垂直居中，避免卡片下方出现一大块突兀留白 */
         let panelDelta = 0;
         if (hasPanel && extraBelow === 0) panelDelta = Math.max(0, Math.round((panelBottomLimit - L.panelTop - panelH) / 2));
@@ -2692,7 +2958,7 @@
             x: RX, top: L.panelTop + panelDelta, w: RW, h: panelH,
             descOn: descLines.length > 0,
             descLabelTop: t.descLabelTop + panelDelta, descTextTop: t.descTextTop + panelDelta,
-            descLines, dividerY: t.dividerY + panelDelta,
+            descLines, descTypo: t.descLay, dividerY: t.dividerY + panelDelta,
             effectPillTop: t.effectPillTop + panelDelta, effectFirstBaseline: t.effectFirstBaseline + panelDelta, effectLines
         } : null;
 
@@ -2715,7 +2981,6 @@
             cursor += 26 + 6;
         }
         L.contentEnd = cursor;
-        L.H = MOVE_H;
         return L;
     }
     function paintMoveFrame(ctx, W, H, o) {
@@ -2803,7 +3068,7 @@
         const H = L.H;
         const acc = o.accent;
         const on = itemOnAccent(acc);
-        const S = 2;
+        const S = renderScaleFactor;
         const cv = document.createElement('canvas');
         cv.width = W * S;
         cv.height = H * S;
@@ -2921,11 +3186,12 @@
                 c.textAlign = 'left';
                 c.textBaseline = 'middle';
                 c.fillText('招式说明', px + 46, p.descLabelTop + 13);
-                setCleanFont(c, L.typo.descFont, 500);
-                c.fillStyle = '#3f4a57';
+                const dtypo = p.descTypo || L.typo;
+                applyTypoFont(c, dtypo, '#3f4a57');
                 c.textBaseline = 'alphabetic';
-                const descLeading = Math.round(27 * L.typo.scale);
-                p.descLines.forEach((ln, i) => drawTextLine(c, ln, px + 22, p.descTextTop + descLeading + i * L.typo.descLine, pw - 44, L.typo.descFont));
+                const descLeading = Math.max(16, Math.round(dtypo.font * 1.17));
+                const descOffs = dtypo.offsets || [];
+                p.descLines.forEach((ln, i) => drawTextLine(c, ln, px + 22, p.descTextTop + descLeading + (descOffs[i] != null ? descOffs[i] : i * dtypo.line), pw - 44, dtypo.font));
             }
             if (p.dividerY) {
                 const dg = c.createLinearGradient(px + 22, 0, px + pw - 22, 0);
@@ -3004,6 +3270,47 @@
        固定 780×380 横版典藏卡：左侧属性色面板（属性徽记 + 名称），
        右侧象牙信息纸（上：天禀效果；下：天禀描述/来源），底部 VOWMON WIKI 页脚。 */
     const TRAIT_H = 380;
+    /* 天禀效果分句排版：按句号/问号/叹号拆成独立段落，每句自己换行；
+       句内优先在逗号等停顿处折行，避免「上一句尾巴 + 下一句开头」挤在同一行。 */
+    function traitEffectSentences(text) {
+        const out = [];
+        String(text == null ? '' : text).replace(/\r/g, '').split('\n').forEach(rawLine => {
+            const line = rawLine.trim();
+            if (!line) return;
+            const parts = line.match(/[^。！？!?]+[。！？!?]+[”’」』】）)]*|[^。！？!?]+$/g) || [line];
+            parts.forEach(p => { const s = p.trim(); if (s) out.push(s); });
+        });
+        return out;
+    }
+    function traitEffectBlocks(ctx, text, maxW, maxPerBlock, maxTotalLines) {
+        const blocks = [];
+        traitEffectSentences(text).forEach(sentence => {
+            const lines = fitLinesBalanced(ctx, sentence, maxW, maxPerBlock).filter(l => l && l.length);
+            if (lines.length) blocks.push(lines);
+        });
+        if (!blocks.length) return [];
+        let count = 0, trimmed = false;
+        const out = [];
+        for (const block of blocks) {
+            if (count >= maxTotalLines) { trimmed = true; break; }
+            let lines = block;
+            if (count + lines.length > maxTotalLines) {
+                lines = lines.slice(0, maxTotalLines - count);
+                trimmed = true;
+            }
+            if (lines.length) { out.push(lines.slice()); count += lines.length; }
+            if (trimmed) break;
+        }
+        if (trimmed && out.length) {
+            const lastBlock = out[out.length - 1];
+            const lastLine = lastBlock[lastBlock.length - 1] || '';
+            const chars = Array.from(lastLine);
+            while (chars.length > 1 && ctx.measureText(chars.join('') + '…').width > maxW) chars.pop();
+            lastBlock[lastBlock.length - 1] = chars.join('') + '…';
+        }
+        return out;
+    }
+
     function measureTrait(o) {
         const ctx = document.createElement('canvas').getContext('2d');
         const RX = 270, RW = 480, right = W - 30, footY = TRAIT_H - 56;
@@ -3064,48 +3371,72 @@
         const rawDesc = o.desc ? moveCleanText(o.desc) : '';
         const rawOrigin = o.origin ? ('来源：' + o.origin.replace(/\s+/g, ' ')) : '';
         const innerW = RW - 52;
-        const zoneTop = 24, zoneBottom = footY - 14;
-        const scales = [1, 0.96, 0.92, 0.88, 0.84, 0.8, 0.76, 0.72, 0.68, 0.64];
-        let chosen = null;
-        for (const k of scales) {
-            const typo = {
-                scale: k,
-                effectFont: Math.round(24 * k), effectLine: Math.round(36 * k),
-                descFont: Math.round(21 * k), descLine: Math.round(31 * k)
-            };
-            setCleanFont(ctx, typo.effectFont, 700);
-            const effectLines = rawEffect ? fitLinesBalanced(ctx, rawEffect, innerW, 4).filter(l => l && l.length) : [];
-            setCleanFont(ctx, typo.descFont, 500);
-            const descLines = rawDesc ? fitLinesBalanced(ctx, rawDesc, innerW, 3).filter(l => l && l.length) : [];
-            setFont(ctx, 14, 600);
-            const originLines = rawOrigin ? fitLines(ctx, rawOrigin, innerW, 1) : [];
-            let cursor = 24;
-            let effectLabelTop = 0, effectTextTop = 0, dividerY = 0, descLabelTop = 0, descTextTop = 0, originTop = 0;
-            if (effectLines.length) {
-                effectLabelTop = cursor;
-                cursor += 28 + 12;
-                effectTextTop = cursor;
-                cursor += typo.effectLine * effectLines.length;
-            }
-            if (descLines.length) {
-                if (effectLines.length) { dividerY = cursor + 14; cursor = dividerY + 15; }
-                descLabelTop = cursor;
-                cursor += 20 + 10;
-                descTextTop = cursor;
-                cursor += typo.descLine * descLines.length;
-            }
-            if (originLines.length) {
-                if (effectLines.length || descLines.length) cursor += 10;
-                originTop = cursor;
-                cursor += 20;
-            }
-            const panelH = cursor + 24;
-            const panelTop = zoneTop + Math.max(0, Math.round((zoneBottom - zoneTop - panelH) / 2));
-            const cand = { typo, effectLines, descLines, originLines, panelH, panelTop, effectLabelTop: panelTop + effectLabelTop, effectTextTop: panelTop + effectTextTop, dividerY: dividerY ? panelTop + dividerY : 0, descLabelTop: panelTop + descLabelTop, descTextTop: panelTop + descTextTop, originTop: originTop ? panelTop + originTop : 0 };
-            if (!chosen) chosen = cand;
-            if (panelH <= zoneBottom - zoneTop) { chosen = cand; break; }
-            if (chosen && panelH < chosen.panelH) chosen = cand;
+        const zoneTop = 24;
+        const effAdj = cardTextAdj(o, 'effect');
+        const descAdj = cardTextAdj(o, 'desc');
+        const effWrap = effAdj.wrap || 'sentence';
+        const descWrap = descAdj.wrap || 'fill';
+        const effLay = rawEffect ? cardBlockLayout(ctx, rawEffect, innerW, effAdj, {
+            font: 24, line: 32, minFont: 12, wrap: effWrap, maxLines: 5,
+            weight: 700, family: CLEAN_FONT, paraGapRatio: 0.12
+        }) : { font: 24, line: 32, blocks: [], lines: [], offsets: [], height: 0, paraGap: 0, weight: 700, fontCss: CLEAN_FONT, color: '' };
+        const descBase = (rawEffect && !effAdj.size && effLay.font < 24 && !descAdj.size)
+            ? Math.max(13, Math.round(21 * effLay.font / 24)) : 21;
+        const descBaseLine = Math.max(18, Math.round(30 * descBase / 21));
+        const descLay = rawDesc ? cardBlockLayout(ctx, rawDesc, innerW, descAdj, {
+            font: descBase, line: descBaseLine, minFont: 12, wrap: descWrap, maxLines: 3,
+            weight: 500, family: CLEAN_FONT
+        }) : { font: descBase, line: descBaseLine, blocks: [], lines: [], offsets: [], height: 0, weight: 500, fontCss: CLEAN_FONT, color: '' };
+        const typo = {
+            scale: effLay.font / 24,
+            effectFont: effLay.font, effectLine: effLay.line,
+            effectWeight: effLay.weight, effectFontCss: effLay.fontCss, effectColor: effLay.color,
+            descFont: descLay.font, descLine: descLay.line, descOffsets: descLay.offsets,
+            descWeight: descLay.weight, descFontCss: descLay.fontCss, descColor: descLay.color
+        };
+        const effectBlocks = effLay.blocks;
+        const effectLines = effLay.lines;
+        const effectLineCount = effectLines.length;
+        const effectParaGap = effLay.paraGap;
+        const descLines = descLay.lines;
+        setFont(ctx, 14, 600);
+        const originLines = rawOrigin ? fitLines(ctx, rawOrigin, innerW, 1) : [];
+        let cursor = 18;
+        let effectLabelTop = 0, effectTextTop = 0, dividerY = 0, descLabelTop = 0, descTextTop = 0, originTop = 0;
+        if (effectLines.length) {
+            effectLabelTop = cursor;
+            cursor += 28 + 12;
+            effectTextTop = cursor;
+            cursor += effLay.height;
         }
+        if (descLines.length) {
+            if (effectLines.length) { dividerY = cursor + 10; cursor = dividerY + 12; }
+            descLabelTop = cursor;
+            cursor += 20 + 8;
+            descTextTop = cursor;
+            cursor += descLay.height;
+        }
+        if (originLines.length) {
+            if (effectLines.length || descLines.length) cursor += 10;
+            originTop = cursor;
+            cursor += 20;
+        }
+        const panelH = cursor + 18;
+        /* 字号调大导致纸面超高时同步加高卡片，避免压到页脚 */
+        const FOOT_H = 56;
+        const H = Math.max(TRAIT_H, panelH + zoneTop + 14 + FOOT_H);
+        const footerY = H - FOOT_H;
+        const zoneBottom = footerY - 14;
+        const panelTop = zoneTop + Math.max(0, Math.round((zoneBottom - zoneTop - panelH) / 2));
+        L.H = H;
+        L.footY = footerY;
+        const chosen = {
+            typo, effectLines, effectBlocks, effectParaGap, descLines, originLines, panelH, panelTop,
+            effectLabelTop: panelTop + effectLabelTop, effectTextTop: panelTop + effectTextTop,
+            dividerY: dividerY ? panelTop + dividerY : 0,
+            descLabelTop: panelTop + descLabelTop, descTextTop: panelTop + descTextTop,
+            originTop: originTop ? panelTop + originTop : 0
+        };
         const hasPanel = !!(chosen.effectLines.length || chosen.descLines.length || chosen.originLines.length);
         L.typo = chosen.typo;
         L.panel = hasPanel ? Object.assign({ x: RX, w: RW, h: chosen.panelH }, chosen) : null;
@@ -3222,7 +3553,7 @@
         const primary = o.types[0] || null;
         const primaryColor = (primary && primary.color) || acc;
         const primaryGlyph = primary ? faGlyph(primary.icon || typeIconClass(primary.name)) : '';
-        const S = 2;
+        const S = renderScaleFactor;
         const cv = document.createElement('canvas');
         cv.width = W0 * S; cv.height = H * S;
         const c = cv.getContext('2d');
@@ -3321,22 +3652,38 @@
             const tune = getTraitHeadFocus(spriteKey);
             const headFocus = (tune && tune.s !== undefined) ? tune : null;
             const rotDeg = (tune && tune.rot !== undefined) ? tune.rot : 0;
-            /* 普通立绘从头顶最上缘开始裁，触角/耳朵/帽子全部保留；展翼型按头所在的中间区域裁 */
+            /* 从上往下裁：裁框上沿不得低于精灵实际内容顶缘（头顶/耳朵/角/触角等），
+               若原头框上沿切到了内容，就固定下沿把上沿往上扩到内容顶，保证头顶细节完整；
+               已经完整包住顶部的保持原框，避免展翼型精灵把翅膀顶当头顶、把脸挤到角上。 */
             let side, sx, sy;
             if (headFocus) {
-                side = Math.max(1, Math.min(iw, ih) * headFocus.s);
-                sx = iw * headFocus.cx - side / 2;
-                sy = ih * headFocus.cy - side / 2;
+                const baseSide = Math.max(1, Math.min(iw, ih) * headFocus.s);
+                const baseSx = iw * headFocus.cx - baseSide / 2;
+                const baseSy = ih * headFocus.cy - baseSide / 2;
+                const top = Math.min(baseSy, b.y);
+                const bottom = baseSy + baseSide;
+                side = Math.max(1, Math.min(ih, bottom - top));
+                sx = baseSx + baseSide / 2 - side / 2;
+                sy = top;
                 sx = Math.max(0, Math.min(iw - side, sx));
                 sy = Math.max(0, Math.min(ih - side, sy));
             } else if (b.w > b.h * 1.15) {
-                side = Math.max(1, Math.min(b.w, b.h) * 0.66);
-                sx = b.x + b.w * 0.5 - side / 2;
-                sy = b.y + b.h * 0.42 - side / 2;
+                const baseSide = Math.max(1, Math.min(b.w, b.h) * 0.66);
+                const baseSx = b.x + b.w * 0.5 - baseSide / 2;
+                const baseSy = b.y + b.h * 0.42 - baseSide / 2;
+                const top = Math.min(baseSy, b.y);
+                const bottom = baseSy + baseSide;
+                side = Math.max(1, Math.min(ih, bottom - top));
+                sx = baseSx + baseSide / 2 - side / 2;
+                sy = top;
+                sx = Math.max(0, Math.min(iw - side, sx));
+                sy = Math.max(0, Math.min(ih - side, sy));
             } else {
                 side = Math.max(1, Math.min(b.w, b.h * 0.62));
                 sx = b.x + b.w * 0.5 - side / 2;
                 sy = b.y;
+                sx = Math.max(0, Math.min(iw - side, sx));
+                sy = Math.max(0, Math.min(ih - side, sy));
             }
             const spSize = 96;
             const spCx = 30, spCy = 326;
@@ -3385,10 +3732,18 @@
                 c.fillStyle = acc; c.fill();
                 c.fillStyle = on; c.textAlign = 'left'; c.textBaseline = 'middle';
                 c.fillText(et, px + 38, p.effectLabelTop + 15);
-                setCleanFont(c, L.typo.effectFont, 700);
-                c.fillStyle = '#273541'; c.textBaseline = 'alphabetic';
+                c.font = (L.typo.effectWeight || 700) + ' ' + L.typo.effectFont + 'px ' + (L.typo.effectFontCss || CLEAN_FONT);
+                c.fillStyle = L.typo.effectColor || '#273541';
+                c.textBaseline = 'alphabetic';
                 const eh = Math.round(L.typo.effectFont * 1.1);
-                p.effectLines.forEach((ln, i) => drawTextLine(c, ln, px + 26, p.effectTextTop + eh + i * L.typo.effectLine, p.w - 52, L.typo.effectFont));
+                let effectY = p.effectTextTop + eh;
+                p.effectBlocks.forEach((block, bi) => {
+                    if (bi > 0) effectY += p.effectParaGap;
+                    block.forEach(ln => {
+                        drawTextLine(c, ln, px + 26, effectY, p.w - 52, L.typo.effectFont);
+                        effectY += L.typo.effectLine;
+                    });
+                });
             }
             if (p.descLines.length) {
                 if (p.dividerY) {
@@ -3403,9 +3758,14 @@
                 setCleanFont(c, 15, 800); c.fillStyle = shade(acc, 0.60);
                 c.textAlign = 'left'; c.textBaseline = 'middle';
                 c.fillText('天禀描述', px + 48, p.descLabelTop + 10);
-                setCleanFont(c, L.typo.descFont, 500); c.fillStyle = '#56616d'; c.textBaseline = 'alphabetic';
+                applyTypoFont(c, {
+                    font: L.typo.descFont, weight: L.typo.descWeight || 500,
+                    fontCss: L.typo.descFontCss || CLEAN_FONT, color: L.typo.descColor || ''
+                }, '#56616d');
+                c.textBaseline = 'alphabetic';
                 const dh = Math.round(L.typo.descFont * 1.15);
-                p.descLines.forEach((ln, i) => drawTextLine(c, ln, px + 26, p.descTextTop + dh + i * L.typo.descLine, p.w - 52, L.typo.descFont));
+                const descOffs = L.typo.descOffsets || [];
+                p.descLines.forEach((ln, i) => drawTextLine(c, ln, px + 26, p.descTextTop + dh + (descOffs[i] != null ? descOffs[i] : i * L.typo.descLine), p.w - 52, L.typo.descFont));
             }
             if (p.originLines.length) {
                 setFont(c, 14, 600); c.fillStyle = '#8a929c'; c.textAlign = 'left'; c.textBaseline = 'middle';
@@ -3440,7 +3800,9 @@
         else console.log('[card]', msg);
     }
 
-    async function render(opts) {
+    async function render(opts, scaleOpt) {
+        const sc = Number(scaleOpt);
+        const paintScale = sc === 1 || sc === 3 ? sc : 2;
         const o = normalize(opts);
         const itemSample = o.variant === 'item'
             ? [o.id, o.kind, o.group, o.category, o.price, o.currency, o.origin, o.obtain.join(' ')].join(' ')
@@ -3469,6 +3831,9 @@
         const imgP = loadImage(o.variant === 'trait' ? traitSpriteSrc : o.image);
         await ensureFonts(sample, o.badgeValue || (o.variant === 'item' ? o.price : ''));
         const img = await imgP;
+        if (o.variant === 'trait') await loadTraitHeadFocus();
+        /* 所有异步准备完成后再切倍率，避免预览与下载并发时互相改到 */
+        renderScaleFactor = paintScale;
         if (o.variant === 'item') {
             const layout = measureItem(o);
             return paintItem(o, img, layout);
@@ -3478,7 +3843,6 @@
             return paintMove(o, layout);
         }
         if (o.variant === 'trait') {
-            await loadTraitHeadFocus();
             const layout = measureTrait(o);
             return paintTrait(o, layout, img);
         }
@@ -3513,6 +3877,37 @@
         '.vwc-scroll{flex:1 1 0;min-height:110px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;}',
         '.vwc-stylerow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1.5px solid #e3eaf2;border-radius:12px;font-size:14px;font-weight:700;color:#2d3748;}',
         '.vwc-color{width:46px;height:30px;border:none;border-radius:8px;background:none;cursor:pointer;padding:0;}',
+        '.vwc-stylerow>span:first-child{flex:none;white-space:nowrap;}',
+        '.vwc-fontwrap{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:1;min-width:0;}',
+        '.vwc-fontrange{width:78px;min-width:0;accent-color:#4299e1;cursor:pointer;}',
+        '.vwc-fontnum{width:44px;height:28px;border:1.5px solid #e3eaf2;border-radius:8px;background:#fff;color:#2d3748;font-size:13px;font-weight:800;text-align:center;outline:none;font-family:inherit;padding:0;}',
+        '.vwc-fontnum:focus{border-color:#9ccfff;box-shadow:0 0 0 2px rgba(66,153,225,.16);}',
+        '.vwc-fontnum::placeholder{color:#a0aec0;font-weight:700;}',
+        '.vwc-fontnum{-moz-appearance:textfield;appearance:textfield;}',
+        '.vwc-fontnum::-webkit-outer-spin-button,.vwc-fontnum::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}',
+        '.vwc-fontpx{font-size:12px;font-weight:700;color:#7a8896;margin-left:-3px;}',
+        '.vwc-fontauto{height:26px;padding:0 8px;border:1.5px solid #e3eaf2;border-radius:8px;background:#fff;color:#5a6b7c;font-size:12px;font-weight:700;cursor:pointer;}',
+        '.vwc-fontauto.on{background:#e8f4ff;border-color:#9ccfff;color:#1f6fd0;}',
+        '.vwc-diyhint{font-size:12px;line-height:1.55;color:#7a8896;padding:2px 4px 0;}',
+        /* 卡片生成弹窗的紧凑文字 DIY 面板 */
+        '.vwc-diy{display:flex;flex-direction:column;gap:6px;padding:8px 9px;border:1.5px solid #edf1f6;border-radius:12px;background:#f9fbfe;}',
+        '.vwc-diy .vwc-stylerow{padding:5px 8px;border:1.5px solid #e8eef5;border-radius:9px;font-size:12.5px;min-height:34px;background:#fff;}',
+        '.vwc-diy .vwc-stylerow>span:first-child{color:#526071;font-weight:800;}',
+        '.vwc-minibtn{height:26px;padding:0 8px;border:1.5px solid #e3eaf2;border-radius:8px;background:#fff;color:#5a6b7c;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;}',
+        '.vwc-minibtn:hover{border-color:#9ccfff;color:#1f6fd0;background:#f2f8ff;}',
+        '.vwc-seg{display:flex;align-items:center;gap:4px;}',
+        '.vwc-seg button{height:26px;padding:0 8px;border:1.5px solid #e3eaf2;border-radius:8px;background:#fff;color:#5a6b7c;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}',
+        '.vwc-seg button:hover{border-color:#9ccfff;color:#1f6fd0;}',
+        '.vwc-seg button.on{background:#fff6e5;border-color:#f0c36b;color:#b7791f;}',
+        '.vwc-val{min-width:38px;text-align:right;font-size:12px;color:#5a6b7c;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;}',
+        '.vwc-dd.sm .vwc-dd-btn{height:26px;font-size:12px;padding:0 7px;border-radius:8px;}',
+        '.vwc-dd.sm .vwc-dd-menu{top:32px;}',
+        '.vwc-dd.sm .vwc-dd-opt{padding:7px 9px;font-size:12px;}',
+        '.vwc-diy .vwc-fontrange{width:62px;}',
+        '.vwc-diy .vwc-fontnum{height:26px;width:40px;border-radius:8px;font-size:12px;}',
+        '.vwc-diy .vwc-fontauto{height:24px;padding:0 6px;font-size:11.5px;}',
+        '.vwc-diy .vwc-color{width:32px;height:26px;border:1.5px solid #e3eaf2;border-radius:8px;}',
+        '.vwc-color.is-auto{opacity:.45;}',
         '.vwc-select{height:32px;border:1.5px solid #e3eaf2;border-radius:9px;background:#fff;font-size:13px;font-weight:700;color:#2d3748;padding:0 8px;outline:none;cursor:pointer;}',
         '.vwc-dd{position:relative;width:116px;}',
         '.vwc-dd-btn{width:100%;height:32px;border:1.5px solid #e3eaf2;border-radius:9px;background:#fff;font-size:13px;font-weight:700;color:#2d3748;display:flex;align-items:center;justify-content:space-between;padding:0 10px;cursor:pointer;}',
@@ -3705,13 +4100,70 @@
             { key: 'foot', label: '页脚（VOWMON WIKI）', on: true }
         ] : [];
 
-        const mask = buildModal(async () => { await save(mask._current()); });
+        /* —— 文字排版 DIY：所有卡种通用，记住上次设置 —— */
+        const variantKey = isMove ? 'move' : (isTrait ? 'trait' : (isItem ? 'item' : 'vow'));
+        let diyStore = { scale: 2, cards: {} };
+        try {
+            const rawStore = JSON.parse(localStorage.getItem(DIY_STORE_KEY) || 'null');
+            if (rawStore && typeof rawStore === 'object') {
+                diyStore = {
+                    scale: rawStore.scale === 1 || rawStore.scale === 3 ? rawStore.scale : 2,
+                    cards: rawStore.cards && typeof rawStore.cards === 'object' ? rawStore.cards : {}
+                };
+            }
+        } catch (e) { diyStore = { scale: 2, cards: {} }; }
+        let exportScale = diyStore.scale;
+        const styleState = { accent: o.accent, bg: o.bg || 'ray', layout: o.layout || 'portrait' };
+        const traitSpriteState = { id: o.traitSpriteId || (o.traitSprites && o.traitSprites[0] && o.traitSprites[0].id) || '' };
+        const textTargets = [];
+        if (isTrait) {
+            if (o.effect) textTargets.push({ key: 'effect', label: '天禀效果', base: 24, defWrap: 'sentence' });
+            if (o.desc) textTargets.push({ key: 'desc', label: '天禀描述', base: 21, defWrap: 'fill' });
+        } else if (isMove) {
+            if (o.desc) textTargets.push({ key: 'desc', label: '招式说明', base: 23, defWrap: 'fill' });
+            if (o.effect) textTargets.push({ key: 'effect', label: '招式效果', base: 24, defWrap: 'fill' });
+        } else if (isItem) {
+            if (o.desc) textTargets.push({ key: 'desc', label: '物品说明', base: styleState.layout === 'landscape' ? 21 : 26, defWrap: 'fill' });
+        } else {
+            if (o.ability && (o.ability.text || o.ability.name)) textTargets.push({ key: 'ability', label: (o.ability.tag || '天禀') + '正文', base: 25, defWrap: 'fill' });
+            if (o.ability2 && (o.ability2.text || o.ability2.name)) textTargets.push({ key: 'ability2', label: (o.ability2.tag || '招式') + '正文', base: 25, defWrap: 'fill' });
+            if (o.desc) textTargets.push({ key: 'desc', label: o.descLabel || '图鉴说明', base: 25, defWrap: 'fill' });
+        }
+        const blankTextCfg = (t) => ({ size: 0, wrap: t.defWrap, line: 1, gap: -1, family: '', weight: '', color: '' });
+        const cleanTextCfg = (raw, t) => {
+            const n = cardTextAdj({ textStyle: { [t.key]: raw } }, t.key);
+            return { size: n.size, wrap: n.wrap || t.defWrap, line: n.line, gap: n.gap, family: n.family, weight: n.weight, color: n.color };
+        };
+        const savedCard = diyStore.cards[variantKey] || {};
+        const textState = { target: '', cfg: {} };
+        textTargets.forEach(t => { textState.cfg[t.key] = cleanTextCfg(savedCard.cfg && savedCard.cfg[t.key], t); });
+        textState.target = (savedCard.target && textTargets.some(t => t.key === savedCard.target))
+            ? savedCard.target : (textTargets.length ? textTargets[0].key : '');
+        const getTextCfg = (key) => {
+            const t = textTargets.find(x => x.key === key) || textTargets[0];
+            if (!t) return { size: 0, wrap: 'fill', line: 1, gap: -1, family: '', weight: '', color: '' };
+            if (!textState.cfg[t.key]) textState.cfg[t.key] = blankTextCfg(t);
+            return textState.cfg[t.key];
+        };
+        const collectTextStyle = () => {
+            const out = {};
+            textTargets.forEach(t => {
+                const c = getTextCfg(t.key);
+                out[t.key] = { size: c.size || 0, wrap: c.wrap || t.defWrap, line: c.line || 1, gap: c.gap, family: c.family || '', weight: c.weight || '', color: c.color || '' };
+            });
+            return out;
+        };
+        const persistDiy = () => {
+            diyStore.scale = exportScale;
+            if (textTargets.length) diyStore.cards[variantKey] = { target: textState.target, cfg: collectTextStyle() };
+            try { localStorage.setItem(DIY_STORE_KEY, JSON.stringify(diyStore)); } catch (e) {}
+        };
+
+        const mask = buildModal(async () => { await save(mask._current(), exportScale); });
         const cardKind = isMove ? '招式卡' : (isTrait ? '天禀卡' : (isItem ? '道具卡' : '精灵卡'));
         mask.querySelector('.vwc-title').innerHTML = '<i class="fa-solid fa-id-card"></i> 生成' + cardKind;
         const prev = mask.querySelector('.vwc-preview');
         const bodySec = mask.querySelector('.vwc-sec-body');
-        const styleState = { accent: o.accent, bg: o.bg || 'ray', layout: o.layout || 'portrait' };
-        const traitSpriteState = { id: o.traitSpriteId || (o.traitSprites && o.traitSprites[0] && o.traitSprites[0].id) || '' };
 
         const buildOpts = () => {
             const cur = normalize(opts);
@@ -3730,6 +4182,7 @@
                 cur.layout = styleState.layout;
                 cur.accent = styleState.accent;
                 cur.bg = styleState.bg;
+                cur.textStyle = collectTextStyle();
                 return cur;
             }
             if (isMove) {
@@ -3749,6 +4202,7 @@
                 cur.layout = 'landscape';
                 cur.accent = styleState.accent;
                 cur.bg = styleState.bg;
+                cur.textStyle = collectTextStyle();
                 return cur;
             }
             if (isTrait) {
@@ -3766,6 +4220,7 @@
                 cur.layout = 'landscape';
                 cur.accent = styleState.accent;
                 cur.bg = styleState.bg;
+                cur.textStyle = collectTextStyle();
                 return cur;
             }
             secs.forEach(s => {
@@ -3796,6 +4251,7 @@
             });
             cur.accent = styleState.accent;
             cur.bg = styleState.bg;
+            cur.textStyle = collectTextStyle();
             return cur;
         };
         mask._current = buildOpts;
@@ -3938,9 +4394,264 @@
             }
         }
 
+        /* —— 文字排版 DIY：全卡种通用 —— */
+        const extraDDClosers = [];
+        if (textTargets.length) {
+            const gText = makeGroup('文字排版');
+            bodySec.insertBefore(gText, bodySec.firstChild);
+            const diyBox = document.createElement('div');
+            diyBox.className = 'vwc-diy';
+            gText.appendChild(diyBox);
+            const WRAP_OPTS = [['sentence', '句号换行（一句一行）'], ['fill', '满行换行（写满再换）']];
+            const FAMILY_OPTS = [['', '默认字体'], ['wenkai', '文楷'], ['sans', '黑体'], ['serif', '宋体']];
+            const WEIGHT_OPTS = [['', '默认字重'], ['regular', '常规'], ['bold', '加粗']];
+            const curTarget = () => textTargets.find(x => x.key === textState.target) || textTargets[0];
+
+            const makeDiyDD = (parent, opts, width, onPick) => {
+                const dd = document.createElement('div');
+                dd.className = 'vwc-dd sm';
+                dd.style.width = width + 'px';
+                dd.innerHTML = '<button type="button" class="vwc-dd-btn"><span>' + opts[0][1] +
+                    '</span><i class="fa-solid fa-chevron-down"></i></button><div class="vwc-dd-menu"></div>';
+                parent.appendChild(dd);
+                const btn = dd.querySelector('.vwc-dd-btn');
+                const menu = dd.querySelector('.vwc-dd-menu');
+                menu.style.minWidth = width + 'px';
+                const close = () => menu.classList.remove('open');
+                opts.forEach(([val, lab]) => {
+                    const optEl = document.createElement('div');
+                    optEl.className = 'vwc-dd-opt';
+                    optEl.dataset.val = val;
+                    optEl.textContent = lab;
+                    optEl.addEventListener('click', () => { close(); onPick(val); });
+                    menu.appendChild(optEl);
+                });
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    menu.classList.toggle('open');
+                    if (menu.classList.contains('open')) requestAnimationFrame(() => menu.scrollIntoView({ block: 'nearest' }));
+                });
+                document.addEventListener('click', close);
+                extraDDClosers.push(close);
+                return {
+                    btn, menu,
+                    sync(val) {
+                        const hit = opts.find(x => x[0] === val) || opts[0];
+                        btn.querySelector('span').textContent = hit[1];
+                        menu.querySelectorAll('.vwc-dd-opt').forEach(el => el.classList.toggle('sel', el.dataset.val === hit[0]));
+                    }
+                };
+            };
+
+            /* 调整对象 + 一键套用到全部文字块 */
+            const tRow = makeStyleRow(diyBox, '调整对象', '');
+            const tWrap = document.createElement('span');
+            tWrap.className = 'vwc-fontwrap';
+            tRow.appendChild(tWrap);
+            const tPick = makeDiyDD(tWrap, textTargets.map(t => [t.key, t.label]), 118, (val) => {
+                textState.target = val;
+                persistDiy();
+                syncTextUI();
+            });
+            const applyAllBtn = document.createElement('button');
+            applyAllBtn.type = 'button';
+            applyAllBtn.className = 'vwc-minibtn';
+            applyAllBtn.textContent = '应用全部';
+            applyAllBtn.title = '把当前文字的排版设置复制到这张卡的全部文字块';
+            applyAllBtn.addEventListener('click', () => {
+                const src = Object.assign({}, getTextCfg(textState.target));
+                textTargets.forEach(t => { textState.cfg[t.key] = Object.assign({}, src); });
+                persistDiy();
+                syncTextUI();
+                refreshOpts();
+                toast('已应用到全部文字', 'success');
+            });
+            tWrap.appendChild(applyAllBtn);
+
+            /* 换行方式 */
+            const wRow = makeStyleRow(diyBox, '换行方式', '');
+            const wPick = makeDiyDD(wRow, WRAP_OPTS, 176, (val) => {
+                const t = curTarget();
+                if (!t) return;
+                getTextCfg(t.key).wrap = val;
+                persistDiy();
+                syncTextUI();
+                refreshOpts();
+            });
+
+            /* 字号 */
+            const fRow = makeStyleRow(diyBox, '字号',
+                '<span class="vwc-fontwrap"><input type="range" class="vwc-fontrange" min="8" max="40" step="1" value="24">' +
+                '<input type="number" class="vwc-fontnum" min="8" max="40" step="1" inputmode="numeric" placeholder="自动" aria-label="自定义字号">' +
+                '<span class="vwc-fontpx">px</span><button type="button" class="vwc-fontauto on">自动</button></span>');
+            const frange = fRow.querySelector('.vwc-fontrange');
+            const fnum = fRow.querySelector('.vwc-fontnum');
+            const fauto = fRow.querySelector('.vwc-fontauto');
+
+            /* 行距 */
+            const lRow = makeStyleRow(diyBox, '行距',
+                '<span class="vwc-fontwrap"><input type="range" class="vwc-fontrange" min="0.8" max="1.8" step="0.05" value="1">' +
+                '<span class="vwc-val">1.00×</span></span>');
+            const lrange = lRow.querySelector('.vwc-fontrange');
+            const lval = lRow.querySelector('.vwc-val');
+
+            /* 段间距（句号换行时生效，满行换行时收起） */
+            const pRow = makeStyleRow(diyBox, '段间距',
+                '<span class="vwc-fontwrap"><input type="range" class="vwc-fontrange" min="0" max="24" step="1" value="0">' +
+                '<span class="vwc-val">自动</span></span>');
+            const prange = pRow.querySelector('.vwc-fontrange');
+            const pval = pRow.querySelector('.vwc-val');
+
+            /* 字体：字体族 / 字重 / 颜色 */
+            const fontRow = makeStyleRow(diyBox, '字体', '');
+            const fontWrap = document.createElement('span');
+            fontWrap.className = 'vwc-fontwrap';
+            fontRow.appendChild(fontWrap);
+            const famPick = makeDiyDD(fontWrap, FAMILY_OPTS, 84, (val) => {
+                const t = curTarget();
+                if (!t) return;
+                getTextCfg(t.key).family = val;
+                persistDiy();
+                syncTextUI();
+                refreshOpts();
+            });
+            const wtPick = makeDiyDD(fontWrap, WEIGHT_OPTS, 82, (val) => {
+                const t = curTarget();
+                if (!t) return;
+                getTextCfg(t.key).weight = val;
+                persistDiy();
+                syncTextUI();
+                refreshOpts();
+            });
+            const colorInput = document.createElement('input');
+            colorInput.type = 'color';
+            colorInput.className = 'vwc-color';
+            colorInput.value = '#273541';
+            colorInput.title = '默认颜色（点此自定义）';
+            fontWrap.appendChild(colorInput);
+            colorInput.addEventListener('input', () => {
+                const t = curTarget();
+                if (!t) return;
+                getTextCfg(t.key).color = colorInput.value;
+                colorInput.classList.remove('is-auto');
+                colorInput.title = '自定义文字颜色';
+                persistDiy();
+                refreshOpts();
+            });
+
+            /* 预设（一次调整全部文字块） */
+            const presetRow = makeStyleRow(diyBox, '预设', '');
+            const seg = document.createElement('span');
+            seg.className = 'vwc-seg';
+            presetRow.appendChild(seg);
+            [['tight', '紧凑'], ['std', '标准'], ['loose', '宽松']].forEach(([id, label]) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.preset = id;
+                b.textContent = label;
+                b.title = id === 'tight' ? '全部文字：字号-2、行距收紧、段间距 2px'
+                    : (id === 'std' ? '全部文字：恢复该卡种的默认排版'
+                        : '全部文字：字号+2、行距放宽、段间距 8px');
+                b.addEventListener('click', () => {
+                    textTargets.forEach(t => {
+                        if (id === 'std') { textState.cfg[t.key] = blankTextCfg(t); return; }
+                        const c = getTextCfg(t.key);
+                        if (id === 'tight') { c.size = Math.max(8, t.base - 2); c.line = 0.88; c.gap = 2; }
+                        else { c.size = Math.min(40, t.base + 2); c.line = 1.22; c.gap = 8; }
+                    });
+                    persistDiy();
+                    syncTextUI();
+                    refreshOpts();
+                });
+                seg.appendChild(b);
+            });
+
+            const syncTextUI = () => {
+                const t = curTarget();
+                if (!t) return;
+                const cfg = getTextCfg(t.key);
+                tPick.sync(t.key);
+                wPick.sync(cfg.wrap || t.defWrap);
+                famPick.sync(cfg.family || '');
+                wtPick.sync(cfg.weight || '');
+                const sizeVal = cfg.size || t.base;
+                frange.value = String(Math.max(8, Math.min(40, sizeVal)));
+                fnum.value = cfg.size ? String(cfg.size) : '';
+                fauto.classList.toggle('on', !cfg.size);
+                const lineVal = isFinite(cfg.line) ? cfg.line : 1;
+                lrange.value = String(lineVal);
+                lval.textContent = lineVal.toFixed(2) + '×';
+                const isSentence = (cfg.wrap || t.defWrap) === 'sentence';
+                pRow.style.display = isSentence ? '' : 'none';
+                if (cfg.gap >= 0) {
+                    prange.value = String(Math.max(0, Math.min(24, cfg.gap)));
+                    pval.textContent = Math.round(cfg.gap) + 'px';
+                } else {
+                    prange.value = '0';
+                    pval.textContent = '自动';
+                }
+                colorInput.value = cfg.color || '#273541';
+                colorInput.classList.toggle('is-auto', !cfg.color);
+                colorInput.title = cfg.color ? '自定义文字颜色' : '默认颜色（点此自定义）';
+            };
+            const setFontSize = (raw, clamp) => {
+                const t = curTarget();
+                if (!t) return;
+                const cfg = getTextCfg(t.key);
+                if (raw === '') { cfg.size = 0; syncTextUI(); persistDiy(); refreshOpts(); return; }
+                let v = Number(raw);
+                if (!isFinite(v)) return;
+                if (v < 8 || v > 40) {
+                    if (!clamp) return;
+                    v = Math.max(8, Math.min(40, Math.round(v)));
+                }
+                cfg.size = Math.round(v);
+                frange.value = String(cfg.size);
+                fnum.value = String(cfg.size);
+                fauto.classList.remove('on');
+                persistDiy();
+                refreshOpts();
+            };
+            frange.addEventListener('input', () => setFontSize(frange.value, false));
+            fnum.addEventListener('input', () => {
+                const v = fnum.value.trim();
+                if (v === '') { setFontSize('', true); return; }
+                if (!/^\d+$/.test(v)) return;
+                const n = Number(v);
+                if (n >= 8 && n <= 40) setFontSize(v, false);
+            });
+            fnum.addEventListener('change', () => setFontSize(fnum.value.trim(), true));
+            fauto.addEventListener('click', () => {
+                const t = curTarget();
+                if (!t) return;
+                getTextCfg(t.key).size = 0;
+                syncTextUI();
+                persistDiy();
+                refreshOpts();
+            });
+            lrange.addEventListener('input', () => {
+                const t = curTarget();
+                if (!t) return;
+                const v = Math.max(0.8, Math.min(1.8, Math.round(Number(lrange.value) * 100) / 100));
+                getTextCfg(t.key).line = v;
+                lval.textContent = v.toFixed(2) + '×';
+                persistDiy();
+                refreshOpts();
+            });
+            prange.addEventListener('input', () => {
+                const t = curTarget();
+                if (!t) return;
+                const v = Math.max(0, Math.min(24, Math.round(Number(prange.value))));
+                getTextCfg(t.key).gap = v;
+                pval.textContent = v + 'px';
+                persistDiy();
+                refreshOpts();
+            });
+            syncTextUI();
+        }
+
         /* —— 样式：布局（仅道具）/ 边框颜色 / 背景（自定义下拉，不用系统菜单） —— */
         const g4 = makeGroup('样式');
-        const extraDDClosers = [];
         if (isItem) {
             const layoutRow = makeStyleRow(g4, '布局', '');
             const LAYOUT_OPTS = [['portrait', '竖版图鉴卡'], ['landscape', '横版速查卡']];
@@ -4060,17 +4771,39 @@
         const colorInput = g4.querySelector('.vwc-color');
         colorInput.addEventListener('input', () => { styleState.accent = colorInput.value; refreshOpts(); });
 
+        /* 导出倍率：1x/2x/3x，记住上次选择 */
+        const scaleRow = makeStyleRow(g4, '导出倍率', '');
+        const scaleSeg = document.createElement('span');
+        scaleSeg.className = 'vwc-seg';
+        scaleRow.appendChild(scaleSeg);
+        const scaleBtns = [];
+        [1, 2, 3].forEach(sc => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.scale = String(sc);
+            b.textContent = sc + '×';
+            b.title = sc === 1 ? '标准尺寸（导出更快）' : (sc === 2 ? '高清（默认）' : '超高清（像素最大）');
+            b.classList.toggle('on', sc === exportScale);
+            b.addEventListener('click', () => {
+                exportScale = sc;
+                scaleBtns.forEach(x => x.classList.toggle('on', Number(x.dataset.scale) === exportScale));
+                persistDiy();
+            });
+            scaleBtns.push(b);
+            scaleSeg.appendChild(b);
+        });
+
         bodySec.classList.add('vwc-scroll');
         await refreshOpts();
     }
 
-    async function save(opts) {
+    async function save(opts, scale) {
         const o = normalize(opts);
         let cv = null;
-        try { cv = await render(o); } catch (e) { cv = null; }
+        try { cv = await render(o, scale); } catch (e) { cv = null; }
         let blob = cv ? await toBlobSafe(cv) : null;
         if (!blob) {
-            cv = await render(Object.assign({}, o, { image: '' }));
+            cv = await render(Object.assign({}, o, { image: '' }), scale);
             blob = await toBlobSafe(cv);
         }
         if (!blob) { toast('生成失败：浏览器拦住了图片，请稍后再试', 'error'); return; }
