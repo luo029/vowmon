@@ -373,11 +373,17 @@ createApp({
             const markRef = (ref, who, icon) => {
                 toRefList(ref).forEach(v => matchImages(v).forEach(img => mark(img, who, icon)));
             };
-            // 精灵：主图 + 异色图
+            // 精灵：主图 + 异色图 + 附加形态图（如守夜驹的焰鬃形态 forms[].image）
             vows.value.forEach(p => {
                 const label = p.name || p.id;
                 markRef(p.image, label, 'fa-paw');
                 toRefList(p.shiny).forEach(sp => markRef(sp, label + '（异色）', 'fa-paw'));
+                (Array.isArray(p.forms) ? p.forms : []).forEach(f => {
+                    if (!f) return;
+                    const fl = (f.name || f.id) ? label + '·' + (f.name || f.id) : label + '（形态）';
+                    markRef(f.image, fl, 'fa-paw');
+                    toRefList(f.shiny).forEach(sp => markRef(sp, fl + '（异色）', 'fa-paw'));
+                });
             });
             // 人物：头像（立绘 / 圆头像）
             characters.value.forEach(c => {
