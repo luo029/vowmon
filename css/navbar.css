@@ -90,7 +90,7 @@
     transition: color 0.18s ease, background 0.18s ease;
 }
 
-.nav-item > a.nav-parent { padding-right: 5px; }
+.nav-item > a.nav-parent { padding-left: 12px; padding-right: 12px; }
 
 .nav-links > a:hover,
 .nav-item > a:hover,

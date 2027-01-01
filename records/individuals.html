@@ -235,7 +235,7 @@
             .showcase .stage img { width: 195px; height: 195px; }
         }
     </style>
-    <link rel="stylesheet" href="../css/navbar.css?v=20261229a">
+    <link rel="stylesheet" href="../css/navbar.css?v=20270101a">
     <script src="../js/navbar.js?v=20261229a" defer></script>
     <link rel="stylesheet" href="../css/responsive.css?v=20261202d">
 </head>
@@ -373,8 +373,7 @@
                             <span class="sk-name" v-else></span>
                             <span class="lv-chip" :style="{ background: lvColor(s.level) }">{{ s.level }}</span>
                             <span class="unlock-chip" v-if="s.unlockLevel != null">{{ s.unlockLevel }} 级 领悟</span>
-                            <span class="unlock-chip muted" v-if="s.learned === false">未领悟</span>
-                            <span class="core-mark" v-if="s.core && s.learned !== false"><i class="fa-solid fa-circle-check"></i> 核心</span>
+                            <span class="core-mark" v-if="s.core"><i class="fa-solid fa-circle-check"></i> 核心</span>
                             <span class="sk-desc">种族招式</span>
                         </div>
                     </div>
@@ -760,21 +759,27 @@ VowmonData.ready(['individuals', 'vows', 'characters', 'natures', 'stages', 'ski
                 const rows = (window.RacialSkills && species.value && species.value.taxonomy)
                     ? RacialSkills.listForTaxonomy(species.value.taxonomy) : [];
                 /* VOW-102：种族组以 skills[].racial 的 taxonomy 反查为准；
-                   个体自己的 racialSkills 只提供熟练度 / 领悟 / 核心状态，不再反向决定显示哪些招。 */
+                   个体自己的 racialSkills 只提供熟练度 / 领悟 / 核心状态，不再反向决定显示哪些招。
+                   未领悟的种族招式不在御兽精灵页展示。 */
                 const seen = Object.create(null);
-                return rows.filter(r => r.move && r.move.name).map(r => {
+                const out = [];
+                rows.forEach(r => {
+                    if (!r.move || !r.move.name) return;
                     const moveKey = String(r.move.id != null ? r.move.id : r.move.name);
-                    if (seen[moveKey]) return null;
-                    seen[moveKey] = true;
+                    if (seen[moveKey]) return;
                     const hit = own.find(s => s.name === r.move.name);
-                    return {
+                    const learned = hit ? hit.learned !== false : false;
+                    if (!learned) return;
+                    seen[moveKey] = true;
+                    out.push({
                         name: r.move.name,
                         level: hit && hit.level ? hit.level : '入门',
                         unlockLevel: hit && hit.unlockLevel != null ? hit.unlockLevel : r.baseLevel,
-                        learned: hit ? hit.learned !== false : false,
+                        learned: true,
                         core: hit ? !!hit.core : false
-                    };
-                }).filter(Boolean);
+                    });
+                });
+                return out;
             });
             const inheritedSkills = computed(() => (ind.value && ind.value.inheritedSkills) ? ind.value.inheritedSkills : []);
             const bloodlineSkillRow = computed(() => {
