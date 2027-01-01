@@ -113,6 +113,9 @@
         .bl-note { font-size: 12px; color: var(--text-faint); margin-left: auto; text-align: right; }
         .tax-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text-main); background: var(--bg-soft); border-radius: 999px; padding: 4px 11px; margin: 0 5px 5px 0; }
         .tax-chip b { font-size: 11px; color: var(--text-muted); font-weight: 700; letter-spacing: .05em; }
+        .tax-copy-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; line-height: 1.6; color: var(--text-muted); background: var(--bg-soft); border: 1px solid var(--border-soft); border-radius: 999px; cursor: pointer; transition: color .15s, background .15s, border-color .15s; }
+        .tax-copy-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-weak); }
+        .tax-copy-btn.is-copied { color: var(--success); border-color: var(--success-border); background: var(--success-weak); }
         .bl-foot { font-size: 11.5px; color: var(--text-faint); margin-top: 10px; line-height: 1.8; }
 
         /* 种族值条 */
@@ -141,6 +144,8 @@
         .ability-row.hidden .ability-ico { background: var(--warning-weak); color: var(--rank-yellow-deep); }
         .ability-txt { flex: 1; min-width: 0; }
         .ability-txt b { font-size: 14px; color: var(--text-main); display: block; margin-bottom: 2px; }
+        .ability-name-link { color: inherit; text-decoration: none; border-bottom: 1px dashed transparent; transition: color .15s, border-color .15s; }
+        .ability-name-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
         .ability-txt > span { font-size: 12.5px; color: var(--text-muted); line-height: 1.7; }
 /* VOW-221：天禀描述 / 天禀效果各占一行，前面带小标签，一眼分清哪句是描述、哪句是效果 */
 .ability-line { display: flex; align-items: baseline; gap: 7px; font-size: 12.5px; line-height: 1.7; margin-top: 3px; }
@@ -173,6 +178,8 @@
         .evo-method-row { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; font-size: 12.5px; line-height: 1.65; }
         .evo-method-lbl { flex: 0 0 auto; min-width: 40px; font-weight: 900; color: var(--info-strong); }
         .evo-method-val { flex: 1; min-width: 0; color: var(--text-main); word-break: break-word; }
+        .evo-item-link { color: var(--text-main); text-decoration: none; border-bottom: 1px dashed var(--info-border); cursor: pointer; transition: color .15s, border-color .15s; }
+        .evo-item-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
         .evo-method-empty { font-size: 12px; color: var(--text-faint); }
 
         /* 系别克制 */
@@ -349,7 +356,7 @@
                     <div class="ability-row" v-for="a in abilityRows" :key="a.name" :class="a.cls">
                         <div class="ability-ico"><i :class="a.icon"></i></div>
                         <div class="ability-txt">
-                            <b>{{ a.name }}<span class="ability-tag" :class="'tone-' + a.cls">{{ a.tag }}</span></b>
+                            <b><a v-if="a.id" class="ability-name-link" :href="'../reference/trait-detail.html?id=' + encodeURIComponent(a.id)">{{ a.name }}</a><span v-else>{{ a.name }}</span><span class="ability-tag" :class="'tone-' + a.cls">{{ a.tag }}</span></b>
                             <div class="ability-line is-desc"><span class="ability-lbl">天禀描述</span><span class="ability-val" :class="{ 'is-empty': !a.desc }">{{ a.desc || '暂无描述' }}</span></div>
                             <div class="ability-line is-effect"><span class="ability-lbl">天禀效果</span><span class="ability-val" :class="{ 'is-empty': !a.effect }">{{ a.effect || '暂无效果说明' }}</span></div>
                         </div>
@@ -358,7 +365,11 @@
 
                 <!-- 分类学 -->
                 <div class="info-card" v-if="taxonomyRows.length">
-                    <h2><i class="fa-solid fa-sitemap"></i> 分类学</h2>
+                    <h2><i class="fa-solid fa-sitemap"></i> 分类学
+                        <button type="button" class="tax-copy-btn" :class="{ 'is-copied': taxCopied }" @click="copyTaxonomy" :title="taxCopied ? '已复制' : '复制分类学'" :aria-label="taxCopied ? '已复制' : '复制分类学'">
+                            <i :class="taxCopied ? 'fa-solid fa-check' : 'fa-regular fa-copy'"></i><span>{{ taxCopied ? '已复制' : '复制' }}</span>
+                        </button>
+                    </h2>
                     <div class="tax-chip" v-for="r in taxonomyRows" :key="r.label"><b>{{ r.label }}</b>{{ r.value }}</div>
                 </div>
 
@@ -392,7 +403,7 @@
                             <div class="evo-method-to"><span class="em-arrow">→</span><span>{{ seg.name }}</span></div>
                             <div class="evo-method-row" v-for="r in seg.rows" :key="r.label">
                                 <span class="evo-method-lbl">{{ r.label }}</span>
-                                <span class="evo-method-val">{{ r.value }}</span>
+                                <span class="evo-method-val"><a v-if="r.itemId" class="evo-item-link" :href="'../reference/items.html?id=' + encodeURIComponent(r.itemId)">{{ r.value }}</a><template v-else>{{ r.value }}</template></span>
                             </div>
                             <div class="evo-method-empty" v-if="!seg.rows.length">未记录</div>
                         </div>
@@ -628,16 +639,21 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
             /* VOW-221：天禀描述按天禀名从 traits-data 的 desc 里取；只认 desc，不拿 effect / abilityEffect 顶替。
                数据没到位或查不到 → 返回空串，模板里显示「暂无描述」。 */
             const traitDescMap = ref({});
+            const traitIdMap = ref({});
             const rebuildTraitDescMap = () => {
                 const map = {};
+                const ids = {};
                 const list = (typeof allTraitsData !== 'undefined' && Array.isArray(allTraitsData)) ? allTraitsData : [];
                 list.forEach(t => {
                     if (!t || typeof t !== 'object') return;
                     const nm = String(t.name == null ? '' : t.name).trim();
+                    const id = String(t.id == null ? '' : t.id).trim();
                     const d = (typeof t.desc === 'string') ? t.desc.trim() : '';
+                    if (nm && id) ids[nm] = id;
                     if (nm && d) map[nm] = d;
                 });
                 traitDescMap.value = map;
+                traitIdMap.value = ids;
             };
             rebuildTraitDescMap();
             if (typeof VowmonData !== 'undefined' && typeof VowmonData.softReady === 'function') {
@@ -650,13 +666,42 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                 const k = String(name == null ? '' : name).trim();
                 return (k && traitDescMap.value[k]) || '';
             };
+            const traitIdOf = (name) => {
+                const k = String(name == null ? '' : name).trim();
+                return (k && traitIdMap.value[k]) || '';
+            };
+            /* 进化材料 → 物品详情：按物品名称精确匹配，取不到物品数据时材料仍显示纯文本 */
+            const itemIdByName = ref({});
+            const rebuildItemIdMap = (data) => {
+                const list = (data && Array.isArray(data.items)) ? data.items
+                    : ((typeof allItemsData !== 'undefined' && Array.isArray(allItemsData)) ? allItemsData : []);
+                const map = {};
+                list.forEach(it => {
+                    if (!it || typeof it !== 'object') return;
+                    const nm = String(it.name == null ? '' : it.name).trim();
+                    const id = String(it.id == null ? '' : it.id).trim();
+                    if (nm && id && !map[nm]) map[nm] = id;
+                });
+                itemIdByName.value = map;
+            };
+            rebuildItemIdMap();
+            if (typeof VowmonData !== 'undefined') {
+                try {
+                    if (typeof VowmonData.onChange === 'function') VowmonData.onChange('items', rebuildItemIdMap);
+                    if (typeof VowmonData.softReady === 'function') VowmonData.softReady(['items']).then(rebuildItemIdMap).catch(function () { /* 物品数据取不到不影响详情页 */ });
+                } catch (e) { /* ignore */ }
+            }
+            const itemIdOf = (name) => {
+                const k = String(name == null ? '' : name).trim();
+                return (k && itemIdByName.value[k]) || '';
+            };
             const abilityRows = computed(() => {
                 if (!vow.value) return [];
                 const rows = [];
                 const p = vow.value;
-                if (p.ability) rows.push({ name: p.ability, desc: traitDescOf(p.ability), effect: p.abilityEffect, cls: 'normal', icon: 'fa-solid fa-crown', tag: '天禀' });
-                if (p.ability2) rows.push({ name: p.ability2, desc: traitDescOf(p.ability2), effect: p.ability2Effect, cls: 'alt', icon: 'fa-solid fa-crown', tag: '天禀' });
-                if (p.hiddenAbility) rows.push({ name: p.hiddenAbility, desc: traitDescOf(p.hiddenAbility), effect: p.hiddenAbilityEffect, cls: 'hidden', icon: 'fa-solid fa-gem', tag: '隐藏天禀' });
+                if (p.ability) rows.push({ id: traitIdOf(p.ability), name: p.ability, desc: traitDescOf(p.ability), effect: p.abilityEffect, cls: 'normal', icon: 'fa-solid fa-crown', tag: '天禀' });
+                if (p.ability2) rows.push({ id: traitIdOf(p.ability2), name: p.ability2, desc: traitDescOf(p.ability2), effect: p.ability2Effect, cls: 'alt', icon: 'fa-solid fa-crown', tag: '天禀' });
+                if (p.hiddenAbility) rows.push({ id: traitIdOf(p.hiddenAbility), name: p.hiddenAbility, desc: traitDescOf(p.hiddenAbility), effect: p.hiddenAbilityEffect, cls: 'hidden', icon: 'fa-solid fa-gem', tag: '隐藏天禀' });
                 return rows;
             });
 
@@ -685,6 +730,34 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                     ['目', 'order'], ['科', 'family'], ['属', 'genus'], ['种', 'species']
                 ].filter(([label, key]) => vow.value.taxonomy[key]).map(([label, key]) => ({ label, value: String(vow.value.taxonomy[key]) }));
             });
+            /* 分类学复制：例如 元域-火界-节肢动物门-昆虫纲-膜翅目-蜜蜂科-漆蜂属-火漆蜂种 */
+            const taxCopied = ref(false);
+            let taxCopiedTimer = 0;
+            const copyTaxonomy = () => {
+                const text = taxonomyRows.value.map(r => r.value + r.label).join('-');
+                if (!text) return;
+                const done = () => {
+                    taxCopied.value = true;
+                    clearTimeout(taxCopiedTimer);
+                    taxCopiedTimer = setTimeout(() => { taxCopied.value = false; }, 1600);
+                };
+                const fallbackCopy = () => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.left = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+                    document.body.removeChild(ta);
+                    done();
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+                } else {
+                    fallbackCopy();
+                }
+            };
             /* 出现地区：多选数组（新）/ 字符串（旧数据兼容）→ 顿号串展示 */
             const regionText = computed(() => {
                 const r = vow.value && vow.value.region;
@@ -747,10 +820,10 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                 return list.filter(m => m && typeof m === 'object').map(m => {
                     const toId = String(m.to == null ? '' : m.to).trim();
                     const target = toId ? vowById.value.get(toId) : null;
-                    const rows = KEY_META.map(([key, label]) => ({
-                        label,
-                        value: String(m[key] == null ? '' : m[key]).trim()
-                    })).filter(r => r.value);
+                    const rows = KEY_META.map(([key, label]) => {
+                        const value = String(m[key] == null ? '' : m[key]).trim();
+                        return { label, value, itemId: key === 'material' ? itemIdOf(value) : '' };
+                    }).filter(r => r.value);
                     return { to: toId, name: target ? target.name : (toId || '未知目标'), rows };
                 }).filter(seg => seg.to || seg.rows.length);
             });
@@ -835,6 +908,7 @@ VowmonData.ready(['vows', 'bloodlineSkills']).then(function () {
                 statLines, hasStats, statsTotal,
                 heightText, weightText, stageRank, realmLabels,
                 abilityRows, evoNodes, evoMethodSegs, bloodlineSkillRows, taxonomyRows, regionText,
+                taxCopied, copyTaxonomy,
                 attackGroups, defendGroups, exportCard
             };
         }
