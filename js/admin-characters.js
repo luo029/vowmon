@@ -339,15 +339,19 @@ const app = createApp({
 
         /* ------------------------------------------------------- 图片工具 */
         let imgBase = '';
+        let imgVer = '';
         try {
             const cfg = JSON.parse(localStorage.getItem('vowmon_sync_config') || '{}') || {};
-            const raw = String(cfg.imgCdnBase || (window.VOWMON_SITE_CONFIG || {}).imgCdnBase || '').trim().replace(/\/+$/, '');
+            const siteCfg = window.VOWMON_SITE_CONFIG || {};
+            const raw = String(cfg.imgCdnBase || siteCfg.imgCdnBase || '').trim().replace(/\/+$/, '');
             imgBase = raw ? raw + '/' : '';
-        } catch (e) { imgBase = ''; }
+            imgVer = String(cfg.imgVer || siteCfg.imgVer || '').trim();
+        } catch (e) { imgBase = ''; imgVer = ''; }
         const getImgUrl = (path) => {
             if (!path) return '';
             if (/^(https?:)?\/\//i.test(path) || String(path).indexOf('data:') === 0) return path;
-            return imgBase + String(path).replace(/^\/+/, '');
+            const rel = imgBase + String(path).replace(/^\/+/, '');
+            return imgVer ? rel + '?v=' + encodeURIComponent(imgVer) : rel;
         };
 
         /* ------------------------------------------------- 人物立绘上传 */
